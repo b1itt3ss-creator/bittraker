@@ -1,0 +1,281 @@
+//! Baldur's Gate 3: marca o passo e o que falta no minimapa e no mapa grande do próprio jogo.
+//! As duas telas usam a mesma peça da interface (`ls.LSWorldMap`), que guarda pronta a conta de metros do mundo para
+//! pontos da tela, com zoom e giro. Aqui só se lê essa conta; nada do jogo é mudado além do aviso de que a peça existe.
+use idioma::tf;
+use crate::eldenring::{copia, ler};
+use crate::categorias::{Cat, Grupo, Menu};
+use crate::{mapa, pinos, tema, Fontes};
+use hudhook::imgui::{Condition, StyleColor, StyleVar, TextureId, Ui, WindowFlags};
+use hudhook::RenderContext;
+use serde::Deserialize;
+use std::collections::HashMap;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+use std::sync::mpsc::{channel, Receiver};
+use std::time::{Duration, Instant, SystemTime};
+use std::{fs, ptr};
+use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::System::Memory::{VirtualProtect, PAGE_READWRITE};
+
+#[derive(Deserialize, Clone)]
+struct Lugar { /** Nível do jogo. */ nv: String, /** Leste, altura e norte, em metros. */ p: [f32; 3], n: String, /** Ponto de viagem mais perto. */ v: Option<String> }
+#[derive(Deserialize, Default)]
+struct Passos { /** Largura do mapa de cada nível: é como se sabe em qual o grupo está. */ lados: HashMap<String, f32>, passos: HashMap<String, Lugar>, #[serde(default)] cats: Vec<Cat>, #[serde(default)] grupos: Vec<Grupo>, /** Fileiras de pinos na imagem. */ #[serde(default)] linhas: u32, /** Todos os pontos de cada nível. */ marcas: HashMap<String, Vec<Ponto>> }
+/// Leste, altura, norte, categorias, se já foi feito, nome e o que se sabe dele.
+#[derive(Deserialize)]
+struct Ponto(f32, f32, f32, Vec<usize>, u8, String, String);
+
+/// Uma das telas de mapa abertas agora.
+struct Vista { /** x' = x·m0 + z·m2 + m4; y' = x·m1 + z·m3 + m5, a partir do meio da peça. */ m: [f32; 6], /** Metade do tamanho. */ meia: [f32; 2], /** Meio da peça na tela de 3840 × 2160. */ centro: [f32; 2], redondo: bool, nivel: String, altura: f32 }
+
+/// O desenho da interface do jogo é feito para 3840 × 2160 e encolhe junto com a tela.
+const BASE: [f32; 2] = [3840., 2160.];
+// Posições dentro da peça.
+const SINAIS: usize = 0x118;
+const TAMANHO: usize = 0x120;
+const MATRIZ: usize = 0x2b8;
+const LADO: usize = 0x344;
+const ALTURA: usize = 0x354;
+const VISIVEL: u32 = 0x0080_0000;
+
+static TABELA: AtomicUsize = AtomicUsize::new(0);
+static ORIGINAL: AtomicUsize = AtomicUsize::new(0);
+/// As peças vistas até agora. O jogo cria duas ou três.
+static PECAS: [AtomicUsize; 8] = [const { AtomicUsize::new(0) }; 8];
+
+/// O jogo chama isto quando arruma o mapa na tela: serve para saber onde a peça mora.
+unsafe extern "system" fn arruma(peca: usize, saida: usize, tam: usize, resto: usize) -> usize {
+    if !PECAS.iter().any(|p| p.load(Relaxed) == peca) {
+        let t = TABELA.load(Relaxed);
+        if let Some(v) = PECAS.iter().find(|p| ler::<usize>(p.load(Relaxed)) != Some(t)) { v.store(peca, Relaxed); }
+    }
+    let f: unsafe extern "system" fn(usize, usize, usize, usize) -> usize = unsafe { std::mem::transmute(ORIGINAL.load(Relaxed)) };
+    unsafe { f(peca, saida, tam, resto) }
+}
+
+pub fn aqui() -> bool { std::env::current_exe().ok().and_then(|e| Some(e.file_name()?.to_string_lossy().to_lowercase())).is_some_and(|e| e.starts_with("bg3")) }
+
+/// Acha a peça do mapa pelo código que a cria, sem endereço fixo: vale para outras versões do jogo.
+pub fn ligar() -> Result<(), &'static str> {
+    // Zoom mínimo 4 e máximo 40, escritos lado a lado: só esta peça faz isso.
+    let c = mapa::funcao(&[0xc7, 0x87, 0xb4, 3, 0, 0, 0, 0, 0x80, 0x40, 0xc7, 0x87, 0xb8, 3, 0, 0, 0, 0, 0x20, 0x42]).ok_or("não achei a peça do mapa")?;
+    let mut b = [0u8; 0x300];
+    if !copia(c - b.len(), b.as_mut_ptr(), b.len()) { return Err("código ilegível"); }
+    // Perto do começo: lea rax, [tabela]; mov [rdi], rax.
+    let i = (0..b.len() - 10).rev().find(|&i| b[i..i + 3] == [0x48, 0x8d, 5] && b[i + 7..i + 10] == [0x48, 0x89, 7]).ok_or("não achei a tabela do mapa")?;
+    let t = (c - b.len() + i + 7).wrapping_add_signed(i32::from_le_bytes(b[i + 3..i + 7].try_into().unwrap()) as isize);
+    let base = unsafe { GetModuleHandleW(ptr::null()) } as usize;
+    if t < base { return Err("tabela fora do jogo"); }
+    // A função que arruma confere os sinais em 3D8 logo no começo.
+    let vaga = (100..160).map(|k| t + k * 8).find(|v| ler::<usize>(*v).is_some_and(|f| { let mut c = [0u8; 0x40]; copia(f, c.as_mut_ptr(), c.len()) && c.windows(7).any(|w| w == [0xf6, 0x83, 0xd8, 3, 0, 0, 8]) })).ok_or("não achei a função do mapa")?;
+    TABELA.store(t, Relaxed);
+    ORIGINAL.store(ler(vaga).ok_or("tabela ilegível")?, Relaxed);
+    let mut antes = 0;
+    unsafe {
+        if VirtualProtect(vaga as _, 8, PAGE_READWRITE, &mut antes) == 0 { return Err("tabela protegida"); }
+        ptr::write_volatile(vaga as *mut usize, arruma as *const () as usize);
+        VirtualProtect(vaga as _, 8, antes, &mut antes);
+    }
+    Ok(())
+}
+
+pub fn iniciar(dados: PathBuf) {
+    if !aqui() { return; }
+    std::thread::spawn(move || for vez in 1..=10 {
+        let r = ligar();
+        let _ = fs::write(dados.join("baldursgate3-mapa.log"), format!("tentativa {vez}: {}\n", r.err().unwrap_or("mapa ligado")));
+        if r.is_ok() { break; }
+        std::thread::sleep(Duration::from_secs(1));
+    });
+}
+
+/// O que o jogo mostra agora. Nas outras telas (diálogo, inventário, menu) o painel sai da frente.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Tela { /** Ainda não entrou no jogo. */ Antes, Minimapa, Grande, Outra }
+
+/// O que aparece: 0 tudo o que falta, 1 só o passo, 2 nada.
+pub struct Minimapa { dir: PathBuf, /** O que o tracker grava, lido fora do quadro do jogo. */ chega: Receiver<Passos>, folha: Option<TextureId>, olhou: Option<Instant>, pub menu: Menu, contado: String, d: Passos, pub mostra: u8, pub tela: Tela, inicio: Instant, /** Onde o grupo está: leste, norte e nível. */ eu: Option<([f32; 2], String)>, #[cfg(test)] pub amostra: u8 }
+
+impl Minimapa {
+    /// `dir`: a pasta de dados do jogo.
+    pub fn novo(dir: PathBuf) -> Self {
+        let (envia, chega) = channel();
+        let arquivo = dir.join("passos.json");
+        let mut tempo: Option<SystemTime> = None;
+        let mut le = move || {
+            let t = fs::metadata(&arquivo).and_then(|m| m.modified()).ok();
+            if t.is_some() && t != tempo && let Some(d) = fs::read(&arquivo).ok().and_then(|b| serde_json::from_slice(&b).ok()) { tempo = t; return envia.send(d).is_ok(); }
+            true
+        };
+        if cfg!(test) { le(); } else { std::thread::spawn(move || while le() { std::thread::sleep(Duration::from_secs(1)); }); }
+        let menu = Menu::novo(dir.with_file_name(format!("{}-no-mapa.json", dir.file_name().unwrap_or_default().to_string_lossy())));
+        Minimapa { dir, chega, folha: None, olhou: None, menu, contado: String::new(), d: Passos::default(), mostra: 0, tela: Tela::Antes, inicio: Instant::now(), eu: None, #[cfg(test)] amostra: 0 }
+    }
+    /// A imagem dos pinos. O tracker pode terminar de fazer depois de o jogo abrir.
+    pub fn carrega(&mut self, r: &mut dyn RenderContext) {
+        if self.folha.is_some() || self.olhou.is_some_and(|o| o.elapsed() < Duration::from_secs(3)) { return; }
+        self.olhou = Some(Instant::now());
+        if let Some((b, l, a)) = fs::read(self.dir.join("no-mapa.png")).ok().and_then(|b| pinos::png(&b)) { self.folha = r.load_texture(&b, l, a).ok(); }
+    }
+    pub fn tem(&self, id: &str) -> bool { self.d.passos.contains_key(id) }
+    fn reler(&mut self) {
+        while let Ok(mut d) = self.chega.try_recv() {
+            self.menu.recebe(std::mem::take(&mut d.cats), std::mem::take(&mut d.grupos));
+            (self.d, self.contado) = (d, String::new());
+        }
+    }
+    /// Quanto há e quanto já foi feito de cada categoria no nível.
+    fn conta(&mut self, nivel: &str) {
+        if self.contado == nivel { return; }
+        self.contado = nivel.into();
+        self.menu.soma(self.d.marcas.get(nivel).into_iter().flatten().map(|p| (&p.3[..], p.4 != 0)));
+    }
+    /// As telas de mapa visíveis neste quadro.
+    fn vistas(&self) -> Vec<Vista> {
+        #[cfg(test)]
+        match self.amostra {
+            1 => return vec![Vista { m: [7.947, -9.459, -9.459, -7.947, 171.149, 171.447], meia: [312.; 2], centro: [3494., 344.], redondo: true, nivel: "BGO_Main_A".into(), altura: 40.6 }],
+            2 => return vec![Vista { m: [11.41, 0., 0., -11.41, -67.29, 757.29], meia: [1008.5; 2], centro: [1920., 1151.5], redondo: false, nivel: "BGO_Main_A".into(), altura: 40.6 }],
+            _ => {}
+        }
+        let tabela = TABELA.load(Relaxed);
+        if tabela == 0 { return vec![]; }
+        PECAS.iter().filter_map(|p| {
+            let p = p.load(Relaxed);
+            let mut b = [0u8; 0x360];
+            if p == 0 || !copia(p, b.as_mut_ptr(), b.len()) || b[..8] != tabela.to_le_bytes() { return None; }
+            let f = |o: usize| f32::from_le_bytes(b[o..o + 4].try_into().unwrap());
+            if u32::from_le_bytes(b[SINAIS..SINAIS + 4].try_into().unwrap()) & VISIVEL == 0 { return None; }
+            let (l, a) = (f(TAMANHO), f(TAMANHO + 4));
+            let nivel = self.d.lados.iter().find(|x| (x.1 - f(LADO)).abs() < 1.)?.0.clone();
+            let m: [f32; 6] = std::array::from_fn(|k| f(MATRIZ + k * 4));
+            if !(m.iter().all(|x| x.is_finite()) && l > 50. && a > 50. && (m[0] * m[3] - m[1] * m[2]).abs() > 1e-6) { return None; }
+            // Teclado e mouse: 624, encostado no canto pela moldura de 660. Controle: 480. O mapa grande ocupa a tela até embaixo.
+            let centro = match l as u32 { 624 => [3494., 344.], 480 => [3544., 296.], _ => [BASE[0] / 2., BASE[1] - a / 2.] };
+            Some(Vista { m, meia: [l / 2., a / 2.], centro, redondo: l < 700., nivel, altura: f(ALTURA) })
+        }).collect()
+    }
+    /// Linha curta sobre o passo: a que distância e para que lado, ou como chegar.
+    pub fn distancia(&self, id: &str) -> Option<String> {
+        let (l, (eu, nv)) = (self.d.passos.get(id)?, self.eu.as_ref()?);
+        if *nv != l.nv { return None; }
+        let (x, z) = (l.p[0] - eu[0], l.p[2] - eu[1]);
+        Some(format!("{}, {}", pinos::metros(x.hypot(z)), pinos::rumo(x, -z)))
+    }
+    pub fn lugar(&self, id: &str) -> Option<(&str, Option<&str>)> { self.d.passos.get(id).map(|l| (l.n.as_str(), l.v.as_deref())) }
+    /// Desenha por cima do mapa do jogo. `id` é o passo escolhido.
+    pub fn desenha(&mut self, ui: &Ui, fontes: Option<Fontes>, id: Option<&str>) {
+        self.reler();
+        let vistas = self.vistas();
+        // O meio do minimapa é o ponto que a câmera segue: a conta de volta dá a posição ao vivo.
+        if let Some(v) = vistas.iter().find(|v| v.redondo) {
+            let ([a, b, c, d, e, f], det) = (v.m, v.m[0] * v.m[3] - v.m[1] * v.m[2]);
+            self.eu = Some(([(c * f - d * e) / det, (b * e - a * f) / det], v.nivel.clone()));
+        }
+        self.tela = if vistas.iter().any(|v| !v.redondo) { Tela::Grande } else if !vistas.is_empty() { Tela::Minimapa } else if self.tela == Tela::Antes { Tela::Antes } else { Tela::Outra };
+        if let Some(v) = vistas.first() { self.conta(&v.nivel); }
+        if self.tela != Tela::Grande { self.menu.solta(); }
+        let tela = ui.io().display_size;
+        let k = (tela[0] / BASE[0]).min(tela[1] / BASE[1]);
+        let (tm, escuro) = (tema::agora(), [0.02, 0.02, 0.024, 1.]);
+        let lista = ui.get_background_draw_list();
+        for v in &vistas {
+            // O minimapa fica preso no canto direito de cima; o mapa grande, no meio.
+            let o = [if v.redondo { tela[0] - (BASE[0] - v.centro[0]) * k } else { tela[0] / 2. }, if v.redondo { v.centro[1] * k } else { tela[1] - v.meia[1] * k }];
+            let e = if v.redondo { k * 2. } else { k * 2.4 };
+            let ponto = |x: f32, z: f32| [(x * v.m[0] + z * v.m[2] + v.m[4]) * k, (x * v.m[1] + z * v.m[3] + v.m[5]) * k];
+            let raio = (v.meia[0] - 14.) * k;
+            // Mapa grande: a área livre entre a legenda, as abas e a lista de pontos de rota.
+            let (x0, y0, x1, y1) = (tela[0] / 2. - 1170. * k, 200. * k, tela[0] / 2. + 1190. * k, tela[1] - 20. * k);
+            let dentro = |p: [f32; 2]| if v.redondo { p[0].hypot(p[1]) < raio } else { (x0..x1).contains(&(o[0] + p[0])) && (y0..y1).contains(&(o[1] + p[1])) };
+            let pontos = self.d.marcas.get(&v.nivel).into_iter().flatten().filter(|_| self.mostra == 0).filter_map(|m| { let c = self.menu.mostra(&m.3, m.4 != 0)?; let p = ponto(m.0, m.2); dentro(p).then(|| (m, c, [o[0] + p[0], o[1] + p[1]])) });
+            if v.redondo { for (m, c, p) in pontos {
+                // Em outro andar ou já feito: apagado.
+                let a = if (m.1 - v.altura).abs() > 6. || m.4 != 0 { 0.4 } else { 1. };
+                let mut c = self.menu.cores[c];
+                c[3] = a;
+                lista.add_circle(p, 5. * e, [0.02, 0.02, 0.024, a]).filled(true).build();
+                lista.add_circle(p, 3.6 * e, c).filled(true).build();
+            } } else {
+                // Pontos juntos viram um pino só, com a quantidade. A divisão é pelo mundo: não muda ao arrastar o mapa.
+                let lado = 24. * e / ((v.m[0] * v.m[0] + v.m[1] * v.m[1]).sqrt() * k);
+                let mut montes: HashMap<(i32, i32), (usize, [f32; 2], Vec<&Ponto>)> = HashMap::new();
+                for (m, c, p) in pontos { montes.entry(((m.0 / lado).floor() as i32, (m.2 / lado).floor() as i32)).or_insert_with(|| (c, p, vec![])).2.push(m); }
+                let mut montes: Vec<_> = montes.into_values().collect();
+                montes.sort_by(|a, b| a.1[1].total_cmp(&b.1[1]).then(a.1[0].total_cmp(&b.1[0])));
+                let mouse = self.menu.mouse;
+                let perto = |p: &[f32; 2]| (mouse[0] - p[0]).hypot(mouse[1] - p[1] + 17. * e);
+                let mira = if self.menu.segura() { None } else { montes.iter().enumerate().map(|(i, m)| (i, perto(&m.1))).filter(|m| m.1 < 15. * e).min_by(|a, b| a.1.total_cmp(&b.1)).map(|m| m.0) };
+                let ordem = (0..montes.len()).filter(|i| Some(*i) != mira).chain(mira);
+                for i in ordem {
+                    let (c, p, ms) = &montes[i];
+                    let (t, a) = (if Some(i) == mira { 1.25 } else { 1. } * e, if ms.iter().all(|m| m.4 != 0) { 0.45 } else { 1. });
+                    if let Some(f) = self.folha {
+                        let (u, w, h) = ((c % 16) as f32 * 64., (c / 16) as f32 * 96., self.d.linhas as f32 * 160.);
+                        lista.add_image(f, [p[0] - 12. * t, p[1] - 33. * t], [p[0] + 12. * t, p[1] + 3. * t]).uv_min([u / 1024., w / h]).uv_max([(u + 64.) / 1024., (w + 96.) / h]).col([1., 1., 1., a]).build();
+                    } else { lista.add_circle(*p, 6. * t, self.menu.cores[*c]).filled(true).build(); }
+                    if ms.len() > 1 {
+                        let _f = fontes.map(|f| ui.push_font(f.pequena));
+                        let (n, q) = (ms.len().to_string(), [p[0] + 11. * t, p[1] - 29. * t]);
+                        let s = ui.calc_text_size(&n);
+                        lista.add_circle(q, (s[0] / 2. + 4. * e).max(8. * e), [0.02, 0.02, 0.024, 0.95]).filled(true).build();
+                        lista.add_text([q[0] - s[0] / 2., q[1] - s[1] / 2.], [1.; 4], &n);
+                    }
+                }
+                if let Some(i) = mira { ficha(ui, fontes, &montes[i].2, montes[i].1, tela, e); }
+            }
+            let Some(l) = id.and_then(|i| self.d.passos.get(i)).filter(|l| l.nv == v.nivel && self.mostra < 2) else { continue };
+            let p = ponto(l.p[0], l.p[2]);
+            if dentro(p) {
+                let p = [o[0] + p[0], o[1] + p[1]];
+                let onda = self.inicio.elapsed().as_secs_f32() % 1.6 / 1.6;
+                lista.add_circle(p, (9. + 16. * onda) * e, [tm.cor[0], tm.cor[1], tm.cor[2], 1. - onda]).thickness(2.5 * e).build();
+                lista.add_circle(p, 9. * e, escuro).filled(true).build();
+                lista.add_circle(p, 7. * e, tm.cor).filled(true).build();
+                lista.add_circle(p, 2.5 * e, escuro).filled(true).build();
+            } else {
+                // Fora da vista: uma seta na borda aponta o caminho.
+                let (o, raio) = if v.redondo { (o, raio) } else { ([(x0 + x1) / 2., (y0 + y1) / 2.], 0.) };
+                let d = if v.redondo { p } else { [tela[0] / 2. + p[0] - o[0], tela[1] - v.meia[1] * k + p[1] - o[1]] };
+                let n = d[0].hypot(d[1]).max(1.);
+                let (dx, dy) = (d[0] / n, d[1] / n);
+                let raio = if v.redondo { raio } else { ((x1 - x0) / 2. / dx.abs().max(1e-3)).min((y1 - y0) / 2. / dy.abs().max(1e-3)) - 12. * e };
+                let seta = |r: f32, t: f32, l: f32| [o[0] + dx * (r + t) - dy * l, o[1] + dy * (r + t) + dx * l];
+                for (g, c) in [(3.5 * e, escuro), (0., tm.cor)] { lista.add_triangle(seta(raio, 4. * e + g * 1.6, 0.), seta(raio, -11. * e - g, 8.5 * e + g), seta(raio, -11. * e - g, -8.5 * e - g), c).filled(true).build(); }
+            }
+        }
+        if self.tela == Tela::Grande {
+            let folha = self.folha.map(|f| (f, self.d.linhas as f32));
+            self.menu.desenha(ui, fontes, folha, [tela[0] / 2. - 1846. * k, tela[1] - 1690. * k], 1660. * k, k * 2.);
+        }
+    }
+}
+
+/// O que há no pino embaixo do mouse.
+fn ficha(ui: &Ui, fontes: Option<Fontes>, ms: &[&Ponto], p: [f32; 2], tela: [f32; 2], e: f32) {
+    let tm = tema::agora();
+    let _s = (ui.push_style_var(StyleVar::WindowPadding([14. * e, 11. * e])), ui.push_style_var(StyleVar::WindowRounding(tm.raio.min(14.) * e)));
+    let (direita, baixo) = (p[0] > tela[0] * 0.6, p[1] > tela[1] * 0.6);
+    ui.window("##ponto").position([p[0] + if direita { -20. } else { 20. } * e, p[1] - 16. * e], Condition::Always).position_pivot([if direita { 1. } else { 0. }, if baixo { 1. } else { 0. }]).bg_alpha(0.96)
+        .flags(WindowFlags::NO_DECORATION | WindowFlags::NO_INPUTS | WindowFlags::NO_NAV | WindowFlags::NO_MOVE | WindowFlags::ALWAYS_AUTO_RESIZE | WindowFlags::NO_SAVED_SETTINGS | WindowFlags::NO_FOCUS_ON_APPEARING).build(|| {
+            let _w = ui.push_text_wrap_pos_with_pos(340. * e);
+            for m in ms.iter().take(6) {
+                { let _f = fontes.map(|f| ui.push_font(f.forte)); ui.text_wrapped(&m.5); }
+                if !m.6.is_empty() { let _f = fontes.map(|f| ui.push_font(f.pequena)); let _c = ui.push_style_color(StyleColor::Text, tm.cinza); ui.text_wrapped(&m.6); }
+            }
+            if ms.len() > 6 { let _c = ui.push_style_color(StyleColor::Text, tm.cinza); ui.text(tf!("e mais {}", ms.len() - 6)); }
+        });
+}
+
+#[cfg(test)]
+mod teste {
+    /// O meio do minimapa volta à posição do grupo, e o passo cai do lado certo.
+    #[test]
+    fn conta_de_volta() {
+        let m = [7.947f32, -9.459, -9.459, -7.947, 171.149, 171.447];
+        let (det, [a, b, c, d, e, f]) = (m[0] * m[3] - m[1] * m[2], m);
+        let (x, z) = ((c * f - d * e) / det, (b * e - a * f) / det);
+        assert!((x * a + z * c + e).abs() < 1e-2 && (x * b + z * d + f).abs() < 1e-2, "{x} {z}");
+        assert!((x - 1.7).abs() < 0.3 && (z - 19.5).abs() < 0.5, "{x} {z}");
+    }
+}

@@ -1,0 +1,1266 @@
+{
+ "nome": "Elden Ring",
+ "appid": 1245620,
+ "cor": "#e6b965",
+ "leitor": "eldenring",
+ "mundo": true,
+ "abrir": {
+  "modo": "direto",
+  "exe": "Game/eldenring.exe",
+  "bloqueia": [
+   "start_protected_game.exe"
+  ],
+  "originais": [
+   "amd_ags_x64.dll",
+   "bink2w64.dll",
+   "eldenring.exe",
+   "eossdk-win64-shipping.dll",
+   "oo2core_6_win64.dll",
+   "start_protected_game.exe",
+   "steam_api64.dll"
+  ],
+  "overlay": true,
+    "aberto": "Offline",
+    "dica": "R3 + seta para baixo (ou F7) mostra o passo no mapa; no mapa, Tab ou L3 abre as categorias",
+  "nota": "Abre offline, sem o Easy Anti-Cheat"
+ },
+ "fases": [
+  {
+   "id": "deeproot",
+   "nome": "Abismos da Raiz Profunda",
+   "nota": "Os dois ficam na mesma região.",
+   "passos": [
+    {
+     "id": "eldenstars",
+     "nome": "Estrelas Prístinas",
+     "da": "Encanto lendário",
+     "local": "Abismos da Raiz Profunda",
+     "auto": [
+      {
+       "item": [
+        "g",
+        6720
+       ]
+      }
+     ],
+     "como": [
+      "Viaje para a graça Topo da Grande Cachoeira.",
+      "Siga para oeste até as raízes grandes e suba pela raiz do noroeste até a caverna.",
+      "Atravesse a caverna das formigas gigantes. O encanto está num corpo virado para a saída."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Elden+Stars",
+     "graca": [
+      71232
+     ],
+     "ponto": 12037080
+    },
+    {
+     "id": "champions",
+     "nome": "Campeões de Fia",
+     "da": "Abre o caminho do Fortissax",
+     "local": "Abismos da Raiz Profunda, graça Passagem das Raízes",
+     "auto": [
+      {
+       "flag": 12030800
+      }
+     ],
+     "como": [
+      "Vá até a graça Passagem das Raízes e entre na arena ao norte.",
+      "São três ondas de invasores. Offline aparecem os campeões padrão, com Rogier e Lionel no meio.",
+      "Vencendo, abre a graça Trono do Príncipe da Morte. A Fia deve estar sentada ao fundo."
+     ],
+     "aviso": "Não mate a Fia: sem ela o Fortissax some até o próximo ciclo.",
+     "fonte": "https://eldenring.wiki.gg/wiki/Fia%27s_Champions",
+     "graca": [
+      71235
+     ],
+     "ponto": 12030800
+    }
+   ]
+  },
+  {
+   "id": "rapidas",
+   "nome": "Coletas soltas",
+   "nota": "Não dependem de quest longa e podem ser feitas em qualquer ordem.",
+   "passos": [
+    {
+     "id": "lhutel",
+     "nome": "Lhutel, a Sem-Cabeça",
+     "da": "Cinza lendária",
+     "local": "Península das Lágrimas, Catacumbas da Ala do Mausoléu",
+     "auto": [
+      {
+       "item": [
+        "a",
+        258000
+       ]
+      }
+     ],
+     "como": [
+      "Da graça Igreja da Peregrinação, siga direto para o sul, rumo à Térvore Menor.",
+      "As portas ficam atrás de um pilar de pedra, na encosta. Há uma graça logo na entrada.",
+      "Derrote a Sombra do Cemitério no fim: a cinza é a recompensa."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Tombsward+Catacombs",
+     "graca": [
+      73000,
+      76150
+     ],
+     "ponto": 520000
+    },
+    {
+     "id": "radagonicon",
+     "nome": "Ícone de Radagon",
+     "da": "Talismã lendário",
+     "local": "Academia de Raya Lucaria",
+     "auto": [
+      {
+       "item": [
+        "t",
+        3070
+       ]
+      }
+     ],
+     "como": [
+      "Comece na graça Salão de Debates.",
+      "Saia para o pátio e suba pela lateral até o segundo andar do prédio.",
+      "O talismã está num baú lá em cima."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Radagon+Icon",
+     "graca": [
+      71401
+     ],
+     "ponto": 14007940
+    },
+    {
+     "id": "nightflame",
+     "nome": "Espada da Noite e da Chama",
+     "da": "Arma lendária",
+     "local": "Mansão de Caria",
+     "auto": [
+      {
+       "item": [
+        "w",
+        2140000
+       ]
+      }
+     ],
+     "como": [
+      "Comece na graça Nível Inferior da Mansão.",
+      "Siga para leste pelos telhados e desça até a plataforma com a escada.",
+      "Desça para a sala fechada: a espada está no baú."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Sword+of+Night+and+Flame",
+     "graca": [
+      76231
+     ],
+     "ponto": 1035507900
+    },
+    {
+     "id": "godfreyicon",
+     "nome": "Ícone de Godfrey",
+     "da": "Talismã lendário",
+     "local": "Platô Altus, Cárcere Perpétuo da Linhagem Dourada",
+     "auto": [
+      {
+       "item": [
+        "t",
+        3090
+       ]
+      }
+     ],
+     "como": [
+      "O cárcere fica no extremo sudoeste de Altus, ao lado do Grande Elevador de Dectus.",
+      "Vá ao sul do elevador e desça pela ponta leste do penhasco.",
+      "Gaste 1 Chave de Espada de Pedra para abrir e derrote Godefroy, o Enxertado."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Golden+Lineage+Evergaol",
+     "precisa": {
+      "item": "chaves",
+      "nome": "Chaves de Espada de Pedra",
+      "qtd": 1
+     },
+     "graca": [
+      76209,
+      76301
+     ],
+     "ponto": 1039507100
+    },
+    {
+     "id": "kristoff",
+     "nome": "Kristoff, Cavaleiro do Dragão Ancião",
+     "da": "Cinza lendária",
+     "local": "Platô Altus, Túmulo do Herói Consagrado",
+     "auto": [
+      {
+       "item": [
+        "a",
+        256000
+       ]
+      }
+     ],
+     "como": [
+      "A tumba fica a oeste da graça Caminho da Lateral do Forte.",
+      "Leve 2 Chaves de Espada de Pedra: uma névoa interna pede chave.",
+      "Atraia os inimigos de sombra para as poças de luz dourada: só ali eles tomam dano normal.",
+      "Derrote o Antigo Herói de Zamor."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Sainted+Hero%27s+Grave",
+     "precisa": {
+      "item": "chaves",
+      "nome": "Chaves de Espada de Pedra",
+      "qtd": 2
+     },
+     "graca": [
+      73008,
+      76305
+     ],
+     "ponto": 520080
+    },
+    {
+     "id": "ogha",
+     "nome": "Ogha, Cavaleiro da Juba Vermelha",
+     "da": "Cinza lendária",
+     "local": "Caelid, Catacumbas dos Mortos de Guerra",
+     "auto": [
+      {
+       "item": [
+        "a",
+        257000
+       ]
+      }
+     ],
+     "como": [
+      "Só abre com o Radahn morto neste ciclo.",
+      "Da graça Flagelo Estelar Radahn, siga para o norte até o canto do mapa e procure uma porta pequena no penhasco.",
+      "Derrote o Espírito de Árvore Pútrida."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/The_War-Dead_Catacombs",
+     "graca": [
+      73016,
+      76422
+     ],
+     "ponto": 520160
+    },
+    {
+     "id": "greyoll",
+     "nome": "Rugido de Greyoll",
+     "da": "Encanto lendário",
+     "local": "Caelid, Catedral da Comunhão do Dragão",
+     "auto": [
+      {
+       "item": [
+        "g",
+        7090
+       ]
+      }
+     ],
+     "como": [
+      "Vá ao altar da Catedral da Comunhão do Dragão, no sul de Caelid.",
+      "Compre por 3 Corações de Dragão. Ele só aparece à venda com a dragoa Greyoll morta."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Greyoll%27s+Roar",
+     "precisa": {
+      "item": "coracoes",
+      "nome": "Corações de Dragão",
+      "qtd": 3
+     },
+     "graca": [
+      76404
+     ]
+    },
+    {
+     "id": "starsofruin",
+     "nome": "Plêiades",
+     "da": "Feitiço lendário",
+     "local": "Limgrave e depois Esconderijo de Sellia, Caelid",
+     "auto": [
+      {
+       "item": [
+        "g",
+        4220
+       ]
+      }
+     ],
+     "como": [
+      "Fale com a Sellen nas Ruínas do Ponto de Paragem, em Limgrave. Ela pede que você já tenha o Bólido Escuro.",
+      "Escolha a opção do favor: ela entrega o Quebra-Selo Selliano.",
+      "Entre no Esconderijo de Sellia, em Caelid, por uma parede ilusória perto da Igreja da Praga.",
+      "Desça até o fundo da caverna de cristal, abra a barreira com a chave e fale com o Lusat."
+     ],
+     "aviso": "Se a Sellen não oferecer o favor, visite de novo o Azur no Monte Gelmir neste ciclo e volte.",
+     "fonte": "https://eldenring.wiki.fextralife.com/Sellian+Sealbreaker",
+     "graca": [
+      73111,
+      76418
+     ],
+     "ponto": 400430
+    },
+    {
+     "id": "foundingrain",
+     "nome": "Chuva de Estrelas Fundadora",
+     "da": "Feitiço lendário",
+     "local": "Montanha dos Gigantes, Torre Pedrilhante Herética",
+     "auto": [
+      {
+       "item": [
+        "g",
+        4210
+       ]
+      }
+     ],
+     "como": [
+      "Comece na graça Penhasco do Vale das Ruínas.",
+      "A nordeste dela começa uma ponte invisível até a sacada da torre.",
+      "Siga a névoa fraca no chão (de noite se vê melhor) ou jogue Pedras Arco-Íris para achar o caminho.",
+      "O feitiço está no baú dentro da torre."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Heretical+Rise",
+     "graca": [
+      76521
+     ],
+     "ponto": 1052577900
+    }
+   ]
+  },
+  {
+   "id": "ranni",
+   "nome": "Quest da Ranni",
+   "nota": "Rende uma arma, um feitiço, uma cinza e a Marca Amaldiçoada que o Fortissax exige.",
+   "cadeia": true,
+   "passos": [
+    {
+     "id": "loretta1",
+     "nome": "Falar com a Ranni",
+     "da": "Início da quest",
+     "local": "Três Irmãs, atrás da Mansão de Caria",
+     "auto": [
+      {
+       "flag": 1035500800
+      }
+     ],
+     "rotuloAuto": "Marca ao derrotar Loretta, Cavaleira Real",
+     "como": [
+      "Derrote Loretta, Cavaleira Real, no fim da Mansão de Caria.",
+      "Suba a Torre Pedrilhante de Ranni, fale com a Ranni e aceite servi-la.",
+      "No andar de baixo, fale com Iji, Blaidd e Seluvis. Depois fale com a Ranni de novo."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Ranni+the+Witch",
+     "graca": [
+      76230,
+      76231
+     ],
+     "ponto": 1035500800
+    },
+    {
+     "id": "fingerslayer",
+     "nome": "Lâmina de Matador de Dedos",
+     "da": "Item de quest",
+     "local": "Nokron, Campo Noturno Sagrado",
+     "auto": [
+      {
+       "item": [
+        "g",
+        8159
+       ]
+      }
+     ],
+     "como": [
+      "Em Nokron, passe pela Floresta Ancestral e pelos telhados até o Campo Noturno Sagrado.",
+      "A lâmina está no baú grande sob o esqueleto gigante no trono."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Fingerslayer+Blade",
+     "graca": [
+      71226,
+      71224
+     ],
+     "ponto": 12027080
+    },
+    {
+     "id": "statue",
+     "nome": "Estátua Cariana Invertida",
+     "da": "Item de quest",
+     "local": "Torre Pedrilhante de Ranni",
+     "auto": [
+      {
+       "item": [
+        "g",
+        8111
+       ]
+      }
+     ],
+     "como": [
+      "Entregue a Lâmina de Matador de Dedos para a Ranni.",
+      "Ela dá a estátua e abre a Torre Pedrilhante de Renna, a vizinha."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Ranni+the+Witch",
+     "graca": [
+      76247,
+      76228
+     ],
+     "ponto": 400391
+    },
+    {
+     "id": "cursemark",
+     "nome": "Marca Amaldiçoada da Morte",
+     "da": "Exigida pelo Fortissax",
+     "local": "Torre Divina de Liurnia",
+     "auto": [
+      {
+       "item": [
+        "g",
+        8191
+       ]
+      }
+     ],
+     "como": [
+      "Ponha a estátua no pedestal do Salão de Estudos Cariano: o prédio vira de cabeça para baixo.",
+      "Atravesse descendo pelo teto até a ponte da Torre Divina de Liurnia.",
+      "No topo da torre, pegue a marca no corpo queimado da Ranni."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Cursemark+of+Death",
+     "graca": [
+      73422,
+      73421,
+      73420
+     ],
+     "ponto": 34117500
+    },
+    {
+     "id": "palacekey",
+     "nome": "Chave do Palácio Descartada",
+     "da": "Item de quest",
+     "local": "Rio Ainsel e Nokstella",
+     "auto": [
+      {
+       "item": [
+        "g",
+        8199
+       ]
+      }
+     ],
+     "como": [
+      "Use o portal no topo da Torre Pedrilhante de Renna para chegar ao Rio Ainsel, Principal.",
+      "Pegue a boneca Ranni Miniatura, descanse numa graça e fale com ela até responder.",
+      "Passe por Nokstella e derrote a Sombra Maligna depois da graça Nokstella Ponta Sul."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Ranni+the+Witch",
+     "graca": [
+      71219,
+      71214
+     ]
+    },
+    {
+     "id": "ring",
+     "nome": "Anel da Lua Sombria",
+     "da": "Item de quest",
+     "local": "Grande Biblioteca de Raya Lucaria",
+     "auto": [
+      {
+       "item": [
+        "g",
+        8121
+       ]
+      }
+     ],
+     "como": [
+      "Viaje para a graça da biblioteca, onde fica a Rennala.",
+      "Abra com a chave o baú ao lado dela."
+     ],
+     "aviso": "Sem o anel, um selo mágico barra a saída depois do Astel.",
+     "fonte": "https://eldenring.wiki.fextralife.com/Dark+Moon+Greatsword",
+     "graca": [
+      71400
+     ],
+     "ponto": 114
+    },
+    {
+     "id": "astel",
+     "nome": "Astel, Filho Natural da Escuridão",
+     "da": "Abre o Moonlight Altar",
+     "local": "Lago da Podridão e Grande Claustro",
+     "auto": [
+      {
+       "flag": 12040800
+      }
+     ],
+     "como": [
+      "Atravesse o Lago da Podridão pisando nas plataformas que sobem.",
+      "No fim do Grande Claustro, desça pela cachoeira e interaja com o caixão de pedra.",
+      "Derrote o Astel e pegue o elevador para o Altar do Luar."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Ranni+the+Witch",
+     "graca": [
+      71218,
+      71216
+     ],
+     "ponto": 12040800
+    },
+    {
+     "id": "dmgs",
+     "nome": "Espada Grande da Lua Sombria",
+     "da": "Arma lendária",
+     "local": "Catedral de Manus Celes",
+     "auto": [
+      {
+       "item": [
+        "w",
+        3090000
+       ]
+      }
+     ],
+     "como": [
+      "No altiplano o dragão Adula ataca. Dá para passar montado no Torrente.",
+      "Desça pelo buraco dentro da catedral e siga até a Ranni.",
+      "Coloque o anel no dedo dela, fale com ela e pegue a espada no lugar."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Dark+Moon+Greatsword",
+     "graca": [
+      76251,
+      76250
+     ],
+     "ponto": 400393
+    },
+    {
+     "id": "rannimoon",
+     "nome": "Lua Sombria de Ranni",
+     "da": "Feitiço lendário",
+     "local": "Altar do Luar, Torre Pedrilhante de Chelona",
+     "auto": [
+      {
+       "item": [
+        "g",
+        4361
+       ]
+      }
+     ],
+     "solto": true,
+     "como": [
+      "Leia o livro do diabrete na entrada da torre selada.",
+      "Ache as 3 tartarugas fantasmas: a oeste da torre junto ao penhasco, bem a leste ao sul das Ruínas da Regência Lunar, e a sudeste do Cárcere Perpétuo da Lâmina Longa.",
+      "Com o selo quebrado, o feitiço está no baú do topo."
+     ],
+     "aviso": "Não descanse nem viaje durante a caça: as tartarugas somem.",
+     "fonte": "https://eldenring.wiki.fextralife.com/Chelona%27s+Rise",
+     "graca": [
+      76252,
+      76250
+     ],
+     "ponto": 1033407100
+    },
+    {
+     "id": "tiche",
+     "nome": "Pequena Faca Negra",
+     "da": "Cinza lendária",
+     "local": "Altar do Luar, Cárcere Perpétuo da Lâmina Longa",
+     "auto": [
+      {
+       "item": [
+        "a",
+        200000
+       ]
+      }
+     ],
+     "solto": true,
+     "como": [
+      "Da graça Altar do Luar, siga para noroeste, passe pelas Ruínas do Povo Lunar e desça os penhascos.",
+      "O cárcere não pede chave.",
+      "Derrote Alecto. A luta é solo e ela é muito agressiva, então vale chegar com os frascos cheios."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Ringleader%27s+Evergaol",
+     "graca": [
+      76250
+     ],
+     "ponto": 530265
+    }
+   ]
+  },
+  {
+   "id": "fia",
+   "nome": "Fortissax",
+   "nota": "Faça antes do Maliketh. Não achei fonte que confirme se a Fia continua disponível depois dele.",
+   "passos": [
+    {
+     "id": "fortissax",
+     "nome": "Fortissax, o Dragão Lich",
+     "da": "Conquista",
+     "local": "Abismos da Raiz Profunda, Trono do Príncipe da Morte",
+     "auto": [
+      {
+       "flag": 12030850
+      },
+      {
+       "ach": "ACH19"
+      }
+     ],
+     "como": [
+      "Com a Marca Amaldiçoada da Morte, volte à Fia e aceite o abraço.",
+      "Entregue a marca e fale com ela até ela dormir.",
+      "Recarregue a área (descanse na graça) e toque nela para entrar no sonho.",
+      "Derrote o Fortissax."
+     ],
+     "aviso": "Não entregue o conjunto da Armadura Gêmea ao irmão do D antes: a visita dele termina com a Fia morta.",
+     "fonte": "https://eldenring.wiki.fextralife.com/Lichdragon+Fortissax",
+     "graca": [
+      71230,
+      71235
+     ],
+     "ponto": 12030850
+    }
+   ]
+  },
+  {
+   "id": "haligtree",
+   "nome": "Árvore Sacra",
+   "nota": "Duas conquistas de chefe e quatro itens lendários na mesma região.",
+   "passos": [
+    {
+     "id": "medright",
+     "nome": "Medalhão secreto, metade direita",
+     "da": "Acesso",
+     "local": "Liurnia, Vilarejo dos Albináuricos",
+     "auto": [
+      {
+       "item": [
+        "g",
+        8176
+       ]
+      },
+      {
+       "flag": 76550
+      }
+     ],
+     "como": [
+      "No vilarejo, no pântano ao sul de Liurnia, passe pelo Perfumista que guarda a ladeira.",
+      "Bata no pote logo depois dele: é o Albus disfarçado. Fale com ele."
+     ],
+     "aviso": "Com esta metade, o Ensha invade na próxima ida à Mesa-Redonda.",
+     "fonte": "https://eldenring.wiki.fextralife.com/Haligtree+Secret+Medallion",
+     "graca": [
+      76220
+     ],
+     "ponto": 400130
+    },
+    {
+     "id": "medleft",
+     "nome": "Medalhão secreto, metade esquerda",
+     "da": "Acesso",
+     "local": "Montanha dos Gigantes, Castelo Sol",
+     "auto": [
+      {
+       "item": [
+        "g",
+        8175
+       ]
+      },
+      {
+       "flag": 76550
+      }
+     ],
+     "como": [
+      "Atravesse o Castelo Sol e derrote o Comandante Niall.",
+      "O medalhão está no telhado da torre nordeste."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Haligtree+Secret+Medallion",
+     "graca": [
+      76524,
+      76523,
+      76522
+     ],
+     "ponto": 1051587800
+    },
+    {
+     "id": "snowfield",
+     "nome": "Entrar no Campo de Neve Consagrado",
+     "da": "Acesso",
+     "local": "Grande Elevador dos Rolds",
+     "auto": [
+      {
+       "flag": 76550
+      }
+     ],
+     "como": [
+      "Na parte de baixo do Grande Elevador dos Rolds, troque a ação para \"içar o medalhão secreto\".",
+      "No topo do elevador a opção não funciona."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Haligtree+Secret+Medallion",
+     "graca": [
+      76502
+     ]
+    },
+    {
+     "id": "forlorn",
+     "nome": "Espada Grande da Ordem Áurea",
+     "da": "Arma lendária",
+     "local": "Campo de Neve Consagrado, Caverna dos Desamparados",
+     "auto": [
+      {
+       "item": [
+        "w",
+        3170000
+       ]
+      }
+     ],
+     "como": [
+      "A caverna fica na ravina congelada ao sul da Térvore Menor, guardada por um polvo gigante.",
+      "Leve 2 Chaves de Espada de Pedra: as fontes divergem entre 1 e 2.",
+      "Derrote o Cruzado Bastardo."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Cave+of+the+Forlorn",
+     "precisa": {
+      "item": "chaves",
+      "nome": "Chaves de Espada de Pedra",
+      "qtd": 2
+     },
+     "graca": [
+      73112,
+      76550
+     ],
+     "ponto": 520470
+    },
+    {
+     "id": "ordina",
+     "nome": "Resolver Ordina",
+     "da": "Acesso",
+     "local": "Ordina, Cidade Sacramental",
+     "auto": [
+      {
+       "flag": 71506
+      }
+     ],
+     "rotuloAuto": "Marca ao acender a graça Copa da Árvore Sacra",
+     "como": [
+      "Entre no cárcere pela estátua do diabrete.",
+      "Acenda as 4 velas, em qualquer ordem: à esquerda após a primeira escada; no extremo oeste por uma escada de mão; no telhado em frente à entrada; e a leste, depois do arco com dois arqueiros.",
+      "Há assassinas invisíveis. A Tocha da Sentinela revela elas.",
+      "Saia e use o portal no alto da escadaria."
+     ],
+     "aviso": "Lá dentro não dá para usar o Torrente. O progresso das velas fica salvo se você morrer.",
+     "fonte": "https://eldenring.wiki.fextralife.com/Ordina,+Liturgical+Town",
+     "graca": [
+      76652
+     ]
+    },
+    {
+     "id": "loretta2",
+     "nome": "Loretta, Cavaleira da Árvore Sacra",
+     "da": "Conquista",
+     "local": "Árvore Sacra de Miquella",
+     "auto": [
+      {
+       "flag": 15000850
+      },
+      {
+       "ach": "ACH32"
+      }
+     ],
+     "como": [
+      "Desça pelos galhos: Copa da Árvore Sacra, Cidade da Árvore Sacra, Praça da Cidade da Árvore Sacra.",
+      "A ponte a nordeste leva ao pátio dela.",
+      "Vencendo, abre a graça Esplanada da Sentinela Arbórea."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Miquella%27s+Haligtree",
+     "graca": [
+      71508,
+      71507,
+      71506
+     ],
+     "ponto": 15000850
+    },
+    {
+     "id": "finlay",
+     "nome": "Finlay, Cavaleira da Podridão Imaculada",
+     "da": "Cinza lendária",
+     "local": "Elphael, perto da Sala de Orações",
+     "auto": [
+      {
+       "item": [
+        "a",
+        223000
+       ]
+      }
+     ],
+     "como": [
+      "Da graça Sala de Orações, suba a escadaria do norte e passe pelo arco até o coreto.",
+      "O baú é guardado por um Cavaleiro da Podridão Imaculada."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Cleanrot_Knight_Finlay_Ashes",
+     "graca": [
+      71501
+     ],
+     "ponto": 15007580
+    },
+    {
+     "id": "soreseal",
+     "nome": "Selo da Ferida de Marika",
+     "da": "Talismã lendário",
+     "local": "Elphael, níveis inferiores a sudeste",
+     "auto": [
+      {
+       "item": [
+        "t",
+        1221
+       ]
+      }
+     ],
+     "como": [
+      "Da graça Sala de Orações, saia pela porta norte e siga a passarela do Avatar da Térvore.",
+      "Desça pelo lado oeste até a sala selada.",
+      "Gaste 1 Chave de Espada de Pedra e pegue o talismã no altar."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Marika%27s+Soreseal",
+     "precisa": {
+      "item": "chaves",
+      "nome": "Chaves de Espada de Pedra",
+      "qtd": 1
+     },
+     "graca": [
+      71501
+     ],
+     "ponto": 15007800
+    },
+    {
+     "id": "greatshield",
+     "nome": "Talismã de Escudo Grande com Brasão de Dragão",
+     "da": "Talismã lendário",
+     "local": "Elphael, perto do Canal de Drenagem",
+     "auto": [
+      {
+       "item": [
+        "t",
+        4003
+       ]
+      }
+     ],
+     "como": [
+      "Da graça Canal de Drenagem, vá pelo telhado e pelas vigas até o prédio a nordeste.",
+      "O baú está na sala cheia de Companheiros da Podridão."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Dragoncrest+Greatshield+Talisman",
+     "graca": [
+      71503
+     ],
+     "ponto": 15007930
+    },
+    {
+     "id": "malenia",
+     "nome": "Malenia, Espada de Miquella",
+     "da": "Conquista",
+     "local": "Elphael, abaixo das Raízes da Árvore Sacra",
+     "auto": [
+      {
+       "flag": 15000800
+      },
+      {
+       "ach": "ACH08"
+      }
+     ],
+     "como": [
+      "A arena fica depois da graça Raízes da Árvore Sacra.",
+      "Ela se cura a cada golpe que acerta, até no escudo. Desviar vale mais que bloquear.",
+      "Na Dança das Aves Aquáticas, corra para longe no primeiro giro e role para dentro nos seguintes.",
+      "Sangramento e congelamento funcionam bem. Na segunda fase, afaste-se quando ela subir para a flor."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Malenia+Blade+of+Miquella",
+     "graca": [
+      71504
+     ],
+     "ponto": 15000800
+    }
+   ]
+  },
+  {
+   "id": "final",
+   "nome": "Reta final",
+   "nota": "O Maliketh muda a capital para sempre neste ciclo, por isso vem depois do resto.",
+   "passos": [
+    {
+     "id": "rykard",
+     "nome": "Derrotar o Rykard",
+     "da": "Libera a invasão do Bernahl",
+     "local": "Mansão Vulcânica",
+     "auto": [
+      {
+       "flag": 16000800
+      }
+     ],
+     "como": [
+      "Fale pelo menos uma vez com o Bernahl na Mansão Vulcânica.",
+      "Derrote o Rykard: a mansão esvazia e o Bernahl passa a invadir em Farum Azula."
+     ],
+     "aviso": "Se nunca falar com o Bernahl, ele fica na mansão e não invade.",
+     "fonte": "https://eldenring.wiki.fextralife.com/Knight+Bernahl",
+     "graca": [
+      71602
+     ],
+     "ponto": 16000800
+    },
+    {
+     "id": "bernahl",
+     "nome": "Cetro do Devorador",
+     "da": "Arma lendária",
+     "local": "Ruína de Farum Azula",
+     "auto": [
+      {
+       "item": [
+        "w",
+        12200000
+       ]
+      }
+     ],
+     "como": [
+      "Da graça Lateral da Grande Ponte, saia pela porta e suba a escada.",
+      "Entre no templo ao norte e vá para a torre isolada a leste.",
+      "O Bernahl invade na porta dela. Derrote ele e pegue o cetro."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Devourer%27s+Scepter",
+     "graca": [
+      71310
+     ],
+     "ponto": 400293
+    },
+    {
+     "id": "maliketh",
+     "nome": "Derrotar o Maliketh",
+     "da": "Transforma a capital",
+     "local": "Ruína de Farum Azula",
+     "auto": [
+      {
+       "flag": 13000800
+      },
+      {
+       "flag": 71123
+      },
+      {
+       "flag": 71120
+      }
+     ],
+     "como": [
+      "Só vá quando o Fortissax estiver resolvido.",
+      "Vencendo, Leyndell vira a Capital das Cinzas."
+     ],
+     "aviso": "Depois disso a Leyndell normal só volta no próximo ciclo.",
+     "fonte": "https://eldenring.wiki.fextralife.com/Maliketh+the+Black+Blade",
+     "graca": [
+      71310
+     ],
+     "ponto": 13000800
+    },
+    {
+     "id": "favor2",
+     "nome": "Bênção da Térvore +2",
+     "da": "Talismã lendário",
+     "local": "Leyndell, Capital das Cinzas",
+     "auto": [
+      {
+       "item": [
+        "t",
+        1042
+       ]
+      }
+     ],
+     "como": [
+      "Procure o pátio com três Espíritos de Árvore Inflamada menores, perto da graça Leyndell, Capital das Cinzas.",
+      "O talismã está num galho no meio deles. Dá para pegar correndo e sair."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Erdtree%27s+Favor+2",
+     "graca": [
+      71123
+     ],
+     "ponto": 11057100
+    },
+    {
+     "id": "platina",
+     "nome": "Anel Prístino",
+     "da": "As 42 conquistas",
+     "local": "Libera sozinha",
+     "auto": [
+      {
+       "ach": "ACH00"
+      }
+     ],
+     "como": [
+      "Sai junto com a última das outras 41.",
+      "Só encerre o jogo e vá para o próximo NG+ depois disso."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Trophy+&+Achievement+Guide"
+    }
+   ]
+  }
+ ],
+ "lendarios": [
+  {
+   "ach": "ACH14",
+   "nome": "Armas",
+   "tipo": "w",
+   "itens": [
+    {
+     "id": 4100000,
+     "nome": "Espada Grande com Lâmina Enxertada",
+     "onde": "Castelo Morne, derrotando o Bastardo Leonino"
+    },
+    {
+     "id": 4080000,
+     "nome": "Espada Grande das Ruínas",
+     "onde": "Castelo da Juba Vermelha, Guerreiro Bastardo e Cavaleiro do Crisol"
+    },
+    {
+     "id": 3150000,
+     "nome": "Espada de Carrasco de Marais",
+     "onde": "O Castelo Sombreado, derrotando Elemer dos Espinhos"
+    },
+    {
+     "id": 7100000,
+     "nome": "Shotel do Eclipse",
+     "onde": "Castelo Sol, Igreja do Eclipse"
+    },
+    {
+     "id": 16090000,
+     "nome": "Seta de Gransax",
+     "onde": "Leyndell antes de virar cinzas (a única que some de vez no ciclo)"
+    },
+    {
+     "id": 2140000,
+     "nome": "Espada da Noite e da Chama",
+     "onde": "Mansão de Caria",
+     "passo": "nightflame"
+    },
+    {
+     "id": 3090000,
+     "nome": "Espada Grande da Lua Sombria",
+     "onde": "Fim da quest da Ranni",
+     "passo": "dmgs"
+    },
+    {
+     "id": 3170000,
+     "nome": "Espada Grande da Ordem Áurea",
+     "onde": "Caverna dos Desamparados, Campo de Neve Consagrado",
+     "passo": "forlorn"
+    },
+    {
+     "id": 12200000,
+     "nome": "Cetro do Devorador",
+     "onde": "Invasão do Bernahl em Farum Azula",
+     "passo": "bernahl"
+    }
+   ]
+  },
+  {
+   "ach": "ACH17",
+   "nome": "Talismãs",
+   "tipo": "t",
+   "itens": [
+    {
+     "id": 1051,
+     "nome": "Selo da Ferida de Radagon",
+     "onde": "Forte Faroth, Caelid"
+    },
+    {
+     "id": 1140,
+     "nome": "Lua de Nokstella",
+     "onde": "Nokstella, Cidade Eterna"
+    },
+    {
+     "id": 3060,
+     "nome": "Talismã do Velho Lorde",
+     "onde": "Ruína de Farum Azula"
+    },
+    {
+     "id": 3070,
+     "nome": "Ícone de Radagon",
+     "onde": "Academia de Raya Lucaria",
+     "passo": "radagonicon"
+    },
+    {
+     "id": 3090,
+     "nome": "Ícone de Godfrey",
+     "onde": "Cárcere Perpétuo da Linhagem Dourada, Altus",
+     "passo": "godfreyicon"
+    },
+    {
+     "id": 4003,
+     "nome": "Talismã de Escudo Grande com Brasão de Dragão",
+     "onde": "Elphael",
+     "passo": "greatshield"
+    },
+    {
+     "id": 1221,
+     "nome": "Selo da Ferida de Marika",
+     "onde": "Elphael",
+     "passo": "soreseal"
+    },
+    {
+     "id": 1042,
+     "nome": "Bênção da Térvore +2",
+     "onde": "Leyndell, Capital das Cinzas",
+     "passo": "favor2"
+    }
+   ]
+  },
+  {
+   "ach": "ACH16",
+   "nome": "Feitiços e encantos",
+   "tipo": "g",
+   "itens": [
+    {
+     "id": 4200,
+     "nome": "Bólido Escuro",
+     "onde": "Feiticeiro Primevo Azur, Monte Gelmir"
+    },
+    {
+     "id": 6110,
+     "nome": "Chama do Deus Caído",
+     "onde": "Adan, Ladrão de Fogo (Cárcere Perpétuo dos Malfeitores)"
+    },
+    {
+     "id": 6720,
+     "nome": "Estrelas Prístinas",
+     "onde": "Abismos da Raiz Profunda",
+     "passo": "eldenstars"
+    },
+    {
+     "id": 7090,
+     "nome": "Rugido de Greyoll",
+     "onde": "Catedral da Comunhão do Dragão",
+     "passo": "greyoll"
+    },
+    {
+     "id": 4220,
+     "nome": "Plêiades",
+     "onde": "Esconderijo de Sellia, com o Lusat",
+     "passo": "starsofruin"
+    },
+    {
+     "id": 4210,
+     "nome": "Chuva de Estrelas Fundadora",
+     "onde": "Torre Pedrilhante Herética",
+     "passo": "foundingrain"
+    },
+    {
+     "id": 4361,
+     "nome": "Lua Sombria de Ranni",
+     "onde": "Torre Pedrilhante de Chelona",
+     "passo": "rannimoon"
+    }
+   ]
+  },
+  {
+   "ach": "ACH15",
+   "nome": "Cinzas",
+   "tipo": "a",
+   "itens": [
+    {
+     "id": 207000,
+     "nome": "Lágrima Imitadora",
+     "onde": "Campo Noturno Sagrado, Nokron"
+    },
+    {
+     "id": 258000,
+     "nome": "Lhutel, a Sem-Cabeça",
+     "onde": "Catacumbas da Ala do Mausoléu",
+     "passo": "lhutel"
+    },
+    {
+     "id": 256000,
+     "nome": "Kristoff, Cavaleiro do Dragão Ancião",
+     "onde": "Túmulo do Herói Consagrado",
+     "passo": "kristoff"
+    },
+    {
+     "id": 257000,
+     "nome": "Ogha, Cavaleiro da Juba Vermelha",
+     "onde": "Catacumbas dos Mortos de Guerra",
+     "passo": "ogha"
+    },
+    {
+     "id": 200000,
+     "nome": "Pequena Faca Negra",
+     "onde": "Cárcere Perpétuo da Lâmina Longa",
+     "passo": "tiche"
+    },
+    {
+     "id": 223000,
+     "nome": "Finlay, Cavaleira da Podridão Imaculada",
+     "onde": "Elphael",
+     "passo": "finlay"
+    }
+   ]
+  }
+ ],
+ "conquistas": {
+  "ACH00": "Sai sozinha ao liberar as outras 41.",
+  "ACH01": "Vencer a Fera Prístina e tocar em Marika para consertar o Anel.",
+  "ACH02": "Completar a quest da Ranni e invocar ela depois da Fera Prístina.",
+  "ACH03": "Receber a Chama Frenética sob Leyndell e escolher ela no final.",
+  "ACH04": "Castelo Tempesvéu.",
+  "ACH05": "Festival no Castelo da Juba Vermelha, Caelid.",
+  "ACH06": "Leyndell, Capital Real.",
+  "ACH07": "Mansão Vulcânica.",
+  "ACH08": "Elphael, Suporte da Árvore Sacra.",
+  "ACH09": "Palácio de Mohgwyn.",
+  "ACH10": "Ruína de Farum Azula.",
+  "ACH11": "Leyndell, Capital das Cinzas.",
+  "ACH12": "Área escondida da Ruína de Farum Azula.",
+  "ACH13": "Levar uma arma normal a +25 ou uma sombria a +10.",
+  "ACH14": "Pegar as 9 armas lendárias com o mesmo personagem.",
+  "ACH15": "Pegar as 6 cinzas lendárias.",
+  "ACH16": "Pegar os 7 feitiços e encantos lendários.",
+  "ACH17": "Pegar os 8 talismãs lendários.",
+  "ACH18": "Academia de Raya Lucaria.",
+  "ACH19": "Sonho da Fia, nos Abismos da Raiz Profunda.",
+  "ACH20": "Templo do Dragão, Farum Azula.",
+  "ACH21": "Montanha dos Gigantes.",
+  "ACH22": "Rio Ainsel.",
+  "ACH23": "Campo Sagrado do Chifre, em Nokron.",
+  "ACH24": "Aqueduto de Siofra.",
+  "ACH25": "Ponte do Castelo Tempesvéu.",
+  "ACH26": "Salão de Debates, Raya Lucaria.",
+  "ACH27": "Templo de Eiglay, Mansão Vulcânica.",
+  "ACH28": "Precipício Pontilhado de Ruínas.",
+  "ACH29": "Leyndell, a sombra dourada antes do Morgott.",
+  "ACH30": "Catedral dos Abandonados, sob Leyndell.",
+  "ACH31": "Nokron, Cidade Eterna.",
+  "ACH32": "Árvore Sacra de Miquella.",
+  "ACH33": "Grande Claustro, depois do Lago da Podridão.",
+  "ACH34": "Castelo Morne.",
+  "ACH35": "Mansão de Caria.",
+  "ACH36": "O Castelo Sombreado.",
+  "ACH37": "Campo Sagrado do Chifre, no Rio Siofra.",
+  "ACH38": "Castelo Sol.",
+  "ACH39": "Descansar em graças até a Melina convidar.",
+  "ACH40": "Ativar uma Grande Runa numa Torre Divina.",
+  "ACH41": "Acender a forja dos gigantes."
+ },
+ "passoDaConquista": {
+  "ACH08": "malenia",
+  "ACH19": "fortissax",
+  "ACH32": "loretta2",
+  "ACH00": "platina"
+ },
+ "lugares": {
+  "10": "Castelo Tempesvéu",
+  "11": "Leyndell",
+  "13": "Ruína de Farum Azula",
+  "14": "Raya Lucaria",
+  "15": "Árvore Sacra",
+  "16": "Mansão Vulcânica",
+  "18": "Cemitério à Deriva",
+  "19": "Trono Prístino",
+  "30": "Catacumbas",
+  "31": "Caverna",
+  "32": "Túnel",
+  "34": "Torre Divina",
+  "35": "Esgotos de Leyndell",
+  "39": "Precipício Pontilhado de Ruínas",
+  "60": "Terras Intermédias",
+  "61": "Reino das Sombras",
+  "12.1": "Rio Ainsel",
+  "12.2": "Siofra / Nokron",
+  "12.3": "Abismos da Raiz Profunda",
+  "12.4": "Arena do Astel",
+  "12.5": "Palácio de Mohgwyn",
+  "12.7": "Rio Siofra",
+  "11.10": "Mesa-Redonda",
+  "11.5": "Leyndell, Capital das Cinzas"
+ }
+}

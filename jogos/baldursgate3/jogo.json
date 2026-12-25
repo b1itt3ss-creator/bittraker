@@ -1,0 +1,4184 @@
+{
+ "appid": 1086940,
+ "nome": "Baldur's Gate 3",
+ "cor": "#d0a45c",
+ "leitor": "baldursgate3",
+ "mundo": true,
+ "abrir": {
+  "modo": "direto",
+  "exe": "bin/bg3_dx11.exe",
+  "bloqueia": [],
+  "overlay": "dx11",
+  "teclas": [
+   "End",
+   "Insert",
+   "Shift+Delete",
+   "Delete"
+  ],
+  "aberto": "Aberto",
+  "dica": "O passo aparece no mapa do jogo. No mapa grande, o menu à esquerda liga e desliga cada categoria. Delete passa para o próximo passo, End escolhe o que marcar e Insert muda o tamanho do painel",
+  "nota": "Abre pelo DirectX 11, sem o launcher da Larian"
+ },
+ "fases": [
+  {
+   "id": "prologo",
+   "acaba": "n:WLD_Main_A",
+   "nome": "Prólogo: o nautiloide",
+   "nota": "Uns vinte minutos. A conquista do comandante só existe aqui.",
+   "passos": [
+    {
+     "id": "umbralma_capsula",
+     "nome": "Solte a Umbralma da cápsula",
+     "da": "Companheira mais cedo",
+     "local": "Nautiloide",
+     "como": [
+      "Pegue a runa no corpo ao lado do painel, na sala vizinha.",
+      "Volte ao painel da cápsula, coloque a runa e ative."
+     ],
+     "auto": [
+      {
+       "sinal": "q:TUT_ShadowheartEscape"
+      }
+     ],
+     "onde_mapa": false
+    },
+    {
+     "id": "zhalk",
+     "nome": "Mate o comandante Zhalk antes do fim da contagem",
+     "da": "Conquista: O Diabo Mora nos Detalhes",
+     "local": "Ponte de comando",
+     "como": [
+      "Na ponte, mande um personagem forte bater junto com o devorador de mentes; os outros seguram os diabretes.",
+      "A Ordem: Largar da Umbralma faz ele soltar a espada de fogo.",
+      "Só ligue os tentáculos do leme depois que ele cair."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest31"
+      },
+      {
+       "ach": "BG3_Quest31"
+      },
+      {
+       "sinal": "d:ed103005-fd71-457d-ae6c-39654bbd8f2e"
+      }
+     ],
+     "aviso": "Perde se ligar o leme antes. Salve ao entrar na ponte."
+    },
+    {
+     "id": "nautiloide",
+     "nome": "Conecte os nervos do leme",
+     "da": "Conquista: Descida de Avernus",
+     "local": "Ponte de comando",
+     "como": [
+      "Chegue ao fundo da ponte e use o leme."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest01"
+      },
+      {
+       "ach": "BG3_Quest01"
+      },
+      {
+       "sinal": "q:TUT_NautiloidEscape"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ato1",
+   "acaba": "n:INT_Main_A",
+   "nome": "Ato 1: Terras Selvagens",
+   "nota": "Faça tudo daqui antes de seguir para as Terras Sombrias: boa parte das missões fecha.",
+   "passos": [
+    {
+     "id": "grupo1",
+     "nome": "Junte os companheiros da praia",
+     "da": "Grupo",
+     "local": "Terras Selvagens",
+     "como": [
+      "Umbralma e Astarion estão perto da queda da nave; o Gale, no portal ao lado do ponto de viagem.",
+      "A Lae'zel fica presa numa jaula a noroeste da queda."
+     ],
+     "auto": [
+      {
+       "sinal": "q:CHA_LaezelRecruit"
+      }
+     ]
+    },
+    {
+     "id": "ruinas",
+     "nome": "Explore a cripta das ruínas e acorde Funestus",
+     "da": "Troca de classe e mercenários",
+     "local": "Ruínas Cobertas pela Vegetação",
+     "como": [
+      "Entre pela porta lateral ou quebre o piso com a pedra suspensa.",
+      "Atrás do altar, aperte o botão e abra o sarcófago."
+     ],
+     "auto": [
+      {
+       "sinal": "q:CHA_Chapel"
+      }
+     ],
+     "onde_mapa": [
+      "808c31e7-f5a7-d864-fede-71ccded86947",
+      851,
+      256
+     ]
+    },
+    {
+     "id": "mercenario",
+     "nome": "Contrate um mercenário",
+     "da": "Conquista: Terceirização",
+     "local": "Acampamento",
+     "como": [
+      "Fale com o Funestus no acampamento e escolha um dos mercenários.",
+      "Custa 100 moedas e dá para dispensar logo depois."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest15"
+      },
+      {
+       "ach": "BG3_Quest15"
+      }
+     ]
+    },
+    {
+     "id": "livro_mortos",
+     "nome": "Decida o que fazer com o tomo de Thay",
+     "da": "Necromancia de Thay",
+     "local": "Porão do Boticário",
+     "como": [
+      "O livro fica no porão da casa do boticário, na Vila Arruinada, atrás de um espelho.",
+      "A gema roxa que abre a capa está nas Profundezas dos Sussurros."
+     ],
+     "auto": [
+      {
+       "sinal": "q:FOR_DangerousBook"
+      }
+     ],
+     "onde_mapa": [
+      "754e7b05-3498-eea2-24a0-b118a72cc033",
+      794,
+      633
+     ]
+    },
+    {
+     "id": "aranha",
+     "nome": "Mate a matriarca aranha sem deixar nenhum ovo chocar",
+     "da": "Conquista: Controle de Pragas",
+     "local": "Profundezas dos Sussurros",
+     "como": [
+      "Desça pelo poço da Vila Arruinada.",
+      "Antes da luta, quebre os ovos de longe, em silêncio, com um personagem invisível ou furtivo.",
+      "Derrube a ponte de teia quando ela estiver em cima."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest32"
+      },
+      {
+       "ach": "BG3_Quest32"
+      },
+      {
+       "sinal": "d:e6b2f3ba-2d02-4507-8680-6047322e1a4b"
+      }
+     ],
+     "aviso": "Se um ovo chocar durante a luta, recarregue o save."
+    },
+    {
+     "id": "obra_prima",
+     "nome": "Termine a arma magistral",
+     "da": "Arma de casca de sussur",
+     "local": "Vila Arruinada",
+     "como": [
+      "A receita está na oficina da vila.",
+      "A casca vem da árvore sussur, em Umbreterna."
+     ],
+     "auto": [
+      {
+       "sinal": "q:FOR_IncompleteMasterwork"
+      }
+     ],
+     "onde_mapa": [
+      "6dcbbab3-ea7c-c52d-ad72-fd32726881e3",
+      1778,
+      791
+     ]
+    },
+    {
+     "id": "gnomo",
+     "nome": "Tire o gnomo do moinho",
+     "da": "Barcus: começa a cadeia dos Mão de Ferro",
+     "local": "Vila Arruinada",
+     "como": [
+      "Vença ou convença os goblins e puxe a alavanca do freio.",
+      "A outra alavanca arremessa o gnomo e encerra a história dele."
+     ],
+     "auto": [
+      {
+       "sinal": "q:FOR_UnfortunateGnome"
+      }
+     ],
+     "aviso": "Ele é preciso no Ato 3 para o melhor desfecho da fundição."
+    },
+    {
+     "id": "remessa",
+     "nome": "Devolva a remessa da Zhentarim fechada",
+     "da": "Loja do Brem",
+     "local": "Porão da Zhentarim",
+     "como": [
+      "Salve os dois agentes cercados por gnolls numa caverna perto da estrada.",
+      "Leve o baú sem abrir até o esconderijo, embaixo do celeiro."
+     ],
+     "auto": [
+      {
+       "sinal": "q:PLA_ZhentShipment"
+      }
+     ],
+     "onde_mapa": [
+      "06a2eb27-5c40-8d8e-5d78-0be5349081d0",
+      2337,
+      319
+     ]
+    },
+    {
+     "id": "arabella",
+     "nome": "Salve a Arabella da serpente",
+     "da": "Conquista: Ninguém Fica Para Trás",
+     "local": "Bosque Esmeralda: interior",
+     "como": [
+      "Vá direto falar com a Kagha ao chegar ao bosque e convença-a a soltar a menina."
+     ],
+     "auto": [
+      {
+       "sinal": "q:DEN_SnakeCourt"
+      }
+     ],
+     "aviso": "Se a menina morrer, a conquista some desta campanha."
+    },
+    {
+     "id": "harpias",
+     "nome": "Salve o Mirkon das harpias",
+     "da": "Conquista: Ninguém Fica Para Trás",
+     "local": "Praia do bosque",
+     "como": [
+      "Desça até a praia do bosque e fique perto do menino durante a luta.",
+      "Silêncio corta o canto das harpias."
+     ],
+     "auto": [
+      {
+       "sinal": "q:DEN_HarpyMeal"
+      }
+     ]
+    },
+    {
+     "id": "kagha",
+     "nome": "Desmascare a Kagha",
+     "da": "Aliados no bosque",
+     "local": "Bosque Esmeralda: interior",
+     "como": [
+      "Ache a carta no baú dela e siga a pista até a árvore no pântano.",
+      "Volte com a prova e confronte-a."
+     ],
+     "auto": [
+      {
+       "sinal": "q:DEN_Conflict_SUB_Ritual"
+      }
+     ],
+     "onde_mapa": [
+      "2aa360e3-ca70-fe1c-6fb0-61e4abba5904",
+      298,
+      599
+     ]
+    },
+    {
+     "id": "sazza",
+     "nome": "Tire a Sazza da cela e leve-a até a Minthara",
+     "da": "Conquista: Deixem Ela Ir!",
+     "local": "Bosque Esmeralda",
+     "como": [
+      "Solte a goblin da jaula e acompanhe-a sem ser visto até o acampamento goblin.",
+      "Defenda-a na frente da Minthara.",
+      "No Ato 2 ela aparece presa nas Torres do Luar: salve-a de novo na audiência com o Ketheric."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest22"
+      },
+      {
+       "ach": "BG3_Quest22"
+      }
+     ],
+     "aviso": "Exige as três etapas. Se ela morrer em qualquer uma, perdeu.",
+     "onde_mapa": [
+      "06a2eb27-5c40-8d8e-5d78-0be5349081d0",
+      3828,
+      598
+     ]
+    },
+    {
+     "id": "refugiados",
+     "nome": "Resolva o conflito do bosque",
+     "da": "Destino dos tieflings e do Halsin",
+     "local": "Acampamento Goblin",
+     "como": [
+      "Para salvar todos: mate a Minthara, a sacerdotisa Víscera e o Dror Ragzlin.",
+      "O Halsin é o urso preso no canil do templo.",
+      "Só volte ao bosque depois que os três caírem."
+     ],
+     "auto": [
+      {
+       "sinal": "q:DEN_Conflict"
+      }
+     ],
+     "aviso": "Ficar do lado dos goblins fecha Karlach, Wyll e Halsin.",
+     "onde_mapa": [
+      "8461824d-137b-bf3b-1374-b5d1a59d9d2f",
+      626,
+      513
+     ]
+    },
+    {
+     "id": "volo_olho",
+     "nome": "Resgate o Volo e aceite a operação",
+     "da": "Olho que enxerga o invisível",
+     "local": "Acampamento",
+     "como": [
+      "Solte-o da jaula no acampamento goblin.",
+      "No seu acampamento, deixe-o tentar tirar o parasita até o fim."
+     ],
+     "auto": [
+      {
+       "sinal": "q:DEN_VoloAdventure"
+      }
+     ]
+    },
+    {
+     "id": "karlach",
+     "nome": "Recrute a Karlach",
+     "da": "Grupo",
+     "local": "Estrada Elevada",
+     "como": [
+      "Ela está perto do rio, ao sul da casa de pedágio.",
+      "Os falsos paladinos de Tyr ficam na casa: resolva com eles."
+     ],
+     "auto": [
+      {
+       "sinal": "q:PLA_PaladinsOfTyr"
+      }
+     ],
+     "onde_mapa": [
+      "06a2eb27-5c40-8d8e-5d78-0be5349081d0",
+      3057,
+      1589
+     ]
+    },
+    {
+     "id": "megera",
+     "nome": "Salve a Mayrina da Tia Ethel",
+     "da": "Melhoria permanente de atributo",
+     "local": "Covil da Tia Ethel",
+     "como": [
+      "Atrás da lareira da casa de chá há uma passagem.",
+      "Quando a vida dela ficar baixa, ela oferece um acordo: dá para ficar com a melhoria e salvar a Mayrina."
+     ],
+     "auto": [
+      {
+       "sinal": "q:HAG_HagSpawn"
+      }
+     ],
+     "onde_mapa": [
+      "23407f36-a0ff-ced6-ac57-9efd4894cbe7",
+      489,
+      267
+     ]
+    },
+    {
+     "id": "waukeen",
+     "nome": "Apague o incêndio do Repouso de Waukeen",
+     "da": "Wyll, Florrick e o artista",
+     "local": "Repouso de Waukeen",
+     "como": [
+      "Arrombe a porta bloqueada no andar de cima e tire a conselheira.",
+      "Benryn está preso do outro lado."
+     ],
+     "auto": [
+      {
+       "sinal": "q:PLA_StuckHalfElf"
+      }
+     ],
+     "aviso": "O incêndio começa quando você chega. Um descanso longo depois disso e todos morrem."
+    },
+    {
+     "id": "quasit",
+     "nome": "Ache a quasit Pá",
+     "da": "Conquista: Linda, Louca e Mimada",
+     "local": "Porão do Boticário",
+     "como": [
+      "No porão do boticário há um pergaminho estranho de invocação.",
+      "Use o pergaminho e aceite a conversa com ela."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest19"
+      },
+      {
+       "ach": "BG3_Quest19"
+      }
+     ],
+     "onde_mapa": [
+      "754e7b05-3498-eea2-24a0-b118a72cc033",
+      794,
+      633
+     ]
+    },
+    {
+     "id": "cocada",
+     "nome": "Traga o Coçada para o acampamento e jogue a bola",
+     "da": "Conquistas: Vai Pegar! e Vantagens de ter Duas Mãos",
+     "local": "Estrada ao norte da Vila Arruinada",
+     "como": [
+      "O cachorro guarda o corpo do mensageiro: seja gentil e deixe-o cheirar você.",
+      "Jogue a bola dele no acampamento até ele trazer de volta."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest45"
+      },
+      {
+       "ach": "BG3_Quest45"
+      }
+     ],
+     "onde_mapa": [
+      "06a2eb27-5c40-8d8e-5d78-0be5349081d0",
+      2670,
+      1809
+     ]
+    },
+    {
+     "id": "coruja",
+     "nome": "Traga o filhote de urso-coruja",
+     "da": "Conquista: Vantagens de ter Duas Mãos",
+     "local": "Ninho do Urso-coruja",
+     "como": [
+      "Não mate o filhote na caverna perto do bosque.",
+      "Convença os goblins do acampamento a entregá-lo, espere os descansos e acaricie os dois bichos."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest18"
+      },
+      {
+       "ach": "BG3_Quest18"
+      }
+     ],
+     "onde_mapa": [
+      "b283e461-47f1-1acf-0839-94255a9286c7",
+      533,
+      580
+     ]
+    }
+   ]
+  },
+  {
+   "id": "umbreterna",
+   "acaba": "n:INT_Main_A",
+   "nome": "Umbreterna e Forjatroz",
+   "nota": "A descida é pelo templo goblin, pelo porão da casa de pedágio ou pelo covil da Tia Ethel.",
+   "passos": [
+    {
+     "id": "miconideos",
+     "nome": "Ajude a colônia dos miconídeos",
+     "da": "Aliados e loja",
+     "local": "Umbreterna",
+     "como": [
+      "Mate os duergar da praia e volte ao soberano."
+     ],
+     "auto": [
+      {
+       "sinal": "q:UND_MyconidCircle"
+      }
+     ]
+    },
+    {
+     "id": "omeluum",
+     "nome": "Deixe o Omeluum examinar o parasita",
+     "da": "Anel que protege a mente",
+     "local": "Colônia dos miconídeos",
+     "como": [
+      "Traga os dois ingredientes que o Blurg pede."
+     ],
+     "auto": [
+      {
+       "sinal": "q:GLO_Tadpole_SUB_Society"
+      }
+     ]
+    },
+    {
+     "id": "nere",
+     "nome": "Liberte o Nere dos escombros",
+     "da": "Gnomos e cabeça para o soberano",
+     "local": "Forjatroz",
+     "como": [
+      "Exploda o entulho com pólvora.",
+      "Salve os gnomos na luta que vem em seguida."
+     ],
+     "auto": [
+      {
+       "sinal": "q:UND_CaveIn"
+      }
+     ],
+     "aviso": "O gás mata todo mundo depois de dois descansos longos desde a chegada."
+    },
+    {
+     "id": "forja",
+     "nome": "Faça uma peça na forja",
+     "da": "Conquista: A Ferro e Fogo",
+     "local": "Forja de Adamantina",
+     "como": [
+      "Pegue um molde e um minério de mithral nas beiradas da lava.",
+      "Coloque os dois na bancada, abra a lava e baixe o martelo."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest20"
+      },
+      {
+       "ach": "BG3_Quest20"
+      }
+     ],
+     "onde_mapa": [
+      "786dbac8-e4e4-3884-334f-d03b2b95fbdc",
+      2612,
+      4642
+     ]
+    },
+    {
+     "id": "troz",
+     "nome": "Derrote o Troz sem usar o martelo",
+     "da": "Conquista: Um Destino Atroz",
+     "local": "Forja de Adamantina",
+     "como": [
+      "Ele surge ao acionar a forja pela primeira vez.",
+      "Fique na lava rasa com ele aquecido e use dano contundente.",
+      "Não toque na alavanca do martelo."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest33"
+      },
+      {
+       "ach": "BG3_Quest33"
+      },
+      {
+       "sinal": "d:2a5997fc-5f2a-4a13-b309-bed16da3b255"
+      }
+     ],
+     "aviso": "O jeito fácil, com o martelo, anula a conquista. Salve antes."
+    },
+    {
+     "id": "amuleto",
+     "nome": "Pegue o amuleto do monge",
+     "da": "Missão que segue até Rivington",
+     "local": "Subterrâneo, atrás da casa dos lança-raios",
+     "como": [
+      "Vença o teste para suportar o espírito que ri."
+     ],
+     "auto": [
+      {
+       "sinal": "q:UND_MonkAmulet"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mosteiro",
+   "acaba": "n:INT_Main_A",
+   "nome": "Passagem na montanha e criadouro",
+   "nota": "Dá para fazer junto com Umbreterna: são dois caminhos, não uma escolha.",
+   "passos": [
+    {
+     "id": "criadouro",
+     "nome": "Leve a Lae'zel ao criadouro",
+     "da": "História da Lae'zel",
+     "local": "Criadouro Y'llek",
+     "como": [
+      "Desça pelo mosteiro destruído.",
+      "Depois da máquina de purificação e da conversa com a inquisidora, a saída fica hostil."
+     ],
+     "auto": [
+      {
+       "sinal": "q:GLO_Tadpole_SUB_Creche"
+      }
+     ],
+     "onde_mapa": [
+      "9a6befef-a65c-b98f-35a9-3a6181dc7c4b",
+      5804,
+      5805
+     ]
+    },
+    {
+     "id": "lathander",
+     "nome": "Pegue o Sangue de Lathander",
+     "da": "Conquista: Tirando Sangue",
+     "local": "Sala Secreta do mosteiro",
+     "como": [
+      "Junte as armas cerimoniais nos altares do andar de cima para achar o brasão da aurora.",
+      "Desligue as três barreiras de energia pelas passagens laterais.",
+      "Encaixe o brasão ao pegar a maça, senão o mosteiro inteiro explode."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest23"
+      },
+      {
+       "ach": "BG3_Quest23"
+      },
+      {
+       "sinal": "q:CRE_BloodOfLathander"
+      }
+     ],
+     "onde_mapa": [
+      "8a7a6980-55e9-e760-dd54-7a14857b48e6",
+      714,
+      645
+     ]
+    },
+    {
+     "id": "ovo",
+     "nome": "Roube um ovo githyanki",
+     "da": "Lady Esther ou acampamento",
+     "local": "Criadouro Y'llek",
+     "como": [
+      "Abra a sala dos ovos com cuidado por causa do ácido."
+     ],
+     "auto": [
+      {
+       "sinal": "q:CRE_Hatchery"
+      }
+     ]
+    },
+    {
+     "id": "voss_acordo",
+     "nome": "Aceite a aliança do Kith'rak Voss",
+     "da": "Conquista: A Ira da Rainha Lich",
+     "local": "Acampamento",
+     "como": [
+      "Depois do criadouro, ele visita o acampamento.",
+      "Escute a proposta sem lutar."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest47"
+      },
+      {
+       "ach": "BG3_Quest47"
+      }
+     ]
+    },
+    {
+     "id": "elminster",
+     "nome": "Ouça o Elminster e deixe-o estabilizar o Gale",
+     "da": "Conquista: Reparando a Trama",
+     "local": "Começo do Ato 2",
+     "como": [
+      "Com o Gale no grupo, siga para as Terras Sombrias: o mago aparece na estrada."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest46"
+      },
+      {
+       "ach": "BG3_Quest46"
+      }
+     ],
+     "onde_mapa": [
+      "9a6befef-a65c-b98f-35a9-3a6181dc7c4b",
+      3719,
+      8210
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ato2",
+   "acaba": "n:INT_Main_A",
+   "nome": "Ato 2: Terras Sombrias",
+   "nota": "Não entre na prisão da Canção da Noite antes de terminar o resto: daí em diante o fim do ato corre sozinho.",
+   "passos": [
+    {
+     "id": "trama",
+     "nome": "Chegue às Terras Sombrias",
+     "da": "Conquista: A Trama se Complica",
+     "local": "Terras Amaldiçoadas pelas Sombras",
+     "como": [
+      "Entre por Forjatroz ou pela passagem da montanha."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest02"
+      },
+      {
+       "ach": "BG3_Quest02"
+      }
+     ]
+    },
+    {
+     "id": "ultima_luz",
+     "nome": "Proteja a Isobel na Última Luz",
+     "da": "Refúgio e bênção contra as sombras",
+     "local": "Estalagem Última Luz",
+     "como": [
+      "Antes de subir para falar com ela, prepare o grupo: o Marcus ataca em seguida.",
+      "Se ela cair, quase todos da estalagem morrem."
+     ],
+     "auto": [
+      {
+       "sinal": "q:GLO_Moonrise_SUB_MarcusCapture"
+      }
+     ],
+     "aviso": "Perder a Isobel mata tieflings e lojistas, entre eles o Dammon.",
+     "onde_mapa": [
+      "c9d986c3-8cf3-339d-e15c-8c271bec332a",
+      2894,
+      2226
+     ]
+    },
+    {
+     "id": "karlach_motor",
+     "nome": "Leve ferro infernal ao Dammon",
+     "da": "Conquista: Encontro Tórrido",
+     "local": "Estalagem Última Luz",
+     "como": [
+      "Uma peça no Ato 1 e outra aqui esfriam o motor da Karlach.",
+      "O encontro em si é no Ato 3, para quem tem romance com ela."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest49"
+      },
+      {
+       "ach": "BG3_Quest49"
+      }
+     ],
+     "onde_mapa": [
+      "c9d986c3-8cf3-339d-e15c-8c271bec332a",
+      3362,
+      2598
+     ]
+    },
+    {
+     "id": "prisioneiros",
+     "nome": "Tire gnomos e tieflings da prisão das Torres",
+     "da": "Conquistas: Fechado a Sete Chaves e Ninguém Fica Para Trás",
+     "local": "Torres do Luar: Prisão",
+     "como": [
+      "Desça pela lateral e entregue ao Wulbren uma arma para quebrar a parede.",
+      "Afaste os guardas e os olhos voadores.",
+      "Quebre as correntes do barco e parta com todos vivos."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest21"
+      },
+      {
+       "ach": "BG3_Quest21"
+      },
+      {
+       "sinal": "q:MOO_GnomeRescue"
+      }
+     ],
+     "aviso": "Faça antes de libertar a Canção da Noite: depois disso eles morrem."
+    },
+    {
+     "id": "minthara",
+     "nome": "Decida o destino da Minthara",
+     "da": "Companheira",
+     "local": "Torres do Luar",
+     "como": [
+      "Se ela estiver viva, assista ao julgamento no salão e resgate-a na prisão."
+     ],
+     "auto": [
+      {
+       "sinal": "q:MOO_MintharaFate"
+      }
+     ],
+     "onde_mapa": [
+      "e5e9fa97-438f-b02f-f7cf-2efe8a6a3e9f",
+      1446,
+      1785
+     ]
+    },
+    {
+     "id": "cullagh",
+     "nome": "Acorde o Art Cullagh",
+     "da": "Começo do fim da maldissombra",
+     "local": "Estalagem Última Luz",
+     "como": [
+      "O alaúde dele está na Casa de Cura, na mesma sala do cirurgião.",
+      "Toque perto dele para que acorde."
+     ],
+     "auto": [
+      {
+       "sinal": "q:SCL_CursedFist"
+      }
+     ]
+    },
+    {
+     "id": "malus",
+     "nome": "Vença o Malus Thorm antes de ele operar",
+     "da": "Conquista: Procedimento Não Invasivo",
+     "local": "Casa de Cura de Reithwin",
+     "como": [
+      "Lute sem deixar que ele use os instrumentos em ninguém.",
+      "O golpe final tem de ser de alguém do grupo: convencer as enfermeiras a matá-lo não conta."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest34"
+      },
+      {
+       "ach": "BG3_Quest34"
+      },
+      {
+       "sinal": "d:e58b8b34-038b-4858-b817-c2a8096a9381"
+      }
+     ]
+    },
+    {
+     "id": "cobradora",
+     "nome": "Vença a cobradora de Reithwin gastando nada",
+     "da": "Conquista: Mão de Vaca",
+     "local": "Casa de Pedágio de Reithwin",
+     "como": [
+      "A luta é com a Gerringothe Thorm.",
+      "Jogue o ouro do grupo no baú do acampamento antes de entrar.",
+      "Ela também cai na conversa: dê respostas que a façam se desfazer."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest35"
+      },
+      {
+       "ach": "BG3_Quest35"
+      },
+      {
+       "sinal": "d:3b460226-8ca2-4bbc-9bd7-8bb947aa2c06"
+      }
+     ]
+    },
+    {
+     "id": "thisobald",
+     "nome": "Beba com o Thisobald Thorm",
+     "da": "Páginas sobre o Ketheric",
+     "local": "Cervejaria de Reithwin",
+     "como": [
+      "Finja beber e conte histórias até ele estourar."
+     ],
+     "auto": [
+      {
+       "sinal": "d:4d9e3db3-9a78-4f4b-8101-1dd73c0f3be5"
+      }
+     ]
+    },
+    {
+     "id": "halsin_maldicao",
+     "nome": "Dissipe a maldissombra",
+     "da": "Halsin no grupo",
+     "local": "Terras Amaldiçoadas pelas Sombras",
+     "como": [
+      "Fale com o Halsin depois de acordar o Art.",
+      "Defenda o portal e depois resolva com o Oliver, na casa perto dali."
+     ],
+     "auto": [
+      {
+       "sinal": "q:SCL_LiftingTheCurse"
+      }
+     ]
+    },
+    {
+     "id": "arabella_pais",
+     "nome": "Ache os pais da Arabella",
+     "da": "Magia para a Arabella",
+     "local": "Casa de Cura de Reithwin",
+     "como": [
+      "Encontre a menina na cidade e mande-a para o acampamento."
+     ],
+     "auto": [
+      {
+       "sinal": "q:TWN_FindArabellasParents"
+      }
+     ]
+    },
+    {
+     "id": "yurgir",
+     "nome": "Resolva o contrato do Yurgir",
+     "da": "Cicatrizes do Astarion",
+     "local": "Manopla de Shar",
+     "como": [
+      "Convença-o, etapa por etapa, a acabar com a própria tropa, ou lute.",
+      "O Rafael traduz as cicatrizes do Astarion depois."
+     ],
+     "auto": [
+      {
+       "sinal": "q:SHA_OldEnemy_SUB_BreakContract"
+      }
+     ],
+     "onde_mapa": [
+      "fcaa994c-473c-e907-7e2c-0699ced23c50",
+      2752,
+      1850
+     ]
+    },
+    {
+     "id": "orquidea",
+     "nome": "Dê uma orquídea noturna à Umbralma",
+     "da": "Conquista: Florescer na Noite Mais Escura",
+     "local": "Torres do Luar e Mirante",
+     "como": [
+      "Pegue uma orquídea noturna nas Terras Sombrias.",
+      "Entregue quando ela falar das flores preferidas, no Ato 2."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest48"
+      },
+      {
+       "ach": "BG3_Quest48"
+      }
+     ],
+     "aviso": "A conversa só existe no Ato 2."
+    },
+    {
+     "id": "provacoes",
+     "nome": "Complete as provações da Manopla de Shar",
+     "da": "Joias umbrais",
+     "local": "Manopla de Shar",
+     "como": [
+      "Junte as quatro joias.",
+      "Leve a Umbralma: a escolha dela acontece logo depois."
+     ],
+     "auto": [
+      {
+       "sinal": "q:SHA_Nightsong"
+      },
+      {
+       "sinal": "q:ORI_COM_ShadowHeart_SUB_Justiciar"
+      }
+     ],
+     "onde_mapa": [
+      "fcaa994c-473c-e907-7e2c-0699ced23c50",
+      1165,
+      1778
+     ]
+    },
+    {
+     "id": "ketheric",
+     "nome": "Derrote o Ketheric sem ninguém consumir necromitas",
+     "da": "Conquista: Não Existe Almoço Grátis",
+     "local": "Colônia Ilitide",
+     "como": [
+      "No subsolo das torres ele vira o Avatar de Myrkul.",
+      "Os necromitas o curam: mate-os antes que ele os coma.",
+      "Liberte a Canção da Noite na arena para dividir a atenção dele."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest36"
+      },
+      {
+       "ach": "BG3_Quest36"
+      },
+      {
+       "sinal": "q:MOO_EndKetheric"
+      }
+     ],
+     "onde_mapa": [
+      "c9d986c3-8cf3-339d-e15c-8c271bec332a",
+      2306,
+      5690
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ato3a",
+   "nome": "Ato 3: Rivington e Rocha do Draco",
+   "nota": "A cerimônia do Gortash é a porta de entrada da cidade.",
+   "passos": [
+    {
+     "id": "cidade",
+     "nome": "Chegue a Rivington",
+     "da": "Conquista: A Cidade te Espera",
+     "local": "Rivington",
+     "como": [
+      "Siga viagem depois do Ketheric e resolva a visita no Plano Astral."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest03"
+      },
+      {
+       "ach": "BG3_Quest03"
+      }
+     ]
+    },
+    {
+     "id": "imperador",
+     "nome": "Aceite a aproximação do Imperador",
+     "da": "Conquista: Os Brutos Também Amam",
+     "local": "Acampamento",
+     "como": [
+      "Apoie o Imperador desde o Plano Astral.",
+      "Visite o esconderijo antigo dele e, no sonho seguinte, escolha a intimidade."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest26"
+      },
+      {
+       "ach": "BG3_Quest26"
+      }
+     ]
+    },
+    {
+     "id": "circo",
+     "nome": "Junte as partes do Palhaço Pingo",
+     "da": "Circo",
+     "local": "Circo dos Últimos Dias",
+     "como": [
+      "As sete partes estão espalhadas por Rivington e pela cidade: o mapa marca as que têm lugar fixo."
+     ],
+     "auto": [
+      {
+       "sinal": "q:WYR_Clown"
+      }
+     ]
+    },
+    {
+     "id": "assassinatos",
+     "nome": "Resolva o crime do Templo da Mão Espalmada",
+     "da": "Entrada para o Tribunal do Assassinato",
+     "local": "Templo da Mão Espalmada",
+     "como": [
+      "Examine o corpo, siga o cheiro e ache o porão.",
+      "A lista de alvos leva à cidade."
+     ],
+     "auto": [
+      {
+       "sinal": "q:WYR_OpenHandMurder"
+      }
+     ]
+    },
+    {
+     "id": "brinquedos",
+     "nome": "Investigue os brinquedos doados",
+     "da": "Explosivos",
+     "local": "Rivington",
+     "como": [
+      "Siga do depósito do templo até a loja de fogos na cidade."
+     ],
+     "auto": [
+      {
+       "sinal": "q:WYR_Donations"
+      }
+     ],
+     "onde_mapa": [
+      "a3140b78-3dfc-a3c9-70ae-da5ef6d15964",
+      4849,
+      6342
+     ]
+    },
+    {
+     "id": "cartas",
+     "nome": "Ache as cartas desaparecidas",
+     "da": "Experiência",
+     "local": "Rivington",
+     "como": [
+      "Fale com os pombos no telhado do correio."
+     ],
+     "auto": [
+      {
+       "sinal": "q:WYR_Posthouse"
+      }
+     ]
+    },
+    {
+     "id": "florrick",
+     "nome": "Liberte a conselheira Florrick",
+     "da": "Aliada",
+     "local": "Prisão da Rocha do Draco",
+     "como": [
+      "Ela está numa cela embaixo da fortaleza. O túnel sai na praia."
+     ],
+     "auto": [
+      {
+       "sinal": "q:WYR_FreeFlorrick"
+      }
+     ],
+     "aviso": "Ela é executada se você demorar muitos descansos.",
+     "onde_mapa": [
+      "03a18f6f-7338-fa6b-2eab-6ee84c0d30ef",
+      658,
+      336
+     ]
+    },
+    {
+     "id": "fuga",
+     "nome": "Fuja de uma cela depois de ser preso",
+     "da": "Conquista: Escapologia",
+     "local": "Prisão da Rocha do Draco",
+     "como": [
+      "Cometa um crime pequeno, aceite a prisão e saia pela parede quebrada ou arrombando a grade."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest14"
+      },
+      {
+       "ach": "BG3_Quest14"
+      }
+     ],
+     "onde_mapa": [
+      "03a18f6f-7338-fa6b-2eab-6ee84c0d30ef",
+      658,
+      336
+     ]
+    },
+    {
+     "id": "gortash",
+     "nome": "Vença o Gortash na fortaleza sem cair nas armadilhas",
+     "da": "Conquista: Dança Elegante",
+     "local": "Fortaleza da Rocha do Draco",
+     "como": [
+      "A luta é na própria fortaleza, depois da cerimônia.",
+      "Desarme ou destrua os lançadores da sala antes de começar.",
+      "Mantenha todos fora do alcance das granadas e dos canhões."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest37"
+      },
+      {
+       "ach": "BG3_Quest37"
+      },
+      {
+       "sinal": "q:WYR_GetGortashGem"
+      }
+     ],
+     "aviso": "Só vale em Rivington, na Rocha do Draco.",
+     "onde_mapa": [
+      "a3140b78-3dfc-a3c9-70ae-da5ef6d15964",
+      4406,
+      2881
+     ]
+    },
+    {
+     "id": "ansur",
+     "nome": "Acorde o Ansur e derrube-o em pleno voo",
+     "da": "Conquista: Pouso Forçado",
+     "local": "Santuário do Dragão",
+     "como": [
+      "Passe pelos quatro testes da Via do Draco, embaixo da fortaleza.",
+      "Quando ele subir para carregar o raio, acabe com ele no ar ou derrube-o com um golpe que prenda."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest40"
+      },
+      {
+       "ach": "BG3_Quest40"
+      },
+      {
+       "sinal": "d:67770922-5e0a-40c5-b3f0-67e8eb50493a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ato3b",
+   "nome": "Ato 3: Cidade Baixa",
+   "nota": "Termine as histórias do grupo antes de levar as três pedras ao cérebro.",
+   "passos": [
+    {
+     "id": "orin",
+     "nome": "Mate a Orin com o ritual em andamento",
+     "da": "Conquista: Sangue Originário",
+     "local": "Templo de Bhaal",
+     "como": [
+      "Entre no Tribunal do Assassinato para conseguir o amuleto que abre o templo.",
+      "Na luta, acabe com ela enquanto os devotos ainda cantam em volta do altar.",
+      "Vários golpes fracos tiram as camadas de proteção dela."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest38"
+      },
+      {
+       "ach": "BG3_Quest38"
+      },
+      {
+       "sinal": "q:LOW_FindBhaalTemple"
+      }
+     ],
+     "aviso": "Se matar os devotos primeiro, o ritual para e a conquista não vem.",
+     "onde_mapa": [
+      "a099f1eb-542b-ed1d-f954-db07df430003",
+      3033,
+      3283
+     ]
+    },
+    {
+     "id": "assassino",
+     "nome": "Torne-se Assassino Profano",
+     "da": "Conquista: Assassinato em Baldur's Gate",
+     "local": "Tribunal do Assassinato",
+     "como": [
+      "Leve ao Sarevok as mãos das vítimas da lista.",
+      "Aceite matar a última vítima no tribunal."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest25"
+      },
+      {
+       "ach": "BG3_Quest25"
+      }
+     ],
+     "aviso": "Pesa contra companheiros bons. Faça num save à parte.",
+     "onde_mapa": [
+      "74727205-6d78-09d4-d8e2-f7349fd11274",
+      1062,
+      708
+     ]
+    },
+    {
+     "id": "gondianos",
+     "nome": "Salve os gondianos e destrua a fundição",
+     "da": "Fim da Vigília de Aço",
+     "local": "Trono de Ferro e Fundição",
+     "como": [
+      "Primeiro o Trono de Ferro: são poucos turnos até inundar. Use pés rápidos e portais.",
+      "Depois a fundição, com a neurocitadora no fim."
+     ],
+     "auto": [
+      {
+       "sinal": "q:WYR_GetGortashGem_SUB_SteelWatch"
+      },
+      {
+       "sinal": "q:LOW_SaveGondians"
+      }
+     ],
+     "aviso": "Enfrente o Gortash só depois disso para a luta ficar mais fácil, ou antes para a conquista.",
+     "onde_mapa": [
+      "22dcf3fe-baa8-d051-cd5c-1c392c522434",
+      355,
+      2420
+     ]
+    },
+    {
+     "id": "duque",
+     "nome": "Resgate o grão-duque Ravengard",
+     "da": "História do Wyll",
+     "local": "Trono de Ferro",
+     "como": [
+      "Ele está na mesma prisão submersa, junto com o Omeluum."
+     ],
+     "auto": [
+      {
+       "sinal": "q:PLA_GrandDukeRescue"
+      }
+     ],
+     "onde_mapa": [
+      "5db9ea66-193d-cfeb-7d30-4912047fb5c3",
+      465,
+      1031
+     ]
+    },
+    {
+     "id": "wyll",
+     "nome": "Livre o Wyll do pacto",
+     "da": "Conquista: Brecha",
+     "local": "Acampamento",
+     "como": [
+      "No Ato 3 a Mizora oferece trocar a alma dele pelo pai: escolha romper o pacto.",
+      "Dá para salvar o duque mesmo assim."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest51"
+      },
+      {
+       "ach": "BG3_Quest51"
+      }
+     ]
+    },
+    {
+     "id": "cazador",
+     "nome": "Enfrente o Cazador com o Astarion",
+     "da": "História do Astarion",
+     "local": "Palácio de Szarr",
+     "como": [
+      "Entre pelo muro da Cidade Baixa.",
+      "Dano radiante e luz do dia fazem o trabalho. Tire o Astarion do círculo."
+     ],
+     "auto": [
+      {
+       "sinal": "q:WYR_CazadorPalace"
+      },
+      {
+       "sinal": "q:ORI_COM_Astarion"
+      }
+     ],
+     "onde_mapa": [
+      "23993747-58c6-0fcf-7162-be3701692b60",
+      546,
+      539
+     ]
+    },
+    {
+     "id": "sharianos",
+     "nome": "Vá à Casa do Pesar com a Umbralma",
+     "da": "História da Umbralma",
+     "local": "Claustro do Abraço Sombrio",
+     "como": [
+      "Atrás do confessionário há um corredor secreto.",
+      "A Viconia espera no fundo."
+     ],
+     "auto": [
+      {
+       "sinal": "q:LOW_InvestigateSharrans"
+      }
+     ],
+     "onde_mapa": [
+      "ec639988-724c-7e39-858c-8caa4f9d0e0f",
+      1460,
+      941
+     ]
+    },
+    {
+     "id": "esperanca",
+     "nome": "Roube o Martelo Órfico na Casa da Esperança",
+     "da": "Lendários do Rafael",
+     "local": "Casa da Esperança",
+     "como": [
+      "A Helsik, da Sé do Diabo, vende o ritual.",
+      "Salve a Esperança antes da luta final: ela ajuda.",
+      "A luta contra o Rafael é das mais difíceis do jogo."
+     ],
+     "auto": [
+      {
+       "sinal": "q:GLO_RaphaelDeal"
+      },
+      {
+       "sinal": "q:LOW_SaveHope"
+      }
+     ]
+    },
+    {
+     "id": "minsc",
+     "nome": "Ache o Minsc com a Jaheira",
+     "da": "Companheiro",
+     "local": "Covil da Confraria e esgotos",
+     "como": [
+      "Leve a Jaheira ao Salão da Guilda e siga até o cofre da Casa de Contagem.",
+      "Depois, procure-o nos esgotos sem matá-lo."
+     ],
+     "auto": [
+      {
+       "sinal": "q:ORI_HighHarper"
+      }
+     ]
+    },
+    {
+     "id": "vanra",
+     "nome": "Salve a Vanra da megera",
+     "da": "Lendário: Prerrogativa do Duelista",
+     "local": "A Sereia Corada",
+     "como": [
+      "A dona da taverna não é quem parece.",
+      "Junte os itens que quebram o pacto e tire a menina do estômago dela antes do golpe final."
+     ],
+     "auto": [
+      {
+       "sinal": "q:LOW_SaveHaggedChild"
+      }
+     ]
+    },
+    {
+     "id": "ramazith",
+     "nome": "Suba a Torre de Ramazith",
+     "da": "Lendário: Markoheshkir",
+     "local": "Sortidos Encantados",
+     "como": [
+      "Resolva a história da Aylin com o Lorroakan.",
+      "O cajado fica na sala trancada por um arco elétrico."
+     ],
+     "auto": [
+      {
+       "sinal": "q:ORI_COM_Gale"
+      }
+     ],
+     "onde_mapa": [
+      "22dcf3fe-baa8-d051-cd5c-1c392c522434",
+      3653,
+      1795
+     ]
+    },
+    {
+     "id": "putrefato",
+     "nome": "Acabe com o Pai Putrefato",
+     "da": "Cajado da Necromancia Preciosa",
+     "local": "Cemitério e Mansão Philgrave",
+     "como": [
+      "Destrua os vasos de cinzas da irmã dele antes de lutar."
+     ],
+     "auto": [
+      {
+       "sinal": "q:LOW_PhilgravesMansion"
+      }
+     ]
+    },
+    {
+     "id": "gazeta",
+     "nome": "Pare as prensas da Boca de Baldur",
+     "da": "Reputação",
+     "local": "Boca de Baldur",
+     "como": [
+      "Entre à noite pelo porão e troque a matéria."
+     ],
+     "auto": [
+      {
+       "sinal": "q:LOW_StopTheGazette"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "qualquer",
+   "nome": "A qualquer hora",
+   "nota": "Não dependem do ato. Várias saem em minutos.",
+   "passos": [
+    {
+     "id": "livros",
+     "nome": "Leia 100 livros diferentes",
+     "da": "Conquista: Leitura Voraz",
+     "local": "Todo lugar",
+     "como": [
+      "Abra cada livro uma vez; notas repetidas não contam.",
+      "A Torre de Ramazith, a biblioteca do mosteiro e os Sortidos Encantados fecham a conta.",
+      "No mapa, ligue Livros e a opção Só o que falta."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest43"
+      },
+      {
+       "ach": "BG3_Quest43"
+      }
+     ]
+    },
+    {
+     "id": "bebado",
+     "nome": "Derrote 20 inimigos com alguém bêbado",
+     "da": "Conquista: Briga de Bar",
+     "local": "Todo lugar",
+     "como": [
+      "Beba uma garrafa antes de cada luta com quem mais mata.",
+      "Conta só quando quem está bêbado dá o golpe final."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest44"
+      },
+      {
+       "ach": "BG3_Quest44"
+      }
+     ]
+    },
+    {
+     "id": "musica",
+     "nome": "Ganhe 100 moedas tocando",
+     "da": "Conquista: Artista de Rua",
+     "local": "Cidades",
+     "como": [
+      "Aprenda com a Alfira, no bosque, ou use um bardo.",
+      "Toque numa praça cheia, pare e recomece em outro ponto quando pararem de jogar moedas."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest28"
+      },
+      {
+       "ach": "BG3_Quest28"
+      }
+     ]
+    },
+    {
+     "id": "arremesso",
+     "nome": "Mate um inimigo jogando outro nele",
+     "da": "Conquista: Matar Dois Coelhos com Uma Gnomada",
+     "local": "Todo lugar",
+     "como": [
+      "Use alguém com muita força, de preferência bárbaro berserker ou com poção de gigante.",
+      "Jogue um goblin ou kobold em alguém com pouca vida."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest27"
+      },
+      {
+       "ach": "BG3_Quest27"
+      }
+     ]
+    },
+    {
+     "id": "empurrao",
+     "nome": "Mate alguém com uma queda",
+     "da": "Conquista: Empurrão Mortal",
+     "local": "Todo lugar",
+     "como": [
+      "Empurre um inimigo de um lugar alto."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest42"
+      },
+      {
+       "ach": "BG3_Quest42"
+      }
+     ]
+    },
+    {
+     "id": "cinco_ataques",
+     "nome": "Ataque cinco vezes no mesmo turno",
+     "da": "Conquista: Rajada de Ação",
+     "local": "Todo lugar",
+     "como": [
+      "Guerreiro nível 5 com Surto de Ação e uma poção de velocidade basta."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest29"
+      },
+      {
+       "ach": "BG3_Quest29"
+      }
+     ]
+    },
+    {
+     "id": "punhos",
+     "nome": "Vença desarmado",
+     "da": "Conquista: Punhos da Fúria",
+     "local": "Todo lugar",
+     "como": [
+      "Monge ou bárbaro de mãos vazias."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest30"
+      },
+      {
+       "ach": "BG3_Quest30"
+      }
+     ]
+    },
+    {
+     "id": "bebida_descanso",
+     "nome": "Descanse só com bebida alcoólica",
+     "da": "Conquista: Vira, Vira, Vira",
+     "local": "Acampamento",
+     "como": [
+      "Monte o descanso longo usando apenas vinhos e cervejas."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest41"
+      },
+      {
+       "ach": "BG3_Quest41"
+      }
+     ]
+    },
+    {
+     "id": "descansos",
+     "nome": "Descanse em quatro acampamentos",
+     "da": "Conquista: Sono Reparador",
+     "local": "Acampamento",
+     "como": [
+      "O cenário muda conforme a região em que você descansa."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest10"
+      },
+      {
+       "ach": "BG3_Quest10"
+      }
+     ]
+    },
+    {
+     "id": "baus",
+     "nome": "Desenterre cinco baús",
+     "da": "Conquista: A Vitória é Mais Embaixo",
+     "local": "Todo lugar",
+     "como": [
+      "Carregue uma pá. O mapa marca os enterrados."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest12"
+      },
+      {
+       "ach": "BG3_Quest12"
+      }
+     ]
+    },
+    {
+     "id": "pensamentos",
+     "nome": "Use Detectar Pensamentos numa conversa",
+     "da": "Conquista: Livro Aberto",
+     "local": "Todo lugar",
+     "como": [
+      "Mago, bardo ou feiticeiro. Escolha a opção na conversa e passe no teste."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest13"
+      },
+      {
+       "ach": "BG3_Quest13"
+      }
+     ]
+    },
+    {
+     "id": "parasita",
+     "nome": "Consuma um parasita",
+     "da": "Conquista: Expansão da Consciência",
+     "local": "Todo lugar",
+     "como": [
+      "Pegue um espécime e use-o no painel dos poderes ilitides."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest11"
+      },
+      {
+       "ach": "BG3_Quest11"
+      }
+     ]
+    },
+    {
+     "id": "elixires",
+     "nome": "Prepare três misturas",
+     "da": "Conquista: Criador de Conteúdo",
+     "local": "Todo lugar",
+     "como": [
+      "Abra a alquimia, extraia ingredientes e faça três receitas diferentes."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest17"
+      },
+      {
+       "ach": "BG3_Quest17"
+      }
+     ]
+    },
+    {
+     "id": "inspiracao",
+     "nome": "Cumpra dez objetivos de antecedente",
+     "da": "Conquista: Interpretação Impecável",
+     "local": "Todo lugar",
+     "como": [
+      "Cada companheiro tem um antecedente: alterne o grupo para ganhar inspiração de vários."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest09"
+      },
+      {
+       "ach": "BG3_Quest09"
+      }
+     ]
+    },
+    {
+     "id": "mordida",
+     "nome": "Deixe o Astarion morder você",
+     "da": "Conquista: Só uma Mordidinha",
+     "local": "Acampamento",
+     "como": [
+      "Acontece numa noite do começo do jogo. Não acorde o acampamento."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest50"
+      },
+      {
+       "ach": "BG3_Quest50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "finais",
+   "nome": "Finais",
+   "nota": "Guarde um save antes do último confronto: quatro finais saem dele em sequência.",
+   "passos": [
+    {
+     "id": "dragao",
+     "nome": "Mate o dragão vermelho no topo do cérebro",
+     "da": "Conquista: Mata-dragões",
+     "local": "Topo do Cérebro de Netheril",
+     "como": [
+      "Ele ajuda o cérebro na última batalha. Chame aliados para distraí-lo."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest39"
+      },
+      {
+       "ach": "BG3_Quest39"
+      }
+     ],
+     "onde_mapa": [
+      "bb3af238-982d-d691-faf4-406663b0a871",
+      1451,
+      1317
+     ]
+    },
+    {
+     "id": "heroi",
+     "nome": "Destrua o cérebro",
+     "da": "Conquistas: A Salvação dos Reinos Esquecidos e Tudo Acaba Bem se Acaba Bem",
+     "local": "Mente do Cérebro de Netheril",
+     "como": [
+      "Escolha destruir em vez de controlar.",
+      "A explosão do Gale não serve para esta."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest06"
+      },
+      {
+       "ach": "BG3_Quest06"
+      }
+     ],
+     "onde_mapa": [
+      "b2eef47d-3270-ac61-2bed-1ebbaad39f8e",
+      664,
+      595
+     ]
+    },
+    {
+     "id": "tirano",
+     "nome": "Domine o cérebro",
+     "da": "Conquista: Poder Absoluto, Corrupção Absoluta",
+     "local": "Mente do Cérebro de Netheril",
+     "como": [
+      "Mesmo save, escolhendo controlar."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest05"
+      },
+      {
+       "ach": "BG3_Quest05"
+      }
+     ],
+     "onde_mapa": [
+      "b2eef47d-3270-ac61-2bed-1ebbaad39f8e",
+      664,
+      595
+     ]
+    },
+    {
+     "id": "devorador",
+     "nome": "Vire devorador de mentes e termine assim",
+     "da": "Conquista: Ceremorfose",
+     "local": "Mente do Cérebro de Netheril",
+     "como": [
+      "Antes da subida, aceite se transformar no lugar do Orpheus."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest08"
+      },
+      {
+       "ach": "BG3_Quest08"
+      }
+     ],
+     "onde_mapa": [
+      "b2eef47d-3270-ac61-2bed-1ebbaad39f8e",
+      664,
+      595
+     ]
+    },
+    {
+     "id": "final",
+     "nome": "Veja os créditos",
+     "da": "Conquista: Tudo Acaba Bem se Acaba Bem",
+     "local": "Mente do Cérebro de Netheril",
+     "como": [
+      "Qualquer final serve."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest04"
+      },
+      {
+       "ach": "BG3_Quest04"
+      }
+     ],
+     "onde_mapa": [
+      "b2eef47d-3270-ac61-2bed-1ebbaad39f8e",
+      664,
+      595
+     ]
+    }
+   ]
+  },
+  {
+   "id": "outra",
+   "nome": "Outra campanha",
+   "nota": "Pedem escolhas feitas na criação do personagem.",
+   "passos": [
+    {
+     "id": "todas_classes",
+     "nome": "Tenha níveis nas doze classes",
+     "da": "Conquista: Pau pra Toda Obra",
+     "local": "Campanha nova",
+     "como": [
+      "Um nível de cada, com o mesmo personagem, sem trocar de classe com o Funestus.",
+      "Chega ao fim só no nível 12."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest16"
+      },
+      {
+       "ach": "BG3_Quest16"
+      }
+     ],
+     "aviso": "Pedir ao Funestus para refazer o personagem anula."
+    },
+    {
+     "id": "impulso",
+     "nome": "Jogue como Impulso Sombrio e aceite o presente",
+     "da": "Conquista: Abrace o Impulso",
+     "local": "Campanha nova",
+     "como": [
+      "Escolha essa origem e, no Ato 2, mate a Isobel para receber a forma do Algoz."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest52"
+      },
+      {
+       "ach": "BG3_Quest52"
+      }
+     ]
+    },
+    {
+     "id": "bhaal",
+     "nome": "Tome o cérebro em nome de Bhaal",
+     "da": "Conquista: Pecados do Pai",
+     "local": "Campanha nova",
+     "como": [
+      "Impulso Sombrio que aceitou Bhaal depois do duelo com a Orin."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest07"
+      },
+      {
+       "ach": "BG3_Quest07"
+      }
+     ]
+    },
+    {
+     "id": "estrategista",
+     "nome": "Termine no modo Estrategista",
+     "da": "Conquista: Acerto Crítico",
+     "local": "Campanha nova",
+     "como": [
+      "Comece já nessa dificuldade e não baixe em nenhum momento.",
+      "O modo Honra libera esta junto."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest53"
+      },
+      {
+       "ach": "BG3_Quest53"
+      }
+     ]
+    },
+    {
+     "id": "honra",
+     "nome": "Termine no modo Honra",
+     "da": "Conquista: Ponta de lança",
+     "local": "Campanha nova",
+     "como": [
+      "Um único save. Se todos caírem e você continuar, deixa de valer."
+     ],
+     "auto": [
+      {
+       "sinal": "c:BG3_Quest54"
+      },
+      {
+       "ach": "BG3_Quest54"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "lendarios": [
+  {
+   "tipo": "l",
+   "nome": "Lendários",
+   "itens": [
+    {
+     "id": "7b961f08-46c1-46b1-99bc-c59283831a0b",
+     "nome": "O Sangue de Lathander",
+     "onde": "Sala Secreta",
+     "chave_mapa": "7b961f08-46c1-46b1-99bc-c59283831a0b",
+     "ou": [
+      "7b961f08-46c1-46b1-99bc-c59283831a0b",
+      "e26f0c19-6185-43a7-b7f7-7155b936c59c"
+     ],
+     "sinal": "i:e26f0c19-6185-43a7-b7f7-7155b936c59c",
+     "nivel": "CRE_Main_A"
+    },
+    {
+     "id": "9e6d5d59-e582-454f-a4e5-6dfffb1bfc9b",
+     "nome": "Sede de Sangue",
+     "onde": "Templo de Bhaal: Cai da Orin.",
+     "chave_mapa": "9e6d5d59-e582-454f-a4e5-6dfffb1bfc9b",
+     "ou": [
+      "9e6d5d59-e582-454f-a4e5-6dfffb1bfc9b",
+      "51c312d5-ce5e-4f8c-a5ad-edc2beced3e6"
+     ]
+    },
+    {
+     "id": "9ff968d4-08ff-4da1-a288-959ac8d7abe1",
+     "nome": "Martelo Órfico",
+     "onde": "Casa da Esperança: Roube da Casa da Esperança ou faça o pacto com o Rafael.",
+     "chave_mapa": "LOW_OrphicHammer",
+     "ou": [
+      "LOW_OrphicHammer",
+      "9013ef0d-c6ee-4137-b17a-c1934079e10d"
+     ]
+    },
+    {
+     "id": "4c1143b7-1f07-465a-90a0-64df5c00717d",
+     "nome": "O Pêndulo de Malagard",
+     "onde": "Passagem na Montanha: com Kith'rak Voss",
+     "chave_mapa": "LOW_PendulumOfMalagard",
+     "ou": [
+      "LOW_PendulumOfMalagard",
+      "2c7a9f37-c8d1-459f-a0eb-00eaabf4542a"
+     ]
+    },
+    {
+     "id": "7219fca3-5f41-43a0-8253-f4c09d8b6308",
+     "nome": "Gigante Matador de Windle",
+     "onde": "Santuário do Dragão: com Ansur",
+     "chave_mapa": "MAG_Giantslayer_Greatsword",
+     "ou": [
+      "MAG_Giantslayer_Greatsword"
+     ]
+    },
+    {
+     "id": "f01c3f5d-c542-420f-86c5-bdddf7819e29",
+     "nome": "Espada de Prata do Plano Astral",
+     "onde": "Passagem na Montanha: com Kith'rak Voss",
+     "chave_mapa": "MAG_GreaterSilver_Greatsword",
+     "ou": [
+      "MAG_GreaterSilver_Greatsword"
+     ]
+    },
+    {
+     "id": "7ae705fd-1cfd-4482-a584-d2e68f9c1262",
+     "nome": "Armadura do Crepúsculo do Inferno",
+     "onde": "Casa da Esperança: Cai do Rafael, na luta da Casa da Esperança.",
+     "chave_mapa": "MAG_Infernal_Plate_Armor",
+     "ou": [
+      "MAG_Infernal_Plate_Armor"
+     ]
+    },
+    {
+     "id": "5d66776d-0650-4512-b300-b2ac38e2be3a",
+     "nome": "Máscara do Transmorfo",
+     "onde": "Acampamento: Bônus da edição Deluxe: vai para o baú do acampamento.",
+     "chave_mapa": "MAG_OfTheShapeshifter_Mask",
+     "ou": [
+      "MAG_OfTheShapeshifter_Mask"
+     ]
+    },
+    {
+     "id": "c1342b19-c898-451c-b2e8-6eb6666fe1c2",
+     "nome": "Luvas de Captura de Alma",
+     "onde": "Recompensa da missão Salve Esperança",
+     "chave_mapa": "MAG_PHB_OfSoulCatching_Gloves",
+     "ou": [
+      "MAG_PHB_OfSoulCatching_Gloves"
+     ]
+    },
+    {
+     "id": "2eeabe97-8f29-4f4f-827e-6cfcd8fd1779",
+     "nome": "Lança da Noite de Selûne",
+     "onde": "Acampamento: Só se a Umbralma poupar a Canção da Noite: a lança chega depois, pelas mãos dela.",
+     "chave_mapa": "MAG_SHA_SeluneBlessing_Spear",
+     "ou": [
+      "MAG_SHA_SeluneBlessing_Spear",
+      "134ac3a4-2a65-4baf-93eb-3de91c314558"
+     ]
+    },
+    {
+     "id": "61f31bf6-47ec-41e1-9385-2f6c26facc87",
+     "nome": "Lança da Noite de Shar",
+     "onde": "Pendor das Sombras: Só se a Umbralma matar a Canção da Noite.",
+     "chave_mapa": "MAG_SHA_SharBlessing_Spear",
+     "ou": [
+      "MAG_SHA_SharBlessing_Spear",
+      "16ac4f7f-f069-49a8-a8e0-8b76d9f63532"
+     ]
+    },
+    {
+     "id": "4f313dde-14bb-43a2-abdd-07b2eb38b33a",
+     "nome": "Fortaleza Ambulante",
+     "onde": "Claustro do Abraço Sombrio: com Viconia DeVir",
+     "chave_mapa": "MAG_TheBulwark_Shield",
+     "ou": [
+      "MAG_TheBulwark_Shield"
+     ]
+    },
+    {
+     "id": "7e39ad11-f8c3-421a-940c-05348c420c7d",
+     "nome": "Markoheshkir",
+     "onde": "Torre de Ramazith",
+     "chave_mapa": "MAG_TheChromatic_Staff",
+     "ou": [
+      "MAG_TheChromatic_Staff",
+      "7a15ab31-e722-4ce0-8f1c-907025e3bef0"
+     ],
+     "sinal": "i:7a15ab31-e722-4ce0-8f1c-907025e3bef0",
+     "nivel": "CTY_Main_A"
+    },
+    {
+     "id": "5961d027-75fd-4ad7-964c-8b786b5839fb",
+     "nome": "Travessura Carmesim",
+     "onde": "Templo de Bhaal: Cai da Orin.",
+     "chave_mapa": "MAG_TheCrimson_Shortsword",
+     "ou": [
+      "MAG_TheCrimson_Shortsword",
+      "675b8dd2-b6df-44f6-8978-b4ad340e0959"
+     ]
+    },
+    {
+     "id": "d49bf05e-4f94-4860-bd8c-ae63dae811be",
+     "nome": "Prerrogativa do Duelista",
+     "onde": "Recompensa da missão Salve Vanra",
+     "chave_mapa": "MAG_TheDueller_Rapier",
+     "ou": [
+      "MAG_TheDueller_Rapier"
+     ]
+    },
+    {
+     "id": "daf0be7f-87d9-448a-b94e-471ffec40ac5",
+     "nome": "Nyrulna",
+     "onde": "Mato: num baú",
+     "chave_mapa": "MAG_TheThorns_Trident",
+     "ou": [
+      "MAG_TheThorns_Trident"
+     ]
+    },
+    {
+     "id": "7e81bb6a-f465-4fe9-b1db-7ce6198246ba",
+     "nome": "Gontr Mael",
+     "onde": "Fundição da Vigília de Aço – Centro de Controle: com Titã Vigia de Aço",
+     "chave_mapa": "MAG_TheVictory_Longbow",
+     "ou": [
+      "MAG_TheVictory_Longbow"
+     ]
+    },
+    {
+     "id": "0a64283a-1fc4-45cd-9e5e-f463f6b762ea",
+     "nome": "Elmo de Balduran",
+     "onde": "Santuário do Dragão",
+     "chave_mapa": "MAG_WYRM_OfBalduran_Helmet",
+     "ou": [
+      "MAG_WYRM_OfBalduran_Helmet",
+      "36a4f0eb-1ac7-4fc5-87f5-f74ec49afec0"
+     ],
+     "sinal": "i:36a4f0eb-1ac7-4fc5-87f5-f74ec49afec0",
+     "nivel": "BGO_Main_A"
+    },
+    {
+     "id": "d90abf24-3c4e-4bbf-84aa-def05ca9962a",
+     "nome": "Sede de Sangue com Cabo de Pedra de Netheril",
+     "onde": "Templo de Bhaal: Cai da Orin.",
+     "chave_mapa": "MAG_WYR_Orin_Bhaalist_Dagger",
+     "ou": [
+      "MAG_WYR_Orin_Bhaalist_Dagger",
+      "7051fd5c-d777-457e-9aaf-e007b4cbbb55"
+     ]
+    }
+   ]
+  },
+  {
+   "tipo": "m",
+   "nome": "Muito raros",
+   "itens": [
+    {
+     "id": "ac9145d1-31d0-4aa3-8755-62cc85dad22b",
+     "nome": "Passos Noturnos Deteriorados",
+     "onde": "Forjatroz",
+     "chave_mapa": "FOR_NightWalkers",
+     "ou": [
+      "FOR_NightWalkers",
+      "e7f24f6d-4d73-4f04-94ef-d8e7042ce6a2"
+     ],
+     "sinal": "i:e7f24f6d-4d73-4f04-94ef-d8e7042ce6a2",
+     "nivel": "WLD_Main_A"
+    },
+    {
+     "id": "489290fd-c517-4c26-83e8-db102d8db25b",
+     "nome": "Amuleto de Monta-ventos",
+     "onde": "Cidade Baixa",
+     "chave_mapa": "LOW_OfWindrider_Amulet",
+     "ou": [
+      "LOW_OfWindrider_Amulet",
+      "1f0b2318-ddd4-4a29-859c-026294bf1d1b"
+     ],
+     "sinal": "i:1f0b2318-ddd4-4a29-859c-026294bf1d1b",
+     "nivel": "CTY_Main_A"
+    },
+    {
+     "id": "88be0257-cd9a-4922-85c9-178ad8579af2",
+     "nome": "Tocha da Revogação",
+     "onde": "Mansão Philgrave: num baú",
+     "chave_mapa": "LOW_OskarsBeloved_TorchOfRevocation",
+     "ou": [
+      "LOW_OskarsBeloved_TorchOfRevocation",
+      "a042774f-ae71-4d19-9554-ba90cf34d046"
+     ]
+    },
+    {
+     "id": "c187103e-7f51-49f7-b3b7-72ec78e4a44f",
+     "nome": "Luvas de Poder Mágico",
+     "onde": "Circo dos Últimos Dias: com Lucrécia",
+     "chave_mapa": "MAG_Arcanist_Gloves",
+     "ou": [
+      "MAG_Arcanist_Gloves"
+     ]
+    },
+    {
+     "id": "9eed107f-ff11-4f50-ac7a-6a8b8344e148",
+     "nome": "Portador da Praga",
+     "onde": "Loja: Entharl Danthelon",
+     "chave_mapa": "MAG_BG_BlightBringer_Shortbow",
+     "ou": [
+      "MAG_BG_BlightBringer_Shortbow"
+     ]
+    },
+    {
+     "id": "a0bc3295-c01d-405e-8396-e0fa7e1e5340",
+     "nome": "Escudo da Devoção",
+     "onde": "Loja: Quartel-mestre Talli",
+     "chave_mapa": "MAG_BG_OfDevotion_Shield",
+     "ou": [
+      "MAG_BG_OfDevotion_Shield"
+     ]
+    },
+    {
+     "id": "f3775096-0055-4d35-8cc0-f5765284bc7d",
+     "nome": "Luvas de Destreza",
+     "onde": "Loja: A'jak'nir Jeera",
+     "chave_mapa": "MAG_BG_OfDexterity_Gloves",
+     "ou": [
+      "MAG_BG_OfDexterity_Gloves"
+     ]
+    },
+    {
+     "id": "c9ea7679-d30a-481f-b45b-c0427d569ec7",
+     "nome": "Legado dos Mestres",
+     "onde": "Loja: Dammon",
+     "chave_mapa": "MAG_BG_OfTheMasters_Legacy_Gauntlet",
+     "ou": [
+      "MAG_BG_OfTheMasters_Legacy_Gauntlet"
+     ]
+    },
+    {
+     "id": "e76b0896-dc70-4fb9-b202-cf5efc2de15a",
+     "nome": "Espada do Caos",
+     "onde": "Tribunal do Assassinato: com Sarevok Anchev",
+     "chave_mapa": "MAG_BG_Sarevok_OfChaos_Greatsword",
+     "ou": [
+      "MAG_BG_Sarevok_OfChaos_Greatsword"
+     ]
+    },
+    {
+     "id": "7cca51a5-bfa6-4c65-b2d9-ef0167762a19",
+     "nome": "Traje de Espinho-de-osso",
+     "onde": "Loja: Exxvikyap",
+     "chave_mapa": "MAG_Barbarian_BoneSpike_Armor",
+     "ou": [
+      "MAG_Barbarian_BoneSpike_Armor"
+     ]
+    },
+    {
+     "id": "7e32e812-b79d-4bdb-a7c6-ee6778e893ec",
+     "nome": "Luvas Espinho-de-osso",
+     "onde": "Ruínas da Infracidade: com Luke Estrangulador",
+     "chave_mapa": "MAG_Barbarian_BoneSpike_Gloves",
+     "ou": [
+      "MAG_Barbarian_BoneSpike_Gloves"
+     ]
+    },
+    {
+     "id": "72152951-3670-4004-b275-6b722c498bbc",
+     "nome": "Capacete Espinho-de-osso",
+     "onde": "Loja: Penitente Átono Bareki",
+     "chave_mapa": "MAG_Barbarian_BoneSpike_Helmet",
+     "ou": [
+      "MAG_Barbarian_BoneSpike_Helmet"
+     ]
+    },
+    {
+     "id": "23806fd3-f5f6-4ff3-826d-054afe03b7c0",
+     "nome": "Botas Espinho-de-osso",
+     "onde": "Caverna dos Contrabandistas: num baú",
+     "chave_mapa": "MAG_Barbarian_BoneSpike_Shoes",
+     "ou": [
+      "MAG_Barbarian_BoneSpike_Shoes"
+     ]
+    },
+    {
+     "id": "443b2caf-8d36-42cf-b389-d774229ed18c",
+     "nome": "Armadura de Bhaalita",
+     "onde": "Loja: Eco de Abazigal",
+     "chave_mapa": "MAG_Bhaalist_Armor",
+     "ou": [
+      "MAG_Bhaalist_Armor"
+     ]
+    },
+    {
+     "id": "afd74d05-7c24-45ec-8033-84f365e6ea5f",
+     "nome": "Luvas de Bhaalita",
+     "onde": "Loja: Eco de Abazigal",
+     "chave_mapa": "MAG_Bhaalist_Gloves",
+     "ou": [
+      "MAG_Bhaalist_Gloves"
+     ]
+    },
+    {
+     "id": "d5d22dfc-bba4-4e2c-ba71-c804d3b47919",
+     "nome": "Capuz do Assassino de Bhaal",
+     "onde": "Loja: Eco de Abazigal",
+     "chave_mapa": "MAG_Bhaalist_Hat",
+     "ou": [
+      "MAG_Bhaalist_Hat"
+     ]
+    },
+    {
+     "id": "0cfbd2ef-6eb3-4283-b0c9-8e23a4f9bf8c",
+     "nome": "Criadora Silenciosa",
+     "onde": "Porão do Templo da Mão Espalmada",
+     "chave_mapa": "MAG_Bhaalist_Paralyzing_Dagger",
+     "ou": [
+      "MAG_Bhaalist_Paralyzing_Dagger",
+      "b255824c-d3f6-4fd4-93f0-901a699a4b44"
+     ],
+     "sinal": "i:b255824c-d3f6-4fd4-93f0-901a699a4b44",
+     "nivel": "BGO_Main_A"
+    },
+    {
+     "id": "3a8f9b79-1153-4128-8832-a306502fd512",
+     "nome": "Escudo de Retorno",
+     "onde": "Manopla de Shar: Com um dos esqueletos de justicar.",
+     "chave_mapa": "MAG_Bonded_Shield",
+     "ou": [
+      "MAG_Bonded_Shield"
+     ]
+    },
+    {
+     "id": "1e59513c-a787-4f77-bcef-675ac4199daf",
+     "nome": "Diadema de Caça",
+     "onde": "Loja: Araj Oblodra",
+     "chave_mapa": "MAG_BonusAttack_AgainstMarked_Circlet",
+     "ou": [
+      "MAG_BonusAttack_AgainstMarked_Circlet"
+     ]
+    },
+    {
+     "id": "1e64badf-4898-4169-9b02-3910518dc73d",
+     "nome": "Manto potente",
+     "onde": "Recompensa da missão Resgate os tieflings",
+     "chave_mapa": "MAG_CharismaCaster_Robe",
+     "ou": [
+      "MAG_CharismaCaster_Robe"
+     ]
+    },
+    {
+     "id": "2f2d4bf3-6a14-43f5-81fe-e14aa9871215",
+     "nome": "Doçura do Assassino",
+     "onde": "Provação de Shar – O Pior Inimigo: com Civil",
+     "chave_mapa": "MAG_Critical_CriticalExecution_Ring",
+     "ou": [
+      "MAG_Critical_CriticalExecution_Ring"
+     ]
+    },
+    {
+     "id": "aff94826-0ea4-42e3-8855-aa2002c01b76",
+     "nome": "Manto do Matador de Sombras",
+     "onde": "Loja: Dondo Grudento",
+     "chave_mapa": "MAG_Critical_HidingCritical_Cloak",
+     "ou": [
+      "MAG_Critical_HidingCritical_Cloak"
+     ]
+    },
+    {
+     "id": "269b2b03-aaaf-4635-98e2-e9b32dab5ffa",
+     "nome": "Disparo Mortal",
+     "onde": "Loja: Fytz, a Bombinha",
+     "chave_mapa": "MAG_DeadShot_Longbow",
+     "ou": [
+      "MAG_DeadShot_Longbow"
+     ]
+    },
+    {
+     "id": "baa33dbe-6f95-4569-87bf-9582b4b58bd2",
+     "nome": "Armadura de Desembarque",
+     "onde": "Loja: Rolan",
+     "chave_mapa": "MAG_Druid_Land_Magic_Leather_Armor",
+     "ou": [
+      "MAG_Druid_Land_Magic_Leather_Armor"
+     ]
+    },
+    {
+     "id": "d33d71f8-f7b9-4c19-9b39-03d0b9ba8829",
+     "nome": "Armadura de Banho de Lua",
+     "onde": "Loja: Penitente Átono Bareki",
+     "chave_mapa": "MAG_Druid_Moon_Magic_Leather_Armor",
+     "ou": [
+      "MAG_Druid_Moon_Magic_Leather_Armor"
+     ]
+    },
+    {
+     "id": "eb3a4744-26e4-404a-be65-c72bb17f5cfc",
+     "nome": "Armadura do Guardião dos Esporos",
+     "onde": "Loja: Pai Putrefato",
+     "chave_mapa": "MAG_Druid_Spore_Magic_Leather_Armor",
+     "ou": [
+      "MAG_Druid_Spore_Magic_Leather_Armor"
+     ]
+    },
+    {
+     "id": "e3720399-7a78-4073-aff7-cb0fb37b13eb",
+     "nome": "Chapéu de Transmorfo",
+     "onde": "Loja: Helsik",
+     "chave_mapa": "MAG_Druid_Wildshape_Hat",
+     "ou": [
+      "MAG_Druid_Wildshape_Hat"
+     ]
+    },
+    {
+     "id": "025e162a-45ec-4f4c-89da-04d8e8dfe606",
+     "nome": "Lâmina do Rei da Montanha Subterrânea",
+     "onde": "Loja: A'jak'nir Jeera",
+     "chave_mapa": "MAG_Duergar_Sword_KingsKnife",
+     "ou": [
+      "MAG_Duergar_Sword_KingsKnife"
+     ]
+    },
+    {
+     "id": "58c9bc94-b0ac-4ab9-a005-28cc445186f8",
+     "nome": "Manto da Trama",
+     "onde": "Loja: Helsik",
+     "chave_mapa": "MAG_EndGameCaster_Cloak",
+     "ou": [
+      "MAG_EndGameCaster_Cloak"
+     ]
+    },
+    {
+     "id": "c5a627ff-7fc5-4cde-81ca-e4fb57cb38d6",
+     "nome": "Capuz da Trama",
+     "onde": "Loja: Pai Putrefato",
+     "chave_mapa": "MAG_EndGameCaster_Hood",
+     "ou": [
+      "MAG_EndGameCaster_Hood"
+     ]
+    },
+    {
+     "id": "56906f41-61a3-4c23-aa46-2295e08d9add",
+     "nome": "Túnica da Trama",
+     "onde": "Torre de Ramazith",
+     "chave_mapa": "MAG_EndGameCaster_Robe",
+     "ou": [
+      "MAG_EndGameCaster_Robe",
+      "8ed5daac-b55f-40df-938c-34dc189101ad"
+     ],
+     "sinal": "i:8ed5daac-b55f-40df-938c-34dc189101ad",
+     "nivel": "CTY_Main_A"
+    },
+    {
+     "id": "42e6357a-4c05-4eda-9415-6b6b4c7d44c5",
+     "nome": "Armadura da Agilidade",
+     "onde": "Loja: Fentonson Triste",
+     "chave_mapa": "MAG_EndGame_HalfPlate",
+     "ou": [
+      "MAG_EndGame_HalfPlate"
+     ]
+    },
+    {
+     "id": "f3d8ff49-eaac-4c10-9421-3fd2180c7b39",
+     "nome": "Botas da Persistência",
+     "onde": "Loja: Dammon",
+     "chave_mapa": "MAG_EndGame_Metal_Boots",
+     "ou": [
+      "MAG_EndGame_Metal_Boots"
+     ]
+    },
+    {
+     "id": "fb2ff6d1-3096-4904-813c-a448e3fbec4d",
+     "nome": "Armadura da Persistência",
+     "onde": "Loja: Dammon",
+     "chave_mapa": "MAG_EndGame_Plate_Armor",
+     "ou": [
+      "MAG_EndGame_Plate_Armor"
+     ]
+    },
+    {
+     "id": "8472235c-8ced-4db3-825f-322eace0f34d",
+     "nome": "Couro Reforçado Elegante",
+     "onde": "Casa de Contagem – Cofres de Alta Segurança: num baú",
+     "chave_mapa": "MAG_EndGame_StuddedLeather_Armor",
+     "ou": [
+      "MAG_EndGame_StuddedLeather_Armor"
+     ]
+    },
+    {
+     "id": "0a6e5a22-414d-4f4e-b9e1-6083822648c4",
+     "nome": "Brisa Dançante",
+     "onde": "Loja: Exxvikyap",
+     "chave_mapa": "MAG_Finesse_Glaive",
+     "ou": [
+      "MAG_Finesse_Glaive"
+     ]
+    },
+    {
+     "id": "d5e4dce0-4385-4fae-a601-22a11fe0b2af",
+     "nome": "Chapéu de Pirovelocidade",
+     "onde": "Sótão da Sortidos Encantados: num baú",
+     "chave_mapa": "MAG_Fire_BonusActionOnFireSpell_Circlet",
+     "ou": [
+      "MAG_Fire_BonusActionOnFireSpell_Circlet"
+     ]
+    },
+    {
+     "id": "12a8f326-cc3a-4d21-92c2-f3a6d0fcaee3",
+     "nome": "Armadura Esmaltada em Chamas",
+     "onde": "Fortaleza da Rocha do Draco: num baú",
+     "chave_mapa": "MAG_FlamingFist_Flame_Armor",
+     "ou": [
+      "MAG_FlamingFist_Flame_Armor"
+     ]
+    },
+    {
+     "id": "b2758975-82c2-4405-ad2d-99cfa21059ff",
+     "nome": "Cajado Incandescente",
+     "onde": "Loja: Quartel-mestre Talli",
+     "chave_mapa": "MAG_FlamingFist_StaffOfFire",
+     "ou": [
+      "MAG_FlamingFist_StaffOfFire"
+     ]
+    },
+    {
+     "id": "4be77d67-2310-44fc-bdaf-81cffb411467",
+     "nome": "Braçadeiras Hr'a'cknir",
+     "onde": "Terras Amaldiçoadas pelas Sombras: com Ch'r'ai Tska'an",
+     "chave_mapa": "MAG_Githborn_MageHandSupport_Gloves",
+     "ou": [
+      "MAG_Githborn_MageHandSupport_Gloves"
+     ]
+    },
+    {
+     "id": "18919a04-67a0-4321-82ff-ce2b64a27589",
+     "nome": "Botas de Movimento Psiônico",
+     "onde": "Esconderijo dos Cavaleiros do Escudo: com Ch'r'ai Har'rak",
+     "chave_mapa": "MAG_Githborn_PsionicMovement_Boots",
+     "ou": [
+      "MAG_Githborn_PsionicMovement_Boots"
+     ]
+    },
+    {
+     "id": "76ce9b38-9203-437f-9962-4be4c4ad1193",
+     "nome": "Direito de Nascença",
+     "onde": "Loja: Rolan",
+     "chave_mapa": "MAG_GleamingSorcery_Hat",
+     "ou": [
+      "MAG_GleamingSorcery_Hat"
+     ]
+    },
+    {
+     "id": "f7d87a7a-e5aa-4bc9-ba51-4e2df3e0bae0",
+     "nome": "Manopla com Pedras de Netheril",
+     "onde": "Fortaleza da Rocha do Draco: Cai do Gortash, na fortaleza.",
+     "chave_mapa": "MAG_Gortash_Gloves",
+     "ou": [
+      "MAG_Gortash_Gloves",
+      "63ae103a-b370-45ae-8c9c-46f8f8f8d4f0"
+     ]
+    },
+    {
+     "id": "45d888b5-e002-4bb8-85d7-6df569aceaa4",
+     "nome": "Arbalestra Fabricada",
+     "onde": "Colônia Ilitide: com Lorde Enver Gortash",
+     "chave_mapa": "MAG_Gortash_HeavyCrossbow",
+     "ou": [
+      "MAG_Gortash_HeavyCrossbow"
+     ]
+    },
+    {
+     "id": "ecb02247-a407-445e-8046-856133d198bf",
+     "nome": "Cajado da Necromancia Preciosa",
+     "onde": "Mansão Philgrave: com Pai Putrefato",
+     "chave_mapa": "MAG_GreaterNecromancy_Staff",
+     "ou": [
+      "MAG_GreaterNecromancy_Staff"
+     ]
+    },
+    {
+     "id": "e4d2562d-2789-4598-befe-d46b255f551a",
+     "nome": "Amuleto de Semblante Feérico",
+     "onde": "Recompensa da missão Vingue as vítimas da megera",
+     "chave_mapa": "MAG_Greenstone_Amulet",
+     "ou": [
+      "MAG_Greenstone_Amulet"
+     ]
+    },
+    {
+     "id": "271af9f0-409d-4b14-8277-95a36b8dd543",
+     "nome": "Chifres do Berserker",
+     "onde": "Loja: Entharl Danthelon",
+     "chave_mapa": "MAG_Hat_Barbarian_Hide",
+     "ou": [
+      "MAG_Hat_Barbarian_Hide"
+     ]
+    },
+    {
+     "id": "bc82f909-ade5-4ada-9b94-cec7ca1d4a68",
+     "nome": "Botas do Crepúsculo do Inferno",
+     "onde": "Fortaleza da Rocha do Draco: num baú",
+     "chave_mapa": "MAG_Infernal_Metal_Boots",
+     "ou": [
+      "MAG_Infernal_Metal_Boots"
+     ]
+    },
+    {
+     "id": "ad219a90-ab3d-4821-8206-011293f5837b",
+     "nome": "Luvas do Crepúsculo do Inferno",
+     "onde": "Casa da Esperança: com Harleep",
+     "chave_mapa": "MAG_Infernal_Metal_Gloves",
+     "ou": [
+      "MAG_Infernal_Metal_Gloves"
+     ]
+    },
+    {
+     "id": "1c198060-6b6a-41c5-82ce-a3d3c3d76404",
+     "nome": "Capacete do Crepúsculo do Inferno",
+     "onde": "Casa da Esperança: num baú",
+     "chave_mapa": "MAG_Infernal_Metal_Helmet",
+     "ou": [
+      "MAG_Infernal_Metal_Helmet"
+     ]
+    },
+    {
+     "id": "74ecc6e4-ee5d-4cd8-96cb-dd677a4acc82",
+     "nome": "Cimitarra do Justiciar",
+     "onde": "Manopla de Shar: com Lyrthindor",
+     "chave_mapa": "MAG_Justiciar_Scimitar",
+     "ou": [
+      "MAG_Justiciar_Scimitar"
+     ]
+    },
+    {
+     "id": "cf42b0d0-89d8-4756-b6d7-1e258dceeab0",
+     "nome": "Fel",
+     "onde": "Masmorra do Cazador: Cai do Cazador.",
+     "chave_mapa": "MAG_LC_CazadorVampiric_Quarterstaff",
+     "ou": [
+      "MAG_LC_CazadorVampiric_Quarterstaff"
+     ]
+    },
+    {
+     "id": "62189421-f3e5-4ebc-927a-26bc0ebf844a",
+     "nome": "Chapéu de Jannath",
+     "onde": "Casa de Contagem – Cofres de Alta Segurança",
+     "chave_mapa": "MAG_LC_Jannath_Hat",
+     "ou": [
+      "MAG_LC_Jannath_Hat",
+      "43eab37e-7a26-4700-afeb-fbe427d1adfb"
+     ],
+     "sinal": "i:43eab37e-7a26-4700-afeb-fbe427d1adfb",
+     "nivel": "CTY_Main_A"
+    },
+    {
+     "id": "6062db99-6719-44e2-9d01-9a99131d1ba7",
+     "nome": "Manto de Ninfa",
+     "onde": "Casa de Contagem – Cofres de Alta Segurança",
+     "chave_mapa": "MAG_LC_Nymph_Cloak",
+     "ou": [
+      "MAG_LC_Nymph_Cloak",
+      "a2f14c28-a3dc-49d3-90d6-ed6116ea73ef"
+     ],
+     "sinal": "i:a2f14c28-a3dc-49d3-90d6-ed6116ea73ef",
+     "nivel": "CTY_Main_A"
+    },
+    {
+     "id": "be48362b-f8f7-499d-ae64-156374852387",
+     "nome": "Cajado do Aríete",
+     "onde": "Porão da Jaheira",
+     "chave_mapa": "MAG_LC_OfTheRam_Quarterstaff",
+     "ou": [
+      "MAG_LC_OfTheRam_Quarterstaff",
+      "f6b9701c-66ca-43d1-adea-2e5b443fa35d"
+     ],
+     "sinal": "i:f6b9701c-66ca-43d1-adea-2e5b443fa35d",
+     "nivel": "CTY_Main_A"
+    },
+    {
+     "id": "467b9a2e-b7e8-4c01-b744-fae8e3b960fd",
+     "nome": "Lâmina Sol de Pelor",
+     "onde": "Masmorra do Cazador: num baú",
+     "chave_mapa": "MAG_LC_RadiantLight_Rapier",
+     "ou": [
+      "MAG_LC_RadiantLight_Rapier"
+     ]
+    },
+    {
+     "id": "56a26829-5103-49e7-8f5a-b88381a86903",
+     "nome": "Manto da Mãe das Ondas",
+     "onde": "Recompensa da missão Vingue os afogados",
+     "chave_mapa": "MAG_LC_Umberlee_Regeneration_Robe",
+     "ou": [
+      "MAG_LC_Umberlee_Regeneration_Robe"
+     ]
+    },
+    {
+     "id": "657678f2-5924-4d8e-b8ce-a2079154c91b",
+     "nome": "Tridente das Ondas",
+     "onde": "Casa de Contagem – Cofres de Alta Segurança: num baú",
+     "chave_mapa": "MAG_LC_Wave_Trident",
+     "ou": [
+      "MAG_LC_Wave_Trident",
+      "f83344fb-209f-41b4-8850-18a4b2ce6775"
+     ]
+    },
+    {
+     "id": "ed529c1b-abb0-4efa-8f5b-c4ed8560dfd3",
+     "nome": "Amuleto Protetor Inabalável",
+     "onde": "Docas Subterrâneas da Confraria: com Ptaris",
+     "chave_mapa": "MAG_LegendaryEvasion_Amulet",
+     "ou": [
+      "MAG_LegendaryEvasion_Amulet"
+     ]
+    },
+    {
+     "id": "d98595e1-0722-4200-ab73-5e88269519fa",
+     "nome": "Capacete do Brio",
+     "onde": "Palácio de Szarr: num baú",
+     "chave_mapa": "MAG_LowHP_BonusAction_Helmet",
+     "ou": [
+      "MAG_LowHP_BonusAction_Helmet"
+     ]
+    },
+    {
+     "id": "95f850c6-ccaf-4f37-8c7a-33f740765ec0",
+     "nome": "Amuleto Corvídeo",
+     "onde": "Loja: Mattis",
+     "chave_mapa": "MAG_LuckySeven_Amulet",
+     "ou": [
+      "MAG_LuckySeven_Amulet"
+     ]
+    },
+    {
+     "id": "6b1c4d55-e0d1-4b58-a26d-57d807bca488",
+     "nome": "Elmo do Crânio de Troz",
+     "onde": "Forja de Adamantina: com Troz",
+     "chave_mapa": "MAG_MeleeDebuff_AttackDebuff1_OnDamage_Helmet",
+     "ou": [
+      "MAG_MeleeDebuff_AttackDebuff1_OnDamage_Helmet"
+     ]
+    },
+    {
+     "id": "5427c806-5565-421f-a00f-a8282a9f504f",
+     "nome": "Brunea de Adamantina",
+     "onde": "Forjatroz: Na Forja Adamantina, em Forjatroz: ponha o molde da peça na câmara, junte um minério de mithral e acione o martelo. Só há dois minérios, então dá para fazer duas peças.",
+     "chave_mapa": "MAG_MeleeDebuff_AttackDebuff1_OnDamage_ScaleMail",
+     "ou": [
+      "MAG_MeleeDebuff_AttackDebuff1_OnDamage_ScaleMail"
+     ]
+    },
+    {
+     "id": "ea3cf349-19ab-4104-9253-8e182bdbf538",
+     "nome": "Cota de Talas de Adamantina",
+     "onde": "Forjatroz: Na Forja Adamantina, em Forjatroz: ponha o molde da peça na câmara, junte um minério de mithral e acione o martelo. Só há dois minérios, então dá para fazer duas peças.",
+     "chave_mapa": "MAG_MeleeDebuff_AttackDebuff2_OnDamage_SplintMail",
+     "ou": [
+      "MAG_MeleeDebuff_AttackDebuff2_OnDamage_SplintMail"
+     ]
+    },
+    {
+     "id": "e308d17c-7278-44c1-b1fc-853ea3cf5c29",
+     "nome": "Escudo de Proteção contra Mísseis",
+     "onde": "Porão do Golbraith: com Golbraith",
+     "chave_mapa": "MAG_MissileProtection_Shield",
+     "ou": [
+      "MAG_MissileProtection_Shield"
+     ]
+    },
+    {
+     "id": "bfd9ef48-7251-4259-86b0-6646f5f99d72",
+     "nome": "Máscara da Percepção de Alma",
+     "onde": "Quarto de Helsik: num baú",
+     "chave_mapa": "MAG_Monk_SoulPerception_Hat",
+     "ou": [
+      "MAG_Monk_SoulPerception_Hat"
+     ]
+    },
+    {
+     "id": "1c69a87e-9136-4e13-90af-c0f02d0fc81f",
+     "nome": "Veste do Rejuvenescimento da Alma",
+     "onde": "Loja: Rolan",
+     "chave_mapa": "MAG_Monk_SoulRejunevation_Armor",
+     "ou": [
+      "MAG_Monk_SoulRejunevation_Armor"
+     ]
+    },
+    {
+     "id": "1109da0a-2d12-4ed3-a93a-fe369023ead3",
+     "nome": "Armadura do Guardanegro",
+     "onde": "Cripta Bhaalita: com Aquele Que Guarda",
+     "chave_mapa": "MAG_OB_Paladin_DeathKnight_Armor",
+     "ou": [
+      "MAG_OB_Paladin_DeathKnight_Armor"
+     ]
+    },
+    {
+     "id": "b3571443-403b-431b-b4ba-3d943a500f4b",
+     "nome": "Escudo dos Não Devotos",
+     "onde": "Cripta Bhaalita: com Aquele Que Guarda",
+     "chave_mapa": "MAG_OB_Paladin_DeathKnight_Shield",
+     "ou": [
+      "MAG_OB_Paladin_DeathKnight_Shield"
+     ]
+    },
+    {
+     "id": "f3e90ffd-1559-4915-8829-740f55741c92",
+     "nome": "Túnica de Defesas Supremas",
+     "onde": "Loja: Ferg Drogher",
+     "chave_mapa": "MAG_OfArcanicDefense_Robe",
+     "ou": [
+      "MAG_OfArcanicDefense_Robe"
+     ]
+    },
+    {
+     "id": "a4813d7b-2ff0-488b-8152-a27cb75e8d8e",
+     "nome": "Anel de Centelhas de Faéria",
+     "onde": "A Sereia Corada: Com a Tia Ethel do Ato 3.",
+     "chave_mapa": "MAG_OfFeywildSparks_Ring",
+     "ou": [
+      "MAG_OfFeywildSparks_Ring"
+     ]
+    },
+    {
+     "id": "0e94335a-bf4d-47b9-bde7-85ee2f01102f",
+     "nome": "Mãos Revitalizantes",
+     "onde": "Loja: Vicar Humbletoes",
+     "chave_mapa": "MAG_OfRevivify_Gloves",
+     "ou": [
+      "MAG_OfRevivify_Gloves"
+     ]
+    },
+    {
+     "id": "d09685e8-0122-4ecb-8e9d-2f6f1850427e",
+     "nome": "Cajado de Poder Mágico",
+     "onde": "Casa da Esperança",
+     "chave_mapa": "MAG_OfSpellPower_Quarterstaff",
+     "ou": [
+      "MAG_OfSpellPower_Quarterstaff",
+      "eb4d555c-6eb0-43a6-8bb2-94daea9b406d"
+     ],
+     "sinal": "i:eb4d555c-6eb0-43a6-8bb2-94daea9b406d",
+     "nivel": "CTY_Main_A"
+    },
+    {
+     "id": "1acf71e6-6bca-4d9b-9d24-739823e10723",
+     "nome": "Amuleto do Devoto",
+     "onde": "Porão do Tabernáculo Troveja-mar: num baú",
+     "chave_mapa": "MAG_OfTheDevout_Amulet",
+     "ou": [
+      "MAG_OfTheDevout_Amulet"
+     ]
+    },
+    {
+     "id": "e86c0cbb-9791-4cc7-95ba-9821902119fa",
+     "nome": "Anel do Senhor das Criptas",
+     "onde": "Propriedade Jannath – Ateliê",
+     "chave_mapa": "MAG_OfUndeadServant_Ring",
+     "ou": [
+      "MAG_OfUndeadServant_Ring",
+      "15edfd0b-ae2a-4ce5-8369-748070746713"
+     ],
+     "sinal": "i:15edfd0b-ae2a-4ce5-8369-748070746713",
+     "nivel": "CTY_Main_A"
+    },
+    {
+     "id": "85865321-5feb-447f-92e7-5c04359fe3af",
+     "nome": "Manoplas do Senhor da Guerra",
+     "onde": "Loja: Entharl Danthelon",
+     "chave_mapa": "MAG_OfWarMaster_Gloves",
+     "ou": [
+      "MAG_OfWarMaster_Gloves"
+     ]
+    },
+    {
+     "id": "1789fae7-b4c9-48a6-8886-cd96687bf45f",
+     "nome": "Anel Órfico",
+     "onde": "Plano Astral: com Orpheus",
+     "chave_mapa": "MAG_Orpheus_Ring",
+     "ou": [
+      "MAG_Orpheus_Ring"
+     ]
+    },
+    {
+     "id": "f5b3b579-3569-4f6d-835c-9c19245152d6",
+     "nome": "Balestra de Mão de Fogo Infernal",
+     "onde": "Manopla de Shar: com Yurgir",
+     "chave_mapa": "MAG_Orthon_Hellfire_HandCrossbow",
+     "ou": [
+      "MAG_Orthon_Hellfire_HandCrossbow"
+     ]
+    },
+    {
+     "id": "596202a9-7d6b-4bcf-8748-dbf6aa55b002",
+     "nome": "Primazia dos Anões",
+     "onde": "Loja: Ferg Drogher",
+     "chave_mapa": "MAG_PHB_DwarvenThrower_Warhammer",
+     "ou": [
+      "MAG_PHB_DwarvenThrower_Warhammer"
+     ]
+    },
+    {
+     "id": "57e350dc-5156-49a7-8994-0f6a8eca08ea",
+     "nome": "Anel de Evasão",
+     "onde": "Acampamento",
+     "chave_mapa": "MAG_PHB_OfEvasion_Ring",
+     "ou": [
+      "MAG_PHB_OfEvasion_Ring",
+      "39fed5b1-1f0b-40d4-96bb-14bd45901c97"
+     ],
+     "sinal": "i:39fed5b1-1f0b-40d4-96bb-14bd45901c97",
+     "nivel": "WLD_Main_A"
+    },
+    {
+     "id": "2b5243b8-658e-4ff2-bccf-0f39e5c53f3e",
+     "nome": "Espada do Roubo de Vida",
+     "onde": "Loja: Dammon",
+     "chave_mapa": "MAG_PHB_OfLifestealing_Shortsword",
+     "ou": [
+      "MAG_PHB_OfLifestealing_Shortsword"
+     ]
+    },
+    {
+     "id": "d6ee2594-7373-4fed-a167-f9d95cb4ecfd",
+     "nome": "Anel de Regeneração",
+     "onde": "Loja: Rolan",
+     "chave_mapa": "MAG_PHB_OfRegeneration_Ring",
+     "ou": [
+      "MAG_PHB_OfRegeneration_Ring"
+     ]
+    },
+    {
+     "id": "d60524f4-583e-4b16-91b2-871221d441cf",
+     "nome": "Belm",
+     "onde": "Porão da Jaheira",
+     "chave_mapa": "MAG_PHB_OfSpeed_Scimitar",
+     "ou": [
+      "MAG_PHB_OfSpeed_Scimitar",
+      "d208f4bc-fba4-40a6-8450-cd8e63ed3822"
+     ],
+     "sinal": "i:d208f4bc-fba4-40a6-8450-cd8e63ed3822",
+     "nivel": "CTY_Main_A"
+    },
+    {
+     "id": "7902afa6-2b17-4052-beb2-2a1bced5c6e6",
+     "nome": "Anel Lustrado",
+     "onde": "Prisão da Esperança: com Espectador",
+     "chave_mapa": "MAG_ParalyzingRay_Ring",
+     "ou": [
+      "MAG_ParalyzingRay_Ring"
+     ]
+    },
+    {
+     "id": "187691ba-7027-49a8-ba74-d0dc5cafbe12",
+     "nome": "Alabarda da Vigilância",
+     "onde": "Loja: Lann Tarv",
+     "chave_mapa": "MAG_PoR_OfVigilance_Halberd",
+     "ou": [
+      "MAG_PoR_OfVigilance_Halberd"
+     ]
+    },
+    {
+     "id": "20c66f8d-f455-42fc-8e48-543512247e75",
+     "nome": "Espada de Prata de Voss",
+     "onde": "Ato 3: É a espada de Kith'rak Voss.",
+     "chave_mapa": "MAG_Primeval_Silver_Longsword",
+     "ou": [
+      "MAG_Primeval_Silver_Longsword"
+     ]
+    },
+    {
+     "id": "5637bf93-ebd4-4170-a251-d77d9687c58a",
+     "nome": "A Estrela Sagrada",
+     "onde": "Loja: Vicar Humbletoes",
+     "chave_mapa": "MAG_RadiantLight_Morningstar",
+     "ou": [
+      "MAG_RadiantLight_Morningstar"
+     ]
+    },
+    {
+     "id": "f1fdb8db-e754-4ea9-b6ce-440db6b776ac",
+     "nome": "Manto do Combatente Sagrado",
+     "onde": "Loja: Vicar Humbletoes",
+     "chave_mapa": "MAG_Radiant_CrusaderMantle_Cloak",
+     "ou": [
+      "MAG_Radiant_CrusaderMantle_Cloak"
+     ]
+    },
+    {
+     "id": "ba147dc7-98bc-4bfb-9fbc-efa1735d0841",
+     "nome": "Amuleto do Cerne da Magia",
+     "onde": "Torres do Luar – Prisão: com Carcereira",
+     "chave_mapa": "MAG_Restoration_SpellSlotRestoration_Amulet",
+     "ou": [
+      "MAG_Restoration_SpellSlotRestoration_Amulet"
+     ]
+    },
+    {
+     "id": "3b498702-834f-4989-a9d1-c0f3b38fbcfc",
+     "nome": "Manto da Devoção da Lua",
+     "onde": "Estalagem Última Luz: com Isobel",
+     "chave_mapa": "MAG_Selunite_Isobel_Robe",
+     "ou": [
+      "MAG_Selunite_Isobel_Robe"
+     ]
+    },
+    {
+     "id": "6fe3b3f6-22f4-4745-9be0-25d0e36a1a4f",
+     "nome": "Olhos do Espectador",
+     "onde": "Umbreterna: com Espectador",
+     "chave_mapa": "MAG_SpectatorEye_Amulet",
+     "ou": [
+      "MAG_SpectatorEye_Amulet"
+     ]
+    },
+    {
+     "id": "7bbc2408-14de-4129-bab0-db29927b7f43",
+     "nome": "Sethan",
+     "onde": "Loja: Ferg Drogher",
+     "chave_mapa": "MAG_SpiritualStand_Greataxe",
+     "ou": [
+      "MAG_SpiritualStand_Greataxe"
+     ]
+    },
+    {
+     "id": "1cee750f-79c6-4109-8272-d27b97ef02df",
+     "nome": "Prancha do Altino",
+     "onde": "Loja: Exxvikyap",
+     "chave_mapa": "MAG_Steadfast_Shield",
+     "ou": [
+      "MAG_Steadfast_Shield"
+     ]
+    },
+    {
+     "id": "7d4b8a5c-7748-4021-a760-4bf646518a88",
+     "nome": "Colar de Tressym",
+     "onde": "Templo da Mão Espalmada: com Tara, a Tressym",
+     "chave_mapa": "MAG_Taras_Collar_Amulet",
+     "ou": [
+      "MAG_Taras_Collar_Amulet"
+     ]
+    },
+    {
+     "id": "89eacf71-5bf6-4e7f-ac9d-e2d7d1d6bcb0",
+     "nome": "Estraçalha-opositores",
+     "onde": "Sótão da Sortidos Encantados: num baú",
+     "chave_mapa": "MAG_TheDestroyer_Maul",
+     "ou": [
+      "MAG_TheDestroyer_Maul"
+     ]
+    },
+    {
+     "id": "51ce5b9a-e56a-40d6-9383-ad4ec7042acc",
+     "nome": "Luvas Vampíricas",
+     "onde": "Masmorra do Cazador: Na cripta do palácio de Szarr.",
+     "chave_mapa": "MAG_Vampiric_Gloves",
+     "ou": [
+      "MAG_Vampiric_Gloves"
+     ]
+    },
+    {
+     "id": "c31d6b30-2377-4e3c-a602-d5d527defc11",
+     "nome": "Maça da Aia",
+     "onde": "Claustro do Abraço Sombrio: com Viconia DeVir",
+     "chave_mapa": "MAG_Viconia_Mace",
+     "ou": [
+      "MAG_Viconia_Mace"
+     ]
+    },
+    {
+     "id": "dd0e9fa2-e012-454d-9f2d-53c0a0776015",
+     "nome": "Machado Grande do Inferno",
+     "onde": "Sótão da Sortidos Encantados: num baú",
+     "chave_mapa": "MAG_WATCHER_Human_Greataxe",
+     "ou": [
+      "MAG_WATCHER_Human_Greataxe"
+     ]
+    },
+    {
+     "id": "fe48d485-1563-4172-952c-7eb53d9faca8",
+     "nome": "Véu da Manhã",
+     "onde": "Loja: Pai Putrefato",
+     "chave_mapa": "MAG_WYRM_UndeadProtector_Robe",
+     "ou": [
+      "MAG_WYRM_UndeadProtector_Robe"
+     ]
+    },
+    {
+     "id": "4b1b3dcd-dcbc-4a93-a848-f16510d76d82",
+     "nome": "Luvas de Magia Rápida",
+     "onde": "Loja: Rolan",
+     "chave_mapa": "MAG_Warlock_Quickened_Gloves",
+     "ou": [
+      "MAG_Warlock_Quickened_Gloves"
+     ]
+    },
+    {
+     "id": "fc4fd633-bc45-4ff4-90e6-2e454f7ceaa0",
+     "nome": "Luvas Gêmeas",
+     "onde": "Loja: Helsik",
+     "chave_mapa": "MAG_Warlock_Twinned_Gloves",
+     "ou": [
+      "MAG_Warlock_Twinned_Gloves"
+     ]
+    },
+    {
+     "id": "7ef359b6-79af-4414-99bc-f93bc5eeed77",
+     "nome": "Arautos do Abismo",
+     "onde": "Porão da Zhentarim: num baú",
+     "chave_mapa": "MAG_Zhentarim_Demonspirit_Gloves",
+     "ou": [
+      "MAG_Zhentarim_Demonspirit_Gloves"
+     ]
+    },
+    {
+     "id": "5ed63342-30c9-456d-9a57-a88c8596c0c9",
+     "nome": "Amuleto de Saúde Maior",
+     "onde": "Casa da Esperança",
+     "chave_mapa": "MAG_ofGreaterHealth_Amulet",
+     "ou": [
+      "MAG_ofGreaterHealth_Amulet",
+      "50c4fc37-881c-4ced-9940-7f3757943475"
+     ],
+     "sinal": "i:50c4fc37-881c-4ced-9940-7f3757943475",
+     "nivel": "CTY_Main_A"
+    },
+    {
+     "id": "53b3e771-5835-4703-8845-28169b836b8c",
+     "nome": "Abraço do Ceifador",
+     "onde": "Torres do Luar – Andar Principal: com Ketheric Thorm",
+     "chave_mapa": "MOO_Ketheric_Armor",
+     "ou": [
+      "MOO_Ketheric_Armor"
+     ]
+    },
+    {
+     "id": "e925fb75-96a5-4634-9e0b-a239e48da115",
+     "nome": "Rapieira Infernal",
+     "onde": "Recompensa da missão O Lâmina das Fronteiras",
+     "chave_mapa": "ORI_Wyll_Infernal_Rapier",
+     "ou": [
+      "ORI_Wyll_Infernal_Rapier"
+     ]
+    },
+    {
+     "id": "b2de6dee-50c1-45b9-b35d-7d5e8d53135f",
+     "nome": "Túnica Infernal",
+     "onde": "Recompensa da missão O Lâmina das Fronteiras",
+     "chave_mapa": "ORI_Wyll_Infernal_Robe",
+     "ou": [
+      "ORI_Wyll_Infernal_Robe"
+     ]
+    },
+    {
+     "id": "64b31781-85f6-4266-8fac-430d79bcbdb4",
+     "nome": "Presente de Khalid",
+     "onde": "Porão da Jaheira",
+     "chave_mapa": "SCE_KhalidsGift",
+     "ou": [
+      "SCE_KhalidsGift",
+      "3282593a-e057-4d69-b8bf-da92058dea75",
+      "43e4f96a-ce86-4da0-8b02-eb82fd9cc462"
+     ],
+     "sinal": "i:3282593a-e057-4d69-b8bf-da92058dea75",
+     "nivel": "CTY_Main_A"
+    },
+    {
+     "id": "9481aa27-ce9c-414c-84ff-5e974fd64d89",
+     "nome": "Manoplas da Força do Gigante da Colina",
+     "onde": "Casa da Esperança",
+     "chave_mapa": "UNI_ARM_OfGiantHillStrength_Gloves",
+     "ou": [
+      "UNI_ARM_OfGiantHillStrength_Gloves",
+      "1cb8450d-016f-43d4-bb44-79688170f073"
+     ],
+     "sinal": "i:1cb8450d-016f-43d4-bb44-79688170f073",
+     "nivel": "CTY_Main_A"
+    },
+    {
+     "id": "935f9927-2df0-4a8d-a831-b7cb5bbbcae3",
+     "nome": "Armadura Desgraçada de Sarevok",
+     "onde": "Tribunal do Assassinato: Cai do Sarevok.",
+     "chave_mapa": "UNI_ARM_Sarevok_Armor",
+     "ou": [
+      "UNI_ARM_Sarevok_Armor"
+     ]
+    },
+    {
+     "id": "139b28dc-7db0-40b2-a383-3a4ce4c09812",
+     "nome": "Capacete de Chifres de Sarevok",
+     "onde": "Tribunal do Assassinato: com Sarevok Anchev",
+     "chave_mapa": "UNI_ARM_Sarevok_Horned_Helmet",
+     "ou": [
+      "UNI_ARM_Sarevok_Horned_Helmet"
+     ]
+    },
+    {
+     "id": "c5375a2c-f03c-464b-a482-5251debbfabb",
+     "nome": "Rapsódia",
+     "onde": "Masmorra do Cazador: Cai do Cazador.",
+     "chave_mapa": "UNI_Cazador_RitualDagger",
+     "ou": [
+      "UNI_Cazador_RitualDagger",
+      "feae3d43-138d-4692-aa43-787e3f7e499f"
+     ]
+    },
+    {
+     "id": "742d43ff-b74d-4cbe-9554-51773bbccdc2",
+     "nome": "Meia-armadura dos Inquisidores Sombrios",
+     "onde": "Pendor das Sombras: Só se a Umbralma matar a Canção da Noite.",
+     "chave_mapa": "UNI_DarkJusticiarArmor_HalfPlate",
+     "ou": [
+      "UNI_DarkJusticiarArmor_HalfPlate",
+      "113460a1-f4ab-4e14-9c88-76c1c06bca0b"
+     ]
+    },
+    {
+     "id": "3523b640-e9da-4d89-b031-6ffe1d5fd3ed",
+     "nome": "Capacete de Inquisidor Sombrio",
+     "onde": "Manopla de Shar: num baú",
+     "chave_mapa": "UNI_DarkJusticiar_Helmet",
+     "ou": [
+      "UNI_DarkJusticiar_Helmet"
+     ]
+    },
+    {
+     "id": "637f2b2f-9947-406e-b942-8b3b884172c0",
+     "nome": "Armadura do Marechal com Brasão",
+     "onde": "Trono de Ferro: Salve o duque Ravengard da prisão submersa e fale com ele depois.",
+     "chave_mapa": "UNI_Ravengard_Plate",
+     "ou": [
+      "UNI_Ravengard_Plate"
+     ]
+    }
+   ]
+  },
+  {
+   "tipo": "t",
+   "nome": "Companheiros",
+   "itens": [
+    {
+     "id": "3ed74f06-3c60-42dc-83f6-f034cb47c679",
+     "nome": "Umbralma",
+     "onde": "Nautiloide ou praia da queda",
+     "sinal": "t:3ed74f06-3c60-42dc-83f6-f034cb47c679"
+    },
+    {
+     "id": "c7c13742-bacd-460a-8f65-f864fe41f255",
+     "nome": "Astarion",
+     "onde": "A oeste da queda",
+     "sinal": "t:c7c13742-bacd-460a-8f65-f864fe41f255"
+    },
+    {
+     "id": "ad9af97d-75da-406a-ae13-7071c563f604",
+     "nome": "Gale",
+     "onde": "Portal perto da queda",
+     "sinal": "t:ad9af97d-75da-406a-ae13-7071c563f604"
+    },
+    {
+     "id": "58a69333-40bf-8358-1d17-fff240d7fb12",
+     "nome": "Lae'zel",
+     "onde": "Presa numa jaula, a noroeste da queda",
+     "sinal": "t:58a69333-40bf-8358-1d17-fff240d7fb12"
+    },
+    {
+     "id": "c774d764-4a17-48dc-b470-32ace9ce447d",
+     "nome": "Wyll",
+     "onde": "Bosque Esmeralda",
+     "sinal": "t:c774d764-4a17-48dc-b470-32ace9ce447d"
+    },
+    {
+     "id": "2c76687d-93a2-477b-8b18-8a14b549304c",
+     "nome": "Karlach",
+     "onde": "Rio perto da Estrada Elevada",
+     "sinal": "t:2c76687d-93a2-477b-8b18-8a14b549304c"
+    },
+    {
+     "id": "7628bc0e-52b8-42a7-856a-13a6fd413323",
+     "nome": "Halsin",
+     "onde": "Ato 2, depois da maldissombra",
+     "sinal": "t:7628bc0e-52b8-42a7-856a-13a6fd413323"
+    },
+    {
+     "id": "25721313-0c15-4935-8176-9f134385451b",
+     "nome": "Minthara",
+     "onde": "Ato 2, prisão das Torres do Luar",
+     "sinal": "t:25721313-0c15-4935-8176-9f134385451b"
+    },
+    {
+     "id": "91b6b200-7d00-4d62-8dc9-99e8339dfa1a",
+     "nome": "Jaheira",
+     "onde": "Ato 2, Estalagem Última Luz",
+     "sinal": "t:91b6b200-7d00-4d62-8dc9-99e8339dfa1a"
+    },
+    {
+     "id": "0de603c5-42e2-4811-9dad-f652de080eba",
+     "nome": "Minsc",
+     "onde": "Ato 3, com a Jaheira",
+     "sinal": "t:0de603c5-42e2-4811-9dad-f652de080eba"
+    }
+   ]
+  },
+  {
+   "tipo": "k",
+   "nome": "Chefes",
+   "itens": [
+    {
+     "id": "ed103005-fd71-457d-ae6c-39654bbd8f2e",
+     "nome": "Comandante Zhalk",
+     "onde": "Nautiloide",
+     "sinal": "d:ed103005-fd71-457d-ae6c-39654bbd8f2e"
+    },
+    {
+     "id": "05c338d9-4590-4c4b-b87e-8c27ea2c2b18",
+     "nome": "Gekh Carvão",
+     "onde": "Vila Decrépita",
+     "sinal": "d:05c338d9-4590-4c4b-b87e-8c27ea2c2b18"
+    },
+    {
+     "id": "2a5997fc-5f2a-4a13-b309-bed16da3b255",
+     "nome": "Troz",
+     "onde": "Forja de Adamantina",
+     "sinal": "d:2a5997fc-5f2a-4a13-b309-bed16da3b255"
+    },
+    {
+     "id": "307934b5-6fb5-4fdc-a7ff-433a7ba175b3",
+     "nome": "Bulete",
+     "onde": "Cova do Medo",
+     "sinal": "d:307934b5-6fb5-4fdc-a7ff-433a7ba175b3"
+    },
+    {
+     "id": "b983c336-9a14-4e9b-adb9-4689e7e0afa9",
+     "nome": "Alma Pura Víscera",
+     "onde": "Capela Destroçada",
+     "sinal": "d:b983c336-9a14-4e9b-adb9-4689e7e0afa9"
+    },
+    {
+     "id": "e6b2f3ba-2d02-4507-8680-6047322e1a4b",
+     "nome": "Aranha Interplanar Matriarca",
+     "onde": "Profundezas dos Sussurros",
+     "sinal": "d:e6b2f3ba-2d02-4507-8680-6047322e1a4b"
+    },
+    {
+     "id": "11337af0-6a57-426b-a820-c4b00923dd54",
+     "nome": "Dror Ragzlin",
+     "onde": "Capela Destroçada",
+     "sinal": "d:11337af0-6a57-426b-a820-c4b00923dd54"
+    },
+    {
+     "id": "25721313-0c15-4935-8176-9f134385451b",
+     "nome": "Guardiã da Noite Minthara",
+     "onde": "Capela Destroçada",
+     "sinal": "d:25721313-0c15-4935-8176-9f134385451b"
+    },
+    {
+     "id": "9e21fba4-5a6d-4ca0-9738-2add3c967b3f",
+     "nome": "Qudenos",
+     "onde": "Passagem na Montanha",
+     "sinal": "d:9e21fba4-5a6d-4ca0-9738-2add3c967b3f"
+    },
+    {
+     "id": "378ac93e-03a0-40b4-904c-f37989ac7a8c",
+     "nome": "Ch'r'ai W'wargaz",
+     "onde": "Criadouro Y'llek",
+     "sinal": "d:378ac93e-03a0-40b4-904c-f37989ac7a8c"
+    },
+    {
+     "id": "3588d24b-ead5-4e87-9ff9-3eb508466a16",
+     "nome": "Obstinado das Sombras Gigante",
+     "onde": "Estalagem Última Luz",
+     "sinal": "d:3588d24b-ead5-4e87-9ff9-3eb508466a16"
+    },
+    {
+     "id": "37223ef4-2293-4a2a-a1e2-88367d241fcf",
+     "nome": "Obstinado das Sombras Gigante (2)",
+     "onde": "Estalagem Última Luz",
+     "sinal": "d:37223ef4-2293-4a2a-a1e2-88367d241fcf"
+    },
+    {
+     "id": "3b460226-8ca2-4bbc-9bd7-8bb947aa2c06",
+     "nome": "Gerringothe Thorm",
+     "onde": "Pedágio de Reithwin",
+     "sinal": "d:3b460226-8ca2-4bbc-9bd7-8bb947aa2c06"
+    },
+    {
+     "id": "4d9e3db3-9a78-4f4b-8101-1dd73c0f3be5",
+     "nome": "Thisobald Thorm",
+     "onde": "A Lua Minguante",
+     "sinal": "d:4d9e3db3-9a78-4f4b-8101-1dd73c0f3be5"
+    },
+    {
+     "id": "53651a9f-7ea8-444f-ba2d-224390b72f7d",
+     "nome": "Balthazar",
+     "onde": "Manopla de Shar",
+     "sinal": "d:53651a9f-7ea8-444f-ba2d-224390b72f7d"
+    },
+    {
+     "id": "8e75eb3b-7551-485e-8f98-2bf2e51d3e84",
+     "nome": "Discípula Z'rell",
+     "onde": "Torres do Luar – Andar Principal",
+     "sinal": "d:8e75eb3b-7551-485e-8f98-2bf2e51d3e84"
+    },
+    {
+     "id": "aa59ce01-3d2e-42e8-a539-c07e0ea292ab",
+     "nome": "Kar'niss",
+     "onde": "",
+     "sinal": "d:aa59ce01-3d2e-42e8-a539-c07e0ea292ab"
+    },
+    {
+     "id": "e58b8b34-038b-4858-b817-c2a8096a9381",
+     "nome": "Malus Thorm",
+     "onde": "Casa de Cura",
+     "sinal": "d:e58b8b34-038b-4858-b817-c2a8096a9381"
+    },
+    {
+     "id": "bf24e0ec-a3a6-4905-bd2d-45dc8edf8101",
+     "nome": "Orin",
+     "onde": "Colônia Ilitide",
+     "sinal": "d:bf24e0ec-a3a6-4905-bd2d-45dc8edf8101"
+    },
+    {
+     "id": "e4141a02-f5e7-4a0c-a7af-d3dda6610c1b",
+     "nome": "Ch'r'ai Tska'an",
+     "onde": "Terras Amaldiçoadas pelas Sombras",
+     "sinal": "d:e4141a02-f5e7-4a0c-a7af-d3dda6610c1b"
+    },
+    {
+     "id": "e9918f3e-5b87-40a3-a9bd-61545151573f",
+     "nome": "Ketheric Thorm",
+     "onde": "Torres do Luar – Andar Principal",
+     "sinal": "d:e9918f3e-5b87-40a3-a9bd-61545151573f"
+    },
+    {
+     "id": "fd75dc6e-6a8d-4d9d-8cfc-ca4ff5da53d7",
+     "nome": "Prelada Lir'i'c",
+     "onde": "Plano Astral",
+     "sinal": "d:fd75dc6e-6a8d-4d9d-8cfc-ca4ff5da53d7"
+    },
+    {
+     "id": "67770922-5e0a-40c5-b3f0-67e8eb50493a",
+     "nome": "Ansur",
+     "onde": "Santuário do Dragão",
+     "sinal": "d:67770922-5e0a-40c5-b3f0-67e8eb50493a"
+    },
+    {
+     "id": "10403a03-aa9c-4c68-8a52-cbb381627906",
+     "nome": "Ptaris",
+     "onde": "Docas Subterrâneas da Confraria",
+     "sinal": "d:10403a03-aa9c-4c68-8a52-cbb381627906"
+    },
+    {
+     "id": "54467aa9-33dd-41c4-bd77-87a71ed22c16",
+     "nome": "Ch'r'ai Har'rak",
+     "onde": "Esconderijo dos Cavaleiros do Escudo",
+     "sinal": "d:54467aa9-33dd-41c4-bd77-87a71ed22c16"
+    },
+    {
+     "id": "ae9f784a-ea64-4297-95a7-8377e85231b6",
+     "nome": "Sarevok Anchev",
+     "onde": "Tribunal do Assassinato",
+     "sinal": "d:ae9f784a-ea64-4297-95a7-8377e85231b6"
+    },
+    {
+     "id": "b003409c-364f-4065-94bf-7436001d890e",
+     "nome": "Pai Putrefato",
+     "onde": "Mansão Philgrave",
+     "sinal": "d:b003409c-364f-4065-94bf-7436001d890e"
+    },
+    {
+     "id": "823861a5-0132-4d15-b9f1-9bac2fa2e85e",
+     "nome": "Dragão Vermelho Dominado",
+     "onde": "Topo do Cérebro de Netheril",
+     "sinal": "d:823861a5-0132-4d15-b9f1-9bac2fa2e85e"
+    }
+   ]
+  },
+  {
+   "tipo": "w",
+   "nome": "Pontos de viagem",
+   "itens": [
+    {
+     "id": "WAYP_FOR_Bottomless",
+     "nome": "Profundezas dos Sussurros",
+     "onde": "Profundezas dos Sussurros",
+     "sinal": "w:WAYP_FOR_Bottomless"
+    },
+    {
+     "id": "WAYP_GOB_Temple",
+     "nome": "Acampamento Goblin",
+     "onde": "Terras Selvagens",
+     "sinal": "w:WAYP_GOB_Temple"
+    },
+    {
+     "id": "WAYP_UND_Beach",
+     "nome": "Umbreterna – Praia",
+     "onde": "Umbreterna",
+     "sinal": "w:WAYP_UND_Beach"
+    },
+    {
+     "id": "WAYP_UND_Myconid",
+     "nome": "Umbreterna – Colônia de Miconídeos",
+     "onde": "Umbreterna",
+     "sinal": "w:WAYP_UND_Myconid"
+    },
+    {
+     "id": "WAYP_FOR_Ruins",
+     "nome": "Vila Arruinada",
+     "onde": "Terras Selvagens",
+     "sinal": "w:WAYP_FOR_Ruins"
+    },
+    {
+     "id": "WAYP_PLA_Tavern",
+     "nome": "Repouso de Waukeen",
+     "onde": "Terras Selvagens",
+     "sinal": "w:WAYP_PLA_Tavern"
+    },
+    {
+     "id": "WAYP_UND_Sussur",
+     "nome": "Umbreterna – Sussureira",
+     "onde": "Umbreterna",
+     "sinal": "w:WAYP_UND_Sussur"
+    },
+    {
+     "id": "WAYP_CHA_Chapel",
+     "nome": "Ruínas Cobertas pela Vegetação",
+     "onde": "Terras Selvagens",
+     "sinal": "w:WAYP_CHA_Chapel"
+    },
+    {
+     "id": "WAYP_CHA_Top",
+     "nome": "Penhasco à Beira da Estrada",
+     "onde": "Terras Selvagens",
+     "sinal": "w:WAYP_CHA_Top"
+    },
+    {
+     "id": "WAYP_UND_Fort",
+     "nome": "Umbreterna – Posto Avançado Selûnita",
+     "onde": "Umbreterna",
+     "sinal": "w:WAYP_UND_Fort"
+    },
+    {
+     "id": "WAYP_UND_Duergar",
+     "nome": "Umbreterna – Forjatroz",
+     "onde": "Forjatroz",
+     "sinal": "w:WAYP_UND_Duergar"
+    },
+    {
+     "id": "WAYP_UND_AdamantineForge",
+     "nome": "Umbreterna – Forja Antiga",
+     "onde": "Forjatroz",
+     "sinal": "w:WAYP_UND_AdamantineForge"
+    },
+    {
+     "id": "WAYP_PLA_ZhentDungeon",
+     "nome": "Esconderijo da Zhentarim",
+     "onde": "Porão da Zhentarim",
+     "sinal": "w:WAYP_PLA_ZhentDungeon"
+    },
+    {
+     "id": "WAYP_DEN_Camp",
+     "nome": "Ambiente do Santuário Esmeralda",
+     "onde": "Terras Selvagens",
+     "sinal": "w:WAYP_DEN_Camp"
+    },
+    {
+     "id": "WAYP_HAG_Swamp",
+     "nome": "Casa de Chá Ribeirinha",
+     "onde": "Terras Selvagens",
+     "sinal": "w:WAYP_HAG_Swamp"
+    },
+    {
+     "id": "WAYP_PLA_Toll",
+     "nome": "A Estrada Elevada",
+     "onde": "Terras Selvagens",
+     "sinal": "w:WAYP_PLA_Toll"
+    },
+    {
+     "id": "WAYP_CRE_Exterior",
+     "nome": "Colinas Trielta",
+     "onde": "Trilha do Mosteiro",
+     "sinal": "w:WAYP_CRE_Exterior"
+    },
+    {
+     "id": "WAYP_CRE_Monastery",
+     "nome": "Mosteiro Rosamanhã",
+     "onde": "Trilha do Mosteiro",
+     "sinal": "w:WAYP_CRE_Monastery"
+    },
+    {
+     "id": "WAYP_CRE_Creche",
+     "nome": "Criadouro Y'llek",
+     "onde": "Criadouro Y'llek",
+     "sinal": "w:WAYP_CRE_Creche"
+    },
+    {
+     "id": "WAYP_SCL_Highroad",
+     "nome": "Estrada para Baldur's Gate",
+     "onde": "Terras Amaldiçoadas pelas Sombras",
+     "sinal": "w:WAYP_SCL_Highroad"
+    },
+    {
+     "id": "WAYP_TWN_Mausoleum",
+     "nome": "Grande Mausoléu",
+     "onde": "Terras Amaldiçoadas pelas Sombras",
+     "sinal": "w:WAYP_TWN_Mausoleum"
+    },
+    {
+     "id": "WAYP_HAV_Outside",
+     "nome": "Estalagem Última Luz",
+     "onde": "Terras Amaldiçoadas pelas Sombras",
+     "sinal": "w:WAYP_HAV_Outside"
+    },
+    {
+     "id": "WAYP_MOO_TowerExterior",
+     "nome": "Torres do Luar",
+     "onde": "Terras Amaldiçoadas pelas Sombras",
+     "sinal": "w:WAYP_MOO_TowerExterior"
+    },
+    {
+     "id": "WAYP_SCL_OliverHouse",
+     "nome": "Campo de Batalha nas Sombras",
+     "onde": "Terras Amaldiçoadas pelas Sombras",
+     "sinal": "w:WAYP_SCL_OliverHouse"
+    },
+    {
+     "id": "WAYP_TWN_Center",
+     "nome": "Cidade de Rethwin",
+     "onde": "Terras Amaldiçoadas pelas Sombras",
+     "sinal": "w:WAYP_TWN_Center"
+    },
+    {
+     "id": "WAYP_SHA_NightsongPrison_Entrance",
+     "nome": "Margem das Sombras",
+     "onde": "Manopla de Shar",
+     "sinal": "w:WAYP_SHA_NightsongPrison_Entrance"
+    },
+    {
+     "id": "WAYP_SHA_Temple",
+     "nome": "Manopla de Shar",
+     "onde": "Manopla de Shar",
+     "sinal": "w:WAYP_SHA_Temple"
+    },
+    {
+     "id": "WAYP_WYR_WyrmRock",
+     "nome": "Rocha do Draco",
+     "onde": "Rivington",
+     "sinal": "w:WAYP_WYR_WyrmRock"
+    },
+    {
+     "id": "WAYP_WYR_Rivington",
+     "nome": "Rivington",
+     "onde": "Rivington",
+     "sinal": "w:WAYP_WYR_Rivington"
+    },
+    {
+     "id": "WAYP_WYR_SharessCaress",
+     "nome": "Parte Sul da Travessia do Draco",
+     "onde": "Rivington",
+     "sinal": "w:WAYP_WYR_SharessCaress"
+    },
+    {
+     "id": "WAYP_LOW_BhaalTemple",
+     "nome": "Templo de Bhaal",
+     "onde": "Ruínas da Infracidade",
+     "sinal": "w:WAYP_LOW_BhaalTemple"
+    },
+    {
+     "id": "WAYP_LOW_StartingArea",
+     "nome": "Portão do Basilisco",
+     "onde": "Cidade Baixa",
+     "sinal": "w:WAYP_LOW_StartingArea"
+    },
+    {
+     "id": "WAYP_LOW_CazadorsPalace",
+     "nome": "Masmorra do Cazador",
+     "onde": "Masmorra do Cazador",
+     "sinal": "w:WAYP_LOW_CazadorsPalace"
+    },
+    {
+     "id": "WAYP_LOW_UndercityRuins",
+     "nome": "Ruínas da Infracidade",
+     "onde": "Ruínas da Infracidade",
+     "sinal": "w:WAYP_LOW_UndercityRuins"
+    },
+    {
+     "id": "WAYP_LOW_CentralWall",
+     "nome": "Muro Central da Cidade Baixa",
+     "onde": "Cidade Baixa",
+     "sinal": "w:WAYP_LOW_CentralWall"
+    },
+    {
+     "id": "WAYP_LOW_MorphicPoolDock",
+     "nome": "Doca do Tanque Mórfico",
+     "onde": "Ruínas da Infracidade",
+     "sinal": "w:WAYP_LOW_MorphicPoolDock"
+    },
+    {
+     "id": "WAYP_LOW_DocksArea",
+     "nome": "Docas do Porto Cinzento",
+     "onde": "Cidade Baixa",
+     "sinal": "w:WAYP_LOW_DocksArea"
+    },
+    {
+     "id": "WAYP_LOW_CityBeach",
+     "nome": "Orla de Heapside",
+     "onde": "Cidade Baixa",
+     "sinal": "w:WAYP_LOW_CityBeach"
+    },
+    {
+     "id": "WAYP_LOW_BaldursGateArea",
+     "nome": "Portão de Baldur",
+     "onde": "Cidade Baixa",
+     "sinal": "w:WAYP_LOW_BaldursGateArea"
+    },
+    {
+     "id": "WAYP_LOW_Cesspool",
+     "nome": "Esgotos da Cidade",
+     "onde": "Ruínas da Infracidade",
+     "sinal": "w:WAYP_LOW_Cesspool"
+    }
+   ]
+  }
+ ],
+ "conquistas": {
+  "BG3_Quest10": "Descanse em quatro acampamentos diferentes.",
+  "BG3_Quest11": "Libere o primeiro poder ilitide consumindo um parasita.",
+  "BG3_Quest12": "Cinco baús enterrados na mesma campanha.",
+  "BG3_Quest13": "Passe no teste ao ler a mente de alguém numa conversa.",
+  "BG3_Quest14": "Seja preso e saia da cela por conta própria.",
+  "BG3_Quest15": "Contrate um mercenário com o Funestus.",
+  "BG3_Quest16": "Um nível em cada uma das doze classes, sem refazer o personagem.",
+  "BG3_Quest17": "Três receitas diferentes de alquimia.",
+  "BG3_Quest18": "Tenha o Coçada e o filhote de urso-coruja no acampamento e acaricie os dois.",
+  "BG3_Quest19": "Invoque a quasit do pergaminho no porão do boticário.",
+  "BG3_Quest20": "Uma peça qualquer na Forja de Adamantina.",
+  "BG3_Quest21": "Todos os gnomos e tieflings presos nas Torres do Luar saem vivos.",
+  "BG3_Quest22": "Salve a Sazza três vezes: no bosque, com a Minthara e nas Torres do Luar.",
+  "BG3_Quest23": "Pegue a maça escondida embaixo do mosteiro.",
+  "BG3_Quest24": "Os quinze tieflings com nome precisam chegar vivos ao fim da história deles.",
+  "BG3_Quest25": "Cumpra a lista do Tribunal do Assassinato.",
+  "BG3_Quest26": "Aceite a noite com o Imperador no Ato 3.",
+  "BG3_Quest27": "Arremesse um inimigo em outro e mate com isso.",
+  "BG3_Quest28": "Cem moedas de plateias na mesma campanha.",
+  "BG3_Quest29": "Cinco ataques com arma num turno só.",
+  "BG3_Quest30": "Derrote um inimigo só com ataques desarmados.",
+  "BG3_Quest31": "Mate o comandante diabo na ponte da nave, no prólogo.",
+  "BG3_Quest32": "Matriarca morta sem nenhum ovo chocado na luta.",
+  "BG3_Quest33": "Troz derrotado sem o martelo da forja.",
+  "BG3_Quest34": "Malus Thorm morto pelo grupo antes de operar alguém.",
+  "BG3_Quest35": "Vença a Gerringothe sem que ela use o ouro de vocês.",
+  "BG3_Quest36": "Avatar de Myrkul derrotado sem consumir nenhum necromita.",
+  "BG3_Quest37": "Gortash morto na Rocha do Draco sem ninguém sofrer as armadilhas dele.",
+  "BG3_Quest38": "Orin morta com o ritual ainda em andamento.",
+  "BG3_Quest39": "Mate o dragão vermelho na última batalha.",
+  "BG3_Quest40": "Derrube o Ansur enquanto ele voa para carregar o raio.",
+  "BG3_Quest41": "Um descanso longo usando só bebida alcoólica.",
+  "BG3_Quest42": "Um inimigo morto por queda depois do seu empurrão.",
+  "BG3_Quest43": "Cem livros diferentes abertos na mesma campanha.",
+  "BG3_Quest44": "Vinte inimigos mortos por alguém bêbado do grupo.",
+  "BG3_Quest45": "Jogue a bola para o Coçada até ele devolver.",
+  "BG3_Quest46": "O Elminster traz a solução para o Gale no começo do Ato 2.",
+  "BG3_Quest47": "Aceite a proposta do Voss depois do criadouro.",
+  "BG3_Quest48": "Entregue a flor favorita à Umbralma durante o Ato 2.",
+  "BG3_Quest49": "Leve a Karlach para um encontro, com o motor dela já consertado.",
+  "BG3_Quest50": "Deixe o Astarion beber o seu sangue no acampamento.",
+  "BG3_Quest51": "Rompa o pacto do Wyll com a Mizora.",
+  "BG3_Quest52": "Só com a origem Impulso Sombrio: receba a forma do Algoz.",
+  "BG3_Quest53": "Do prólogo ao fim no Estrategista, sem baixar a dificuldade.",
+  "BG3_Quest54": "Do prólogo ao fim no Honra, sem perder o status.",
+  "BG3_Quest01": "Escape da nave no prólogo.",
+  "BG3_Quest02": "Chegue às Terras Sombrias, no Ato 2.",
+  "BG3_Quest03": "Chegue a Rivington, no Ato 3.",
+  "BG3_Quest04": "Veja qualquer final até os créditos.",
+  "BG3_Quest05": "No fim, controle o cérebro para você. Não serve se for em nome de Bhaal.",
+  "BG3_Quest06": "No fim, destrua o cérebro sem usar a explosão do Gale.",
+  "BG3_Quest07": "Impulso Sombrio que aceitou Bhaal e tomou o cérebro para ele.",
+  "BG3_Quest08": "Vire devorador de mentes antes da subida e termine o jogo assim.",
+  "BG3_Quest09": "Dez objetivos de antecedente, somando os do grupo inteiro."
+ },
+ "passoDaConquista": {
+  "BG3_Quest31": "zhalk",
+  "BG3_Quest01": "nautiloide",
+  "BG3_Quest15": "mercenario",
+  "BG3_Quest32": "aranha",
+  "BG3_Quest22": "sazza",
+  "BG3_Quest19": "quasit",
+  "BG3_Quest45": "cocada",
+  "BG3_Quest18": "coruja",
+  "BG3_Quest20": "forja",
+  "BG3_Quest33": "troz",
+  "BG3_Quest23": "lathander",
+  "BG3_Quest47": "voss_acordo",
+  "BG3_Quest46": "elminster",
+  "BG3_Quest02": "trama",
+  "BG3_Quest49": "karlach_motor",
+  "BG3_Quest21": "prisioneiros",
+  "BG3_Quest34": "malus",
+  "BG3_Quest35": "cobradora",
+  "BG3_Quest48": "orquidea",
+  "BG3_Quest36": "ketheric",
+  "BG3_Quest03": "cidade",
+  "BG3_Quest26": "imperador",
+  "BG3_Quest14": "fuga",
+  "BG3_Quest37": "gortash",
+  "BG3_Quest40": "ansur",
+  "BG3_Quest38": "orin",
+  "BG3_Quest25": "assassino",
+  "BG3_Quest51": "wyll",
+  "BG3_Quest43": "livros",
+  "BG3_Quest44": "bebado",
+  "BG3_Quest28": "musica",
+  "BG3_Quest27": "arremesso",
+  "BG3_Quest42": "empurrao",
+  "BG3_Quest29": "cinco_ataques",
+  "BG3_Quest30": "punhos",
+  "BG3_Quest41": "bebida_descanso",
+  "BG3_Quest10": "descansos",
+  "BG3_Quest12": "baus",
+  "BG3_Quest13": "pensamentos",
+  "BG3_Quest11": "parasita",
+  "BG3_Quest17": "elixires",
+  "BG3_Quest09": "inspiracao",
+  "BG3_Quest50": "mordida",
+  "BG3_Quest39": "dragao",
+  "BG3_Quest06": "heroi",
+  "BG3_Quest05": "tirano",
+  "BG3_Quest08": "devorador",
+  "BG3_Quest04": "final",
+  "BG3_Quest16": "todas_classes",
+  "BG3_Quest52": "impulso",
+  "BG3_Quest07": "bhaal",
+  "BG3_Quest53": "estrategista",
+  "BG3_Quest54": "honra",
+  "BG3_Quest24": "refugiados"
+ },
+ "perdeSe": {
+  "BG3_Quest31": [
+   {
+    "sinal": "n:WLD_Main_A"
+   }
+  ],
+  "BG3_Quest32": [
+   {
+    "sinal": "d:e6b2f3ba-2d02-4507-8680-6047322e1a4b"
+   },
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest33": [
+   {
+    "sinal": "d:2a5997fc-5f2a-4a13-b309-bed16da3b255"
+   },
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest20": [
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest22": [
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest23": [
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest19": [
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest21": [
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest34": [
+   {
+    "sinal": "d:e58b8b34-038b-4858-b817-c2a8096a9381"
+   },
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest35": [
+   {
+    "sinal": "d:3b460226-8ca2-4bbc-9bd7-8bb947aa2c06"
+   },
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest36": [
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest46": [
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest47": [
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest48": [
+   {
+    "sinal": "n:INT_Main_A"
+   }
+  ],
+  "BG3_Quest38": [
+   {
+    "sinal": "d:bf24e0ec-a3a6-4905-bd2d-45dc8edf8101"
+   }
+  ],
+  "BG3_Quest40": [
+   {
+    "sinal": "d:67770922-5e0a-40c5-b3f0-67e8eb50493a"
+   }
+  ]
+ },
+ "lugares": {
+  "TUT_Avernus_C": "Nautiloide",
+  "WLD_Main_A": "Terras Selvagens",
+  "CRE_Main_A": "Mosteiro",
+  "SCL_Main_A": "Terras Sombrias",
+  "INT_Main_A": "Mirante do Draco",
+  "BGO_Main_A": "Rivington",
+  "CTY_Main_A": "Cidade Baixa",
+  "IRN_Main_A": "Trono de Ferro",
+  "END_Main": "Topo do Cérebro",
+  "EPI_Main_A": "Epílogo",
+  "CAMP_ELFSONG_Area_000": "Acampamento",
+  "CAMP_FARM_Area_000": "Acampamento",
+  "CAMP_HAVEN_Area_001": "Acampamento",
+  "CAMP_Intermezzo_SUB": "Mirante do Draco",
+  "CAMP_MOONRISE_Area_000": "Acampamento",
+  "CAMP_SCLMAIN_Area": "Acampamento",
+  "CAMP_SHARTEMPLE_Area_000": "Acampamento",
+  "CAMP_SLUMS_Area": "Acampamento",
+  "CAMP_SUB": "Acampamento",
+  "CAMP_WLDCAVGRN_Area": "Acampamento",
+  "CAMP_WLDCAVSND_Area": "Acampamento",
+  "CAMP_WLDDUNABB_Area": "Acampamento",
+  "CAMP_WLDDUNSHA_Area": "Acampamento",
+  "CAMP_WLDUND_Area": "Acampamento",
+  "CHA_Crypt_SUB_001": "Refeitório",
+  "CHA_Crypt_SUB_002": "Cripta Sufocante",
+  "CHA_Outside_SUB": "Entrada da Capela",
+  "COL_Barracks_SUB": "Quartel",
+  "COL_Colony_SUB": "Colônia Ilitide",
+  "COL_Morgue_SUB": "Necrotério",
+  "COL_NecroLab_SUB": "Laboratório Necrótico",
+  "COL_TadpolingCentre_SUB": "Centro de Inserção",
+  "CRA_Beach_SUB": "Praia Devastada",
+  "CRE_AstralPlane_SUB": "Plano Astral",
+  "CRE_CAMP_SUB": "Acampamento",
+  "CRE_CaptainsQuarters_SUB": "Aposentos da Capitã",
+  "CRE_Classroom_SUB": "Sala de Aula",
+  "CRE_Creche_TopFloor": "Criadouro Y'llek",
+  "CRE_DoctorsOffice_SUB": "Consultório Médico",
+  "CRE_Hatchery_SUB": "Incubadora",
+  "CRE_Infirmary_SUB": "Enfermaria",
+  "CRE_Monastery_SUB": "Mosteiro Rosamanhã",
+  "CRE_Mountains_SUB": "Trilha do Mosteiro",
+  "CRE_PlanecasterRoom_SUB": "Aposentos do Inquiridor",
+  "CRE_SecretChamber_SUB": "Sala Secreta",
+  "DEN_Cave_SUB": "A Gruta",
+  "DEN_Cove_SUB": "Enseada Isolada",
+  "DEN_DruidChamber_SUB": "Aposentos dos Druidas",
+  "DEN_DruidLair_SUB": "Santuário Esmeralda",
+  "DEN_DruidVault_SUB": "Câmara Secreta",
+  "DEN_Hideout_SUB": "Esconderijo Tiefling",
+  "DEN_Prison_Sub": "Prisão Improvisada",
+  "DEN_RangerDen_SUB": "Santuário Esmeralda",
+  "DEN_SacredPond_SUB": "Águas Sagradas",
+  "DEN_SecretLibrary_SUB": "Biblioteca do Enclave",
+  "DEN_ServantsQuarters_SUB": "Instalações dos Servos",
+  "DEN_Storage_SUB": "Depósito",
+  "DEN_TieflingLeader_SUB": "Câmara Isolada",
+  "DEN_Tunnel_SUB": "Passagem Subterrânea",
+  "END_AlliesHouse_SUB": "Cidadela da Guarda",
+  "END_AstralPrism_SUB": "Plano Astral",
+  "END_HighHall_Courtyard_SUB": "Pátio do Palácio Ducal",
+  "END_HighHall_Interior_SUB": "Palácio Ducal",
+  "END_HighHall_SUB": "Cidade Alta",
+  "END_MorphicPool_SUB": "Tanque Mórfico",
+  "END_NetherbrainArena_001_SUB": "Mente do Cérebro de Netheril",
+  "END_NetherbrainExterior_SUB": "Topo do Cérebro de Netheril",
+  "END_Underground_SUB": "Esgotos da Cidade Alta",
+  "FOR_BlacksmithCellar_SUB": "Vila Arruinada",
+  "FOR_BottomlessWell_SUB": "Profundezas dos Sussurros",
+  "FOR_ForestVillage_SUB": "Vila Arruinada",
+  "FOR_Forest_SUB": "Floresta",
+  "FOR_OwlBear_SUB": "Ninho do Urso-coruja",
+  "GOB_Festivities_SUB": "Acampamento Goblin",
+  "GOB_PainPenance_SUB": "Altar Ensanguentado",
+  "GOB_PriestDungeon_SUB": "Templo Profanado",
+  "GOB_ThroneRoom_SUB": "Capela Destroçada",
+  "GOB_WolfPens_SUB": "Gradis dos Worgs",
+  "HAV_Haven_SUB": "Estalagem Última Luz",
+  "HAV_Haven_SUB_Cellar": "Estalagem Última Luz – Porão",
+  "HAV_IsobelRoom_SUB": "Quarto da Isobel",
+  "INT_AstralPlane_SUB": "Plano Astral",
+  "IRN_IronThrone_SUB": "Trono de Ferro",
+  "LOW_BaldursGate_SUB": "Portão de Baldur",
+  "LOW_BaldursMouth_Basement_SUB": "Porão da Boca de Baldur",
+  "LOW_BaldursMouth_SUB": "Boca de Baldur",
+  "LOW_BasiliskGate_Barracks_SUB": "Quartel do Portão do Basilisco",
+  "LOW_BasiliskGate_Prison_SUB": "Prisão de Heapside",
+  "LOW_BellyOfTheBeast_Submersible_SUB": "Submergível",
+  "LOW_BellyOfTheBeast_WarehouseBasement_SUB": "Porão do Remessas Flymm",
+  "LOW_BellyOfTheBeast_Warehouse_SUB": "Remessas Flymm",
+  "LOW_BhaalTemple_ChosensRoom_SUB": "Templo de Bhaal – Aposentos dos Escolhidos",
+  "LOW_BhaalTemple_Temple_SUB": "Templo de Bhaal",
+  "LOW_BloodMerchant_UndergroundLab_SUB": "Laboratório Sanguíneo",
+  "LOW_BlushingMermaid_CellarTrigger": "Porão da Sereia Corada",
+  "LOW_BlushingMermaid_MissingKidHome_SUB": "Casa da Lora",
+  "LOW_BlushingMermaid_Pub_Trigger": "A Sereia Corada",
+  "LOW_Bonecloack_Basement_SUB": "Porão da Capa-de-ossos",
+  "LOW_Bonecloack_SUB": "Boticário Capa-de-ossos",
+  "LOW_CazadorsPalace_Dungeon_SUB": "Masmorra do Cazador",
+  "LOW_CazadorsPalace_Mansion_SUB": "Palácio de Szarr",
+  "LOW_CentralWatchTower_SUB": "Torre de Vigia Central",
+  "LOW_City_SUB": "Cidade Baixa",
+  "LOW_CountingHiouse_SUB": "Casa de Contagem",
+  "LOW_CountingHouse_DocksTrespass_Trigger": "Docas da Casa de Contagem",
+  "LOW_CountingHouse_HighSecurityVault_SUB": "Casa de Contagem – Cofres de Alta Segurança",
+  "LOW_CountingHouse_LowSecurityVaults_SUB": "Casa de Contagem – Cofres",
+  "LOW_CountingHouse_Watchtower_SUB": "Torre da Guarda das Docas",
+  "LOW_DevilsFee_SUB": "Sé do Diabo",
+  "LOW_DevilsFee_UpperFloor_SUB": "Quarto de Helsik",
+  "LOW_DiabolicForge_Basement_SUB": "Porão",
+  "LOW_DjinniTrap_Lamp_SUB": "Lâmpada do Djinni",
+  "LOW_DjinniTrap_Understairs_SUB": "Sapataria do Flymm",
+  "LOW_Elfsong_Basement_EmperorLair_SUB": "Sala Secreta",
+  "LOW_Elfsong_Basement_KotS_SUB": "Esconderijo dos Cavaleiros do Escudo",
+  "LOW_Elfsong_Basement_SUB": "Porão da Taverna Canção Élfica",
+  "LOW_Elfsong_PrivateRoom_SUB": "Aposentos Privados de Stelmane",
+  "LOW_Elfsong_SUB": "Taverna Canção Élfica",
+  "LOW_FireworksHouse_Basement_SUB": "Artifícios Fogosos de Felogyr – Porão",
+  "LOW_FireworksHouse_SUB": "Artifícios Fogosos de Felogyr",
+  "LOW_FireworksHouse_Workshop_SUB": "Artifícios Fogosos de Felogyr – Oficina",
+  "LOW_ForgingOfTheHeart_SUB": "Forja dos Nove",
+  "LOW_GardenerBasement_SUB": "Porão do Jardineiro",
+  "LOW_GeneralStore_Basement_SUB": "Porão da Loja de Variedades",
+  "LOW_Groundkeeper_Basement_SUB": "Porão do Zelador",
+  "LOW_Guildhall_Bar_SUB": "Bar do Salão da Guilda",
+  "LOW_Guildhall_Ninefingers_SUB": "Salão da Guilda – Escritório da Nove Dedos",
+  "LOW_Guildhall_SUB": "Salão da Guilda",
+  "LOW_HagSUrvivors_Basement_SUB": "Porão do Velho Garlow",
+  "LOW_HagSurvivors_SUB": "A Hospedaria do Velho Garlow",
+  "LOW_HouseOfGrief_Basement_SUB": "Porão da Casa do Pesar",
+  "LOW_HouseOfGrief_Main_SUB": "Casa do Pesar",
+  "LOW_HouseOfHope_Prison_SUB": "Prisão da Esperança",
+  "LOW_HouseOfHope_SUB": "Casa da Esperança",
+  "LOW_JaheriasHouse_Basement_SUB": "Porão da Jaheira",
+  "LOW_JaheriasHouse_MainRoom_SUB": "Casa dos Elarrathin",
+  "LOW_JewelryMusicStore_JewelShopTrigger": "O Baile Cintilante",
+  "LOW_KarlachsTavern_KitchenArea": "Cozinha do Alaúde Cantante",
+  "LOW_KarlachsTavern_RoomArea": "Bar do Alaúde Cantante",
+  "LOW_KarlachsTavern_TaproomArea_SUB": "O Alaúde Cantante",
+  "LOW_KukrwinCoffin_Mortuary_SUB": "Necrotério",
+  "LOW_KurwinCoffin_Durinbold_Mausoleum_SUB": "Mausoléu dos Durinbold",
+  "LOW_KurwinCoffin_GorionMausoleum_SUB": "Mausoléu de Gorion",
+  "LOW_KurwinCoffin_Graveyard_SUB": "Cemitério",
+  "LOW_KurwinCoffin_HhuneFamilyTomb_SUB": "Mausoléu dos Hhune",
+  "LOW_KurwinCoffin_Mortuary_Basement_SUB": "Porão do Necrotério",
+  "LOW_KurwinCoffin_PriestOfJergal_Mausoleum_SUB": "Mausoléu Antigo",
+  "LOW_MinscHideout_SUB": "Cisterna Abandonada",
+  "LOW_MurderTribunal_CandulhallowsTombstones_SUB": "Lápides de Candulhallow",
+  "LOW_MurderTribunal_Crypt_SUB": "Cripta Bhaalita",
+  "LOW_MurderTribunal_SUB": "Tribunal do Assassinato",
+  "LOW_MusicStore_Basement": "Porão da Escala Cromática",
+  "LOW_OskarsBeloved_Atelier_SUB": "Propriedade Jannath – Ateliê",
+  "LOW_OskarsBeloved_Bedroom_SUB": "Propriedade Jannath – Quarto",
+  "LOW_OskarsBeloved_House_SUB": "Propriedade Jannath",
+  "LOW_Park_SUB": "Parque Bloomridge",
+  "LOW_PhilgravesMansion_AncientLair_SUB": "Covil Antigo",
+  "LOW_PhilgravesMansion_Basement_SUB": "Porão da Mansão Philgrave",
+  "LOW_PhilgravesMansion_House_SUB": "Mansão Philgrave",
+  "LOW_RefugeeHostel_SUB": "Hospedaria da Nortale",
+  "LOW_SerialKiller_AlexanderHouse_SUB": "Casa do Florestan",
+  "LOW_SerialKiller_Figaro_Basement_SUB": "Porão do Figaro",
+  "LOW_SerialKiller_Figaro_SUB": "Barbeiro Modas",
+  "LOW_SerialKiller_HighberrysHouse_Basement_SUB": "Porão dos Altofruto",
+  "LOW_SerialKiller_HighberrysHouse_SUB": "Casa da Família Altofruto",
+  "LOW_SerialKiller_Peartree_Basement_SUB": "Porão do Pereira",
+  "LOW_SerialKiller_Peartree_House_SUB": "Casa do Pereira",
+  "LOW_SerialKiller_Rainforest_Basement_SUB": "Porão do Florestan",
+  "LOW_SerialKiller_WineFestival_SUB": "Festival do Vinho",
+  "LOW_Sewers_SUB": "Esgotos da Cidade Baixa",
+  "LOW_SharranGrotto_ChamberOfLoss_SUB": "Câmara da Perda",
+  "LOW_SharranGrotto_FlowerCave_SUB": "Caverna da Orquídea Noturna",
+  "LOW_SharranGrotto_SUB": "Claustro do Abraço Sombrio",
+  "LOW_SorcerousSundries_Cellar_SUB": "Sótão da Sortidos Encantados",
+  "LOW_SorcerousSundries_RamazithTower_SUB": "Torre de Ramazith",
+  "LOW_SorcerousSundries_Shop_SUB": "Sortidos Encantados",
+  "LOW_SteelWatchFoundry_ControlFloor_SUB": "Fundição da Vigília de Aço – Centro de Controle",
+  "LOW_SteelWatchFoundry_GroundFloor_SUB": "Fundição da Vigília de Aço",
+  "LOW_SteelWatchFoundry_LabFloor_SUB": "Fundição da Vigília de Aço – Andar do Laboratório",
+  "LOW_Steeps_StormshoreArmory_SUB": "Arsenal do Troveja-mar",
+  "LOW_StormshoreTabernacle_Basement_SUB": "Porão do Tabernáculo Troveja-mar",
+  "LOW_StormshoreTabernacle_SUB": "Tabernáculo Troveja-mar",
+  "LOW_TheLodge_BasementDocks_SUB": "Docas Subterrâneas da Confraria",
+  "LOW_TheLodge_GolbraithHouse_SUB": "Porão do Golbraith",
+  "LOW_TheLodge_Golbraith_Cellar_SUB": "Porão do Golbraith",
+  "LOW_TheLodge_GroundFloor_SUB": "A Confraria",
+  "LOW_TheLodge_SecondFloor_SUB": "Sede da Confraria",
+  "LOW_Traders_GeneralTraderTrigger": "Colmeia Artigos e Mercadorias",
+  "LOW_Traders_MusicShopTrigger": "Escala Cromática",
+  "LOW_UndercityRuins_SUB": "Ruínas da Infracidade",
+  "LOW_WaterQueensHouse_Cellar_SUB": "Porão da Rainha das Águas",
+  "LOW_WaterQueensHouse_SUB": "Casa da Rainha das Águas",
+  "LOW_WindmillMindflayerFollowup_SUB": "Casa de Ambrust",
+  "MOO_Docks_SUB": "Docas",
+  "MOO_Kitchen_SUB": "Cozinha",
+  "MOO_MainFloorInterior_SUB": "Torres do Luar – Andar Principal",
+  "MOO_MoonriseTower_SUB": "Torres do Luar",
+  "MOO_Oubliette_SUB": "Masmorra",
+  "MOO_Prison_SUB": "Torres do Luar – Prisão",
+  "MOO_Roof_SUB": "Torres do Luar – Terraço",
+  "MOO_UpperFloorInterior_SUB": "Torres do Luar – Segundo Andar",
+  "PLA_Caravenserai_SUB": "Repouso de Waukeen",
+  "PLA_MountainPass_SUB": "Passagem na Montanha",
+  "PLA_ZhentDungeon_SUB": "Porão da Zhentarim",
+  "SCL_RuinedBattlefield_SUB": "Campo de Batalha",
+  "SHA_ClonesTrial_SUB": "Provação de Shar – O Pior Inimigo",
+  "SHA_Mausoleum_SUB": "Mausoléu de Reithwin",
+  "SHA_NightsongPrison_SUB": "Prisão da Canção da Noite",
+  "SHA_PlatformsTrial_SUB": "Provação de Shar – Salto de Fé",
+  "SHA_SilentLibrary_SUB": "Biblioteca silenciosa",
+  "SHA_SneakTrial_SUB": "Provação de Shar – Passos Leves",
+  "SHA_Temple_SUB": "Manopla de Shar",
+  "TRIGGERGUID_S_PLA_Plains_SUB": "A Estrada Elevada",
+  "TRIGGERGUID_S_UND_MyconidCircle_SUB": "Gruta do Lago Ebâneo",
+  "TWN_CentralSquare_SecretRoom_SUB": "Santuário de Shar",
+  "TWN_Distillery_SUB": "A Lua Minguante",
+  "TWN_Hospital_Morgue_SUB": "Casa de Cura – Necrotério",
+  "TWN_Hospital_SUB": "Casa de Cura",
+  "TWN_MasonsGuild_SUB": "Guilda de Alveneiros de Reithwin",
+  "TWN_Tollhouse_SUB": "Pedágio de Reithwin",
+  "UND_AdamantineForge_SUB": "Forja de Adamantina",
+  "UND_ArcaneTower_SUB": "Torre Arcana",
+  "UND_ArcaneTower_SUB_Cellar": "Torre Arcana",
+  "UND_DuergarCamp_SUB": "Refúgio Abandonado",
+  "UND_EbonLake_SUB": "Lago Ebâneo",
+  "UND_Fort_SUB": "Posto Avançado Selûnita",
+  "UND_GnomeVillage_SUB": "Vila Decrépita",
+  "UND_KethericCity_SUB": "Forjatroz",
+  "UND_KuoToa_SUB": "Enseada Putrefata",
+  "UND_SharTempleVista_SUB": "Templo Antigo",
+  "UND_SussurTree_SUB": "Cova do Medo",
+  "UND_Underdark_SUB": "Umbreterna",
+  "UND_ZhentHideout_SUB": "Armazém",
+  "WYR_Axe_SUB": "Machado Dançarino de Danthelon",
+  "WYR_Bridge_AlchemyMerchant_SUB": "Loja de Alquimia & Poções",
+  "WYR_Bridge_SUB": "Travessia do Draco",
+  "WYR_Circus_SUB": "Circo dos Últimos Dias",
+  "WYR_FigaroSister_SUB_01": "Carmen Moda",
+  "WYR_FigaroSister_SUB_02": "Carmen Moda",
+  "WYR_Flophouse_SUB": "Pensão Fraygos",
+  "WYR_Fortress_SUB": "Fortaleza da Rocha do Draco",
+  "WYR_GurCamp_SUB": "Acampamento Gur",
+  "WYR_Ironhand_SUB": "Cela de Angleiron",
+  "WYR_Jungle_SUB": "Mato",
+  "WYR_MerchantsHouse_Basement_SUB": "Porão do Arfur",
+  "WYR_MerchantsHouse_SUB": "Casa do Arfur",
+  "WYR_OpenHandTemple_SUB": "Templo da Mão Espalmada",
+  "WYR_Posthouse_SUB": "Correios da Costa da Espada",
+  "WYR_Prison_SUB": "Prisão da Rocha do Draco",
+  "WYR_RefugeeCamp_BigBarn_SUB": "Celeiro Confiscado",
+  "WYR_RivingtonGeneral_SUB": "General Rivington",
+  "WYR_Rivington_SUB": "Rivington",
+  "WYR_SharessCaress_Basement_SUB": "Porão do Carícia de Sharess",
+  "WYR_SharessCaress_DrowRoom_SUB": "Delícias de Umbreterna",
+  "WYR_SharessCaress_GrottoRoom_SUB": "Gruta das Ninfas",
+  "WYR_SharessCaress_LibraryRoom_SUB": "Biblioteca do Elminster",
+  "WYR_SharessCaress_RaphaelRoom_SUB": "Covil do Diabo",
+  "WYR_SharessCaress_SUB": "Carícia de Sharess",
+  "WYR_SharessCaress_UpperRoomsA_SUB": "Andar superior do Carícia de Sharess",
+  "WYR_SharessCaress_UpperRoomsB_SUB": "Andar superior do Carícia de Sharess",
+  "WYR_SharessCaress_UpperTaproom_SUB": "Carícia de Sharess",
+  "WYR_South_SUB": "Posto de Controle da Parte Sul",
+  "WYR_Windmill_SUB": "Moinho de Vento Abandonado",
+  "WYR_Windmill_SUB_Basement": "Porão do Moinho de Vento",
+  "WYR_Wyrmway_SUB": "Via do Draco",
+  "WYR_Wyrmway_SUB_Chess": "Câmara da Estratégia",
+  "WYR_Wyrmway_SUB_Courage": "Câmara da Coragem",
+  "WYR_Wyrmway_SUB_DragonArena": "Santuário do Dragão",
+  "WYR_Wyrmway_SUB_Insight": "Câmara da Intuição",
+  "WYR_Wyrmway_SUB_Justice": "Câmara da Justiça"
+ }
+}

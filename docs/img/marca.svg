@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Bittraker">
+  <defs><linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe0a0"/><stop offset="1" stop-color="#e0a03c"/></linearGradient></defs>
+  <rect x="4" y="4" width="248" height="248" rx="60" fill="#0b0b0e"/>
+  <rect x="7" y="7" width="242" height="242" rx="57" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="6"/>
+  <path d="M128 38c-41 0-72 31-72 71 0 47 42 74 64 105 4 6 12 6 16 0 22-31 64-58 64-105 0-40-31-71-72-71z" fill="url(#o)"/>
+  <path d="M96 110l23 23 42-46" fill="none" stroke="#0b0b0e" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

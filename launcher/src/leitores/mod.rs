@@ -1,0 +1,42 @@
+//! Leitores de save. Jogo novo com leitura automática: um arquivo aqui e uma linha em `leitor`.
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+pub mod baldursgate3;
+pub mod eldenring;
+pub use eldenring::Flags;
+
+/// Um personagem (ou perfil) do save, já no formato que o tracker entende.
+#[derive(Default, Clone)]
+pub struct Personagem {
+    pub chave: String, pub nome: String, pub nivel: u32, pub segundos: u32,
+    /// Ciclo de NG+. Mudou o ciclo, os passos de quest recomeçam.
+    pub ciclo: u32,
+    /// Chave em `lugares` do jogo.json, da mais específica para a mais geral.
+    pub lugar: Vec<String>,
+    /// Quando este foi salvo, se o save disser. O mais recente abre primeiro.
+    pub recente: u64,
+    /// `[mapa, posição]`, no formato que a página do mapa entende para este jogo.
+    pub onde: Option<serde_json::Value>,
+    /// Itens no inventário, no formato tipo+id usado no jogo.json (ex.: "w2140000").
+    pub itens: Vec<String>,
+    pub flags: Flags,
+    /// Quantidades citadas em `precisa` no jogo.json.
+    pub mochila: BTreeMap<&'static str, u32>,
+    /// Contadores que o próprio jogo mantém, por tipo de coleção.
+    pub contadores: BTreeMap<&'static str, u32>,
+    /// Jogos sem flags numeradas: responde a sinais com nome (ver `chaves` no mundo.json).
+    pub sinais: Option<Arc<baldursgate3::Sinais>>,
+    /// Conquistas cumpridas nesta campanha, quando o save sabe. A Steam pode não ter registrado.
+    pub campanha: Option<Vec<String>>,
+    /// Conquistas com contagem: feito e meta.
+    pub metas: BTreeMap<String, [u32; 2]>,
+    /// Conquistas que esta campanha já não pode mais dar.
+    pub perdidas: Vec<String>,
+}
+pub struct Leitor { pub achar: fn() -> Result<PathBuf, String>, pub ler: fn(&Path) -> Result<Vec<Personagem>, String>, pub conta: fn(&Path) -> Option<u32>, /** Arquivo que muda quando o jogo salva. */ pub recente: fn(&Path) -> Option<PathBuf> }
+
+pub fn leitor(nome: &str) -> Option<Leitor> {
+    match nome { "eldenring" => Some(Leitor { achar: eldenring::achar, ler: eldenring::ler, conta: eldenring::conta, recente: |f| Some(f.into()) }),
+        "baldursgate3" => Some(Leitor { achar: baldursgate3::achar, ler: baldursgate3::ler, conta: |_| None, recente: baldursgate3::recente }), _ => None }
+}

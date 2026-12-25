@@ -1,0 +1,3 @@
+//! `mini <entrada.png> <saida.jpg> <lado maior>`: reduz uma imagem sobre fundo escuro.
+fn main() { let a: Vec<String> = std::env::args().collect(); let i = image::open(&a[1]).unwrap().to_rgba8(); let l: u32 = a[3].parse().unwrap(); let m = i.width().max(i.height()); let (w, h) = (i.width() * l / m, i.height() * l / m);
+    let i = image::imageops::thumbnail(&i, w, h); let mut o = image::RgbImage::new(w, h); for (x, y, p) in i.enumerate_pixels() { let k = p[3] as u32; o.put_pixel(x, y, image::Rgb([0, 1, 2].map(|c| ((p[c] as u32 * k + [60, 20, 60][c] * (255 - k)) / 255) as u8))); } o.save(&a[2]).unwrap(); }

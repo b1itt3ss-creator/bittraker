@@ -1,0 +1,8 @@
+[workspace]
+members = ["extrator", "extrator-bg3", "idioma", "larian", "launcher", "overlay"]
+resolver = "2"
+[profile.release]
+panic = "unwind"
+strip = true
+[patch.crates-io]
+hudhook = { path = "vendor/hudhook" }

@@ -1,0 +1,171 @@
+<p align="center">
+  <img src="docs/img/en/capa.jpg" alt="Bittraker: what you're missing for 100%, marked on the game's own map" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/b1itt3ss-creator/bittraker/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/b1itt3ss-creator/bittraker?style=for-the-badge&label=version&color=e0a03c&labelColor=0b0b0e"></a>
+  <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20and%2011-e0a03c?style=for-the-badge&labelColor=0b0b0e">
+  <img alt="Made with Rust" src="https://img.shields.io/badge/made%20with-Rust-e0a03c?style=for-the-badge&labelColor=0b0b0e">
+  <a href="LICENSE"><img alt="GPL-3.0 license" src="https://img.shields.io/badge/license-GPL--3.0-e0a03c?style=for-the-badge&labelColor=0b0b0e"></a>
+</p>
+
+<h3 align="center">
+  <a href="https://github.com/b1itt3ss-creator/bittraker/releases/latest/download/Bittraker.zip">Download Bittraker</a>
+</h3>
+
+<p align="center"><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
+
+Bittraker reads your save, works out which Steam achievements you're missing and shows the way to them. When you press **Play** in it, what's missing appears **inside the game**: on the map, on the minimap and in a note with your next step.
+
+- **Reads your save by itself.** Items picked up, bosses beaten and quests finished get marked without you doing anything.
+- **Uses the game's own map.** No second screen: the pins sit on top of the map you already open.
+- **Leaves the game alone.** Nothing is written to its folder or to your save. Started from Steam, it's the original game.
+- **Installs only what you play.** Each game is a module of about 1 MB.
+- **Updates itself.** The program and the installed games follow the latest version published here.
+- **Speaks English and Portuguese.** It follows the language of your Windows, and you can switch at any time.
+
+## Inside the game
+
+The two captures below were taken with the game and Bittraker in Portuguese. In English, everything Bittraker draws is in English.
+
+### Elden Ring
+
+![Elden Ring's map with Bittraker's pins, the category panel and an item card](docs/img/er-no-jogo.jpg)
+
+Open the map and the pins are already there, on all three layers: surface, underground and Realm of Shadow. Point the cursor at one to see what it is, how to get it, how far it is and which grace is closest. The panel on the left turns each category on and off.
+
+### Baldur's Gate 3
+
+![Baldur's Gate 3's map with Bittraker's category menu](docs/img/bg3-no-jogo.jpg)
+
+The points show up on the big map and on the minimap. If your next step is out of view, an arrow at the edge points to it.
+
+## Supported games
+
+| | Elden Ring | Baldur's Gate 3 |
+|---|---|---|
+| Achievements | 42 | 54 |
+| Points on the map | 6,194 | 7,753, across 124 regions |
+| Route | 37 steps, from the late-game pickups and quests | 97 steps, from the prologue to act 3 |
+| Also has | items, collections, a card for every point | items, quests, shops, bosses, companions |
+| Overlay | DirectX 12 | DirectX 11 |
+| Progress | live, when started from Bittraker | every time the game saves |
+| How it starts | offline, without Easy Anti-Cheat | directly, without the Larian launcher |
+
+## The library
+
+<img src="docs/img/en/biblioteca.jpg" alt="The library: Elden Ring installed, in color, and Baldur's Gate 3 in gray, with the Install button" width="760">
+
+In color, what's installed in Bittraker; in gray, what isn't yet. **Install** downloads the module and builds the map and icons from the game on your PC, in less than a minute. **Remove** frees the space and keeps your marks, in case you come back.
+
+## Updates
+
+When it opens, and every 6 hours while the window is open, Bittraker looks for a new version here on GitHub and downloads it in the background. Once it's ready, an **Update** button appears at the top of the window. If you don't click it, the update goes in the next time the program opens. Installed games update along with it, and nothing is swapped while you play.
+
+Your marks, notes, colors and save backups stay as they are. If the swap fails, the previous version is put back.
+
+## In the window
+
+| | |
+|---|---|
+| ![Interactive map of Elden Ring](docs/img/en/er-mapa.jpg) | ![Map of Rivington in Baldur's Gate 3](docs/img/en/bg3-mapa.jpg) |
+| **Map** with filters, search, regions and your own points, with notes | **Floors and regions** kept apart, like in the game |
+| ![List of items](docs/img/en/er-itens.jpg) | ![Customize colors panel](docs/img/en/cores.jpg) |
+| **Items** by category: what you have and what's missing | **Colors** your way: ready-made palettes, glass, texts and your own |
+
+There are four layouts, light or dark:
+
+<p align="center"><img src="docs/img/en/layouts.svg" alt="The Stage, Frame, Side and Wall layouts, and light mode, one after the other" width="860"></p>
+
+## How to install
+
+1. Download [`Bittraker.zip`](https://github.com/b1itt3ss-creator/bittraker/releases/latest/download/Bittraker.zip) and extract it to a folder of yours. Avoid `Program Files`: it keeps its data next to the program.
+2. Open `Bittraker.exe`. The library shows up the first time.
+3. Click **Install** on the games you have on Steam.
+4. Press **Play**. The overlay only exists when the game is started from here.
+
+You need 64-bit Windows 10 or 11, Steam with the game installed and [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), which already comes with Windows 11.
+
+On a Windows set to Portuguese, Bittraker opens in Portuguese; on any other, in English. To change it, press `Ctrl+T` and pick the language at the bottom of the panel.
+
+> [!NOTE]
+> The program isn't digitally signed, so Windows may warn that the publisher is unknown. The overlay is a DLL loaded into the game, and some antivirus programs are suspicious of that. All the code is here for you to check or [build yourself](docs/DESENVOLVIMENTO.md) (guide in Portuguese).
+
+## Shortcuts
+
+| In Bittraker | |
+|---|---|
+| `Ctrl+B` | Library |
+| `Ctrl+K` | Search for a step, achievement, item or look |
+| `Ctrl+T` | Change the look and the language |
+
+| In Elden Ring | Keyboard | Controller |
+|---|---|---|
+| Find the next step on the map | `F7`, then open the map | `R3` + `↓` |
+| Previous and next step | `F9` and `F10` | `R3` + `←` and `→` |
+| Overlay size | `F8` | `R3` + `↑` |
+| Categories, with the map open | `Tab` | `L3` |
+| Mark the point under the cursor as done | `V` | first line of the panel |
+
+| In Baldur's Gate 3 | |
+|---|---|
+| `End` | What to mark: everything, only the step, nothing |
+| `Delete` and `Shift+Delete` | Next step and previous step |
+| `Insert` | Overlay size; on the big map, collapses the menu |
+
+## Questions
+
+<details>
+<summary><b>Can I get banned in Elden Ring?</b></summary>
+
+Bittraker starts the game offline, without Easy Anti-Cheat, and closes the process if the anti-cheat shows up. That way there's no going online with the overlay on. To play online, close the game and start it from Steam: nothing stays in its folder. If there's a forgotten mod in there, Bittraker warns you. Even so, this is an independent project and nobody can give guarantees on the studio's behalf.
+</details>
+
+<details>
+<summary><b>Does it change my save?</b></summary>
+
+No, saves are only read. Every time you press **Play**, it keeps a copy of the save in `backups`, in Bittraker's folder.
+</details>
+
+<details>
+<summary><b>Does it unlock achievements for me?</b></summary>
+
+No. It shows what's missing and where it is. The game unlocks the achievement, once you do what it asks for.
+</details>
+
+<details>
+<summary><b>Does it work with a controller?</b></summary>
+
+In Elden Ring, yes. In Baldur's Gate 3 the overlay was tested with keyboard and mouse; not with a controller yet.
+</details>
+
+<details>
+<summary><b>Does my data go anywhere?</b></summary>
+
+No. The program uses the internet to look for and download versions and modules here on GitHub, and to show achievement icons and covers that come from Steam.
+</details>
+
+<details>
+<summary><b>Can I ask for another game?</b></summary>
+
+Yes: open an [issue](https://github.com/b1itt3ss-creator/bittraker/issues). Each game needs a save reader and a map reader, so only games with real support enter the library. The [development guide](docs/DESENVOLVIMENTO.md#adicionar-um-jogo) (in Portuguese) shows the way if you want to make one.
+</details>
+
+## Under the hood
+
+| Folder | What it is |
+|---|---|
+| [`launcher`](launcher) | The program: window, save readers, library |
+| [`overlay`](overlay) | The DLL drawn inside the game |
+| [`extrator`](extrator) and [`extrator-bg3`](extrator-bg3) | Read the installed game and build the map, items and icons |
+| [`larian`](larian) | Reads the formats of Baldur's Gate 3 |
+| [`jogos`](jogos) | Route, collections and tips for each game |
+| [`idioma`](idioma) | The texts in English |
+
+Building, formats and how to add a game: [docs/DESENVOLVIMENTO.md](docs/DESENVOLVIMENTO.md), in Portuguese.
+
+## License and credits
+
+Code under [GPL-3.0](LICENSE). The overlay uses [hudhook](https://github.com/veeenu/hudhook), and the Elden Ring reader uses `fromsoft-formats`; the full list is in [LICENCAS-DE-TERCEIROS.txt](LICENCAS-DE-TERCEIROS.txt).
+
+A fan project, not affiliated with FromSoftware, Bandai Namco, Larian Studios, Wizards of the Coast or Valve. Names, art and maps shown in the images belong to their owners. The downloads don't include anything extracted from the games: the map and icons are built on your PC, from your own copy.

@@ -1,0 +1,134 @@
+//! Mapa e itens de um jogo. Os dados saem do próprio jogo instalado, pelo extrator, e ficam em `dados/<jogo>/`.
+use idioma::{tf, tr};
+use crate::leitores::eldenring::{mochila, nome_vivo};
+use crate::leitores::{Flags, Personagem};
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+use std::os::windows::process::CommandExt;
+use std::path::Path;
+use std::process::Command;
+use std::{fs, ptr};
+
+/// Muda quando o extrator passa a gravar algo diferente: os dados são refeitos na próxima abertura.
+const FORMATO: u32 = 5;
+const FORMATO_BG3: u32 = 2;
+
+pub struct Mundo { flags: Vec<u32>, /** Nome do sinal de cada flag e o nível dele, nos jogos sem flags numeradas. */ chaves: Vec<(String, String)>, pub ultimo: String }
+
+/// O que identifica a versão do jogo: tamanho e data do arquivo que muda a cada atualização.
+fn versao(jogo: &Path, idioma: &str) -> Option<String> {
+    // Elden Ring muda o regulation.bin; o Baldur's Gate 3, algum dos pacotes de dados.
+    let um = fs::metadata(jogo.join("regulation.bin")).map(|m| vec![m]).unwrap_or_else(|_| fs::read_dir(jogo.join("Data")).into_iter().flatten().flatten().filter(|f| f.path().extension().is_some_and(|e| e == "pak")).filter_map(|f| f.metadata().ok()).collect());
+    let t = um.iter().filter_map(|m| m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()).max()?.as_secs();
+    let formato = if jogo.join("regulation.bin").exists() { FORMATO } else { FORMATO_BG3 };
+    Some(format!("{formato}:{}:{t}:{idioma}", um.iter().map(|m| m.len()).sum::<u64>()))
+}
+/// O nome que cada jogo dá ao idioma em uso.
+pub fn idioma(jogo: &str) -> &'static str { match (jogo, idioma::ingles()) { ("baldursgate3", true) => "English", ("baldursgate3", _) => "BrazilianPortuguese", (_, true) => "engus", _ => "porbr" } }
+pub fn pronto(dir: &Path, jogo: &Path, idioma: &str) -> bool { versao(jogo, idioma).is_some_and(|v| fs::read_to_string(dir.join("versao.txt")).is_ok_and(|t| t == v)) && Mundo::abrir(dir).is_some() }
+
+/// Roda o extrator numa pasta nova e só troca a antiga se tudo deu certo.
+pub fn preparar(extrator: &Path, jogo: &Path, idioma: &str, dir: &Path) -> Result<(), String> {
+    let v = versao(jogo, idioma).ok_or(tr("Não achei os arquivos do jogo."))?;
+    let nova = dir.with_extension("novo");
+    let _ = fs::remove_dir_all(&nova);
+    let roda = |parte: &str| Command::new(extrator).arg(jogo).arg(&nova).arg(parte).arg(idioma).creation_flags(0x0800_0000).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::piped()).spawn().map_err(|e| tf!("Não consegui rodar o extrator: {}", e));
+    fs::create_dir_all(&nova).map_err(|e| e.to_string())?;
+    // As duas partes não dependem uma da outra.
+    for f in [roda("dados")?, roda("mapa")?] {
+        let o = f.wait_with_output().map_err(|e| e.to_string())?;
+        if !o.status.success() { return Err(tf!("Não consegui ler os arquivos do jogo. {}", String::from_utf8_lossy(&o.stderr).lines().last().unwrap_or(""))); }
+    }
+    if Mundo::abrir(&nova).is_none() { return Err(tr("O extrator terminou, mas os dados não abriram.").into()); }
+    fs::write(nova.join("versao.txt"), v).map_err(|e| e.to_string())?;
+    let velha = dir.with_extension("velho");
+    let _ = fs::remove_dir_all(&velha);
+    if dir.exists() { fs::rename(dir, &velha).map_err(|e| e.to_string())?; }
+    fs::rename(&nova, dir).map_err(|e| e.to_string())?;
+    let _ = fs::remove_dir_all(&velha);
+    Ok(())
+}
+
+impl Mundo {
+    pub fn abrir(dir: &Path) -> Option<Self> {
+        let v: Value = serde_json::from_slice(&fs::read(dir.join("mundo.json")).ok()?).ok()?;
+        let mut f = BTreeSet::new();
+        for m in v["marcas"].as_array()? {
+            f.extend(m["f"].as_array().into_iter().flatten().filter_map(|x| x.as_u64()));
+            f.extend(m["so"][0].as_u64());
+            f.extend(m["i"].as_array().into_iter().flatten().filter_map(|x| x[2].as_u64()));
+        }
+        for x in v["missoes"].as_array().into_iter().flatten() { f.extend(x["f"].as_u64()); }
+        for x in v["sem_lugar"].as_array().into_iter().flatten() { f.extend(x[2].as_u64()); }
+        let nome = |i: usize| v["niveis"][v["nivel_da_chave"][i].as_u64()? as usize].as_str();
+        let chaves = v["chaves"].as_array().into_iter().flatten().enumerate().map(|(i, c)| (c.as_str().unwrap_or("").into(), nome(i).unwrap_or("").into())).collect();
+        Some(Mundo { chaves, flags: f.into_iter().map(|x| x as u32).collect(), ultimo: String::new() })
+    }
+    /// Progresso para a janela: um caractere por flag, na ordem crescente das flags citadas no mundo.json.
+    pub fn progresso(&self, c: &Personagem, vivo: Option<&Vivo>, manual: &[String]) -> Value {
+        let f = vivo.map_or(&c.flags, |v| &v.flags);
+        let tem = |x: u32| match &c.sinais { Some(s) => self.chaves.get((x as usize).wrapping_sub(1)).is_some_and(|(k, n)| s.tem(k, n)), None => f.tem(x) };
+        json!({ "flags": self.flags.iter().map(|x| if tem(*x) { '1' } else { '0' }).collect::<String>(), "itens": vivo.filter(|v| !v.itens.is_empty()).map_or_else(|| c.itens.clone(), |v| v.nomes()), "manual": manual })
+    }
+}
+
+/// O jogo aberto pelo tracker, lido da memória que o overlay publica.
+#[derive(Clone, Default, PartialEq)]
+pub struct Vivo { pub mapa: [u8; 4], pub pos: [f32; 4], pub nome: String, pub flags: Flags, /** (item com a categoria no topo, quantidade); vazio se o jogo ainda não montou o inventário. */ pub itens: Vec<[u32; 2]> }
+impl Vivo {
+    pub fn nomes(&self) -> Vec<String> { let mut v: Vec<String> = self.itens.iter().filter_map(|i| nome_vivo(i[0])).collect(); v.sort(); v.dedup(); v }
+    pub fn mochila(&self) -> BTreeMap<&'static str, u32> { mochila(|q| self.itens.iter().filter(|i| i[0] == q | 0x4000_0000).map(|i| i[1]).sum()) }
+}
+pub struct Canal(*const u8);
+impl Canal {
+    pub fn abrir() -> Option<Self> {
+        use windows_sys::Win32::System::Memory::{MapViewOfFile, OpenFileMappingW, FILE_MAP_READ};
+        unsafe {
+            let h = OpenFileMappingW(FILE_MAP_READ, 0, crate::abrir::wide("Local\\TrackerEldenRing").as_ptr());
+            if h.is_null() { return None; }
+            let p = MapViewOfFile(h, FILE_MAP_READ, 0, 0, 0).Value;
+            windows_sys::Win32::Foundation::CloseHandle(h);
+            (!p.is_null()).then_some(Canal(p.cast()))
+        }
+    }
+    /// `None` no menu inicial e nas telas de carregamento. As flags só vêm se pedidas (1,8 MB).
+    pub fn ler(&self, flags: bool) -> Option<Vivo> {
+        unsafe {
+            let u = |o: usize| ptr::read_volatile(self.0.add(o).cast::<u32>());
+            if u(0) != 0x32_45_4b_54 || u(12) == 0 || u(12) == u32::MAX { return None; }
+            let m = u(12).to_be_bytes();
+            let pos = [0, 1, 2, 3].map(|i| f32::from_bits(u(16 + i * 4)));
+            let nome: Vec<u16> = (0..16).map(|i| ptr::read_volatile(self.0.add(32 + i * 2).cast::<u16>())).take_while(|c| *c != 0).collect();
+            let n = u(8) as usize;
+            if flags && !(1000..=20000).contains(&n) { return None; }
+            let l = self.0.add(64 + 20000 * 125);
+            let itens = (0..(ptr::read_volatile(l.cast::<u32>()) as usize).min(6000)).map(|i| ptr::read_unaligned(l.add(4 + i * 8).cast::<[u32; 2]>())).collect();
+            Some(Vivo { itens, mapa: m, pos, nome: String::from_utf16_lossy(&nome), flags: Flags(if flags { std::slice::from_raw_parts(self.0.add(64), n * 125).to_vec() } else { vec![] }) })
+        }
+    }
+}
+impl Drop for Canal {
+    fn drop(&mut self) { unsafe { windows_sys::Win32::System::Memory::UnmapViewOfFile(windows_sys::Win32::System::Memory::MEMORY_MAPPED_VIEW_ADDRESS { Value: self.0 as _ }); } }
+}
+
+/// Arquivos pedidos pela janela em http://tracker.localhost/: só a página e o que está em `dados/<jogo>/`.
+pub fn servir(dados: &Path, caminho: &str) -> Option<(&'static str, Vec<u8>)> {
+    let c = caminho.trim_start_matches('/');
+    match c {
+        "" => return Some(("text/html; charset=utf-8", idioma::pagina(include_str!("ui.html")).into_bytes())),
+        "mundo.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("mundo.js")).into_bytes())),
+        "bg3.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("bg3.js")).into_bytes())),
+        "visual.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("visual.js")).into_bytes())),
+        "biblioteca.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("biblioteca.js")).into_bytes())),
+        "cores.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("cores.js")).into_bytes())),
+        "visual.css" => return Some(("text/css; charset=utf-8", include_bytes!("visual.css").to_vec())),
+        "mundo.css" => return Some(("text/css; charset=utf-8", include_bytes!("mundo.css").to_vec())),
+        _ => {}
+    }
+    if !c.chars().all(|x| x.is_ascii_alphanumeric() || "/_-.".contains(x)) || c.contains("..") { return None; }
+    let tipo = match c.rsplit('.').next()? { "jpg" => "image/jpeg", "png" => "image/png", "json" => "application/json", _ => return None };
+    // Só pastas de jogo: `dados/webview` e os arquivos soltos ficam de fora.
+    let (jogo, resto) = c.split_once('/')?;
+    if !dados.join(jogo).join("versao.txt").exists() { return None; }
+    Some((tipo, fs::read(dados.join(jogo).join(resto)).ok()?))
+}

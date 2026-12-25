@@ -1,0 +1,30 @@
+//! Itens que não ficam parados num lugar do mapa: forja, escolhas e recompensas. (chave, região, como conseguir)
+const FORJA: &str = "Na Forja Adamantina, em Forjatroz: ponha o molde da peça na câmara, junte um minério de mithral e acione o martelo. Só há dois minérios, então dá para fazer duas peças.";
+const SUSSUR: &str = "Na oficina da Vila Arruinada, junte a casca da árvore sussur (Subterrâneo) com uma arma comum do mesmo tipo na forja do porão. Só dá para fazer uma.";
+pub const ONDE: &[(&str, &str, &str)] = &[
+    ("MAG_MeleeDebuff_AttackDebuff12versatile_OnDamage_Longsword", "Forjatroz", FORJA), ("MAG_MeleeDebuff_AttackDebuff1_OnDamage_Mace", "Forjatroz", FORJA), ("MAG_MeleeDebuff_AttackDebuff1_OnDamage_Scimitar", "Forjatroz", FORJA),
+    ("MAG_MeleeDebuff_AttackDebuff1_OnDamage_Shield", "Forjatroz", FORJA), ("MAG_MeleeDebuff_AttackDebuff1_OnDamage_ScaleMail", "Forjatroz", FORJA), ("MAG_MeleeDebuff_AttackDebuff2_OnDamage_SplintMail", "Forjatroz", FORJA),
+    ("FOR_IncompleteMasterwork_SussurDagger", "Vila Arruinada", SUSSUR), ("FOR_IncompleteMasterwork_SussurGreatsword", "Vila Arruinada", SUSSUR), ("FOR_IncompleteMasterwork_SussurSickle", "Vila Arruinada", SUSSUR),
+    ("DEN_VoloOperation_ErsatzEye", "Acampamento", "Deixe o Volo tentar tirar o parasita, no acampamento do Ato 1. A troca de olho é permanente."),
+    ("MAG_OfTheShapeshifter_Mask", "Acampamento", "Bônus da edição Deluxe: vai para o baú do acampamento."),
+    ("SHA_SharSpear", "Manopla de Shar", "Antes de descer ao Pendor das Sombras, com a Umbralma no grupo."),
+    ("MAG_SHA_SharBlessing_Spear", "Pendor das Sombras", "Só se a Umbralma matar a Canção da Noite."),
+    ("MAG_SHA_SeluneBlessing_Spear", "Acampamento", "Só se a Umbralma poupar a Canção da Noite: a lança chega depois, pelas mãos dela."),
+    ("MAG_Moonlight_Glaive", "Estalagem Última Luz", "Recompensa por libertar a Canção da Noite."),
+    ("LOW_OrphicHammer", "Casa da Esperança", "Roube da Casa da Esperança ou faça o pacto com o Rafael."),
+    ("MAG_Infernal_Plate_Armor", "Casa da Esperança", "Cai do Rafael, na luta da Casa da Esperança."),
+    ("MAG_TheCrimson_Shortsword", "Templo de Bhaal", "Cai da Orin."), ("MAG_WYR_Orin_Bhaalist_Dagger", "Templo de Bhaal", "Cai da Orin."), ("9e6d5d59-e582-454f-a4e5-6dfffb1bfc9b", "Templo de Bhaal", "Cai da Orin."),
+    ("MAG_OfFeywildSparks_Ring", "A Sereia Corada", "Com a Tia Ethel do Ato 3."),
+    ("MAG_Primeval_Silver_Longsword", "Ato 3", "É a espada de Kith'rak Voss."),
+    ("MAG_SecondChance_Amulet", "Esgotos da Cidade Baixa", "Num esqueleto abandonado dos esgotos."),
+    ("MAG_Shadow_Shadowstep_Boots", "Manopla de Shar", "No baú do altar."),
+    ("MAG_Bonded_Shield", "Manopla de Shar", "Com um dos esqueletos de justicar."),
+    ("MAG_TheOptimist_Ring", "Rivington", "Recompensa da irmã do Figaro."),
+    ("MAG_Vampiric_Gloves", "Masmorra do Cazador", "Na cripta do palácio de Szarr."),
+    ("UNI_ARM_Sarevok_Armor", "Tribunal do Assassinato", "Cai do Sarevok."),
+    ("MAG_LC_CazadorVampiric_Quarterstaff", "Masmorra do Cazador", "Cai do Cazador."), ("UNI_Cazador_RitualDagger", "Masmorra do Cazador", "Cai do Cazador."),
+    ("MAG_Gortash_Gloves", "Fortaleza da Rocha do Draco", "Cai do Gortash, na fortaleza."),
+    ("UNI_Ravengard_Plate", "Trono de Ferro", "Salve o duque Ravengard da prisão submersa e fale com ele depois."),
+    ("UNI_DarkJusticiarArmor_HalfPlate", "Pendor das Sombras", "Só se a Umbralma matar a Canção da Noite."),
+    ("UND_SwordInStone", "Umbreterna", "Cravada numa pedra ao sul da colônia dos miconídeos: puxe com um teste ou ofereça sangue."),
+];

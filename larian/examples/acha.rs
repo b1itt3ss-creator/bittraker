@@ -1,0 +1,6 @@
+//! `acha <pasta Data> <arquivo com um termo por linha>`: em que objetos dos níveis e dos modelos cada termo aparece.
+use larian::*; use std::fmt::Write;
+fn junta(n: &No, s: &mut String) { for (k, v) in n.atributos() { let _ = write!(s, " {k}={}", v.texto()); } for f in n.filhos() { junta(&f, s); } }
+fn main() { let a: Vec<String> = std::env::args().collect(); let t: Vec<String> = std::fs::read_to_string(&a[2]).unwrap().lines().filter(|l| !l.trim().is_empty()).map(|l| l.trim().to_string()).collect();
+    for p in ["Gustav.pak", "GustavX.pak", "Shared.pak"] { let p = Pak::abrir(&std::path::Path::new(&a[1]).join(p)).unwrap(); for n in p.nomes().filter(|n| n.ends_with(".lsf") && (n.contains("/Items/") || n.contains("/Characters/") || n.contains("RootTemplates"))) { let Some(l) = p.ler(n).and_then(|b| Lsf::ler(&b)) else { continue };
+        for g in l.todos().filter(|x| x.nome() == "GameObjects") { let mut s = String::new(); junta(&g, &mut s); for x in t.iter().filter(|x| s.contains(x.as_str())) { println!("{x} | {} | {} | {} | {}", n.replace("/_merged.lsf", ""), g.s("Name").unwrap_or_default(), g.s("MapKey").unwrap_or_default(), g.filho("Transform").and_then(|t| t.vec("Position")).map_or(String::new(), |p| format!("{:.0} {:.0} {:.0}", p[0], p[1], p[2]))); } } } } }

@@ -1,0 +1,14 @@
+[package]
+name = "extrator"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Lê o mapa, os itens e as posições do Elden Ring instalado e grava os dados que o tracker mostra"
+[dependencies]
+fromsoft-formats = "0.17"
+primase-foundations = { version = "0.3", features = ["compress"] }
+eldenring = "0.14"
+serde_json = { version = "1", features = ["preserve_order"] }
+aes = "0.8"
+bcdec_rs = "0.2"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }

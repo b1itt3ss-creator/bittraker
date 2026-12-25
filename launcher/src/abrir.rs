@@ -1,0 +1,159 @@
+//! Abre o jogo e, só no processo que este launcher criou, injeta o overlay.
+use idioma::{tf, tr};
+use crate::steam;
+use serde::Serialize;
+use std::os::windows::{ffi::OsStrExt, io::AsRawHandle};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command};
+use std::time::{Duration, Instant};
+use std::{fs, iter, mem, ptr, thread};
+use windows_sys::Win32::Foundation::{CloseHandle, HWND, INVALID_HANDLE_VALUE, LPARAM};
+use windows_sys::Win32::System::Diagnostics::{Debug::WriteProcessMemory, ToolHelp::*};
+use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
+use windows_sys::Win32::System::Memory::*;
+use windows_sys::Win32::System::Threading::*;
+use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::*};
+
+pub struct Pedido {
+    pub id: String, pub appid: u32, pub exe: PathBuf, pub bloqueia: Vec<String>, pub overlay: Option<PathBuf>, /** "dx11" ou "dx12". */ pub api: String,
+    /** O que dizer com o jogo aberto e quando o overlay aparecer. */ pub aberto: String, pub dica: String,
+    pub dados_overlay: PathBuf, pub save: Option<PathBuf>, pub backups: PathBuf, pub root: PathBuf,
+}
+#[derive(Clone, Serialize)]
+pub struct Status { pub jogo: String, pub estado: &'static str, pub texto: String }
+
+pub fn wide(s: impl AsRef<std::ffi::OsStr>) -> Vec<u16> { s.as_ref().encode_wide().chain(iter::once(0)).collect() }
+pub fn shell(target: &str) { unsafe { ShellExecuteW(ptr::null_mut(), wide("open").as_ptr(), wide(target).as_ptr(), ptr::null(), ptr::null(), SW_SHOWNORMAL); } }
+
+fn processes() -> Vec<String> {
+    let mut out = vec![];
+    unsafe {
+        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if snap == INVALID_HANDLE_VALUE { return out; }
+        let mut e: PROCESSENTRY32W = mem::zeroed();
+        e.dwSize = mem::size_of::<PROCESSENTRY32W>() as u32;
+        let mut ok = Process32FirstW(snap, &mut e);
+        while ok != 0 {
+            let n = e.szExeFile.iter().position(|&c| c == 0).unwrap_or(e.szExeFile.len());
+            out.push(String::from_utf16_lossy(&e.szExeFile[..n]).to_lowercase());
+            ok = Process32NextW(snap, &mut e);
+        }
+        CloseHandle(snap);
+    }
+    out
+}
+
+fn has_window(pid: u32) -> bool {
+    struct Find { pid: u32, found: bool }
+    unsafe extern "system" fn each(h: HWND, l: LPARAM) -> i32 {
+        unsafe {
+            let f = &mut *(l as *mut Find);
+            let mut pid = 0;
+            GetWindowThreadProcessId(h, &mut pid);
+            if pid == f.pid && IsWindowVisible(h) != 0 { f.found = true; return 0; }
+        }
+        1
+    }
+    let mut f = Find { pid, found: false };
+    unsafe { EnumWindows(Some(each), &mut f as *mut _ as LPARAM); }
+    f.found
+}
+
+fn inject(child: &Child, dll: &Path) -> Result<(), String> {
+    let path = wide(dll);
+    let size = path.len() * 2;
+    unsafe {
+        let p = child.as_raw_handle();
+        let load = GetProcAddress(GetModuleHandleW(wide("kernel32.dll").as_ptr()), c"LoadLibraryW".as_ptr().cast()).ok_or(tr("LoadLibraryW não encontrada"))?;
+        let mem = VirtualAllocEx(p, ptr::null(), size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+        if mem.is_null() { return Err(tr("sem acesso ao processo do jogo").into()); }
+        if WriteProcessMemory(p, mem, path.as_ptr().cast(), size, ptr::null_mut()) == 0 { VirtualFreeEx(p, mem, 0, MEM_RELEASE); return Err(tr("não consegui escrever no processo do jogo").into()); }
+        let start: LPTHREAD_START_ROUTINE = Some(mem::transmute::<unsafe extern "system" fn() -> isize, unsafe extern "system" fn(*mut core::ffi::c_void) -> u32>(load));
+        let th = CreateRemoteThread(p, ptr::null(), 0, start, mem, 0, ptr::null_mut());
+        if th.is_null() { VirtualFreeEx(p, mem, 0, MEM_RELEASE); return Err(tr("não consegui iniciar o overlay").into()); }
+        // Só libera a memória se a thread terminou de ler o caminho.
+        let ended = WaitForSingleObject(th, 15000) == 0;
+        let mut code = 0;
+        GetExitCodeThread(th, &mut code);
+        CloseHandle(th);
+        if !ended { return Err(tr("o overlay não respondeu").into()); }
+        VirtualFreeEx(p, mem, 0, MEM_RELEASE);
+        if code == 0 { return Err(tr("o Windows recusou a DLL do overlay").into()); }
+    }
+    Ok(())
+}
+
+fn backup(p: &Pedido) -> Result<(), String> {
+    let Some(save) = p.save.as_ref().filter(|s| s.exists()) else { return Ok(()) };
+    let e = |e: std::io::Error| tf!("Não consegui copiar o save: {}", e);
+    fs::create_dir_all(&p.backups).map_err(e)?;
+    let name = save.file_name().unwrap_or_default().to_string_lossy();
+    let muda = name.ends_with(".lsv");
+    fs::copy(save, p.backups.join(format!("{}_{name}", crate::tracker::now()))).map_err(e)?;
+    let mut old: Vec<_> = fs::read_dir(&p.backups).map_err(e)?.flatten().map(|d| d.path())
+        // Há jogos que dão um nome novo a cada save: aí vale a extensão.
+        .filter(|f| f.file_name().is_some_and(|n| n.to_string_lossy().ends_with(&if muda { ".lsv".into() } else { format!("_{name}") }))).collect();
+    old.sort();
+    for f in old.iter().rev().skip(if muda { 5 } else { 10 }) { let _ = fs::remove_file(f); }
+    Ok(())
+}
+
+/// Programas, DLLs e configurações na pasta do jogo que não vieram com ele.
+pub fn estranhos(dir: &Path, originais: &[serde_json::Value]) -> Vec<String> {
+    let mut v: Vec<_> = fs::read_dir(dir).into_iter().flatten().flatten().map(|f| f.file_name().to_string_lossy().into_owned())
+        .filter(|n| [".dll", ".exe", ".asi", ".ini", ".toml", ".txt", ".json"].iter().any(|e| n.to_lowercase().ends_with(e)))
+        .filter(|n| !originais.iter().any(|o| o.as_str().is_some_and(|o| o.eq_ignore_ascii_case(n)))).collect();
+    v.sort();
+    v
+}
+
+pub fn jogar(p: Pedido, diz: impl Fn(Status)) {
+    let st = |estado, texto: &str| diz(Status { jogo: p.id.clone(), estado, texto: texto.into() });
+    if let Err(e) = tentar(&p, &st) { st("erro", &e); }
+}
+
+fn tentar(p: &Pedido, st: &dyn Fn(&'static str, &str)) -> Result<(), String> {
+    let exe = p.exe.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
+    if !p.exe.exists() { return Err(tr("Não achei o jogo instalado.").into()); }
+    let bad = |l: &[String]| l.iter().any(|n| p.bloqueia.iter().any(|b| b.eq_ignore_ascii_case(n)));
+    let now = processes();
+    if now.contains(&exe) || bad(&now) { return Err(tr("O jogo já está aberto fora do Bittraker. Feche ele e clique em Jogar de novo.").into()); }
+
+    st("abrindo", tr("Esperando a Steam"));
+    if !now.iter().any(|n| n == "steam.exe") { Command::new(p.root.join("steam.exe")).arg("-silent").spawn().map_err(|e| e.to_string())?; }
+    let t = Instant::now();
+    while steam::active_user() == 0 || !processes().iter().any(|n| n == "steam.exe") {
+        if t.elapsed() > Duration::from_secs(90) { return Err(tr("A Steam não ficou pronta. Entre na sua conta e tente de novo.").into()); }
+        thread::sleep(Duration::from_secs(1));
+    }
+    st("abrindo", tr("Copiando o save"));
+    backup(p)?;
+
+    // Com o appid no ambiente a Steam não reabre o jogo pelo executável que liga o anti-cheat.
+    // Nada é gravado na pasta do jogo: aberto pela Steam, ele é o original.
+    let dir = p.exe.parent().unwrap();
+    let id = p.appid.to_string();
+    let ready = p.dados_overlay.with_extension("ok");
+    let _ = fs::remove_file(&ready);
+    let mut cmd = Command::new(&p.exe);
+    cmd.current_dir(dir).env("SteamAppId", &id).env("SteamGameId", &id);
+    if p.overlay.is_some() { cmd.env("TRACKER_OVERLAY", &p.dados_overlay).env("TRACKER_API", &p.api); }
+    st("abrindo", tr("Abrindo o jogo"));
+    let mut child = cmd.spawn().map_err(|e| tf!("O jogo não abriu: {}", e))?;
+
+    let (mut window, mut injected, mut shown) = (None::<Instant>, false, false);
+    loop {
+        thread::sleep(Duration::from_millis(500));
+        if child.try_wait().map_err(|e| e.to_string())?.is_some() { st("parado", ""); return Ok(()); }
+        let now = processes();
+        if bad(&now) { let _ = child.kill(); return Err(tr("O anti-cheat (modo online) apareceu, então fechei o jogo.").into()); }
+        if window.is_none() && has_window(child.id()) { window = Some(Instant::now()); st("aberto", &p.aberto); }
+        let Some(w) = window else { continue };
+        if let (false, Some(dll), true) = (injected, &p.overlay, w.elapsed() > Duration::from_secs(4)) {
+            injected = true;
+            if now.iter().any(|n| n.starts_with("easyanticheat")) { st("aberto", &tf!("{}, sem overlay: há um anti-cheat de outro jogo rodando", p.aberto)); }
+            else if let Err(e) = inject(&child, dll) { st("aberto", &tf!("{}, sem overlay: {}", p.aberto, e)); }
+        }
+        if !shown && ready.exists() { shown = true; st("aberto", &format!("{}. {}", p.aberto, p.dica)); }
+    }
+}
