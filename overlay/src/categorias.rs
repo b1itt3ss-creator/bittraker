@@ -169,8 +169,9 @@ impl Menu {
                         let (x, a) = (o[0] + 24. * e, 4. * e);
                         if self.fechados.contains(&g) { d.add_polyline(vec![[x - a / 2., meio - a], [x + a / 2., meio], [x - a / 2., meio + a]], c).thickness(2. * e).build(); } else { d.add_polyline(vec![[x - a, meio - a / 2.], [x, meio + a / 2.], [x + a, meio - a / 2.]], c).thickness(2. * e).build(); }
                         texto(o[0] + 40. * e, meio, c, nome, fontes.map(|f| f.forte), false);
-                        let on = cs.iter().filter(|c| self.conta[**c][1] > 0).all(|c| self.ligadas[*c]);
-                        texto(o[0] + larg - 20. * e, meio, tm.cinza, if on { tr("Nenhum") } else { tr("Todos") }, pequena, true);
+                        let (n, t) = cs.iter().filter(|c| self.conta[**c][1] > 0).fold((0, 0), |a, c| (a.0 + self.ligadas[*c] as usize, a.1 + 1));
+                        if n > 0 && n < t { texto(o[0] + larg - 58. * e, meio, tm.cinza, &tf!("{} de {} ligadas", n, t), pequena, true); }
+                        chave(n == t);
                     }
                     Linha::Cat(c) => {
                         let (on, [f, t], l) = (self.ligadas[c], self.conta[c], 24. * e);
