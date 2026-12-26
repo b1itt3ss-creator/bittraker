@@ -32,6 +32,8 @@ O Bittraker lê o seu save, descobre quais conquistas da Steam faltam e mostra o
 
 Abra o mapa e os pinos já estão lá, nas três camadas: superfície, subterrâneo e Terra das Sombras. Ponha a mira num deles para ver o que é, como pegar, a que distância está e qual a graça mais perto. O painel da esquerda liga e desliga cada categoria.
 
+Fora do mapa, um ponto verde na bússola do jogo aponta para a etapa atual do passo, com a distância. O painel do canto diz com quem falar ou aonde ir agora, avisa o que precisa vir antes e se a missão ainda dá para fazer neste ciclo.
+
 ### Baldur's Gate 3
 
 ![O mapa do Baldur's Gate 3 com o menu de categorias do Bittraker](docs/img/bg3-no-jogo.jpg)
@@ -99,9 +101,11 @@ Num Windows em português, o Bittraker abre em português; em qualquer outro, em
 
 | No Elden Ring | Teclado | Controle |
 |---|---|---|
-| Achar o próximo passo no mapa | `F7`, depois abra o mapa | `R3` + `↓` |
+| Achar o próximo passo no mapa; de novo, as outras etapas dele (com quem falar, aonde ir) | `F7`, depois abra o mapa | `R3` + `↓` |
 | Passo anterior e próximo | `F9` e `F10` | `R3` + `←` e `→` |
-| Tamanho do overlay | `F8` | `R3` + `↑` |
+| Tamanho do overlay: linha curta, painel, só o ponto na bússola, nada | `F8` | `R3` + `↑` |
+| No mapa, ir de um ponto dentro de uma masmorra até a entrada dela | clique no pino | `A` no pino |
+| Voltar da entrada para o ponto | `F8` | `R3` + `↑` |
 | Categorias, com o mapa aberto | `Tab` | `L3` |
 | Marcar como feito o ponto sob a mira | `V` | primeira linha do painel |
 

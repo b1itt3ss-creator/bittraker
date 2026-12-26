@@ -1,6 +1,7 @@
 //! O mapa do próprio jogo (tecla M): descobre onde ele está olhando, para o tracker desenhar por cima.
 //! O jogo chama `WorldMapDialog::update` a cada quadro com o mapa aberto. Troco esse endereço na tabela da classe, só na memória
 //! deste processo: a minha função chama a dele, anota posição e zoom e, enquanto a pessoa mexe no painel, segura o mapa parado.
+use hudhook::windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
 use crate::eldenring::{copia, ler};
 use std::collections::VecDeque;
 use std::mem::transmute;
@@ -85,9 +86,35 @@ fn leva(d: usize) {
     }
     if k >= 1. { i.fim += 1; if i.fim > 3 { *l = None; } }
 }
+/// A mira está num ponto que leva a outro lugar: o próximo toque (botão esquerdo ou A) é nosso.
+pub static CLICA: AtomicBool = AtomicBool::new(false);
+/// Houve um toque desses.
+pub static CLICOU: AtomicBool = AtomicBool::new(false);
+/// O botão do mouse quadro a quadro. Enquanto o clique é nosso, e um pouco depois de soltar, o jogo não o vê.
+struct Clique { antes: bool, preso: bool, sobra: u8 }
+impl Clique {
+    /// Devolve (segurar o mapa, houve clique).
+    fn passo(&mut self, baixo: bool, clica: bool) -> (bool, bool) {
+        let (desceu, subiu) = (baixo && !self.antes, !baixo && self.antes);
+        self.antes = baixo;
+        if desceu && clica { self.preso = true; }
+        if self.preso { if subiu { (self.preso, self.sobra) = (false, 3); } return (true, subiu); }
+        let resta = self.sobra > 0;
+        self.sobra = self.sobra.saturating_sub(1);
+        (resta, false)
+    }
+}
+static CLIQUE: Mutex<Clique> = Mutex::new(Clique { antes: false, preso: false, sobra: 0 });
+fn clique() -> bool {
+    let Ok(mut c) = CLIQUE.lock() else { return false };
+    let (segura, foi) = c.passo(unsafe { GetAsyncKeyState(1) } < 0, CLICA.load(Relaxed));
+    if foi { CLICOU.store(true, Relaxed); }
+    segura
+}
 unsafe extern "system" fn atualiza(d: usize, dt: f32, entrada: usize, resto: usize) -> usize {
     leva(d);
-    let r = if SEGURA.load(Relaxed) { 0 } else { unsafe { transmute::<usize, unsafe extern "system" fn(usize, f32, usize, usize) -> usize>(ORIGINAL.load(Relaxed))(d, dt, entrada, resto) } };
+    let clique = clique();
+    let r = if SEGURA.load(Relaxed) || clique { 0 } else { unsafe { transmute::<usize, unsafe extern "system" fn(usize, f32, usize, usize) -> usize>(ORIGINAL.load(Relaxed))(d, dt, entrada, resto) } };
     if let (Some(f), Ok(mut l)) = (fotografa(d), FOTOS.lock()) { l.push_front(f); l.truncate(4); }
     r
 }
@@ -162,4 +189,17 @@ pub fn ligar() -> Result<(), &'static str> {
 #[cfg(test)]
 impl Default for Foto {
     fn default() -> Self { Foto { pan: [0.; 2], canto: [0.; 2], escala: 1., camada: 0, cursor: [0.; 2], eu: [0.; 2], menu: false, quando: Instant::now() } }
+}
+#[cfg(test)]
+impl Foto {
+    pub fn em(p: [f32; 2], escala: f32, camada: u8) -> Self { Foto { pan: [p[0] * escala - 960., p[1] * escala - 540.], escala, camada, cursor: p, eu: p, ..Default::default() } }
+}
+#[test]
+fn clique_no_ponto() {
+    let mut c = Clique { antes: false, preso: false, sobra: 0 };
+    // Fora de um ponto o jogo vê tudo, mesmo arrastando para cima de um.
+    assert_eq!([(true, false), (true, true), (false, true)].map(|(b, k)| c.passo(b, k)), [(false, false); 3]);
+    // Num ponto: segura do toque até três quadros depois de soltar, e conta um clique só.
+    let l = [(true, true), (true, false), (false, false), (false, false), (false, false), (false, false), (false, false)].map(|(b, k)| c.passo(b, k));
+    assert_eq!(l, [(true, false), (true, false), (true, true), (true, false), (true, false), (true, false), (false, false)]);
 }

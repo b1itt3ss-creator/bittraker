@@ -34,6 +34,8 @@ The two captures below were taken with the game and Bittraker in Portuguese. In 
 
 Open the map and the pins are already there, on all three layers: surface, underground and Realm of Shadow. Point the cursor at one to see what it is, how to get it, how far it is and which grace is closest. The panel on the left turns each category on and off.
 
+Off the map, a green dot on the game's compass points to the current stage of your step, with the distance. The panel in the corner says who to talk to or where to go now, what has to come first and whether the quest is still possible in this cycle.
+
 ### Baldur's Gate 3
 
 ![Baldur's Gate 3's map with Bittraker's category menu](docs/img/bg3-no-jogo.jpg)
@@ -101,9 +103,11 @@ On a Windows set to Portuguese, Bittraker opens in Portuguese; on any other, in 
 
 | In Elden Ring | Keyboard | Controller |
 |---|---|---|
-| Find the next step on the map | `F7`, then open the map | `R3` + `↓` |
+| Find the next step on the map; again, its other stages (who to talk to, where to go) | `F7`, then open the map | `R3` + `↓` |
 | Previous and next step | `F9` and `F10` | `R3` + `←` and `→` |
-| Overlay size | `F8` | `R3` + `↑` |
+| Overlay size: short line, panel, only the dot on the compass, nothing | `F8` | `R3` + `↑` |
+| On the map, go from a point inside a dungeon to its entrance | click the pin | `A` on the pin |
+| Back from the entrance to the point | `F8` | `R3` + `↑` |
 | Categories, with the map open | `Tab` | `L3` |
 | Mark the point under the cursor as done | `V` | first line of the panel |
 

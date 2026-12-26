@@ -18,10 +18,11 @@ const SETAS: u16 = 0xf;
 const R3: u16 = 0x80;
 /// O botão que abre o mapa no jogo.
 const VER: u16 = 0x20;
+const A: u16 = 0x1000;
 
 #[derive(Clone, Copy)]
-struct Um { antes: u16, saida: u16, trocas: u32, /** R3 desceu antes das setas. */ arma: bool, /** Comando dado: o jogo só volta a ver R3 e setas depois que tudo soltar. */ preso: bool, /** No mapa, R3 troca de camada: só passa ao soltar, se não virou comando. */ solta: u64, /** O R3 do comando já mexeu na trava de mira: um segundo toque a devolve. */ volta: u64 }
-static CADA: Mutex<[Um; 4]> = Mutex::new([Um { antes: 0, saida: 0, trocas: 0, arma: false, preso: false, solta: 0, volta: 0 }; 4]);
+struct Um { /** O A foi num ponto do mapa: o jogo não o vê até soltar. */ a: bool, antes: u16, saida: u16, trocas: u32, /** R3 desceu antes das setas. */ arma: bool, /** Comando dado: o jogo só volta a ver R3 e setas depois que tudo soltar. */ preso: bool, /** No mapa, R3 troca de camada: só passa ao soltar, se não virou comando. */ solta: u64, /** O R3 do comando já mexeu na trava de mira: um segundo toque a devolve. */ volta: u64 }
+static CADA: Mutex<[Um; 4]> = Mutex::new([Um { a: false, antes: 0, saida: 0, trocas: 0, arma: false, preso: false, solta: 0, volta: 0 }; 4]);
 static ORIGINAL: AtomicUsize = AtomicUsize::new(0);
 static COMANDOS: AtomicU16 = AtomicU16::new(0);
 static ABRE: AtomicU64 = AtomicU64::new(0);
@@ -41,8 +42,10 @@ unsafe extern "system" fn estado(n: u32, s: *mut XINPUT_STATE) -> u32 {
     if b & R3 != 0 && u.arma && novas & SETAS != 0 { if !u.preso && !no_mapa { u.volta = ms() + 60; } u.preso = true; COMANDOS.fetch_or(novas & SETAS, Relaxed); }
     if no_mapa && u.antes & R3 != 0 && b & R3 == 0 && !u.preso { u.solta = ms() + 60; }
     if b & (R3 | SETAS) == 0 { u.preso = false; }
+    if b & A == 0 { u.a = false; } else if novas & A != 0 && no_mapa && crate::mapa::CLICA.load(Relaxed) { u.a = true; crate::mapa::CLICOU.store(true, Relaxed); }
     u.antes = b;
     if u.preso { g.wButtons &= !(R3 | SETAS); } else if no_mapa { g.wButtons &= !R3; if ms() < u.solta { g.wButtons |= R3; } }
+    if u.a { g.wButtons &= !A; }
     let quando = ms();
     if (u.volta..u.volta + 60).contains(&quando) { g.wButtons |= R3; }
     let abre = ABRE.load(Relaxed);

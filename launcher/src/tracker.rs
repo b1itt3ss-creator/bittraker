@@ -146,6 +146,7 @@ impl Tracker {
                 let mut o = p.clone();
                 o["auto_mapa"] = p["auto"].clone();
                 o["auto"] = auto.into(); o["feito"] = (auto || manual(&chave)).into(); o["chave"] = chave.into();
+                if o["feito"] != true && !flags.0.is_empty() { situacao(&mut o, |f| flags.tem(f)); }
                 o
             }).collect();
             // Passou do ponto: a história não volta, ou a conquista deste passo já não sai.
@@ -235,8 +236,12 @@ impl Tracker {
 
     fn write_overlay(&self) {
         let v = &self.view;
-        let passos: Vec<Value> = arr(&v["fases"]).iter().flat_map(|f| arr(&f["passos"]).iter().map(move |p| (f, p))).filter(|(_, p)| p["feito"] != true && p["perdido"] != true)
-            .map(|(f, p)| json!({ "id": p["id"], "fase": f["nome"], "nome": p["nome"], "local": p["local"], "da": p["da"], "como": p["como"], "aviso": p["aviso"], "graca": p["graca"], "ponto": p["ponto"],
+        let passos = arr(&v["fases"]).iter().flat_map(|f| arr(&f["passos"]).iter().map(move |p| (f, p))).filter(|(_, p)| p["feito"] != true && (p["perdido"] != true || p["porque"].is_string())).collect::<Vec<_>>();
+        // O que não dá mais fica no fim, com o motivo.
+        let (perdidos, abertos): (Vec<_>, Vec<_>) = passos.into_iter().partition(|(_, p)| p["perdido"] == true);
+        let passos: Vec<Value> = abertos.into_iter().chain(perdidos)
+            .map(|(f, p)| json!({ "etapas": etapas(p), "atual": p["etapa"], "perdido": p["porque"], "antes": arr(&p["antes"]).iter().map(|a| a["diz"].clone()).collect::<Vec<_>>(), "duvida": p["duvida"], "da_pra": p["da_pra"],
+                 "id": p["id"], "fase": f["nome"], "nome": p["nome"], "local": p["local"], "da": p["da"], "como": p["como"], "aviso": p["aviso"], "graca": p["graca"], "ponto": p["ponto"],
                 "leve": p["precisa"]["nome"].as_str().map(|n| json!([n, p["precisa"]["qtd"], p["precisa"]["item"].as_str().and_then(|i| v["mochila"][i].as_u64()).unwrap_or(0)])) })).collect();
         let texto = json!({
             "cor": self.data["cor"], "ingles": idioma::ingles(), "claro": self.visual.0, "cores": self.visual.1, "teclas": self.data["abrir"]["teclas"],
@@ -273,4 +278,94 @@ fn done(v: &Value) -> Map<String, Value> {
     for p in arr(&v["fases"]).iter().flat_map(|f| arr(&f["passos"])).filter(|p| p["feito"] == true) { m.insert(format!("p{}", p["id"]), p["nome"].clone()); }
     for a in arr(&v["conquistas"]).iter().filter(|a| a["done"] == true) { m.insert(format!("c{}", a["id"]), format!("Conquista: {}", a["pt"].as_str().unwrap_or("")).into()); }
     m
+}
+
+/// O que o jogo diz de um passo que falta: em que etapa está, o que é preciso antes e se ainda dá.
+fn situacao(o: &mut Value, tem: impl Fn(u32) -> bool) {
+    let alguma = |l: &Value| arr(l).iter().any(|f| f.as_u64().is_some_and(|f| tem(f as u32)));
+    let (mut antes, mut da) = (vec![], true);
+    for c in arr(&o["checa"]).to_vec() {
+        if c["se"].is_array() && !alguma(&c["se"]) || alguma(&c["sem"]) { continue; }
+        match c["tipo"].as_str() { Some("perde") => { o["perdido"] = true.into(); o["porque"] = c["diz"].clone(); } Some("falta") => antes.push(c), _ => o["duvida"] = c["diz"].clone() }
+        da = false;
+    }
+    let n = arr(&o["etapas"]).len();
+    if n == 0 { return; }
+    // Etapa que o jogo não registra só conta como feita quando uma mais adiante já foi.
+    let prova: Vec<Option<bool>> = arr(&o["etapas"]).iter().map(|e| e["feito"].is_array().then(|| alguma(&e["feito"]))).collect();
+    let ok: Vec<bool> = (0..n).map(|i| prova[i].unwrap_or_else(|| prova[i..].contains(&Some(true)))).collect();
+    o["etapa"] = ok.iter().position(|x| !x).unwrap_or(n - 1).into();
+    for (i, k) in ok.into_iter().enumerate() { if o["etapas"][i].is_object() { let passou = alguma(&o["etapas"][i]["passa"]); o["etapas"][i]["passou"] = passou.into(); o["etapas"][i]["ok"] = k.into(); } }
+    o["antes"] = antes.into(); o["da_pra"] = da.into();
+}
+/// Os lugares do passo na ordem de visitar: o que falta antes e as etapas que restam. Etapas no mesmo lugar viram uma parada.
+/// A etapa sem lugar, e a que só leva a uma graça já acesa (`passa`), dão o caminho: o texto delas vai com a parada seguinte.
+fn etapas(p: &Value) -> Vec<Value> {
+    let mut l: Vec<Value> = arr(&p["antes"]).iter().filter(|a| a["p"].is_array()).map(|a| json!({ "p": a["p"], "n": a["n"], "k": [], "t": [a["diz"]] })).collect();
+    let de = p["etapa"].as_u64().unwrap_or(0) as usize;
+    let todas = arr(&p["etapas"]);
+    let ultima = todas.iter().rposition(|e| e["p"].is_array()).unwrap_or(0);
+    let (mut k, mut t) = (Vec::<Value>::new(), Vec::<Value>::new());
+    for (i, e) in todas.iter().enumerate().skip(de).filter(|(i, e)| *i <= ultima && e["ok"] != true) {
+        k.push((i + 1).into()); t.push(arr(&p["como"]).get(i).cloned().unwrap_or_default());
+        if !e["p"].is_array() || e["passou"] == true && i < ultima { continue; }
+        let (k, t) = (std::mem::take(&mut k), std::mem::take(&mut t));
+        match l.last_mut().filter(|u| u["p"] == e["p"] && u["k"] != json!([])) {
+            Some(u) => { u["de"] = json!(arr(&e["de"])); u["k"].as_array_mut().unwrap().extend(k); u["t"].as_array_mut().unwrap().extend(t); }
+            None => l.push(json!({ "p": e["p"], "n": e["n"], "k": k, "t": t, "de": arr(&e["de"]) })),
+        }
+    }
+    l
+}
+#[test]
+fn etapas_e_situacao() {
+    let j: Value = serde_json::from_str(include_str!("../../jogos/eldenring/jogo.json")).unwrap();
+    let passo = |id: &str, fl: &[u32]| { let mut p = arr(&j["fases"]).iter().flat_map(|f| arr(&f["passos"])).find(|p| p["id"] == id).unwrap().clone(); situacao(&mut p, |f| fl.contains(&f)); p };
+    // Sem o Bólido Escuro: primeiro o Azur, depois a Sellen (duas etapas numa parada).
+    let p = passo("starsofruin", &[3460]); let l = etapas(&p);
+    assert_eq!((l[0]["n"].as_str(), l[1]["n"].as_str(), l[1]["k"].clone(), p["da_pra"].clone()), (Some("Feiticeiro Primevo Azur"), Some("Feiticeira Sellen"), json!([1, 2]), json!(false)));
+    let p = passo("starsofruin", &[3460, 400440]); assert_eq!((p["da_pra"].clone(), p["etapa"].clone(), etapas(&p)[0]["n"].as_str()), (json!(true), json!(0), Some("Feiticeira Sellen")));
+    // Com a chave na mão a Sellen não importa mais; sem ela, a morte encerra.
+    let p = passo("starsofruin", &[3463, 400102, 1050390620]); assert!(p["perdido"] != true && etapas(&p).len() == 1 && etapas(&p)[0]["k"] == json!([4]));
+    assert_eq!(passo("starsofruin", &[3463, 400440])["perdido"], true);
+    assert_eq!(passo("fortissax", &[4123, 12030800, 34117500])["perdido"], true);
+    // Velas em qualquer ordem: a que já foi acesa sai e as outras ficam. Quem já tem a graça vai direto para a ponte.
+    let p = passo("ordina", &[76550, 1048570371]); assert_eq!(etapas(&p).iter().map(|e| e["n"].as_str().unwrap()).collect::<Vec<_>>(), ["Vela do chão", "Vela do oeste", "Vela do telhado leste", "Portal para a Árvore Sacra"]);
+    let p = passo("rannimoon", &[12040800]); assert_eq!((etapas(&p).len(), etapas(&p)[0]["n"].as_str()), (5, Some("Estátua do diabrete")));
+    assert_eq!(etapas(&passo("foundingrain", &[76521]))[0]["n"], "Ponte quebrada");
+    // Matar a Loretta não é falar com a Ranni.
+    let p = passo("loretta1", &[1035500800]); assert_eq!((p["auto"].clone(), etapas(&p)[0]["n"].as_str()), (json!([{ "flag": 1034509416 }]), Some("Ranni, a Bruxa")));
+    // Com a graça acesa o passo segue adiante; o caminho a partir dela vai com a parada seguinte.
+    let paradas = |id: &str, fl: &[u32]| etapas(&passo(id, fl)).iter().map(|e| (e["n"].as_str().unwrap().to_string(), e["k"].to_string())).collect::<Vec<_>>();
+    let par = |n: &str, k: &str| (n.to_string(), k.to_string());
+    assert_eq!(paradas("fingerslayer", &[1252380800, 71226]), [par("Lâmina de Matador de Dedos", "[2]")]);
+    assert_eq!(paradas("palacekey", &[400391, 71214, 400394]), [par("Nokstella Ponta Sul", "[3]"), par("Sombra Maligna", "[4]")]);
+    assert_eq!(paradas("palacekey", &[400391, 71214, 400394, 71219]), [par("Sombra Maligna", "[4]")]);
+    assert_eq!(paradas("bernahl", &[16000800, 71310]), [par("Não Conformista Bernahl", "[1]"), par("Não Conformista Bernahl", "[3,4,5]")]);
+    assert_eq!(paradas("astel", &[71216]), [par("Grande Claustro", "[1,2]"), par("Caixão de pedra", "[3]"), par("Astel, Filho Natural da Escuridão", "[4]")]);
+    assert_eq!(paradas("astel", &[71216, 71218]), [par("Caixão de pedra", "[3]"), par("Astel, Filho Natural da Escuridão", "[4]")]);
+    // Quem entrou na mansão só vê o Bernahl invadir depois de falar com ele com o Rykard morto (evento 13003720 do jogo).
+    assert_eq!(paradas("bernahl", &[16000800, 71310, 16009460]), [par("Não Conformista Bernahl", "[3,4,5]")]);
+    assert_eq!(paradas("bernahl", &[16000800, 71309, 3883])[0], par("Lateral da Grande Ponte", "[2]"));
+    assert_eq!(paradas("rykard", &[16009208, 71602])[0], par("Parede ilusória", "[2]"));
+    assert_eq!(paradas("rykard", &[16009208, 71602, 71601])[0], par("Portal para o Rykard", "[6]"));
+    // Descansar apaga a leitura do livro: volta a pedir, sem esquecer as tartarugas mortas.
+    assert_eq!(paradas("rannimoon", &[12040800, 1033400610])[..2], [par("Estátua do diabrete", "[1]"), par("Tartaruga do leste", "[3]")]);
+    // A Fia só muda de estado quando a área recarrega: marca e conversa, descanso, despedida, descanso (evento comum 4139).
+    for (fl, k) in [(vec![], "[1,2,3,4]"), (vec![12039161], "[2,3,4]"), (vec![12039161, 12039157], "[3,4]"), (vec![4129, 12039157, 12039158], "[4]")] {
+        let fl: Vec<u32> = [12030800, 34117500].into_iter().chain(fl).collect();
+        assert_eq!(paradas("fortissax", &fl)[0], par("Fia, Companheira do Leito de Morte", k));
+    }
+    assert_eq!(etapas(&passo("malenia", &[71506]))[0]["n"], "Loretta, Cavaleira da Árvore Sacra");
+    assert_eq!(paradas("medright", &[]), [par("Vilarejo dos Albináuricos", "[1]"), par("Velho Albus", "[2,3]")]);
+    assert_eq!(paradas("medright", &[76220]), [par("Velho Albus", "[2,3]")]);
+    assert_eq!(paradas("malenia", &[71506, 71505, 71503])[0], par("Raízes da Árvore Sacra", "[4]"));
+    assert_eq!(paradas("favor2", &[13000800, 76500]), [par("Bênção da Térvore +2", "[1,2,3]")]);
+    assert_eq!(paradas("snowfield", &[400130, 1051587800, 73020]), [par("Campo de Neve Consagrado", "[3]")]);
+    // Todo lugar tem nome, e o inglês de cada texto novo existe.
+    let en: Value = serde_json::from_str(include_str!("../../jogos/eldenring/en.json")).unwrap();
+    for p in arr(&j["fases"]).iter().flat_map(|f| arr(&f["passos"])) {
+        assert!(p["etapas"].is_null() || arr(&p["etapas"]).len() == arr(&p["como"]).len(), "{}", p["id"]);
+        for x in arr(&p["etapas"]).iter().filter(|e| !e.is_null()).chain(arr(&p["checa"])) { for k in ["n", "diz"] { if let Some(t) = x[k].as_str() { assert!(en[t].is_string(), "{t}"); } } assert!(x["p"].is_null() == x["n"].is_null()); }
+    }
 }

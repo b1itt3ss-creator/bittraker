@@ -40,11 +40,14 @@ function montar(M){const W=M.W,fs=new Set;if(P.adapta){P.adapta(M);CAM=P.CAM;W.m
  W.marcas.forEach((m,k)=>{m.k=k;m.i?.sort((a,b)=>PRIO.indexOf(W.itens[a[0]].g)-PRIO.indexOf(W.itens[b[0]].g));m.g=P.adapta?m.g:m.i?[...new Set(m.i.map(i=>W.itens[i[0]].g))]:[m.t==='chefe'?'chefe_'+(m.c??'campo'):m.t==='local'?Object.keys(LOCAIS).find(k=>LOCAIS[k].includes(m.ic))??'loc_marco':m.t];m.id=(W.chaves?W.chaves[m.f[0]-1]:m.f[0])??`${m.t}${m.p?`${Math.round(m.p[0])}_${Math.round(m.p[1])}`:k}`;if(m.como==='escaravelho')m.g.push('escaravelho');
   if(m.i){m.n=m.i.length>1?`${W.itens[m.i[0][0]].n}⟦ e mais ${m.i.length-1}⟧`:W.itens[m.i[0][0]].n;m.i.forEach(i=>{const x=W.itens[i[0]].m;if(!x.includes(k))x.push(k)})}
   if(m.t==='guia'&&m.n)m.n=`⟦Estátua-guia:⟧ ${m.n}`;else if(m.para)m.n=`Portal: ${m.para}`;if(!m.n)m.n=CAT[m.g[0]]?.um??'';m.b=norm([m.n,CAT[m.g[0]]?.um,...(m.i??[]).map(i=>W.itens[i[0]].n),m.l,m.r,m.q,m.d].join(' '))});
+ // A porta de cada masmorra: o que fica lá dentro aparece no mapa longe dela.
+ if(!P.adapta){const portas=W.marcas.filter(m=>m.t==='local'&&m.p&&['loc_catacumba','loc_heroi','loc_caverna','loc_tunel'].includes(m.g[0]));for(const m of W.marcas)if(m.t!=='local'&&m.p&&/^m(3[012]|4[0-3])/.test(m.m??'')){const e=portas.find(e=>e.m?.slice(0,9)===m.m.slice(0,9))??portas.find(e=>e.n===m.l&&e.p[2]===m.p[2]);if(e&&longe(e,m)>15)m.e=e.k}}
  M.fixas=W.marcas.length;meus(M);
  // Nome da região no meio das graças dela que ficam a céu aberto.
  if(P.rotulos)M.rotulos=P.rotulos(M);else{M.rotulos=[];for(const r of new Set(W.marcas.filter(m=>m.t==='graca'&&/^m(6|12)/.test(m.m)).map(m=>m.r))){for(const c of [0,1,2]){const p=W.marcas.filter(m=>m.t==='graca'&&m.r===r&&m.p?.[2]===c&&/^m(6|12)/.test(m.m)).map(m=>m.p);if(p.length)M.rotulos.push([r,p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length,c,p.length])}}}
  for(const m of W.marcas)if(m.i){const c=M.amostra??={};for(const i of m.i){const x=W.itens[i[0]];if(!c[x.g]||x.o<c[x.g].o)c[x.g]=x}}
  M.gracas=W.marcas.filter(m=>m.t===P.viagem&&m.p);M.regioes=[...new Set(W.marcas.map(m=>m.r).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'))}
+const longe=(a,b)=>Math.hypot(a.p[0]-b.p[0],a.p[1]-b.p[1]);
 // ---- progresso
 const flag=(M,f)=>f>0&&(M.bits[M.ordem.get(f)]==='1'||M.manual.has(chaveMao(M,f))),chaveMao=(M,f)=>M.W.chaves?M.W.chaves[f-1]:''+f,auto=(M,f)=>M.bits[M.ordem.get(f)]==='1';
 /// Leyndell tem duas versões, antes e depois de queimar: só vale a que existe agora.
@@ -84,6 +87,9 @@ async function vai(a){const M=await carregar(v.id);if(!M)return;$('#item').close
  if(!ms.length){return verItem(a.slice(1))}
  await irSecao('mapa');const m=ms.find(m=>!feita(M,m))??ms[0];
  M.destaque=ms.length>1?{n:M.W.itens[a.slice(1)].n,p:ms.map(m=>m.p)}:null;focar(M,m)}
+/// Mostra um lugar que não é um ponto do mapa: etapa de um passo.
+async function irPonto(p,n){const M=await carregar(v.id);if(!M)return;await irSecao('mapa');M.sel=null;M.seguir=false;M.camada=p[2];M.vis=M.contas=null;M.destaque={n,p:[p]};voar(M,p[0],p[1],Math.max(M.cam?.s??0,1.1));painel();ficha();suja()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ponto]');if(b)irPonto(b.dataset.ponto.split(',').map(Number),b.dataset.nome)});
 function focar(M,m){M.sel=[m];M.camada=m.p[2];M.contas=null;if(P.adapta)M.andar=m.p[4]??null;M.vis=null;M.seguir=false;voar(M,m.p[0],m.p[1],Math.max(M.cam?.s??0,1.1));painel();ficha();suja()}
 // ---- mapa
 let tela,ctx,larg=0,alt=0,dpr=1,pedido=0;const azulejos=new Map,icones=new Map;
@@ -101,7 +107,7 @@ function prende(M,c){const b=CAM[M.camada][2];c.s=Math.min(MAXIMO,Math.max(minim
 function voar(M,x,y,s,direto){M.solto=true;if(!M.cam)M.cam={x,y,s};M.voo={x,y,s,t:performance.now(),de:{...M.cam},d:direto?240:matchMedia('(prefers-reduced-motion:reduce)').matches?1:650};suja()}
 const paraTela=(M,x,y)=>[(x-M.cam.x)*M.cam.s+larg/2,(y-M.cam.y)*M.cam.s+alt/2],paraMapa=(M,x,y)=>[(x-larg/2)/M.cam.s+M.cam.x,(y-alt/2)/M.cam.s+M.cam.y];
 function passa(M,m){return existe(M,m)&&(!m.p?false:M.andar==null||m.p[4]==null||m.p[4]===M.andar)&&(m.g.some(g=>M.ligados.has(g)))&&(!M.regiao||m.r===M.regiao)&&(!M.faltam||!feita(M,m))&&(!M.naoTenho||!m.i||m.i.some(i=>!tenho(M,i[0])))}
-function visiveis(M){if(!M.vis){M.vis=M.W.marcas.filter(m=>m.p&&m.p[2]===M.camada&&passa(M,m));M.grupos=null}return M.vis}
+function visiveis(M){if(!M.vis){M.vis=M.W.marcas.filter(m=>m.p&&m.p[2]===M.camada&&(passa(M,m)||M.sel?.includes(m)));M.grupos=null}return M.vis}
 // Agrupa por quadrados fixos no mapa, então os grupos não mudam ao arrastar.
 function juntos(M){const n=Math.round(Math.log2(M.cam.s)*2)/2,junta=M.agrupa||M.cam.s<.22,ch=(junta?n:'solto')+'|'+M.camada+'|'+M.andar;visiveis(M);if(M.grupos?.ch===ch)return M.grupos.l;if(!junta){M.grupos={ch,l:[...M.vis].sort((a,b)=>a.p[1]-b.p[1]).map(m=>({ms:[m],x:m.p[0],y:m.p[1]}))};return M.grupos.l}const lado=(n>=1?20:n>=0?30:40)/2**n,h=new Map;
  for(const m of M.vis){const k=Math.floor(m.p[0]/lado)*100000+Math.floor(m.p[1]/lado);const g=h.get(k);g?g.push(m):h.set(k,[m])}
@@ -191,8 +197,8 @@ async function exportar(M){if(!PERFIS[M.id]?.noMapa)return;usar(M.id);const W=M.
  ids.forEach((g,k)=>{const X=k%16*64,Y=Math.floor(k/16)*96,i=figs[k],[cy]=pino(X+32,Y+88,2,q);q.fillStyle='#1a1d25';q.shadowColor='#000a';q.shadowBlur=8;q.fill();q.shadowColor='transparent';q.lineWidth=4;q.strokeStyle=CAT[g].cor;q.stroke();if(!i)return;
   const cabe=(x,y,l)=>{const e=l/Math.max(i.naturalWidth,i.naturalHeight),w=i.naturalWidth*e,h=i.naturalHeight*e;q.drawImage(i,x-w/2,y-h/2,w,h)};cabe(X+32,cy,CAT[g].des===undefined?50:44);cabe(X+32,L*96+Math.floor(k/16)*64+32,54)});
  if(P.passos)return pede('nomapa',{jogo:M.id,pinos:c.toDataURL('image/png').split(',')[1],dados:{}});
- const marcas=W.marcas.slice(0,M.fixas).filter(m=>m.p).map(m=>{let p=null,d=1e9;if(m.t!=='graca')for(const g of M.gracas)if(g.p[2]===m.p[2]&&existe(M,g)){const a=Math.hypot(g.p[0]-m.p[0],g.p[1]-m.p[1]);if(a<d){d=a;p=g}}const l=m.t==='loja'?W.lojas[m.loja]:null;
-  return{x:m.p[0],y:m.p[1],c:m.p[2],h:m.p[3]??null,g:m.g.map(g=>n.get(g)).filter(g=>g!==undefined),n:m.n,s:[...new Set([m.i?'':CAT[m.g[0]]?.um,m.l,m.r])].filter(x=>x&&x!==m.n).join(', '),falta:textoPonto(m,false),feito:textoPonto(m,true),d:[m.d,m.apx?'⟦O jogo só diz a área deste. O ponto marca o centro dela.⟧':''].filter(Boolean).join(' '),f:m.f,so:m.so??null,id:''+m.id,
+ const postas=W.marcas.slice(0,M.fixas).filter(m=>m.p),lugar=new Map(postas.map((m,k)=>[m.k,k])),marcas=postas.map(m=>{let p=null,d=1e9;if(m.t!=='graca')for(const g of M.gracas)if(g.p[2]===m.p[2]&&existe(M,g)){const a=Math.hypot(g.p[0]-m.p[0],g.p[1]-m.p[1]);if(a<d){d=a;p=g}}const l=m.t==='loja'?W.lojas[m.loja]:null;
+  return{x:m.p[0],y:m.p[1],c:m.p[2],h:m.p[3]??null,g:m.g.map(g=>n.get(g)).filter(g=>g!==undefined),n:m.n,s:[...new Set([m.i?'':CAT[m.g[0]]?.um,m.l,m.r])].filter(x=>x&&x!==m.n).join(', '),falta:textoPonto(m,false),feito:textoPonto(m,true),d:[m.d,m.apx?'⟦O jogo só diz a área deste. O ponto marca o centro dela.⟧':''].filter(Boolean).join(' '),f:m.f,so:m.so??null,e:lugar.get(m.e)??null,id:''+m.id,
    i:(m.i??[]).map(i=>{const x=W.itens[i[0]];return[n.get(x.g),x.n+(i[1]>1?` ×${i[1]}`:''),i[2],cod(i[0])]}),v:l?l.v.map(([k,p,c])=>`${W.itens[k].n}: ${preco(p,c)}`):[],p:p?[p.n,Math.round(d),p.f[0]??0]:null}});
  pede('nomapa',{jogo:M.id,pinos:c.toDataURL('image/png').split(',')[1],dados:{linhas:L,grupos,lugares:W.lugares,cats,marcas}})})}
 // ---- ficha do ponto escolhido
@@ -209,6 +215,7 @@ function ficha(){const M=mundos[v?.id],e=$('#ficha');if(!e||!M?.W)return;const s
   ${m.i?`<ul>${m.i.map(i=>{const x=M.W.itens[i[0]];return `<li><button class="res ${flag(M,i[2])?'pego':''}" data-item="${i[0]}"><img alt="" src="/${M.id}/icones/item/${x.i}.png"><span><b>${esc(x.n)}${i[1]>1?` ×${i[1]}`:''}</b><small>${estadoItem(M,i)}</small></span></button></li>`}).join('')}</ul>`:''}
   ${l?`<ul>${l.v.map(([k,p,c])=>{const x=M.W.itens[k];return `<li><button class="res ${tenho(M,k)?'pego':''}" data-item="${k}"><img alt="" loading="lazy" src="/${M.id}/icones/item/${x.i}.png"><span><b>${esc(x.n)}</b><small>${P.adapta?(p?`⟦A partir do Ato ${p}⟧`:'⟦Estoque próprio⟧'):preco(p,c)}${tenho(M,k)?'⟦, você tem⟧':''}</small></span></button></li>`}).join('')}</ul>`:''}
   ${d!==null?`<p class="perto">⟦A ${mil(d)} m de você⟧${Math.abs(dAlt)>8?`, ${Math.abs(dAlt)} m ${dAlt>0?'⟦acima⟧':'⟦abaixo⟧'}`:''}</p>`:''}
+  ${m.e!==undefined?`<p class="perto">⟦Entrada:⟧ <button class="ir" data-foca="${m.e}">${esc(M.W.marcas[m.e].n)}</button>, ⟦a ⟧${mil(Math.round(longe(M.W.marcas[m.e],m)))} m</p>`:''}
   ${g?`<p class="perto">⟦${P.nomeViagem} mais perto:⟧ <button class="ir" data-foca="${g[1].k}">${esc(g[1].n)}</button>, ⟦a ⟧${mil(Math.round(g[0]/P.escala))} m${feita(M,g[1])?'':` (${P.faltaViagem})`}</p>`:''}
   <div class="acoes">${m.t==='meu'?'<button class="bt" data-edita>⟦Editar⟧</button>':soMao&&!l?`<button class="bt" data-mao="${m.k}">${f?'⟦Desmarcar⟧':'⟦Marcar como feito⟧'}</button>`:''}${m.mi!==undefined?`<button class="bt" data-missao="${m.mi}">⟦Ver missão⟧</button>`:''}${m.ate?`<button class="bt" data-destino>⟦Ver destino⟧</button>`:''}</div>`;prega(M)}
 const preco=(p,c)=>p>0?`${mil(p)} ${MOEDA[c]??'⟦runas⟧'}`:MOEDA[c]&&c?MOEDA[c]:'⟦De graça⟧';

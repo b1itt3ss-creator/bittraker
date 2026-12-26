@@ -1,5 +1,7 @@
 //! Fotografa o overlay sem abrir o jogo: `FOTO_DADOS=app/dados FOTO_SAIDA=pasta cargo test --release -p overlay foto`.
 //! `FOTO_JOGO=baldursgate3` (e `FOTO_PASSO=n`) fotografa outro jogo, com o mapa do passo de perto e de longe.
+//! `FOTO_PERTO=x,y,escala[,camada]` faz a foto `mapa` do Elden Ring com o mapa do jogo centrado nesse ponto.
+//! `FOTO_EU=x,y,camada,olhar` diz onde você está no mapa e para onde a câmera olha (graus): sem o jogo, é o que faz a bússola e a seta aparecerem.
 //! O imgui diz os triângulos e isto aqui pinta, em cima de `FOTO_FUNDO` (PNG RGB ou RGBA) ou de um cinza.
 use idioma::tr;
 use crate::{pinos, tema, Dados, Hud, Modo};
@@ -48,6 +50,8 @@ fn pinta(tela: &mut [u8], (larg, alt): (usize, usize), dd: &DrawData, folhas: &[
     }
 }
 
+pub fn eu() -> Option<Vec<f32>> { std::env::var("FOTO_EU").ok().map(|t| t.split(',').map(|n| n.parse().unwrap()).collect()) }
+
 #[test]
 fn foto() {
     let Some((dados, saida)) = std::env::var_os("FOTO_DADOS").zip(std::env::var_os("FOTO_SAIDA")).map(|(a, b)| (PathBuf::from(a), PathBuf::from(b))) else { return };
@@ -72,14 +76,15 @@ fn foto() {
     let texto = fs::read_to_string(dados.join(format!("overlay-{jogo}.json"))).unwrap();
     let novo = || serde_json::from_str::<Dados>(&texto).unwrap();
     let so = std::env::var("FOTO_MODO").ok();
+    let perto: Option<Vec<f32>> = std::env::var("FOTO_PERTO").ok().map(|t| t.split(',').map(|n| n.parse().unwrap()).collect());
     for id in ["escuro", "claro"].into_iter().filter(|x| so.as_deref().is_none_or(|s| s == *x)) {
         for (nome, modo) in [("curto", Modo::Compacto), ("cheio", Modo::Completo), ("mapa", Modo::Compacto), ("aviso", Modo::Compacto)] {
             h.dados = Dados { claro: id == "claro", ..novo() };
             tema::Tema::usa(id == "claro", crate::cor(&h.dados.cor), &h.dados.cores);
             h.modo = modo;
-            if let Some(p) = &pinos { let passo = &h.dados.passos[0]; h.destinos = p.destinos(passo.graca.as_deref().unwrap_or(&[]), passo.ponto); }
+            if let Some(p) = &pinos { let passo = &h.dados.passos[h.passo]; h.destinos = p.destinos(passo.graca.as_deref().unwrap_or(&[]), passo.ponto, &passo.etapas); }
             if let Some(m) = &mut h.mini { m.amostra = if nome == "mapa" || nome == "aviso" { 2 } else { 1 }; }
-            h.recado = (nome == "aviso").then(|| (tr("O mapa não abriu agora. Abra quando der: ele vai direto para o lugar."), Instant::now()));
+            h.recado = (nome == "aviso").then(|| (tr("O mapa não abriu agora. Abra quando der: ele vai direto para o lugar.").into(), Instant::now()));
             if nome == "aviso" { let agora = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64; h.dados.eventos = vec![crate::Evento { nome: "Ícone de Radagon".into(), quando: agora }]; } else { h.dados.eventos.clear(); }
             let mut tela = fundo.clone();
             // As janelas acertam o tamanho no segundo quadro.
@@ -88,7 +93,9 @@ fn foto() {
                 (h.vistos, h.lido) = (Some((Instant::now(), h.passo)), Instant::now());
                 ctx.io_mut().delta_time = 1. / 60.;
                 let ui = ctx.new_frame();
-                if er && nome == "mapa" { let _f = h.fontes.map(|f| ui.push_font(f.normal)); let mut p = pinos::Pinos::novo(&dados, "eldenring"); p.carrega(&mut placa); p.amostra(ui, h.fontes); } else { h.render(ui); }
+                if er && nome == "mapa" { let _f = h.fontes.map(|f| ui.push_font(f.normal)); let mut p = pinos::Pinos::novo(&dados, "eldenring"); p.carrega(&mut placa);
+                    let rota = std::env::var("FOTO_ROTA").ok().map(|em| { let s = &h.dados.passos[h.passo]; if let Ok(f) = std::env::var("FOTO_FEITO") { p.progresso(&f.split(',').map(String::from).collect::<Vec<_>>(), &[]); } let d = p.destinos(s.graca.as_deref().unwrap_or(&[]), s.ponto, &s.etapas); for x in &d { println!("{} | {} | {:?} {} | graça {}", x.num, x.nome, x.p, x.camada, x.graca); } pinos::Rota { titulo: idioma::tf!("Passo {} de {}", h.passo + 1, h.dados.passos.len()), nome: s.nome.clone(), destinos: d, em: em.parse().unwrap() } });
+                    match &perto { Some(l) => p.amostra_perto(ui, h.fontes, crate::mapa::Foto::em([l[0], l[1]], l[2], l.get(3).map_or(0, |c| *c as u8)), rota.as_ref()), None => p.amostra(ui, h.fontes) } } else { h.render(ui); }
                 let dd = ctx.render();
                 tela.copy_from_slice(&fundo);
                 pinta(&mut tela, (larg, alt), dd, &placa.0);

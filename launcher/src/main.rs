@@ -379,7 +379,8 @@ fn main() {
         })
         .with_ipc_handler(move |r| { let _ = ipc.send_event(Msg::Ipc(r.body().clone())); })
         .build(&window).unwrap_or_else(|e| fatal(&tf!("Não consegui abrir a janela (WebView2): {}", e)));
-    thread::spawn(move || while tick.send_event(Msg::Tick).is_ok() { thread::sleep(Duration::from_millis(250)) });
+    // Um "fechar" mandado de fora (taskkill, por exemplo) pode destruir a janela interna que entrega os eventos: sem ela o programa ficaria aberto e surdo.
+    thread::spawn(move || { while tick.send_event(Msg::Tick).is_ok() { thread::sleep(Duration::from_millis(250)) } std::process::exit(0) });
     let mut volta = 0u32;
 
     events.run(move |event, _, flow| {

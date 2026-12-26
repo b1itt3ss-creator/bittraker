@@ -20,8 +20,8 @@
    "steam_api64.dll"
   ],
   "overlay": true,
-    "aberto": "Offline",
-    "dica": "R3 + seta para baixo (ou F7) mostra o passo no mapa; no mapa, Tab ou L3 abre as categorias",
+  "aberto": "Offline",
+  "dica": "R3 + seta para baixo (ou F7) mostra o passo no mapa; no mapa, Tab ou L3 abre as categorias",
   "nota": "Abre offline, sem o Easy Anti-Cheat"
  },
  "fases": [
@@ -52,7 +52,12 @@
      "graca": [
       71232
      ],
-     "ponto": 12037080
+     "ponto": 12037080,
+     "etapas": [
+      {"p":[4702.9,3546.1,1],"n":"Topo da Grande Cachoeira","feito":[71232]},
+      null,
+      {"p":[4504,3474.2,1],"n":"Estrelas Prístinas"}
+     ]
     },
     {
      "id": "champions",
@@ -74,7 +79,15 @@
      "graca": [
       71235
      ],
-     "ponto": 12030800
+     "ponto": 12030800,
+     "etapas": [
+      {"p":[4496.7,3124.8,1],"n":"Campeão de Fia","feito":[12030800]},
+      null,
+      {"p":[4487.3,3123.5,1],"n":"Trono do Príncipe da Morte"}
+     ],
+     "checa": [
+      {"tipo":"duvida","se":[4123],"sem":[12030800],"diz":"A Fia morreu neste ciclo. Não dá para saber pelo save se os campeões ainda aparecem."}
+     ]
     }
    ]
   },
@@ -106,7 +119,12 @@
       73000,
       76150
      ],
-     "ponto": 520000
+     "ponto": 520000,
+     "etapas": [
+      {"p":[3857.3,7695.9,0],"n":"Igreja da Peregrinação","passa":[76150]},
+      {"p":[3872.3,7956.7,0],"n":"Catacumbas da Ala do Mausoléu","feito":[73000]},
+      {"p":[3969.9,7998.4,0],"n":"Cinzas de Lhutel, a Sem-Cabeça"}
+     ]
     },
     {
      "id": "radagonicon",
@@ -130,7 +148,12 @@
      "graca": [
       71401
      ],
-     "ponto": 14007940
+     "ponto": 14007940,
+     "etapas": [
+      {"p":[1962.7,5020.1,0],"n":"Salão de Debates","feito":[71401]},
+      null,
+      {"p":[1951.6,5010.6,0],"n":"Ícone de Radagon"}
+     ]
     },
     {
      "id": "nightflame",
@@ -154,7 +177,12 @@
      "graca": [
       76231
      ],
-     "ponto": 1035507900
+     "ponto": 1035507900,
+     "etapas": [
+      {"p":[1843.7,3748.5,0],"n":"Nível Inferior da Mansão","feito":[76231]},
+      null,
+      {"p":[1958.1,3755.4,0],"n":"Espada da Noite e da Chama"}
+     ]
     },
     {
      "id": "godfreyicon",
@@ -184,7 +212,12 @@
       76209,
       76301
      ],
-     "ponto": 1039507100
+     "ponto": 1039507100,
+     "etapas": [
+      {"p":[2670.7,3775.2,0],"n":"Grande Elevador de Dectus","passa":[76209]},
+      null,
+      {"p":[2898.4,3798.1,0],"n":"Ícone de Godfrey"}
+     ]
     },
     {
      "id": "kristoff",
@@ -215,7 +248,13 @@
       73008,
       76305
      ],
-     "ponto": 520080
+     "ponto": 520080,
+     "etapas": [
+      {"p":[3247.1,3191.9,0],"n":"Túmulo do Herói Consagrado","feito":[73008]},
+      null,
+      null,
+      {"p":[3530.5,3185.8,0],"n":"Cinzas de Kristoff, Cavaleiro do Dragão Ancião"}
+     ]
     },
     {
      "id": "ogha",
@@ -240,7 +279,15 @@
       73016,
       76422
      ],
-     "ponto": 520160
+     "ponto": 520160,
+     "etapas": [
+      {"p":[6222.3,6805.7,0],"n":"Flagelo Estelar Radahn","feito":[1252380800]},
+      {"p":[6309.7,6150.7,0],"n":"Catacumbas dos Mortos de Guerra","feito":[73016]},
+      {"p":[6141.1,6105.2,0],"n":"Cinzas de Ogha, Cavaleiro da Juba Vermelha"}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[1252380800],"diz":"Derrote o Radahn neste ciclo.","p":[6222.3,6805.7,0],"n":"Flagelo Estelar Radahn"}
+     ]
     },
     {
      "id": "greyoll",
@@ -267,6 +314,13 @@
      },
      "graca": [
       76404
+     ],
+     "etapas": [
+      {"p":[5274.5,7203.9,0],"n":"Catedral da Comunhão do Dragão"},
+      null
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[1050400800],"diz":"Mate a dragoa Greyoll neste ciclo: sem isso o encanto não aparece à venda."}
      ]
     },
     {
@@ -288,13 +342,23 @@
       "Entre no Esconderijo de Sellia, em Caelid, por uma parede ilusória perto da Igreja da Praga.",
       "Desça até o fundo da caverna de cristal, abra a barreira com a chave e fale com o Lusat."
      ],
-     "aviso": "Se a Sellen não oferecer o favor, visite de novo o Azur no Monte Gelmir neste ciclo e volte.",
      "fonte": "https://eldenring.wiki.fextralife.com/Sellian+Sealbreaker",
      "graca": [
       73111,
       76418
      ],
-     "ponto": 400430
+     "ponto": 400430,
+     "etapas": [
+      {"p":[4242,7276.9,0],"n":"Feiticeira Sellen","feito":[400102]},
+      {"p":[4242,7276.9,0],"n":"Feiticeira Sellen","feito":[400102]},
+      {"p":[5880.9,6471.8,0],"n":"Parede ilusória","feito":[1050390620]},
+      {"p":[5779.8,6358.5,0],"n":"Feiticeiro Primevo Lusat"}
+     ],
+     "checa": [
+      {"tipo":"perde","se":[3463],"sem":[400102],"diz":"A Sellen morreu neste ciclo, e só ela entrega o Quebra-Selo Selliano."},
+      {"tipo":"falta","sem":[400440,400102],"diz":"Fale com o Azur, no Monte Gelmir, e pegue o Bólido Escuro neste ciclo. Sem isso a Sellen não oferece o favor.","p":[2437,3013.5,0],"n":"Feiticeiro Primevo Azur"},
+      {"tipo":"falta","se":[3461],"diz":"A Sellen está hostil. Peça absolvição na Igreja dos Votos, em Liurnia, com um Orvalho Celestial.","p":[2370.4,4728.8,0],"n":"Bacia da Expiação","sem":[400102]}
+     ]
     },
     {
      "id": "foundingrain",
@@ -311,15 +375,21 @@
      ],
      "como": [
       "Comece na graça Penhasco do Vale das Ruínas.",
-      "A nordeste dela começa uma ponte invisível até a sacada da torre.",
-      "Siga a névoa fraca no chão (de noite se vê melhor) ou jogue Pedras Arco-Íris para achar o caminho.",
-      "O feitiço está no baú dentro da torre."
+      "Vá para nordeste até a ruína com uma ponte quebrada na beira do penhasco. A ponte invisível começa na ponta dela.",
+      "Ande reto na direção da torre. Depois da metade, o caminho vira à esquerda e sobe até a sacada. A névoa fraca mostra onde pisar (de noite se vê melhor); Pedras Arco-Íris também ajudam.",
+      "Na sacada há dois soldados marionete. Suba a escada da esquerda, pegue o elevador e siga a escada até o baú."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Heretical+Rise",
      "graca": [
       76521
      ],
-     "ponto": 1052577900
+     "ponto": 1052577900,
+     "etapas": [
+      {"p":[6137.4,1959.4,0],"n":"Penhasco do Vale das Ruínas","feito":[76521]},
+      {"p":[6282.3,1913.2,0],"n":"Ponte quebrada"},
+      null,
+      {"p":[6373.9,1981.8,0],"n":"Chuva de Estrelas Fundadora"}
+     ]
     }
    ]
   },
@@ -336,21 +406,35 @@
      "local": "Três Irmãs, atrás da Mansão de Caria",
      "auto": [
       {
-       "flag": 1035500800
+       "flag": 1034509416
       }
      ],
-     "rotuloAuto": "Marca ao derrotar Loretta, Cavaleira Real",
+     "rotuloAuto": "Marca quando você fala com a Ranni pela segunda vez",
      "como": [
       "Derrote Loretta, Cavaleira Real, no fim da Mansão de Caria.",
       "Suba a Torre Pedrilhante de Ranni, fale com a Ranni e aceite servi-la.",
-      "No andar de baixo, fale com Iji, Blaidd e Seluvis. Depois fale com a Ranni de novo."
+      "Desça para o andar de baixo da torre e fale com o fantasma do Blaidd.",
+      "No mesmo andar, fale com o fantasma do Iji.",
+      "No mesmo andar, fale com o fantasma do Seluvis.",
+      "Suba e fale com a Ranni de novo."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Ranni+the+Witch",
      "graca": [
       76230,
       76231
      ],
-     "ponto": 1035500800
+     "ponto": 1035500800,
+     "etapas": [
+      {"p":[1888.1,3611.4,0],"n":"Loretta, Cavaleira Real","feito":[1035500800]},
+      {"p":[1611.3,3686.4,0],"n":"Ranni, a Bruxa","feito":[1034509410]},
+      {"p":[1603,3706,0],"n":"Blaidd","feito":[1034509205]},
+      {"p":[1572,3695,0],"n":"Iji","feito":[1034509358]},
+      {"p":[1608.8,3682.6,0],"n":"Preceptor Seluvis","feito":[1034509306]},
+      {"p":[1611.3,3686.4,0],"n":"Ranni, a Bruxa","feito":[1034509416]}
+     ],
+     "checa": [
+      {"tipo":"falta","se":[3741],"diz":"A Ranni está hostil. Peça absolvição na Igreja dos Votos, em Liurnia, com um Orvalho Celestial.","p":[2370.4,4728.8,0],"n":"Bacia da Expiação"}
+     ]
     },
     {
      "id": "fingerslayer",
@@ -374,7 +458,14 @@
       71226,
       71224
      ],
-     "ponto": 12027080
+     "ponto": 12027080,
+     "etapas": [
+      {"p":[4793.3,6901.2,1],"n":"Campo Noturno Sagrado","feito":[71226]},
+      {"p":[4874.8,6762.5,1],"n":"Lâmina de Matador de Dedos"}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[1252380800],"diz":"Derrote o Radahn neste ciclo.","p":[6222.3,6805.7,0],"n":"Flagelo Estelar Radahn"}
+     ]
     },
     {
      "id": "statue",
@@ -398,7 +489,15 @@
       76247,
       76228
      ],
-     "ponto": 400391
+     "ponto": 400391,
+     "etapas": [
+      {"p":[1611.3,3686.4,0],"n":"Ranni, a Bruxa","feito":[400391]},
+      {"p":[1756.7,3516.1,0],"n":"Torre Pedrilhante de Renna"}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[12027080],"diz":"Pegue a Lâmina de Matador de Dedos em Nokron.","p":[4874.8,6762.5,1],"n":"Lâmina de Matador de Dedos"},
+      {"tipo":"falta","se":[3741],"diz":"A Ranni está hostil. Peça absolvição na Igreja dos Votos, em Liurnia, com um Orvalho Celestial.","p":[2370.4,4728.8,0],"n":"Bacia da Expiação"}
+     ]
     },
     {
      "id": "cursemark",
@@ -424,7 +523,15 @@
       73421,
       73420
      ],
-     "ponto": 34117500
+     "ponto": 34117500,
+     "etapas": [
+      {"p":[2916.9,5207.8,0],"n":"Salão de Estudos Cariano","feito":[370,73421]},
+      {"p":[2970.7,5194.8,0],"n":"Ponte da Torre de Liurnia","feito":[73421]},
+      {"p":[3345.6,5134,0],"n":"Marca Amaldiçoada da Morte"}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[400391],"diz":"Pegue a Estátua Cariana Invertida com a Ranni.","p":[1611.3,3686.4,0],"n":"Ranni, a Bruxa"}
+     ]
     },
     {
      "id": "palacekey",
@@ -442,12 +549,22 @@
      "como": [
       "Use o portal no topo da Torre Pedrilhante de Renna para chegar ao Rio Ainsel, Principal.",
       "Pegue a boneca Ranni Miniatura, descanse numa graça e fale com ela até responder.",
-      "Passe por Nokstella e derrote a Sombra Maligna depois da graça Nokstella Ponta Sul."
+      "Passe por Nokstella até a graça Nokstella Ponta Sul.",
+      "Da graça, desça o rio para o sul e derrote a Sombra Maligna: ela derruba a chave."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Ranni+the+Witch",
      "graca": [
       71219,
       71214
+     ],
+     "etapas": [
+      {"p":[1753.7,3514.6,0],"n":"Portal da Torre Pedrilhante de Renna","feito":[71214,400394]},
+      {"p":[2709.5,4234.9,1],"n":"Ranni Miniatura","feito":[400394]},
+      {"p":[2132.7,4383.6,1],"n":"Nokstella Ponta Sul","feito":[71219]},
+      {"p":[2077.2,4514.7,1],"n":"Sombra Maligna","feito":[400159]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[400391],"diz":"Pegue a Estátua Cariana Invertida com a Ranni: a Torre Pedrilhante de Renna abre junto.","p":[1611.3,3686.4,0],"n":"Ranni, a Bruxa"}
      ]
     },
     {
@@ -472,12 +589,19 @@
      "graca": [
       71400
      ],
-     "ponto": 114
+     "ponto": 114,
+     "etapas": [
+      {"p":[1840.8,4818.1,0],"n":"Grande Biblioteca de Raya Lucaria","feito":[71400]},
+      {"p":[1846.4,4809,0],"n":"Anel da Lua Sombria"}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[400159],"diz":"Pegue a Chave do Palácio Descartada com a Sombra Maligna, perto de Nokstella.","p":[2077.2,4514.7,1],"n":"Sombra Maligna"}
+     ]
     },
     {
      "id": "astel",
      "nome": "Astel, Filho Natural da Escuridão",
-     "da": "Abre o Moonlight Altar",
+     "da": "Abre o Altar do Luar",
      "local": "Lago da Podridão e Grande Claustro",
      "auto": [
       {
@@ -486,7 +610,8 @@
      ],
      "como": [
       "Atravesse o Lago da Podridão pisando nas plataformas que sobem.",
-      "No fim do Grande Claustro, desça pela cachoeira e interaja com o caixão de pedra.",
+      "Siga até a graça Grande Claustro.",
+      "Da graça, desça pela cachoeira até o fundo e interaja com o caixão de pedra: ele leva até o Astel.",
       "Derrote o Astel e pegue o elevador para o Altar do Luar."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Ranni+the+Witch",
@@ -494,7 +619,13 @@
       71218,
       71216
      ],
-     "ponto": 12040800
+     "ponto": 12040800,
+     "etapas": [
+      {"p":[2067.8,4603.2,1],"n":"Margem do Lago da Podridão","feito":[71218],"passa":[71216]},
+      {"p":[1964.6,5062.3,1],"n":"Grande Claustro","feito":[71218]},
+      {"p":[1838.8,5126.1,1],"n":"Caixão de pedra"},
+      {"p":[1565.2,6150.4,1],"n":"Astel, Filho Natural da Escuridão"}
+     ]
     },
     {
      "id": "dmgs",
@@ -519,7 +650,17 @@
       76251,
       76250
      ],
-     "ponto": 400393
+     "ponto": 400393,
+     "etapas": [
+      {"p":[1792.2,5789.9,0],"n":"Dragão Pedrilhante Adula","feito":[76251],"de":[76250,76251]},
+      {"p":[1906,5783.8,0],"n":"Catedral de Manus Celes","passa":[76251],"de":[76251,76250]},
+      {"p":[1952.5,5753.4,0],"n":"Espada Grande da Lua Sombria","de":[76251,76250]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[12040800],"diz":"Derrote o Astel: é ele que abre o caminho para o Altar do Luar.","p":[1565.2,6150.4,1],"n":"Astel, Filho Natural da Escuridão"},
+      {"tipo":"falta","sem":[114],"diz":"Pegue o Anel da Lua Sombria na biblioteca da Rennala.","p":[1846.4,4809,0],"n":"Anel da Lua Sombria"},
+      {"tipo":"falta","se":[3741],"diz":"A Ranni está hostil. Peça absolvição na Igreja dos Votos, em Liurnia, com um Orvalho Celestial.","p":[2370.4,4728.8,0],"n":"Bacia da Expiação"}
+     ]
     },
     {
      "id": "rannimoon",
@@ -536,17 +677,29 @@
      ],
      "solto": true,
      "como": [
-      "Leia o livro do diabrete na entrada da torre selada.",
-      "Ache as 3 tartarugas fantasmas: a oeste da torre junto ao penhasco, bem a leste ao sul das Ruínas da Regência Lunar, e a sudeste do Cárcere Perpétuo da Lâmina Longa.",
+      "Leia o livro na estátua do diabrete, ao lado da torre selada. Só depois disso as tartarugas aparecem. Se descansar ou viajar no meio, leia de novo.",
+      "Tartaruga do penhasco: logo a oeste da torre, agarrada na parede do penhasco. Acerte de longe ou com um golpe em área.",
+      "Tartaruga do leste: bem a leste, num penhasco mais baixo ao sul das Ruínas da Regência Lunar. Desça pelas beiradas. Se não enxergar ela, ataque o lugar mesmo assim.",
+      "Tartaruga voadora: voa alto, a sudeste do Cárcere Perpétuo da Lâmina Longa. Use o salto de espírito com o Torrente e atravesse ela no ar.",
       "Com o selo quebrado, o feitiço está no baú do topo."
      ],
-     "aviso": "Não descanse nem viaje durante a caça: as tartarugas somem.",
+     "aviso": "Se você descansar ou viajar, as tartarugas que faltam somem: leia o livro de novo para elas voltarem.",
      "fonte": "https://eldenring.wiki.fextralife.com/Chelona%27s+Rise",
      "graca": [
       76252,
       76250
      ],
-     "ponto": 1033407100
+     "ponto": 1033407100,
+     "etapas": [
+      {"p":[1418.1,6232,0],"n":"Estátua do diabrete","feito":[1034432616,1033400615],"de":[76252,76251,76250]},
+      {"p":[1368.4,6247.9,0],"n":"Tartaruga do penhasco","feito":[1033400610],"de":[76252,76251,76250]},
+      {"p":[1998,6110.2,0],"n":"Tartaruga do leste","feito":[1035410610],"de":[76252,76251,76250]},
+      {"p":[1450.1,5747.7,0],"n":"Tartaruga voadora","feito":[1033420610],"de":[76250,76252,76251]},
+      {"p":[1403.5,6244.5,0],"n":"Lua Sombria de Ranni","de":[76252,76251,76250]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[12040800],"diz":"Derrote o Astel: é ele que abre o caminho para o Altar do Luar.","p":[1565.2,6150.4,1],"n":"Astel, Filho Natural da Escuridão"}
+     ]
     },
     {
      "id": "tiche",
@@ -571,7 +724,15 @@
      "graca": [
       76250
      ],
-     "ponto": 530265
+     "ponto": 530265,
+     "etapas": [
+      {"p":[1670.7,5936.2,0],"n":"Altar do Luar","passa":[76250],"de":[76250,76251,76252]},
+      null,
+      {"p":[1367.4,5673.7,0],"n":"Alecto, Líder das Facas Negras","de":[76250,76251,76252]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[12040800],"diz":"Derrote o Astel: é ele que abre o caminho para o Altar do Luar.","p":[1565.2,6150.4,1],"n":"Astel, Filho Natural da Escuridão"}
+     ]
     }
    ]
   },
@@ -594,9 +755,10 @@
       }
      ],
      "como": [
-      "Com a Marca Amaldiçoada da Morte, volte à Fia e aceite o abraço.",
-      "Entregue a marca e fale com ela até ela dormir.",
-      "Recarregue a área (descanse na graça) e toque nela para entrar no sonho.",
+      "Com a Marca Amaldiçoada da Morte, volte à Fia, aceite o abraço e converse até aparecer a opção de dar a marca.",
+      "Escolha \"Dar a Marca Amaldiçoada da Morte\" e depois \"Conversar em segredo\". Ela não dorme agora.",
+      "Descanse na graça ao lado e escolha \"Conversar em segredo\" mais uma vez, até ela se despedir.",
+      "Descanse na graça de novo: agora ela está dormindo. Toque nela para entrar no sonho.",
       "Derrote o Fortissax."
      ],
      "aviso": "Não entregue o conjunto da Armadura Gêmea ao irmão do D antes: a visita dele termina com a Fia morta.",
@@ -605,7 +767,20 @@
       71230,
       71235
      ],
-     "ponto": 12030850
+     "ponto": 12030850,
+     "etapas": [
+      {"p":[4508.2,3112.8,1],"n":"Fia, Companheira do Leito de Morte","feito":[12039161,12039157,12039158,4129,4130,4131,4137]},
+      {"p":[4508.2,3112.8,1],"n":"Fia, Companheira do Leito de Morte","feito":[12039157,12039158,4129,4130,4131,4137]},
+      {"p":[4508.2,3112.8,1],"n":"Fia, Companheira do Leito de Morte","feito":[12039158,4130,4131,4137]},
+      {"p":[4508.2,3112.8,1],"n":"Fia, Companheira do Leito de Morte"},
+      {"p":[4418,3194.4,1],"n":"Fortissax, o Dragão Lich"}
+     ],
+     "checa": [
+      {"tipo":"perde","se":[4123],"sem":[12030850],"diz":"A Fia morreu neste ciclo, e o Fortissax só aparece no sonho dela."},
+      {"tipo":"falta","sem":[12030800],"diz":"Vença os Campeões de Fia.","p":[4496.7,3124.8,1],"n":"Campeão de Fia"},
+      {"tipo":"falta","sem":[34117500],"diz":"Pegue a Marca Amaldiçoada da Morte na Torre Divina de Liurnia.","p":[3345.6,5134,0],"n":"Marca Amaldiçoada da Morte"},
+      {"tipo":"falta","se":[4121],"diz":"A Fia está hostil. Peça absolvição na Igreja dos Votos, em Liurnia, com um Orvalho Celestial.","p":[2370.4,4728.8,0],"n":"Bacia da Expiação"}
+     ]
     }
    ]
   },
@@ -631,7 +806,8 @@
       }
      ],
      "como": [
-      "No vilarejo, no pântano ao sul de Liurnia, passe pelo Perfumista que guarda a ladeira.",
+      "O vilarejo fica no pântano embaixo do penhasco do Altar do Luar, não em cima. Vá pelo lago até a graça Gazebo no Lago e, de lá, suba a ladeira a sul-sudoeste.",
+      "Da graça, siga em frente pelo vilarejo e passe pelo Perfumista que guarda a ladeira.",
       "Bata no pote logo depois dele: é o Albus disfarçado. Fale com ele."
      ],
      "aviso": "Com esta metade, o Ensha invade na próxima ida à Mesa-Redonda.",
@@ -639,7 +815,12 @@
      "graca": [
       76220
      ],
-     "ponto": 400130
+     "ponto": 400130,
+     "etapas": [
+      {"p":[1713.6,5860.1,0],"n":"Vilarejo dos Albináuricos","feito":[76220],"de":[76219,76236,76201]},
+      null,
+      {"p":[1817.7,5877.4,0],"n":"Velho Albus","de":[76220]}
+     ]
     },
     {
      "id": "medleft",
@@ -667,7 +848,11 @@
       76523,
       76522
      ],
-     "ponto": 1051587800
+     "ponto": 1051587800,
+     "etapas": [
+      {"p":[6094,1709.8,0],"n":"Comandante Niall","feito":[1051570800]},
+      {"p":[6103.6,1642.8,0],"n":"Medalhão Secreto da Árvore Sacra (Esquerda)"}
+     ]
     },
     {
      "id": "snowfield",
@@ -680,12 +865,23 @@
       }
      ],
      "como": [
-      "Na parte de baixo do Grande Elevador dos Rolds, troque a ação para \"içar o medalhão secreto\".",
-      "No topo do elevador a opção não funciona."
+      "Na parte de baixo do Grande Elevador dos Rolds, troque a ação para \"Colocar o medalhão secreto\". No topo do elevador a opção não funciona.",
+      "Suba a escadaria grande. Lá no alto, a escada da direita leva à graça Caminho Oculto para a Árvore Sacra.",
+      "A saída fica logo depois dessa graça. Lá fora, acenda a graça Campo de Neve Consagrado."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Haligtree+Secret+Medallion",
      "graca": [
+      73020,
       76502
+     ],
+     "etapas": [
+      {"p":[5496,3044.1,0],"n":"Grande Elevador dos Rolds","feito":[73020]},
+      {"p":[5398.9,2810.7,0],"n":"Caminho Oculto para a Árvore Sacra","feito":[73020],"de":[73020,76502]},
+      {"p":[5406.3,2691.7,0],"n":"Campo de Neve Consagrado","de":[73020,76502]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[400130],"diz":"Pegue a metade direita do medalhão com o Albus.","p":[1817.7,5877.4,0],"n":"Medalhão Secreto da Árvore Sacra (Direita)"},
+      {"tipo":"falta","sem":[1051587800],"diz":"Pegue a metade esquerda do medalhão no Castelo Sol.","p":[6103.6,1642.8,0],"n":"Medalhão Secreto da Árvore Sacra (Esquerda)"}
      ]
     },
     {
@@ -702,8 +898,8 @@
       }
      ],
      "como": [
-      "A caverna fica na ravina congelada ao sul da Térvore Menor, guardada por um polvo gigante.",
-      "Leve 2 Chaves de Espada de Pedra: as fontes divergem entre 1 e 2.",
+      "A caverna fica na ravina congelada, a sudeste da Térvore Menor, guardada por um polvo gigante. Gaste 2 Chaves de Espada de Pedra na estátua da entrada.",
+      "Desça pelas plataformas que caem até o fundo da caverna.",
       "Derrote o Cruzado Bastardo."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Cave+of+the+Forlorn",
@@ -716,7 +912,15 @@
       73112,
       76550
      ],
-     "ponto": 520470
+     "ponto": 520470,
+     "etapas": [
+      {"p":[5704.5,2139,0],"n":"Caverna dos Desamparados","feito":[1050560570,73112]},
+      null,
+      {"p":[5735.6,2054.1,0],"n":"Espada Grande da Ordem Áurea"}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[76550],"diz":"Chegue ao Campo de Neve Consagrado com as duas metades do medalhão.","p":[5496,3044.1,0],"n":"Grande Elevador dos Rolds"}
+     ]
     },
     {
      "id": "ordina",
@@ -730,15 +934,28 @@
      ],
      "rotuloAuto": "Marca ao acender a graça Copa da Árvore Sacra",
      "como": [
-      "Entre no cárcere pela estátua do diabrete.",
-      "Acenda as 4 velas, em qualquer ordem: à esquerda após a primeira escada; no extremo oeste por uma escada de mão; no telhado em frente à entrada; e a leste, depois do arco com dois arqueiros.",
-      "Há assassinas invisíveis. A Tocha da Sentinela revela elas.",
+      "Suba as escadarias ao norte da graça e toque na estátua do diabrete para entrar no cárcere. Lá dentro há assassinas invisíveis: a Tocha da Sentinela revela elas.",
+      "Vela do chão: dentro do cárcere, volte na direção da graça, suba o primeiro lance de escada e vire à esquerda.",
+      "Vela do oeste, na ponta da cidade: contorne a cidade por fora e suba a escada de mão, que se confunde com as pedras.",
+      "Vela do telhado em frente à entrada do cárcere: suba a escada de mão ao lado da porta e depois a próxima, em frente.",
+      "Vela do telhado leste: suba a primeira escada de mão da vela anterior, vire à esquerda, desça no arco e pule para o telhado em frente. Dois arqueiros vigiam o caminho.",
       "Saia e use o portal no alto da escadaria."
      ],
      "aviso": "Lá dentro não dá para usar o Torrente. O progresso das velas fica salvo se você morrer.",
      "fonte": "https://eldenring.wiki.fextralife.com/Ordina,+Liturgical+Town",
      "graca": [
       76652
+     ],
+     "etapas": [
+      {"p":[5293.5,1888.1,0],"n":"Estátua do diabrete","feito":[1048570310,1048570370,1048570371,1048570372,1048570373]},
+      {"p":[5316.9,1930.7,0],"n":"Vela do chão","feito":[1048570373]},
+      {"p":[5235.7,1901.7,0],"n":"Vela do oeste","feito":[1048570370]},
+      {"p":[5274.7,1933.8,0],"n":"Vela do telhado em frente","feito":[1048570371]},
+      {"p":[5319.9,1903.9,0],"n":"Vela do telhado leste","feito":[1048570372]},
+      {"p":[5349,1837.1,0],"n":"Portal para a Árvore Sacra"}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[76550],"diz":"Chegue ao Campo de Neve Consagrado com as duas metades do medalhão.","p":[5496,3044.1,0],"n":"Grande Elevador dos Rolds"}
      ]
     },
     {
@@ -755,9 +972,9 @@
       }
      ],
      "como": [
-      "Desça pelos galhos: Copa da Árvore Sacra, Cidade da Árvore Sacra, Praça da Cidade da Árvore Sacra.",
-      "A ponte a nordeste leva ao pátio dela.",
-      "Vencendo, abre a graça Esplanada da Sentinela Arbórea."
+      "Da graça Copa da Árvore Sacra, siga para o norte pelos galhos até o coreto, desça a escada de mão e continue até a graça Cidade da Árvore Sacra.",
+      "Saia pelos prédios do lado oeste e atravesse a ponte de madeira até a graça Praça da Cidade da Árvore Sacra.",
+      "Da Praça, siga para leste pelos telhados e atravesse a ponte do nordeste até o pátio grande. A Loretta aparece no fundo. Vencendo, abre a graça Esplanada da Sentinela Arbórea."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Miquella%27s+Haligtree",
      "graca": [
@@ -765,7 +982,15 @@
       71507,
       71506
      ],
-     "ponto": 15000850
+     "ponto": 15000850,
+     "etapas": [
+      {"p":[5677.4,1137.9,0],"n":"Cidade da Árvore Sacra","feito":[71507,71508],"de":[71506]},
+      {"p":[5612.5,1074.4,0],"n":"Praça da Cidade da Árvore Sacra","feito":[71508],"de":[71507,71506]},
+      {"p":[5788.2,1061.5,0],"n":"Loretta, Cavaleira da Árvore Sacra","de":[71508,71507,71506]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[71506],"diz":"Resolva Ordina para abrir a Árvore Sacra.","p":[5278.6,1955.7,0],"n":"Ordina, Cidade Sacramental"}
+     ]
     },
     {
      "id": "finlay",
@@ -781,6 +1006,7 @@
       }
      ],
      "como": [
+      "Da graça Esplanada da Sentinela Arbórea, siga para o norte até a torre, desça no elevador e atravesse a ponte até a graça Sala de Orações.",
       "Da graça Sala de Orações, suba a escadaria do norte e passe pelo arco até o coreto.",
       "O baú é guardado por um Cavaleiro da Podridão Imaculada."
      ],
@@ -788,7 +1014,16 @@
      "graca": [
       71501
      ],
-     "ponto": 15007580
+     "ponto": 15007580,
+     "etapas": [
+      {"p":[5691,937.3,0],"n":"Sala de Orações","feito":[71501],"de":[71505,71508]},
+      null,
+      {"p":[5684.9,834.1,0],"n":"Cinzas de Finlay, Cavaleira da Podridão Imaculada","de":[71501]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[71506],"diz":"Resolva Ordina para abrir a Árvore Sacra.","p":[5278.6,1955.7,0],"n":"Ordina, Cidade Sacramental"},
+      {"tipo":"falta","sem":[15000850,71505,71501],"diz":"Derrote a Loretta: Elphael fica depois dela.","p":[5788.2,1061.5,0],"n":"Loretta, Cavaleira da Árvore Sacra"}
+     ]
     },
     {
      "id": "soreseal",
@@ -804,6 +1039,7 @@
       }
      ],
      "como": [
+      "Da graça Esplanada da Sentinela Arbórea, siga para o norte até a torre, desça no elevador e atravesse a ponte até a graça Sala de Orações.",
       "Da graça Sala de Orações, saia pela porta norte e siga a passarela do Avatar da Térvore.",
       "Desça pelo lado oeste até a sala selada.",
       "Gaste 1 Chave de Espada de Pedra e pegue o talismã no altar."
@@ -817,7 +1053,17 @@
      "graca": [
       71501
      ],
-     "ponto": 15007800
+     "ponto": 15007800,
+     "etapas": [
+      {"p":[5691,937.3,0],"n":"Sala de Orações","feito":[71501],"de":[71505,71508]},
+      null,
+      null,
+      {"p":[5712.7,950.2,0],"n":"Selo da Ferida de Marika","de":[71501]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[71506],"diz":"Resolva Ordina para abrir a Árvore Sacra.","p":[5278.6,1955.7,0],"n":"Ordina, Cidade Sacramental"},
+      {"tipo":"falta","sem":[15000850,71505,71501],"diz":"Derrote a Loretta: Elphael fica depois dela.","p":[5788.2,1061.5,0],"n":"Loretta, Cavaleira da Árvore Sacra"}
+     ]
     },
     {
      "id": "greatshield",
@@ -833,6 +1079,9 @@
       }
      ],
      "como": [
+      "Da graça Esplanada da Sentinela Arbórea, siga para o norte até a torre, desça no elevador e atravesse a ponte até a graça Sala de Orações.",
+      "Siga o muro de fora até as duas balistas e suba pela viga à direita delas. A graça Interior da Muralha de Elphael fica atrás do Avatar da Térvore.",
+      "Desça a escada, atravesse a água com podridão pelas raízes e desça a escada de mão até a graça Canal de Drenagem.",
       "Da graça Canal de Drenagem, vá pelo telhado e pelas vigas até o prédio a nordeste.",
       "O baú está na sala cheia de Companheiros da Podridão."
      ],
@@ -840,7 +1089,18 @@
      "graca": [
       71503
      ],
-     "ponto": 15007930
+     "ponto": 15007930,
+     "etapas": [
+      {"p":[5691,937.3,0],"n":"Sala de Orações","feito":[71501,71502,71503],"de":[71505,71508]},
+      {"p":[5585,772.8,0],"n":"Interior da Muralha de Elphael","feito":[71502,71503],"de":[71501]},
+      {"p":[5735.7,885.8,0],"n":"Canal de Drenagem","feito":[71503],"de":[71502,71501]},
+      null,
+      {"p":[5740.9,796.6,0],"n":"Talismã de Escudo Grande com Brasão de Dragão","de":[71503]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[71506],"diz":"Resolva Ordina para abrir a Árvore Sacra.","p":[5278.6,1955.7,0],"n":"Ordina, Cidade Sacramental"},
+      {"tipo":"falta","sem":[15000850,71505,71501],"diz":"Derrote a Loretta: Elphael fica depois dela.","p":[5788.2,1061.5,0],"n":"Loretta, Cavaleira da Árvore Sacra"}
+     ]
     },
     {
      "id": "malenia",
@@ -856,6 +1116,10 @@
       }
      ],
      "como": [
+      "Da graça Esplanada da Sentinela Arbórea, siga para o norte até a torre, desça no elevador e atravesse a ponte até a graça Sala de Orações.",
+      "Siga o muro de fora até as duas balistas e suba pela viga à direita delas. A graça Interior da Muralha de Elphael fica atrás do Avatar da Térvore.",
+      "Desça a escada, atravesse a água com podridão pelas raízes e desça a escada de mão até a graça Canal de Drenagem.",
+      "Vá pelas raízes e vigas até o telhado da igreja, desça até o andar de baixo e pegue o elevador da porta sudoeste até a graça Raízes da Árvore Sacra.",
       "A arena fica depois da graça Raízes da Árvore Sacra.",
       "Ela se cura a cada golpe que acerta, até no escudo. Desviar vale mais que bloquear.",
       "Na Dança das Aves Aquáticas, corra para longe no primeiro giro e role para dentro nos seguintes.",
@@ -865,7 +1129,21 @@
      "graca": [
       71504
      ],
-     "ponto": 15000800
+     "ponto": 15000800,
+     "etapas": [
+      {"p":[5691,937.3,0],"n":"Sala de Orações","feito":[71501,71502,71503,71504],"de":[71505,71508]},
+      {"p":[5585,772.8,0],"n":"Interior da Muralha de Elphael","feito":[71502,71503,71504],"de":[71501]},
+      {"p":[5735.7,885.8,0],"n":"Canal de Drenagem","feito":[71503,71504],"de":[71502,71501]},
+      {"p":[5702.8,820.2,0],"n":"Raízes da Árvore Sacra","feito":[71504],"de":[71503]},
+      {"p":[5594.9,903.1,0],"n":"Malenia, Espada de Miquella","de":[71504]},
+      null,
+      null,
+      null
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[71506],"diz":"Resolva Ordina para abrir a Árvore Sacra.","p":[5278.6,1955.7,0],"n":"Ordina, Cidade Sacramental"},
+      {"tipo":"falta","sem":[15000850,71505,71501],"diz":"Derrote a Loretta: Elphael fica depois dela.","p":[5788.2,1061.5,0],"n":"Loretta, Cavaleira da Árvore Sacra"}
+     ]
     }
    ]
   },
@@ -885,15 +1163,33 @@
       }
      ],
      "como": [
-      "Fale pelo menos uma vez com o Bernahl na Mansão Vulcânica.",
-      "Derrote o Rykard: a mansão esvazia e o Bernahl passa a invadir em Farum Azula."
+      "Na Mansão Vulcânica, fale com a Tanith e aceite se juntar: ela dá a Chave do Quarto de Hóspedes.",
+      "Siga pelo corredor até a primeira porta à direita. Lá dentro, bata na parede do canto nordeste, atrás do corpo: ela é falsa.",
+      "Siga pela passagem, desça a escada e atravesse o distrito até a graça Igreja do Distrito Carcerário.",
+      "Saia da igreja pelos telhados e passe pela área da estátua do diabrete até a graça Saguão de Convidados.",
+      "Pegue o elevador de gaiola do norte e derrote o Nobre da Pele Divina no templo: a graça Templo de Eiglay abre com isso.",
+      "Do templo, siga pelos andares de cima da mansão até o portal mágico: ele leva à graça Caminho da Audiência.",
+      "Derrote o Rykard. Os contratos da mansão que você ainda não entregou se perdem, mas nenhuma conquista depende deles."
      ],
-     "aviso": "Se nunca falar com o Bernahl, ele fica na mansão e não invade.",
+     "aviso": "Se você se juntou à mansão, volte e fale com o Bernahl depois da vitória: sem isso ele não invade em Farum Azula.",
      "fonte": "https://eldenring.wiki.fextralife.com/Knight+Bernahl",
      "graca": [
+      71605,
+      71601,
+      71604,
+      71603,
       71602
      ],
-     "ponto": 16000800
+     "ponto": 16000800,
+     "etapas": [
+      {"p":[2227.3,2905.4,0],"n":"Tanith, Proprietária da Mansão Vulcânica","feito":[16009208,16000552,16000622,71603,71604,71601,71605]},
+      {"p":[2202.9,2883.8,0],"n":"Parede ilusória","feito":[16000622,71603,71604,71601,71605],"de":[71602]},
+      {"p":[2124.9,2947.8,0],"n":"Igreja do Distrito Carcerário","feito":[71603,71604,71601,71605],"de":[71602]},
+      {"p":[2056.5,3047.4,0],"n":"Saguão de Convidados","feito":[71604,71601,71605],"de":[71603,71602]},
+      {"p":[2242.8,3042.1,0],"n":"Templo de Eiglay","feito":[71601,71605],"de":[71604,71603,71602]},
+      {"p":[2252.9,2872.5,0],"n":"Portal para o Rykard","feito":[71605],"de":[71601,71604,71603,71602]},
+      {"p":[2282.2,2950.6,0],"n":"Rykard, Lorde Blasfemo","de":[71605,71601,71602]}
+     ]
     },
     {
      "id": "bernahl",
@@ -909,15 +1205,28 @@
       }
      ],
      "como": [
+      "Com o Rykard morto, volte à Mansão Vulcânica e fale com o Bernahl até ele não ter mais nada a dizer. Só então ele vai para Farum Azula.",
+      "Do Terraço do Templo do Dragão, desça e siga para sudoeste, passando pelos Homens-Fera. Atravesse a estrutura caída para o norte e pegue o elevador à direita do altar da capela até a graça Lateral da Grande Ponte.",
       "Da graça Lateral da Grande Ponte, saia pela porta e suba a escada.",
       "Entre no templo ao norte e vá para a torre isolada a leste.",
       "O Bernahl invade na porta dela. Derrote ele e pegue o cetro."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Devourer%27s+Scepter",
      "graca": [
-      71310
+      71310,
+      71309
      ],
-     "ponto": 400293
+     "ponto": 400293,
+     "etapas": [
+      {"p":[2200.3,2921.8,0],"n":"Não Conformista Bernahl","feito":[16009460,3883,400293],"de":[71602]},
+      {"p":[8553,4338.2,0],"n":"Lateral da Grande Ponte","feito":[71310],"de":[71309,71306,71302]},
+      null,
+      null,
+      {"p":[8618,4278,0],"n":"Não Conformista Bernahl","de":[71310,71309]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[16000800],"diz":"Derrote o Rykard: só depois disso o Bernahl invade em Farum Azula.","p":[2282.2,2950.6,0],"n":"Rykard, Lorde Blasfemo"}
+     ]
     },
     {
      "id": "maliketh",
@@ -936,15 +1245,22 @@
       }
      ],
      "como": [
-      "Só vá quando o Fortissax estiver resolvido.",
-      "Vencendo, Leyndell vira a Capital das Cinzas."
+      "Por segurança, resolva o Fortissax antes.",
+      "Do Terraço do Templo do Dragão, desça e siga para sudoeste, passando pelos Homens-Fera. Atravesse a estrutura caída para o norte e pegue o elevador à direita do altar da capela até a graça Lateral da Grande Ponte.",
+      "Da graça, suba a escada e a rampa ao sul, passando pelo Sentinela da Árvore Dracônico, até a névoa. Vencendo, Leyndell vira a Capital das Cinzas."
      ],
      "aviso": "Depois disso a Leyndell normal só volta no próximo ciclo.",
      "fonte": "https://eldenring.wiki.fextralife.com/Maliketh+the+Black+Blade",
      "graca": [
-      71310
+      71310,
+      71309
      ],
-     "ponto": 13000800
+     "ponto": 13000800,
+     "etapas": [
+      null,
+      {"p":[8553,4338.2,0],"n":"Lateral da Grande Ponte","feito":[71310],"de":[71309,71306,71302]},
+      {"p":[8686.9,4461.4,0],"n":"Maliketh, a Lâmina Negra","de":[71310,71309]}
+     ]
     },
     {
      "id": "favor2",
@@ -960,14 +1276,24 @@
       }
      ],
      "como": [
-      "Procure o pátio com três Espíritos de Árvore Inflamada menores, perto da graça Leyndell, Capital das Cinzas.",
-      "O talismã está num galho no meio deles. Dá para pegar correndo e sair."
+      "Da graça Terras Proibidas, suba de volta no elevador até a capital e saia pela porta oeste.",
+      "Desça a escada e pegue o grande elevador de madeira até o pátio. Espíritos de Árvore Inflamada menores rondam ali: siga colado no muro da esquerda.",
+      "O talismã está num galho no meio do pátio. Dá para pegar correndo e sair."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Erdtree%27s+Favor+2",
      "graca": [
+      76500,
       71123
      ],
-     "ponto": 11057100
+     "ponto": 11057100,
+     "etapas": [
+      {"p":[4987.4,3480.2,0],"n":"Terras Proibidas","passa":[76500]},
+      null,
+      {"p":[4507,3560.6,0],"n":"Bênção da Térvore +2","de":[76500]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[13000800],"diz":"Derrote o Maliketh: é isso que transforma a capital.","p":[8686.9,4461.4,0],"n":"Maliketh, a Lâmina Negra"}
+     ]
     },
     {
      "id": "platina",

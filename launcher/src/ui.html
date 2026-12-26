@@ -96,7 +96,11 @@ const feitas=j=>(j.conquistas??[]).filter(c=>c.done).length,pct=(a,b)=>b?Math.ro
 const ok=()=>`<span class="ok" aria-hidden="true">${ic(VISTO)}</span>`,dia=t=>new Date(t).toLocaleDateString('⟦pt-BR⟧',{day:'numeric',month:'short',year:'numeric'});
 const quando=t=>{const s=(Date.now()-t)/1000;return s<60?'⟦agora há pouco⟧':s<3600?`⟦há ${Math.floor(s/60)} min⟧`:s<86400?`⟦há ${Math.floor(s/3600)} h⟧`:'⟦em ⟧'+dia(t)};
 const leva=p=>p.precisa?` · ⟦leve ${p.precisa.qtd} ${esc(p.precisa.nome)} (você tem⟧ ${v.mochila?.[p.precisa.item]??0})`:'';
-const aten=p=>p.aviso?`<div class="aten">${ic(ALERTA)}<span>${esc(p.aviso)}</span></div>`:'',como=p=>`<ol>${p.como.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>`;
+const aten=p=>p.aviso?`<div class="aten">${ic(ALERTA)}<span>${esc(p.aviso)}</span></div>`:'',como=p=>`<ol>${p.como.map((c,i)=>{const e=p.etapas?.[i];return `<li class="${e?.ok?'passou':''}">${esc(c)}${e?lugar(e):''}</li>`}).join('')}</ol>`,
+/// Botão com o nome de quem ou do que está ali; abre o mapa no lugar.
+lugar=e=>e.p&&mundos[v?.id]?.W?`<button class="lugar" data-ponto="${e.p}" data-nome="${esc(e.n)}" title="⟦Abrir este lugar no mapa⟧">${ic(DES.mapa)}${esc(e.n)}</button>`:'',
+/// Se ainda dá para fazer o passo, pelo que o jogo registra.
+situacao=p=>p.feito?'':p.perdido?`<div class="aten">${ic(ALERTA)}<span>${p.porque?`<b>⟦Não dá mais neste ciclo.⟧</b> ${esc(p.porque)}`:'⟦Esta campanha já passou deste ponto.⟧'}</span></div>`:p.antes?.length?p.antes.map(a=>`<div class="aten">${ic(ALERTA)}<span><b>⟦Antes disto:⟧</b> ${esc(a.diz)}${lugar(a)}</span></div>`).join(''):p.duvida?`<div class="aten">${ic(ALERTA)}<span>${esc(p.duvida)}</span></div>`:p.da_pra?'<p class="onde">⟦Ainda dá para fazer neste ciclo.⟧</p>':'';
 // Cor do jogo: a do jogo.json ou a mais presente na capa, clareada para o texto escuro ficar legível.
 function tom(src){return new Promise(r=>{const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=48;c.height=24;const x=c.getContext('2d');x.drawImage(i,0,0,48,24);const d=x.getImageData(0,0,48,24).data,h=Array.from({length:24},()=>[0,0]);
  for(let k=0;k<d.length;k+=4){const [a,b,e]=[d[k]/255,d[k+1]/255,d[k+2]/255],M=Math.max(a,b,e),m=Math.min(a,b,e),D=M-m,l=(M+m)/2;if(D<.12)continue;const s=D/(1-Math.abs(2*l-1)),H=(M===a?((b-e)/D+6)%6:M===b?(e-a)/D+2:(a-b)/D+4)*60,w=D*(1-Math.abs(2*l-1));const q=h[Math.floor(H/15)%24];q[0]+=w;q[1]+=w*s}

@@ -1,11 +1,13 @@
 //! Overlay de conquistas dentro do jogo (DirectX 11 ou 12). No Elden Ring também desenha o mapa interativo em cima do mapa do próprio jogo;
 //! no Baldur's Gate 3, marca o passo e o que falta no minimapa e no mapa grande.
 //! Só liga se o tracker abriu o jogo: a variável TRACKER_OVERLAY aponta para os dados que ele grava.
+mod bussola;
 mod categorias;
 mod controle;
 mod eldenring;
 mod mapa;
 mod minimapa;
+mod painel;
 mod pinos;
 mod tema;
 #[cfg(test)]
@@ -24,16 +26,19 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use std::{fs, thread};
 
+/// Uma parada do passo: onde, quem ou o quê, os números das etapas (vazio: é preciso antes) e o que fazer.
+#[derive(Deserialize, Clone)]
+pub struct Etapa { p: [f32; 3], n: String, k: Vec<usize>, t: Vec<String>, /** Graças de onde se chega aqui, da melhor para a pior. */ #[serde(default)] de: Vec<u32> }
 #[derive(Deserialize, Default)]
-struct Passo { #[serde(default)] id: serde_json::Value, nome: String, local: Option<String>, como: Option<Vec<String>>, aviso: Option<String>, #[serde(default)] fase: Option<String>, /** Graças de onde sair, a melhor primeiro. */ #[serde(default)] graca: Option<Vec<u32>>, /** Flag do objetivo. */ #[serde(default)] ponto: Option<u32>, /** Nome, quantos pede e quantos você tem. */ #[serde(default)] leve: Option<(String, u32, u32)> }
+struct Passo { #[serde(default)] etapas: Vec<Etapa>, /** Etapa em que você está. */ #[serde(default)] atual: Option<usize>, /** Por que não dá mais neste ciclo. */ #[serde(default)] perdido: Option<String>, #[serde(default)] antes: Vec<String>, #[serde(default)] duvida: Option<String>, /** O jogo confirma que ainda dá. */ #[serde(default)] da_pra: Option<bool>, #[serde(default)] id: serde_json::Value, nome: String, local: Option<String>, como: Option<Vec<String>>, aviso: Option<String>, /** Graças de onde sair, a melhor primeiro. */ #[serde(default)] graca: Option<Vec<u32>>, /** Flag do objetivo. */ #[serde(default)] ponto: Option<u32>, /** Nome, quantos pede e quantos você tem. */ #[serde(default)] leve: Option<(String, u32, u32)> }
 #[derive(Deserialize, Default)]
 struct Evento { nome: String, quando: u64 }
 #[derive(Deserialize, Default)]
 struct Dados { cor: Option<String>, /** Teclas de mapa, tamanho, passo anterior e próximo. */ #[serde(default)] teclas: Option<[String; 4]>, #[serde(default)] claro: bool, #[serde(default)] ingles: bool, /** O que foi personalizado no tracker. */ #[serde(default)] cores: tema::Cores, feitas: u32, total: u32, contadores: Vec<(String, u32, u32)>, passos: Vec<Passo>, eventos: Vec<Evento>, #[serde(default)] manual: Vec<String>, #[serde(default)] itens: Vec<String> }
 
 #[derive(PartialEq, Clone, Copy)]
-enum Modo { Compacto, Completo, Oculto }
-struct Hud { arquivo: PathBuf, mini: Option<minimapa::Minimapa>, mtime: Option<SystemTime>, lido: Instant, dados: Dados, modo: Modo, passo: usize, teclas: [bool; 4], /** O passo está sendo mostrado no mapa; qual dos lugares dele. */ rota: Option<usize>, pedido: Option<Instant>, /** O jogo não atendeu da primeira vez. */ de_novo: bool, recado: Option<(&'static str, Instant)>, destinos: Vec<pinos::Destino>, vistos: Option<(Instant, usize)>, /** Uma família por jeito de escrever: comum, a da Edição e a do Comando. */ fontes: Option<Fontes>, escala: f32, avisou: bool, pinos: Option<pinos::Pinos> }
+enum Modo { Compacto, Completo, /** Só o ponto na bússola. */ Ponto, Oculto }
+struct Hud { arquivo: PathBuf, mini: Option<minimapa::Minimapa>, mtime: Option<SystemTime>, lido: Instant, dados: Dados, modo: Modo, passo: usize, teclas: [bool; 4], /** O passo está sendo mostrado no mapa; qual dos lugares dele. */ rota: Option<usize>, pedido: Option<Instant>, /** O jogo não atendeu da primeira vez. */ de_novo: bool, recado: Option<(String, Instant)>, destinos: Vec<pinos::Destino>, vistos: Option<(Instant, usize)>, /** Uma família por jeito de escrever: comum, a da Edição e a do Comando. */ fontes: Option<Fontes>, escala: f32, avisou: bool, pinos: Option<pinos::Pinos> }
 #[derive(Clone, Copy)]
 pub struct Fontes { normal: FontId, titulo: FontId, forte: FontId, pequena: FontId }
 
@@ -105,7 +110,13 @@ impl Hud {
         }
         // No mapa grande do BG3, a mesma tecla abre e recolhe o menu de categorias.
         if quer & controle::CIMA != 0 && let Some(m) = self.mini.as_mut().filter(|m| m.tela == minimapa::Tela::Grande) { m.menu.recolhe(); }
-        else if quer & controle::CIMA != 0 { self.modo = match self.modo { Modo::Compacto => Modo::Completo, Modo::Completo => Modo::Oculto, Modo::Oculto => Modo::Compacto }; }
+        // No mapa, com a mira em algo dentro de uma masmorra, o mesmo comando leva à porta dela.
+        else if quer & controle::CIMA != 0 && self.pinos.as_mut().is_some_and(|p| p.vai_entrada()) {}
+        else if quer & controle::CIMA != 0 {
+            self.modo = match self.modo { Modo::Compacto => Modo::Completo, Modo::Completo if self.pinos.is_some() => Modo::Ponto, Modo::Completo | Modo::Ponto => Modo::Oculto, Modo::Oculto => Modo::Compacto };
+            // O painel não gasta uma linha com as teclas: elas aparecem ao abrir.
+            self.recado = match self.modo { Modo::Ponto => Some((tr("Só o ponto verde na bússola.").into(), Instant::now())), Modo::Completo => Some((self.teclas(), Instant::now())), _ => None };
+        }
         let n = self.dados.passos.len();
         if n == 0 { return; }
         if quer & controle::ESQUERDA != 0 { self.passo = (self.passo + n - 1) % n; }
@@ -118,7 +129,7 @@ impl Hud {
     fn lugares(&mut self) {
         if self.vistos.is_some_and(|(q, p)| p == self.passo && q.elapsed() < Duration::from_secs(2)) { return; }
         self.vistos = Some((Instant::now(), self.passo));
-        self.destinos = self.dados.passos.get(self.passo).zip(self.pinos.as_ref()).map_or(vec![], |(p, m)| m.destinos(p.graca.as_deref().unwrap_or(&[]), p.ponto));
+        self.destinos = self.dados.passos.get(self.passo).zip(self.pinos.as_ref()).map_or(vec![], |(p, m)| m.destinos(p.graca.as_deref().unwrap_or(&[]), p.ponto, &p.etapas));
         if let Some(r) = &mut self.rota { *r = (*r).min(self.destinos.len().saturating_sub(1)); }
     }
     /// Leva o mapa do jogo até o passo: primeiro a graça; de novo, o objetivo. Abre o mapa se ele estiver fechado.
@@ -127,7 +138,7 @@ impl Hud {
             if outro { return; }
             m.mostra = (m.mostra + 1) % 3;
             let tem = self.dados.passos.get(self.passo).is_some_and(|p| m.tem(&chave(&p.id)));
-            self.recado = Some((match m.mostra { 0 => tr("No mapa: o passo e o que falta"), 1 if tem => tr("No mapa: só o passo"), 1 => tr("Este passo não tem um lugar no mapa."), _ => tr("No mapa: nada") }, Instant::now()));
+            self.recado = Some((match m.mostra { 0 => tr("No mapa: o passo e o que falta"), 1 if tem => tr("No mapa: só o passo"), 1 => tr("Este passo não tem um lugar no mapa."), _ => tr("No mapa: nada") }.into(), Instant::now()));
             return;
         }
         let Some(pinos) = &mut self.pinos else { return };
@@ -135,13 +146,13 @@ impl Hud {
         let aberto = mapa::agora().is_some();
         self.vistos = None;
         self.lugares();
-        if self.destinos.is_empty() { self.recado = Some((tr("Este passo não tem um lugar no mapa."), Instant::now())); self.rota = None; return; }
+        if self.destinos.is_empty() { self.recado = Some((tr("Este passo não tem um lugar no mapa.").into(), Instant::now())); self.rota = None; return; }
         let k = match self.rota { Some(k) if aberto && !outro => (k + 1) % self.destinos.len(), _ => 0 };
         self.rota = Some(k);
         mapa::ir(self.destinos[k].p, self.destinos[k].camada);
         if !aberto {
             (self.pedido, self.de_novo) = (Some(Instant::now()), false);
-            if controle::em_uso() { controle::abre_mapa(); } else { self.recado = Some((tr("Abra o mapa: ele vai direto para o lugar."), Instant::now())); }
+            if controle::em_uso() { controle::abre_mapa(); } else { self.recado = Some((tr("Abra o mapa: ele vai direto para o lugar.").into(), Instant::now())); }
         }
     }
 }
@@ -190,91 +201,62 @@ impl ImguiRenderLoop for Hud {
         let rota = self.rota.zip(self.dados.passos.get(self.passo)).filter(|_| !self.destinos.is_empty()).map(|(em, p)| pinos::Rota { titulo: tf!("Passo {} de {}", self.passo + 1, self.dados.passos.len()), nome: p.nome.clone(), destinos: self.destinos.clone(), em });
         // Com o mapa do jogo aberto, o canto é da ficha do ponto.
         let no_mapa = self.pinos.as_mut().is_some_and(|p| p.desenha(ui, fontes, destaque, rota.as_ref()));
-        if no_mapa { self.pedido = None; self.recado = self.recado.filter(|r| r.0 == tr("Este passo não tem um lugar no mapa.")); }
+        if no_mapa { self.pedido = None; self.recado = self.recado.take().filter(|r| r.0 == tr("Este passo não tem um lugar no mapa.")); }
         else if let Some(q) = self.pedido {
             if controle::em_uso() && !self.de_novo && q.elapsed() > Duration::from_millis(1200) { self.de_novo = true; controle::abre_mapa(); }
-            if controle::em_uso() && q.elapsed() > Duration::from_millis(2500) && self.recado.is_none() { self.recado = Some((tr("O mapa não abriu agora. Abra quando der: ele vai direto para o lugar."), Instant::now())); }
+            if controle::em_uso() && q.elapsed() > Duration::from_millis(2500) && self.recado.is_none() { self.recado = Some((tr("O mapa não abriu agora. Abra quando der: ele vai direto para o lugar.").into(), Instant::now())); }
             if q.elapsed() > Duration::from_secs(20) { self.pedido = None; self.rota = None; }
         } else { self.rota = None; }
-        self.recado = self.recado.filter(|r| r.1.elapsed() < Duration::from_secs(5));
-        if let Some((t, _)) = self.recado {
-            ui.window("##recado").position([larg / 2.0, 96.0 * e], Condition::Always).position_pivot([0.5, 0.0]).bg_alpha(0.95).flags(FLAGS).build(|| ui.text(t));
+        self.recado = self.recado.take().filter(|r| r.1.elapsed() < Duration::from_secs(5));
+        if let Some((t, _)) = &self.recado {
+            // No Elden Ring, embaixo da bússola do jogo.
+            let y = if self.pinos.is_some() { 186. } else { 96. };
+            ui.window("##recado").position([larg / 2.0, y * e], Condition::Always).position_pivot([0.5, 0.0]).bg_alpha(0.95).flags(FLAGS).build(|| ui.text(t));
         }
         if no_mapa { return; }
-        if self.modo != Modo::Oculto && self.mini.as_ref().is_none_or(|m| m.tela != minimapa::Tela::Outra) { self.cartao(ui, y); }
+        // O ponto verde na bússola do jogo aponta para a etapa atual, se ela está no mesmo mapa que você.
+        if self.modo != Modo::Oculto && let Some(o) = self.destinos.iter().find(|x| !x.graca).or(self.destinos.first()) && let Some(a) = bussola::olhar()
+            && let Some((p, c)) = self.eu() && c == o.camada { bussola::desenha(ui, fontes, a, (o.p[0] - p[0], o.p[1] - p[1])); }
+        if matches!(self.modo, Modo::Compacto | Modo::Completo) && self.mini.as_ref().is_none_or(|m| m.tela != minimapa::Tela::Outra) { if self.aberto() { self.painel(ui, y); } else { self.cartao(ui, y); } }
     }
 }
 
 impl Hud {
-    /// O passo numa pílula fina, uma linha só, que se abre para baixo. `y` é onde ela começa.
+    /// Onde você está no mapa.
+    fn eu(&self) -> Option<([f32; 2], u8)> {
+        #[cfg(test)]
+        if let Some(v) = foto::eu() { return Some(([v[0], v[1]], v[2] as u8)); }
+        self.pinos.as_ref()?.eu()
+    }
+    /// O passo numa pílula fina, uma linha só. `y` é onde ela começa.
     fn cartao(&self, ui: &Ui, y: f32) {
         let (e, tm, d) = (self.escala, tema::agora(), &self.dados);
-        let f = self.fontes;
         let [larg, alt] = ui.io().display_size;
         // No mapa grande, só a linha curta, no meio embaixo: os lados são do jogo.
         let grande = self.mini.as_ref().is_some_and(|m| m.tela == minimapa::Tela::Grande);
-        let controle = self.pinos.is_some() && controle::em_uso();
-        let eu = self.pinos.as_ref().and_then(|p| p.eu());
-        let cheio = self.modo == Modo::Completo && !grande;
-        let com = |id: Option<FontId>, s: &dyn Fn()| { let _f = id.map(|x| ui.push_font(x)); s(); };
-        let pinta = |c: [f32; 4], t: &str| { let _c = ui.push_style_color(StyleColor::Text, c); ui.text_wrapped(t); };
-        let cinza = |t: &str| pinta(tm.cinza, t);
+        let eu = self.eu();
         let caixa = |id: &str, pos: [f32; 2], f: &dyn Fn()| {
             let (pos, eixo) = if grande { ([larg / 2., alt - 18. * e], [0.5, 1.]) } else { (pos, [1., 0.]) };
-            ui.window(id).position(pos, Condition::Always).position_pivot(eixo).bg_alpha(if cheio { tm.alfa.max(0.94) } else { tm.alfa }).flags(FLAGS).build(f);
+            ui.window(id).position(pos, Condition::Always).position_pivot(eixo).bg_alpha(tm.alfa).flags(FLAGS).build(f);
         };
-        let feitas = tf!("{} de {} conquistas", d.feitas, d.total);
         let Some(p) = d.passos.get(self.passo) else {
-            caixa("##tracker", [larg - 18. * e, y], &|| ui.text(&feitas));
+            caixa("##tracker", [larg - 18. * e, y], &|| ui.text(tf!("{} de {} conquistas", d.feitas, d.total)));
             return;
         };
-
-        // De onde sair e a que distância está o objetivo.
+        // A que distância está a etapa atual.
         let longe = |x: &pinos::Destino| match eu { Some((p, c)) if c == x.camada => format!("{}, {}", pinos::metros((x.p[0] - p[0]).hypot(x.p[1] - p[1])), pinos::rumo(x.p[0] - p[0], x.p[1] - p[1])), Some(_) => [tr("na superfície"), tr("no subterrâneo"), tr("na Terra das Sombras")][x.camada.min(2) as usize].into(), None => String::new() };
-        let distancia = self.destinos.iter().find(|x| !x.graca).or(self.destinos.first()).map(|o| (o.graca, longe(o))).filter(|x| !x.1.is_empty()).map(|(g, t)| format!("{} {t}", if g { tr("Você está a:") } else { tr("Objetivo:") }));
-        let (no_mapa, longe) = (self.mini.as_ref().and_then(|m| m.lugar(&chave(&p.id))), self.mini.as_ref().and_then(|m| m.distancia(&chave(&p.id))));
-        let distancia = distancia.or(longe.map(|t| format!("{} {t}", tr("Objetivo:"))));
-        let lugar = || {
-            if let Some((n, v)) = no_mapa { cinza(n); if let Some(v) = v { cinza(&tf!("Viagem: {}", v)); } } else if let Some(l) = &p.local { cinza(l); }
-            if let Some(g) = self.destinos.iter().find(|x| x.graca) {
-                ui.dummy([0.0, 2.0 * e]);
-                ui.text_wrapped(tf!("Graça: {}", g.nome));
-                // Na tela inicial o jogo ainda não diz o que já foi encontrado.
-                if !g.achada && eldenring::jogador().is_some() {
-                    cinza(tr("Ainda não encontrada"));
-                    if cheio && let Some(o) = self.destinos.iter().skip(1).find(|x| x.graca) { cinza(&tf!("A mais perto que você tem: {}", o.nome)); }
-                }
-            }
-            if self.mini.is_none() && let Some(t) = &distancia { cinza(t); }
-            if let Some((n, q, tem)) = &p.leve { pinta(if tem >= q { tm.cinza } else { tm.legivel([1.0, 0.62, 0.5, 1.0]) }, &tf!("Leve {} {} (você tem {})", q, n, tem)); }
-        };
-        let proprias = d.teclas.as_ref().map(|t| tf!("{} mapa   {} tamanho   {} e {} passo", t[0], t[1], t[2], t[3]));
-        let teclas = if let Some(t) = &proprias { t.as_str() } else if controle { tr("R3 com   ↓ mapa   ← → passo   ↑ tamanho") } else if self.pinos.is_some() { tr("F7 mapa   F8 tamanho   F9 F10 passo") } else { tr("F8 tamanho   F9 F10 passo") };
-        let como = || {
-            for (i, c) in p.como.iter().flatten().enumerate() { ui.text_wrapped(format!("{}. {c}", i + 1)); }
-            if let Some(a) = &p.aviso { ui.dummy([0.0, 2.0 * e]); pinta(tm.tinta, &tf!("Atenção: {}", a)); }
-        };
-        // Duas colunas: metade da altura.
-        let contadores = |larg: f32, x0: f32| for l in d.contadores.chunks(2) {
-            for (k, (n, f, t)) in l.iter().enumerate() {
-                let x = x0 + (larg / 2. + 5.) * k as f32;
-                if k > 0 { ui.same_line_with_pos(x * e); }
-                ui.text_colored(tm.cinza, n); ui.same_line_with_pos((x + larg / 2. - 50.) * e); ui.text(format!("{f}/{t}"));
-            }
-        };
-        let resto = || {
-            if let Some(f) = &p.fase { cinza(&tf!("Parte: {}", f)); let depois: Vec<&str> = d.passos.iter().skip(self.passo + 1).take(2).map(|p| p.nome.as_str()).collect(); if !depois.is_empty() { cinza(&tf!("Depois: {}", depois.join(", "))); } }
-        };
+        let distancia = self.destinos.iter().find(|x| !x.graca).or(self.destinos.first()).map(|o| (o, longe(o))).filter(|x| !x.1.is_empty()).map(|(o, t)| if o.t.is_empty() { t } else { format!("{}: {t}", o.nome) })
+            .or(self.mini.as_ref().and_then(|m| m.distancia(&chave(&p.id)))).or(p.local.clone());
 
-        let _s = ui.push_style_var(StyleVar::WindowPadding([26. * e, 13. * e]));
+        // Das maiúsculas ao fio, a mesma folga em cima e embaixo: 13,5.
+        let _s = ui.push_style_var(StyleVar::WindowPadding([26. * e, 7.8 * e]));
         caixa("##passo", [larg - 18. * e, y], &|| {
-            let w = if cheio { 640. } else { 0. };
-            com(f.map(|f| f.titulo), &|| ui.text(&p.nome));
-            if let Some(t) = distancia.as_ref().map(|t| t.trim_start_matches(tr("Objetivo:")).trim_start_matches(tr("Você está a:")).trim_start()).or(p.local.as_deref().filter(|_| !cheio)) { ui.same_line_with_spacing(0., 16. * e); ui.align_text_to_frame_padding(); ui.text_colored(tm.cinza, t); }
-            let l = if cheio { w } else { ui.window_size()[0] / e - 52. };
-            if cheio { let _w = ui.push_text_wrap_pos_with_pos((w + 26.) * e); lugar(); ui.dummy([w * e, 5. * e]); como(); ui.dummy([0., 5. * e]); contadores(w, 26.); resto(); cinza(&format!("{feitas}   {teclas}")); ui.dummy([0., 5. * e]); }
-            // O fio do progresso fecha a pílula.
-            if l > 40. { let (o, t) = (ui.window_pos(), ui.window_size()); let (a, b, h) = (o[0] + 26. * e, o[0] + t[0] - 26. * e, o[1] + t[1] - 7. * e); let dl = ui.get_window_draw_list(); dl.add_line([a, h], [b, h], tm.veu(0.16)).thickness(3. * e).build(); dl.add_line([a, h], [a + (b - a) * d.feitas as f32 / d.total.max(1) as f32, h], tm.cor).thickness(3. * e).build(); }
+            { let _f = self.fontes.map(|f| ui.push_font(f.titulo)); ui.text(&p.nome); }
+            if let Some(t) = &distancia { ui.same_line_with_spacing(0., 16. * e); let [x, y] = ui.cursor_pos(); /* letra menor: desce até a mesma linha de base */ ui.set_cursor_pos([x, y + 2.4 * e]); ui.text_colored(tm.cinza, t); }
+            // O fio do progresso, embaixo do texto.
+            ui.set_cursor_pos([26. * e, 42. * e]); ui.dummy([0., 0.]);
+            let (o, t) = (ui.window_pos(), ui.window_size()); let (a, b, h) = (o[0] + 26. * e, o[0] + t[0] - 26. * e, o[1] + 33.5 * e);
+            if b - a > 40. * e { let dl = ui.get_window_draw_list(); dl.add_line([a, h], [b, h], tm.veu(0.16)).thickness(3. * e).build(); dl.add_line([a, h], [a + (b - a) * d.feitas as f32 / d.total.max(1) as f32, h], tm.cor).thickness(3. * e).build(); }
         });
     }
 }
