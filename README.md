@@ -26,6 +26,19 @@ Bittraker reads your save, works out which Steam achievements you're missing and
 - **Updates itself.** The program and the installed games follow the latest version published here.
 - **Speaks English and Portuguese.** It follows the language of your Windows, and you can switch at any time.
 
+## Is it safe?
+
+**Can I get banned?** Bittraker is made to keep you away from that, but it's an independent project and nobody can promise it on a studio's behalf.
+
+- **Elden Ring** starts offline, without Easy Anti-Cheat. If the anti-cheat shows up, Bittraker closes the game.
+- **Dark Souls I, II and III** start with the game's network access closed.
+- **Baldur's Gate 3 and Abiotic Factor** start as usual. Their installs don't include an anti-cheat.
+- **To play online**, close the game and start it from Steam. Nothing is written to the game's folder, so it's the original game. If there's a forgotten mod in there, Bittraker warns you.
+
+**Is it a virus?** No, and you don't have to take my word for it: all the code is here, and you can [build it yourself](docs/DESENVOLVIMENTO.md) (guide in Portuguese). Windows may warn that the publisher is unknown because the program isn't digitally signed. Some antivirus programs are also wary of it because the overlay is a DLL loaded into the running game. Download it only from this page.
+
+**What about my save?** It's only read, never changed.
+
 ## A map for Dark Souls I, II and III
 
 ![The maps Bittraker draws: Firelink Shrine in Dark Souls Remastered, Majula in Dark Souls II and the Cemetery of Ash in Dark Souls III](docs/img/souls.jpg)
@@ -76,7 +89,7 @@ The game has no map, so Bittraker draws one from the levels themselves, seen fro
 |---|---|---|---|---|---|---|
 | Achievements | 42 | 54 | 53 | 43 | 38 | 41 |
 | Points on the map | 6,194 | 7,753, across 124 regions | 16,878, across 35 sectors and worlds | 929, across 20 areas | 1,080, across 26 areas | 572, across 17 areas |
-| Route | 37 steps, from the late-game pickups and quests | 97 steps, from the prologue to act 3 | 115 steps, from arrival to the end of the story and the collections | 42 steps, from the first boss to the three endings and the collections | 37 steps, from the first death to the collections | 40 steps, from the first bonfire to both endings and the collections |
+| Route | 68 steps, from Castle Morne to the three endings | 97 steps, from the prologue to act 3 | 115 steps, from arrival to the end of the story and the collections | 42 steps, from the first boss to the three endings and the collections | 37 steps, from the first death to the collections | 40 steps, from the first bonfire to both endings and the collections |
 | Also has | items, collections, a card for every point | items, quests, shops, bosses, companions | items, recipes, compendium, emails, fish, trades | items, bonfires, a card for every point | items, bonfires, bosses | items, bonfires, bosses, shops and characters |
 | Overlay | DirectX 12 | DirectX 11 | DirectX 12 | DirectX 11 | DirectX 11 | DirectX 11 |
 | Progress | live, when started from Bittraker | every time the game saves | every time the game saves | live, when started from Bittraker | every time the game saves; you tick the bosses | every time the game saves |
@@ -155,18 +168,6 @@ On a Windows set to Portuguese, Bittraker opens in Portuguese; on any other, in 
 | `Insert` | Overlay size; on the map, collapses the menu |
 
 ## Questions
-
-<details>
-<summary><b>Can I get banned in Elden Ring?</b></summary>
-
-Bittraker starts the game offline, without Easy Anti-Cheat, and closes the process if the anti-cheat shows up. That way there's no going online with the overlay on. To play online, close the game and start it from Steam: nothing stays in its folder. If there's a forgotten mod in there, Bittraker warns you. Even so, this is an independent project and nobody can give guarantees on the studio's behalf.
-</details>
-
-<details>
-<summary><b>Does it change my save?</b></summary>
-
-No, saves are only read.
-</details>
 
 <details>
 <summary><b>Does it unlock achievements for me?</b></summary>

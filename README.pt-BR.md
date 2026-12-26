@@ -26,6 +26,19 @@ O Bittraker lê o seu save, descobre quais conquistas da Steam faltam e mostra o
 - **Se atualiza sozinho.** O programa e os jogos instalados acompanham a última versão daqui.
 - **Fala português e inglês.** Segue o idioma do seu Windows, e dá para trocar quando quiser.
 
+## É seguro?
+
+**Dá ban?** O Bittraker foi feito para manter você longe disso, mas é um projeto independente e ninguém pode prometer isso em nome de um estúdio.
+
+- **Elden Ring** abre offline, sem o Easy Anti-Cheat. Se o anti-cheat aparecer, o Bittraker fecha o jogo.
+- **Dark Souls I, II e III** abrem com a rede do jogo fechada.
+- **Baldur's Gate 3 e Abiotic Factor** abrem normalmente. A instalação deles não traz anti-cheat.
+- **Para jogar online**, feche o jogo e abra pela Steam. Nada é gravado na pasta dele, então é o jogo original. Se houver um mod esquecido ali, o Bittraker avisa.
+
+**É vírus?** Não, e você não precisa acreditar só na minha palavra: o código está todo aqui, e dá para [compilar você mesmo](docs/DESENVOLVIMENTO.md). O Windows pode avisar que o editor é desconhecido porque o programa não tem assinatura digital. Alguns antivírus também desconfiam, porque o overlay é uma DLL carregada no jogo aberto. Baixe só por esta página.
+
+**E o meu save?** Ele só é lido, nunca alterado.
+
 ## Um mapa para Dark Souls I, II e III
 
 ![Os mapas que o Bittraker desenha: Santuário do Elo de Fogo no Dark Souls Remastered, Majula no Dark Souls II e o Cemitério das Cinzas no Dark Souls III](docs/img/souls.jpg)
@@ -74,7 +87,7 @@ O jogo não tem mapa, então o Bittraker desenha um a partir das próprias fases
 |---|---|---|---|---|---|---|
 | Conquistas | 42 | 54 | 53 | 43 | 38 | 41 |
 | Pontos no mapa | 6.194 | 7.753, em 124 regiões | 16.878, em 35 setores e mundos | 929, em 20 áreas | 1.080, em 26 áreas | 572, em 17 áreas |
-| Rota | 37 passos, das coletas e missões do fim do jogo | 97 passos, do prólogo ao ato 3 | 115 passos, da chegada ao fim da história e às coleções | 42 passos, do primeiro chefe aos três finais e às coleções | 37 passos, da primeira morte às coleções | 40 passos, da primeira fogueira aos dois finais e às coleções |
+| Rota | 68 passos, do Castelo Morne aos três finais | 97 passos, do prólogo ao ato 3 | 115 passos, da chegada ao fim da história e às coleções | 42 passos, do primeiro chefe aos três finais e às coleções | 37 passos, da primeira morte às coleções | 40 passos, da primeira fogueira aos dois finais e às coleções |
 | Também tem | itens, coleções, ficha de cada ponto | itens, missões, lojas, chefes, companheiros | itens, receitas, compêndio, e-mails, peixes, trocas | itens, fogueiras, ficha de cada ponto | itens, fogueiras, chefes | itens, fogueiras, chefes, lojas e personagens |
 | Overlay | DirectX 12 | DirectX 11 | DirectX 12 | DirectX 11 | DirectX 11 | DirectX 11 |
 | Progresso | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva | a cada vez que o jogo salva | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva; os chefes você marca | a cada vez que o jogo salva |
@@ -153,18 +166,6 @@ Num Windows em português, o Bittraker abre em português; em qualquer outro, em
 | `Insert` | Tamanho do overlay; no mapa, recolhe o menu |
 
 ## Perguntas
-
-<details>
-<summary><b>Corro risco de banimento no Elden Ring?</b></summary>
-
-O Bittraker abre o jogo offline, sem o Easy Anti-Cheat, e fecha o processo se o anti-cheat aparecer. Assim não há como entrar no online com o overlay ligado. Para jogar online, feche o jogo e abra pela Steam: nada fica na pasta dele. Se houver algum mod esquecido lá, o Bittraker avisa. Ainda assim, este é um projeto independente e ninguém pode dar garantia em nome do estúdio.
-</details>
-
-<details>
-<summary><b>Ele altera o meu save?</b></summary>
-
-Não, os saves só são lidos.
-</details>
 
 <details>
 <summary><b>Ele desbloqueia conquistas por mim?</b></summary>
