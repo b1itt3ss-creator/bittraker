@@ -1,0 +1,2336 @@
+{
+ "appid": 427410,
+ "nome": "Abiotic Factor",
+ "cor": "#f2b233",
+ "leitor": "abioticfactor",
+ "mundo": true,
+ "abrir": {
+  "modo": "direto",
+  "exe": "AbioticFactor/Binaries/Win64/AbioticFactor-Win64-Shipping.exe",
+  "bloqueia": [],
+  "overlay": "dx12",
+  "teclas": [
+   "M",
+   "Insert",
+   "Shift+Delete",
+   "Delete"
+  ],
+  "aberto": "Aberto",
+  "dica": "Uma marca verde mostra o lugar do passo. M abre o mapa, Delete passa para o próximo passo e Insert muda o tamanho do painel"
+ },
+ "lugares": {
+  "Office": "Setor de escritórios",
+  "Office2": "Setor de escritórios",
+  "Office3": "Setor de escritórios",
+  "Flathill": "Platô",
+  "PostFlathill": "Setor de escritórios",
+  "MF": "Ala oeste da fabricação",
+  "MFBlacksmith": "Ala oeste da fabricação",
+  "MFMines": "Ala oeste da fabricação",
+  "MFFrake": "Ala oeste da fabricação",
+  "MFTrain": "Ala oeste da fabricação",
+  "MFPumpsFixed": "Ala oeste da fabricação",
+  "Pens": "Laboratórios Cascade",
+  "Labs": "Laboratórios Cascade",
+  "Containment": "Laboratórios Cascade",
+  "Helmholtz": "Laboratórios Cascade",
+  "Tarasque": "Laboratórios Cascade",
+  "Mycofields": "Campos fúngicos",
+  "PostLabs": "Setor de segurança",
+  "SecSurfaceElevator": "Setor de segurança",
+  "EndSecurity": "Setor de segurança",
+  "ElectricalStation": "Hidrelétrica",
+  "Voussoir": "Voussoir",
+  "EndDam": "Hidrelétrica",
+  "PowerServices": "Serviços de energia",
+  "AnteverseC": "Aldeia Den da’ko Yeer",
+  "ReactorsEntry": "Reatores",
+  "Reactors1Labs": "Reatores",
+  "ReactorsAll": "Reatores",
+  "Shadowgate": "Shadowgate",
+  "InqEnd": "Reatores",
+  "Residence": "Setor residencial",
+  "Residence2": "Setor residencial",
+  "Fracture": "Fragmentos",
+  "Botanical": "Fragmentos",
+  "DarkLens": "Fragmentos",
+  "SouthIsland": "Albatroz",
+  "EndGame": "Albatroz"
+ },
+ "fases": [
+  {
+   "id": "escritorios",
+   "nome": "Setor de escritórios",
+   "nota": "Monte a primeira base, arrume um invasor de teclados e abra o caminho até a fabricação.",
+   "cadeia": true,
+   "passos": [
+    {
+     "id": "c_intro_complete",
+     "nome": "Termine o treinamento",
+     "da": "Conquista: Comecei de baixo",
+     "local": "Zona Restrita de GATE Cascade",
+     "como": [
+      "Siga os avisos do holograma até o elevador e desça para a instalação."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_INTRO_COMPLETE"
+      }
+     ],
+     "alvo": "q:tutorial_elevator",
+     "solto": true
+    },
+    {
+     "id": "c_crafty",
+     "nome": "Fabrique o primeiro item",
+     "da": "Conquista: Criações inteligentes",
+     "local": "Setor de escritórios",
+     "como": [
+      "Junte sucata nas salas, monte a bancada de fabricação e faça qualquer item nela."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_CRAFTY"
+      }
+     ],
+     "alvo": "q:quest_cafeteriadoor@sector_office_label",
+     "solto": true
+    },
+    {
+     "id": "quest_cafeteriadoor",
+     "nome": "Abra a porta da cantina",
+     "da": "História",
+     "local": "Setor de escritórios",
+     "como": [
+      "O Dr. Jager espera na porta da cantina. O caminho até o outro lado é pela ventilação, perto do Dr. Thule.",
+      "Abra a porta por dentro e use a cantina como primeira base."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Office_CafeteriaUnlocked"
+      }
+     ],
+     "alvo": "q:quest_cafeteriadoor"
+    },
+    {
+     "id": "quest_findofficer",
+     "nome": "Fale com o oficial de segurança do setor",
+     "da": "História",
+     "local": "Setor de escritórios",
+     "como": [
+      "Suba para a praça e fale com o Warren, no posto da segurança."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Office_TalkedToWarren"
+      }
+     ],
+     "alvo": "q:quest_findofficer"
+    },
+    {
+     "id": "c_kill_pest_1",
+     "nome": "Mate uma praga",
+     "da": "Conquista: Um já foi, falta um milhão",
+     "local": "Setor de escritórios",
+     "como": [
+      "As pragas andam pelo primeiro nível. Uma pancada ou duas resolvem."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_KILL_PEST_1"
+      }
+     ],
+     "onde_mapa": false,
+     "solto": true
+    },
+    {
+     "id": "c_green_thumb",
+     "nome": "Plante e colha algo",
+     "da": "Conquista: Dedo verde",
+     "local": "Na sua base",
+     "como": [
+      "Faça um canteiro, plante uma semente, regue e espere crescer."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_GREEN_THUMB"
+      }
+     ],
+     "onde_mapa": false,
+     "solto": true
+    },
+    {
+     "id": "c_poop_self",
+     "nome": "Não chegue ao banheiro a tempo",
+     "da": "Conquista: Acidente de percurso",
+     "local": "Qualquer lugar",
+     "como": [
+      "Ignore o aviso da barra de necessidade até ela encher."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_POOP_SELF"
+      }
+     ],
+     "onde_mapa": false,
+     "solto": true
+    },
+    {
+     "id": "quest_evacuateoffices",
+     "nome": "Saia do setor pela fabricação",
+     "da": "História",
+     "local": "Setor de escritórios",
+     "como": [
+      "Desça ao setor da empilhadeira e fale com o Grayson, que está ferido.",
+      "A empilhadeira só anda com uma célula de energia."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Office_ForkliftFound"
+      }
+     ],
+     "alvo": "q:quest_evacuateoffices"
+    },
+    {
+     "id": "quest_side_grayson",
+     "nome": "Ajude o Grayson",
+     "da": "Missão paralela",
+     "local": "Setor de escritórios",
+     "como": [
+      "Leve algo que estanque sangramento, como uma bandagem, e use no Grayson."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Grayson_Bandaged"
+      }
+     ],
+     "alvo": "q:quest_side_grayson",
+     "solto": true
+    },
+    {
+     "id": "quest_officepowercell",
+     "nome": "Encontre alguém que saiba das células de energia",
+     "da": "História",
+     "local": "Setor de escritórios",
+     "como": [
+      "No nível 2, fale com o Dr. Roberts. No nível 3, o Dr. Regal conta para onde levaram as células."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Office_InformationFound"
+      }
+     ],
+     "alvo": "n:Dr_Roberts"
+    },
+    {
+     "id": "c_hackerman",
+     "nome": "Invada um teclado",
+     "da": "Conquista: Raqueador",
+     "local": "Setor de escritórios",
+     "como": [
+      "A Dra. Mayfield, no nível 3, ensina a receita do invasor de teclados.",
+      "A CPU sai dos robôs de segurança. Eles acordam quando a cápsula é quebrada."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_HACKERMAN"
+      }
+     ],
+     "alvo": "n:Silo_3_Scientist",
+     "solto": true
+    },
+    {
+     "id": "quest_opensilo3",
+     "nome": "Abra o silo 3 para recuperar células de energia",
+     "da": "História",
+     "local": "Setor de escritórios",
+     "como": [
+      "Use o invasor de teclados na porta do silo 3, no nível 3."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Office_Silo3Opened"
+      }
+     ],
+     "alvo": "q:quest_opensilo3"
+    },
+    {
+     "id": "quest_flathill",
+     "nome": "Localize as células de energia no silo 3",
+     "da": "História",
+     "local": "Setor de escritórios",
+     "como": [
+      "Dentro do silo, ligue o portal pelo painel."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Office_Silo3PortalOpened"
+      }
+     ],
+     "alvo": "p:vignette_flathill"
+    },
+    {
+     "id": "quest_entersilo3portal",
+     "nome": "Entre no portal para recuperar células de energia",
+     "da": "História",
+     "local": "Platô",
+     "como": [
+      "Entre no portal e tire a célula de energia de três dispositivos espalhados pela cidade. Isso abre a saída.",
+      "Evite ficar na névoa por muito tempo e leve comida e água."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Office_PowerCellFound"
+      }
+     ],
+     "alvo": "p:vignette_flathill"
+    },
+    {
+     "id": "c_fog",
+     "nome": "Volte vivo do Platô",
+     "da": "Conquista: Os compositores",
+     "local": "Platô",
+     "como": [
+      "Conta ao sair pelo portal do fim, depois das três células."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_FOG"
+      }
+     ],
+     "alvo": "p:vignette_flathill",
+     "solto": true
+    },
+    {
+     "id": "c_maestro",
+     "nome": "Mate um Sinfonista",
+     "da": "Conquista: Sorte cega",
+     "local": "Setor de escritórios",
+     "como": [
+      "Depois do Platô, eles passam a aparecer na instalação. São cegos: guiam-se pelo som.",
+      "Ande agachado, jogue algo longe para distrair e bata por trás. Ele solta a chave de porcelana."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_MAESTRO"
+      }
+     ],
+     "alvo": "b:Symph",
+     "solto": true
+    },
+    {
+     "id": "c_opencrate_fog",
+     "nome": "Abra um caixote cacofônico",
+     "da": "Conquista: Caixa de música",
+     "local": "Setor de escritórios",
+     "como": [
+      "Precisa da chave de porcelana, que cai do Sinfonista e do Compositor. A Marion também vende.",
+      "O mapa mostra todos os caixotes na categoria Cofres."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_OPENCRATE_FOG"
+      }
+     ],
+     "alvo": "x:ACH_OPENCRATE_FOG",
+     "solto": true
+    },
+    {
+     "id": "c_fargarden",
+     "nome": "Visite o Jardim distante",
+     "da": "Conquista: Daqui em diante fica tudo mais estranho",
+     "local": "Jardim distante",
+     "como": [
+      "O portal fica no próprio setor de escritórios. Conta ao sair pelo portal do fim."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_FARGARDEN"
+      }
+     ],
+     "alvo": "p:vignette_anteverse",
+     "solto": true
+    },
+    {
+     "id": "quest_activateMFforklift",
+     "nome": "Use uma célula de energia para acessar o setor de fabricação",
+     "da": "História",
+     "local": "Setor de escritórios",
+     "como": [
+      "Volte à empilhadeira, instale a célula de energia e levante a porta de segurança."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Office_ForkliftDoorOpened"
+      }
+     ],
+     "alvo": "q:quest_activateMFforklift"
+    },
+    {
+     "id": "c_sector_1",
+     "nome": "Entre na ala oeste da fabricação",
+     "da": "Conquista: Gestão de escritório",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "Passe pela porta que a empilhadeira levantou e siga em frente."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_SECTOR_1"
+      }
+     ],
+     "alvo": "x:ACH_SECTOR_1",
+     "solto": true
+    }
+   ]
+  },
+  {
+   "id": "fabricacao",
+   "nome": "Ala oeste da fabricação",
+   "nota": "Consertar as três bombas e sobrecarregar o síncrotron abre os laboratórios.",
+   "cadeia": true,
+   "passos": [
+    {
+     "id": "quest_enterMF",
+     "nome": "Acesse a ala oeste da fabricação",
+     "da": "História",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "Atravesse a oficina até a fundição e fale com a Varsha."
+     ],
+     "auto": [
+      {
+       "sinal": "w:MF_MetVarsha"
+      }
+     ],
+     "alvo": "n:MF_Varsha_Foundry"
+    },
+    {
+     "id": "quest_FindtheBlacksmith",
+     "nome": "Encontre o ferreiro",
+     "da": "História",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "O Ferreiro tem uma oficina na parte principal do setor. Ele também troca itens.",
+      "Ele ensina a segunda categoria do invasor de teclados."
+     ],
+     "auto": [
+      {
+       "sinal": "w:MF_MetBlacksmith"
+      }
+     ],
+     "alvo": "n:MF_Blacksmith_PreQuest"
+    },
+    {
+     "id": "c_mfgarb",
+     "nome": "Vasculhe o corpo com o uniforme",
+     "da": "Conquista: Sucesso em engenharia",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "O corpo está na parte alta da expedição. Suba pelo elevador perto da garagem."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_MFGARB"
+      }
+     ],
+     "alvo": "x:ACH_MFGARB",
+     "solto": true
+    },
+    {
+     "id": "quest_surfaceexit",
+     "nome": "Encontre o túnel de superfície",
+     "da": "História",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "Abra as portas de segurança perto do ferreiro e atravesse as minas até o túnel.",
+      "Há soldados na encruzilhada: contorne pelas oficinas ou leve proteção contra tiros."
+     ],
+     "auto": [
+      {
+       "sinal": "w:MF_MetSoldier"
+      }
+     ],
+     "alvo": "q:quest_surfaceexit"
+    },
+    {
+     "id": "quest_findanotherroute",
+     "nome": "Encontre a Frake",
+     "da": "História",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "Com o túnel bloqueado, procure a Frake nas minas."
+     ],
+     "auto": [
+      {
+       "sinal": "w:MF_MetFrake"
+      }
+     ],
+     "alvo": "n:MF_Frake_Fortress"
+    },
+    {
+     "id": "quest_findblacksmith",
+     "nome": "Obtenha a ajuda do ferreiro",
+     "da": "História",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "Volte ao Ferreiro. Ele troca as peças das bombas: diodo por graxa, cabo de fibra óptica por solda e lentes por uma mangueira reforçada."
+     ],
+     "auto": [
+      {
+       "sinal": "w:MF_MetBlacksmith2"
+      }
+     ],
+     "alvo": "n:MF_Blacksmith_Quest"
+    },
+    {
+     "id": "subquest_fixthepumps_1",
+     "nome": "Conserte a bomba amarela",
+     "da": "História",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "Siga os canos amarelos até a bomba e encaixe a peça que o painel pede."
+     ],
+     "auto": [
+      {
+       "sinal": "w:MF_YellowPumpFixed"
+      }
+     ],
+     "alvo": "q:subquest_fixthepumps_1"
+    },
+    {
+     "id": "subquest_fixthepumps_2",
+     "nome": "Conserte a bomba verde",
+     "da": "História",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "Siga os canos verdes. O painel da bomba diz a peça que falta."
+     ],
+     "auto": [
+      {
+       "sinal": "w:MF_TealPumpFixed"
+      }
+     ],
+     "alvo": "q:subquest_fixthepumps_2",
+     "solto": true
+    },
+    {
+     "id": "subquest_fixthepumps_3",
+     "nome": "Conserte a bomba vermelha",
+     "da": "História",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "Siga os canos vermelhos, que sobem pelas minas."
+     ],
+     "auto": [
+      {
+       "sinal": "w:MF_RedPumpFixed"
+      }
+     ],
+     "alvo": "q:subquest_fixthepumps_3",
+     "solto": true
+    },
+    {
+     "id": "c_train",
+     "nome": "Viaje no Trem",
+     "da": "Conquista: Todos a bordo",
+     "local": "O Trem",
+     "como": [
+      "O portal fica no setor da fabricação. Atravesse os vagões até o fim e saia pelo portal de lá."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_TRAIN"
+      }
+     ],
+     "alvo": "p:vignette_train",
+     "solto": true
+    },
+    {
+     "id": "c_dummy",
+     "nome": "Encontre o boneco no lugar do treinamento",
+     "da": "Conquista: Boneco",
+     "local": "Processamento de pessoal",
+     "como": [
+      "Entre no portal das minas da fabricação. Ele leva a uma cópia da área do treinamento.",
+      "Procure o boneco de praga e interaja com ele."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_DUMMY"
+      }
+     ],
+     "alvo": "p:staff_processing",
+     "solto": true
+    },
+    {
+     "id": "c_opencrate_orn",
+     "nome": "Abra um caixote ornado",
+     "da": "Conquista: Vizinho enxerido",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "Precisa da chave ornada, que cai de oficiais da Ordem, como o Capitão e o Clericus."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_OPENCRATE_ORN"
+      }
+     ],
+     "alvo": "x:ACH_OPENCRATE_ORN",
+     "solto": true
+    },
+    {
+     "id": "c_mgt",
+     "nome": "Ajude a Larva na Intrusão",
+     "da": "Conquista: Nucleoverso",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "Na área da Intrusão, leve fragmentos de núcleo até o núcleo da caverna."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_MGT"
+      }
+     ],
+     "alvo": "n:Mgt_Maggot",
+     "solto": true
+    },
+    {
+     "id": "quest_overload",
+     "nome": "Sobrecarregue o síncrotron",
+     "da": "História",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "Com as três bombas ligadas, vá à sala do síncrotron e ative a sobrecarga.",
+      "Afaste-se antes da explosão e entre pelo buraco."
+     ],
+     "auto": [
+      {
+       "sinal": "w:MF_ExitOpened"
+      }
+     ],
+     "alvo": "q:quest_overload"
+    },
+    {
+     "id": "c_sector_2",
+     "nome": "Chegue às celas de contenção",
+     "da": "Conquista: Tudo sincronizado",
+     "local": "Laboratórios Cascade",
+     "como": [
+      "Atravesse a passagem aberta pelo síncrotron."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_SECTOR_2"
+      }
+     ],
+     "alvo": "x:ACH_SECTOR_2@sector_manufacturing",
+     "solto": true
+    }
+   ]
+  },
+  {
+   "id": "laboratorios",
+   "nome": "Laboratórios Cascade",
+   "nota": "O objetivo é buscar a gelatina dos Campos fúngicos e limpar a porta da câmara de vácuo.",
+   "cadeia": true,
+   "passos": [
+    {
+     "id": "quest_enterlabs",
+     "nome": "Encontre um caminho através do setor de laboratórios",
+     "da": "História",
+     "local": "Laboratórios Cascade",
+     "como": [
+      "Fale com o Abe e a Janet nas celas e siga até os laboratórios. A Dra. Newman e o Dr. Thule estão lá."
+     ],
+     "auto": [
+      {
+       "sinal": "w:LABS_ExploredLabs"
+      }
+     ],
+     "alvo": "n:LABS_Elanor"
+    },
+    {
+     "id": "quest_cblock_01",
+     "nome": "Acesse a ala interna",
+     "da": "História",
+     "local": "Laboratórios Cascade",
+     "como": [
+      "Atravesse para a ala Helmholtz e procure o Dr. Cahn, trancado numa cela."
+     ],
+     "auto": [
+      {
+       "sinal": "w:LABS_MetCahn_01"
+      }
+     ],
+     "alvo": "n:LABS_Cahn_Contained_01"
+    },
+    {
+     "id": "c_helmholtz",
+     "nome": "Atravesse o Depósito de móveis",
+     "da": "Conquista: Não há mais espaço em Helmholtz",
+     "local": "Depósito de móveis",
+     "como": [
+      "O portal fica na contenção. É uma loja de móveis infestada: corra e não desperdice munição.",
+      "A saída fica do outro lado, perto do centro de controle."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_HELMHOLTZ"
+      }
+     ],
+     "alvo": "p:vignette_warehouse",
+     "solto": true
+    },
+    {
+     "id": "quest_deactivateturrets",
+     "nome": "Reinicie o sistema de segurança",
+     "da": "História",
+     "local": "Laboratórios Cascade",
+     "como": [
+      "No centro de controle, use o computador para reiniciar a segurança. Isso solta o Dr. Cahn e desliga as torretas."
+     ],
+     "auto": [
+      {
+       "sinal": "w:LABS_TurretsDeactivated"
+      }
+     ],
+     "alvo": "q:quest_deactivateturrets"
+    },
+    {
+     "id": "quest_EnterAnteverseB",
+     "nome": "Encontre os campos fúngicos",
+     "da": "História",
+     "local": "Laboratórios Cascade",
+     "como": [
+      "Vá à câmara de teste e abra o portal com o icor da tarasca, o monstro preso na contenção.",
+      "A Dra. Peters explica como lidar com ela."
+     ],
+     "auto": [
+      {
+       "sinal": "w:LABS_OpenAnteversePortal"
+      }
+     ],
+     "alvo": "q:quest_EnterAnteverseB"
+    },
+    {
+     "id": "c_mycofields",
+     "nome": "Atravesse os Campos fúngicos",
+     "da": "Conquista: Campo dos sonhos",
+     "local": "Campos fúngicos",
+     "como": [
+      "Leve proteção contra esporos e recolha antetermita. Conta ao sair pelo portal do fim."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_MYCOFIELDS"
+      }
+     ],
+     "alvo": "p:vignette_anteverse_b",
+     "solto": true
+    },
+    {
+     "id": "c_fungus_amongus",
+     "nome": "Saia dos Campos fúngicos com o capacete de cogumelo",
+     "da": "Conquista: Micélio sobre o Consilium",
+     "local": "Campos fúngicos",
+     "como": [
+      "Fabrique o capacete de cogumelo, vista e atravesse os Campos fúngicos até a saída.",
+      "Os mundos dos portais voltam ao começo de tempos em tempos, então dá para refazer."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_FUNGUS_AMONGUS"
+      }
+     ],
+     "alvo": "p:vignette_anteverse_b",
+     "solto": true
+    },
+    {
+     "id": "quest_openvacdoor",
+     "nome": "Abra a porta da câmara de vácuo",
+     "da": "História",
+     "local": "Laboratórios Cascade",
+     "como": [
+      "Queime com antetermita as membranas da porta da câmara de vácuo."
+     ],
+     "auto": [
+      {
+       "sinal": "w:LABS_OpenVacuumDoor"
+      }
+     ],
+     "alvo": "q:quest_openvacdoor"
+    },
+    {
+     "id": "c_sector_3",
+     "nome": "Passe pela câmara de vácuo",
+     "da": "Conquista: Retomada do controle",
+     "local": "Laboratórios Cascade",
+     "como": [
+      "Atravesse a câmara de vácuo em direção ao setor de segurança."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_SECTOR_3"
+      }
+     ],
+     "alvo": "x:ACH_SECTOR_3",
+     "solto": true
+    },
+    {
+     "id": "c_91",
+     "nome": "Prenda o Leyak de novo",
+     "da": "Conquista: Presença amigável",
+     "local": "Laboratórios Cascade",
+     "como": [
+      "Fabrique a Unidade de contenção: 91. A receita pede chip neural, vidro quântico, chave de bonde e lâmpadas de raios X.",
+      "Atraia o Leyak para perto da unidade e acerte com luz de raios X. A unidade usa greyeb como combustível."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_91"
+      }
+     ],
+     "alvo": "s:Leyak",
+     "aviso": "Ele some se você olhar direto para ele. Não aparece no setor de segurança.",
+     "solto": true
+    },
+    {
+     "id": "c_tile",
+     "nome": "Sente-se na cadeira vermelha",
+     "da": "Conquista: Não corra",
+     "local": "Laboratórios Cascade",
+     "como": [
+      "O IS-0018 fica numa cela da contenção. Sentar leva ao salão de azulejos.",
+      "Para sair, ache um azulejo cinza saltado numa parede ou pilar e aperte. A conquista sai na saída."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_TILE"
+      }
+     ],
+     "alvo": "x:ACH_TILE@sector_labs",
+     "aviso": "A sala deixa você mais lento, principalmente correndo.",
+     "solto": true
+    },
+    {
+     "id": "c_mirror",
+     "nome": "Pise na grama do outro lado do espelho",
+     "da": "Conquista: Chato igual panqueca",
+     "local": "O mundo no espelho",
+     "como": [
+      "O portal fica nos laboratórios. Atravesse o espelho e vá para fora até encostar na grama."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_MIRROR"
+      }
+     ],
+     "alvo": "p:vignette_mirrorworld",
+     "solto": true
+    },
+    {
+     "id": "c_rise",
+     "nome": "Atravesse a Ascensão",
+     "da": "Conquista: A grande maçã",
+     "local": "Ascensão",
+     "como": [
+      "Queime a gosma da ala de ajuste com antetermita e resolva o jogo de espelhos do laser. O portal abre no epicentro das lentes.",
+      "É um dos mundos mais perigosos: há Violadores e atiradores da Ordem. Saia pelo portal do fim."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_RISE"
+      }
+     ],
+     "alvo": "p:vignette_rise",
+     "solto": true
+    },
+    {
+     "id": "c_winter",
+     "nome": "Vença a Cordilheira Real",
+     "da": "Conquista: Conflito na Cordilheira Real",
+     "local": "Cordilheira Real",
+     "como": [
+      "Interaja com o fliperama IS-0083, na contenção. A porta da cela pede o invasor de teclados da categoria 5.",
+      "Junte as coroas-reais que a comandante Fili pede e vença o chefe para sair. Leve roupa de frio."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_WINTER"
+      }
+     ],
+     "alvo": "x:ACH_WINTER@sector_labs",
+     "aviso": "Só dá para entrar depois da hidrelétrica, onde fica a receita da categoria 5.",
+     "solto": true
+    }
+   ]
+  },
+  {
+   "id": "seguranca",
+   "nome": "Setor de segurança",
+   "nota": "Escuro o tempo todo. Leve lanterna e fuja das sombras: elas puxam para a Dimensão Noturna.",
+   "cadeia": true,
+   "passos": [
+    {
+     "id": "quest_entersecurity",
+     "nome": "Infiltre-se no setor de segurança",
+     "da": "História",
+     "local": "Setor de segurança",
+     "como": [
+      "Fale com o Dr. Cahn na entrada e abra o primeiro portão."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Security_Gate1Opened"
+      }
+     ],
+     "alvo": "n:SECURITY_Cahn_1"
+    },
+    {
+     "id": "quest_reachsurfaceelevator",
+     "nome": "Chegue ao elevador de superfície",
+     "da": "História",
+     "local": "Setor de segurança",
+     "como": [
+      "Siga para o centro do setor até o elevador grande e chame-o.",
+      "A Celine ensina o invasor de teclados da categoria 4."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Security_SurfaceElevatorEvent"
+      }
+     ],
+     "alvo": "n:SEC_CelineAhmed"
+    },
+    {
+     "id": "c_nightr",
+     "nome": "Chegue à última esfera da Dimensão Noturna",
+     "da": "Conquista: Sonambulismo",
+     "local": "Dimensão Noturna",
+     "como": [
+      "Entre tocando numa das passagens escuras do setor, ou deixe o Ceifeiro pegar você.",
+      "Quebrar uma esfera abre a saída. A conquista sai na sala da última esfera."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_NIGHTR"
+      }
+     ],
+     "alvo": "p:vignette_nightrealm",
+     "solto": true
+    },
+    {
+     "id": "subquest_security_lodestone",
+     "nome": "Explore Canaã para procurar ingredientes",
+     "da": "História",
+     "local": "Canaã",
+     "como": [
+      "O portal de Canaã fica nas celas de contenção, no laboratório de partículas.",
+      "Ache a Dra. Riggs no pântano e quebre a pedra-ímã na bigorna da aldeia.",
+      "Use um fragmento para consertar o portal de volta."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Salem_Complete"
+      }
+     ],
+     "alvo": "p:vignette_salem"
+    },
+    {
+     "id": "c_salem",
+     "nome": "Mate o Niketas em Canaã",
+     "da": "Conquista: Uma carga da minha mente",
+     "local": "Canaã",
+     "como": [
+      "É o pregador da aldeia. Os moradores são hostis: evite o portão principal e entre por outro lado."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_SALEM"
+      }
+     ],
+     "alvo": "p:vignette_salem",
+     "solto": true
+    },
+    {
+     "id": "c_opencrate_sec",
+     "nome": "Abra um caixote de segurança da GATE",
+     "da": "Conquista: Violação de segurança",
+     "local": "Setor de segurança",
+     "como": [
+      "Precisa da chave de segurança GATE. O Warren, na praça dos escritórios, vende."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_OPENCRATE_SEC"
+      }
+     ],
+     "alvo": "x:ACH_OPENCRATE_SEC@sector_security",
+     "solto": true
+    },
+    {
+     "id": "subquest_security_finalgate",
+     "nome": "Abra os portões restantes no setor de segurança",
+     "da": "História",
+     "local": "Setor de segurança",
+     "como": [
+      "Com o fragmento de pedra-ímã, faça o invasor da categoria 4 e abra os portões que faltam."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Security_ExitOpened"
+      }
+     ],
+     "alvo": "x:ACH_SECTOR_4"
+    },
+    {
+     "id": "c_sector_4",
+     "nome": "Saia do setor de segurança",
+     "da": "Conquista: Sobreviva à noite",
+     "local": "Setor de segurança",
+     "como": [
+      "Passe pelo último portão e desça em direção à água."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_SECTOR_4"
+      }
+     ],
+     "alvo": "x:ACH_SECTOR_4",
+     "solto": true
+    }
+   ]
+  },
+  {
+   "id": "hidreletrica",
+   "nome": "Hidrelétrica",
+   "nota": "Quatro sistemas precisam voltar a funcionar para abrir o vertedouro.",
+   "cadeia": true,
+   "passos": [
+    {
+     "id": "quest_enterdams",
+     "nome": "Entre na hidrelétrica",
+     "da": "História",
+     "local": "Hidrelétrica",
+     "como": [
+      "Entre na barragem e fale com o Isaiah."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Dams_MetIsaiah"
+      }
+     ],
+     "alvo": "n:DAMS_Isaiah_Entry"
+    },
+    {
+     "id": "subquest_dampump1",
+     "nome": "Reative a estação elétrica",
+     "da": "História",
+     "local": "Hidrelétrica",
+     "como": [
+      "Religue o sistema de energia na central da barragem."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Dams_ActivatedPump1"
+      }
+     ],
+     "alvo": "q:subquest_dampump1"
+    },
+    {
+     "id": "quest_finderwin",
+     "nome": "Encontre os sobreviventes",
+     "da": "História",
+     "local": "Hidrelétrica",
+     "como": [
+      "Com a energia de volta, procure a Dra. Newman e os outros sobreviventes."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Dams_MetElwyn"
+      }
+     ],
+     "alvo": "q:quest_finderwin"
+    },
+    {
+     "id": "subquest_dampump2",
+     "nome": "Reinicie o computador do vertedouro",
+     "da": "História",
+     "local": "Hidrelétrica",
+     "como": [
+      "O computador fica nos apartamentos da cachoeira, do outro lado da ponte."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Dams_ActivatedPump2"
+      }
+     ],
+     "alvo": "q:subquest_dampump2",
+     "solto": true
+    },
+    {
+     "id": "subquest_dampump3",
+     "nome": "Abra as válvulas de fluxo no reservatório",
+     "da": "História",
+     "local": "Hidrelétrica",
+     "como": [
+      "As válvulas ficam no reservatório. O caminho passa pelo portal submerso do detector de neutrinos.",
+      "O Dr. Hoff ajuda com o mergulho."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Dams_ActivatedPump3"
+      }
+     ],
+     "alvo": "q:subquest_dampump3",
+     "solto": true
+    },
+    {
+     "id": "subquest_dampump4",
+     "nome": "Bloqueie a interferência na torre de transmissão",
+     "da": "História",
+     "local": "Hidrelétrica",
+     "como": [
+      "Suba ao topo do prédio H, até a torre de transmissão, e proteja o sinal. O Dr. Tang explica o equipamento."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Dams_ActivatedPump4"
+      }
+     ],
+     "alvo": "q:subquest_dampump4",
+     "solto": true
+    },
+    {
+     "id": "c_alps",
+     "nome": "Atravesse Voussoir",
+     "da": "Conquista: Je suis perdu!",
+     "local": "Voussoir",
+     "como": [
+      "O portal fica na hidrelétrica. É uma instalação nos Alpes: leve roupa de frio.",
+      "Conta ao sair pelo portal do fim, na contenção do yeti. Sair pela entrada não conta."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_ALPS"
+      }
+     ],
+     "alvo": "p:vignette_voussoir",
+     "solto": true
+    },
+    {
+     "id": "c_hydrogarb",
+     "nome": "Vasculhe o corpo com o uniforme da hidrelétrica",
+     "da": "Conquista: Siga o fluxo",
+     "local": "Hidrelétrica",
+     "como": [
+      "O corpo está debaixo d'água, no poço do elevador da câmara inferior. Leve algo para respirar."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_HYDROGARB"
+      }
+     ],
+     "alvo": "x:ACH_HYDROGARB",
+     "solto": true
+    },
+    {
+     "id": "quest_activatewaterway",
+     "nome": "Reative os sistemas dos vertedouros",
+     "da": "História",
+     "local": "Hidrelétrica",
+     "como": [
+      "Confira na central se os quatro sistemas estão verdes."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Dams_AllPumpsActivated"
+      }
+     ],
+     "alvo": "q:quest_activatewaterway"
+    },
+    {
+     "id": "quest_openthespillway",
+     "nome": "Abra o vertedouro",
+     "da": "História",
+     "local": "Hidrelétrica",
+     "como": [
+      "Abra o vertedouro pelo controle da central."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Dams_SpillwayOpen"
+      }
+     ],
+     "alvo": "q:quest_openthespillway"
+    },
+    {
+     "id": "quest_Kylie_FirstMeet",
+     "nome": "Ajude o cérebro",
+     "da": "Conquista: Sonhos elétricos",
+     "local": "Hidrelétrica",
+     "como": [
+      "O laboratório de robótica fica na câmara inferior. Leve um chip neural hiperdenso ao terminal.",
+      "Guarde o amuleto da Kylie: ele vale uma conquista no fim do jogo."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Dams_KylieUploaded"
+      }
+     ],
+     "alvo": "q:quest_Kylie_FirstMeet",
+     "solto": true
+    },
+    {
+     "id": "c_sector_5",
+     "nome": "Desça pelo vertedouro",
+     "da": "Conquista: Água-sombria",
+     "local": "Hidrelétrica",
+     "como": [
+      "Com o vertedouro aberto, siga pela câmara inferior até os serviços de energia."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_SECTOR_5"
+      }
+     ],
+     "alvo": "x:ACH_SECTOR_5",
+     "solto": true
+    },
+    {
+     "id": "quest_enterreactors",
+     "nome": "Chegue aos reatores",
+     "da": "História",
+     "local": "Hidrelétrica",
+     "como": [
+      "Nade pelo túnel até os serviços de energia."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Plant_EnteredPlant"
+      }
+     ],
+     "alvo": "q:quest_enterreactors"
+    }
+   ]
+  },
+  {
+   "id": "reatores",
+   "nome": "Serviços de energia e reatores",
+   "nota": "Quatro reatores para ligar e um portal no centro. Roupa contra radiação ajuda muito.",
+   "cadeia": true,
+   "passos": [
+    {
+     "id": "quest_DestroyMushroom",
+     "nome": "Remova a obstrução",
+     "da": "História",
+     "local": "Serviços de energia",
+     "como": [
+      "O fungo que tapa a saída morre com a gelatina antifúngica da aldeia Den da'ko Yeer."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Plant_FungusDestroyed"
+      }
+     ],
+     "alvo": "q:quest_DestroyMushroom"
+    },
+    {
+     "id": "c_warhead",
+     "nome": "Saia da aldeia Den da'ko Yeer pelo portal vermelho",
+     "da": "Conquista: A aldeia",
+     "local": "Aldeia Den da’ko Yeer",
+     "como": [
+      "O portal de ida fica nos serviços de energia. O vermelho aparece depois que você pega a gelatina antifúngica.",
+      "Voltar pela entrada não conta."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_WARHEAD"
+      }
+     ],
+     "alvo": "p:vignette_anteverse_c",
+     "solto": true
+    },
+    {
+     "id": "quest_EnterFusion",
+     "nome": "Explore os reatores",
+     "da": "História",
+     "local": "Reatores",
+     "como": [
+      "Entre nos reatores e fale com o Dr. Cahn."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Reactors_FirstContact"
+      }
+     ],
+     "alvo": "n:REACTORS_Cahn_Entry"
+    },
+    {
+     "id": "quest_DF_Reactor1",
+     "nome": "Ativar reator Crepúsculo",
+     "da": "História",
+     "local": "Reatores",
+     "como": [
+      "O Crepúsculo é o primeiro. Os conduítes pedem superliga transurânica."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Reactors_S1Labs_Complete"
+      }
+     ],
+     "alvo": "q:quest_DF_Reactor1"
+    },
+    {
+     "id": "c_dusk",
+     "nome": "Ligue o reator Crepúsculo",
+     "da": "Conquista: Das seis às seis",
+     "local": "Reatores",
+     "como": [
+      "Sai junto com o passo anterior."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_DUSK"
+      }
+     ],
+     "alvo": "q:quest_DF_Reactor1",
+     "solto": true
+    },
+    {
+     "id": "quest_DF_Reactor1_Complete",
+     "nome": "Converse com o Dr. Cahn",
+     "da": "História",
+     "local": "Reatores",
+     "como": [
+      "Volte ao Dr. Cahn na entrada dos reatores."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Reactors_SecondContact"
+      }
+     ],
+     "alvo": "q:quest_DF_Reactor1_Complete"
+    },
+    {
+     "id": "quest_DF_ExploreReactor4",
+     "nome": "Explore o reator Nuvem",
+     "da": "História",
+     "local": "Reatores",
+     "como": [
+      "Siga para o reator Nuvem. A Frake está por lá."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Reactors_ThirdContact"
+      }
+     ],
+     "alvo": "q:quest_DF_ExploreReactor4"
+    },
+    {
+     "id": "subquest_DF_Reactor2",
+     "nome": "Ative o reator Ventania",
+     "da": "História",
+     "local": "Reatores",
+     "como": [
+      "No Ventania, aperte os botões do reator com a área limpa de Transversais."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Reactors_S2War_Complete"
+      }
+     ],
+     "alvo": "q:subquest_DF_Reactor2",
+     "solto": true
+    },
+    {
+     "id": "subquest_DF_Reactor3",
+     "nome": "Ative o reator Bruma",
+     "da": "História",
+     "local": "Reatores",
+     "como": [
+      "No Bruma, dois conduítes no alto pedem superliga transurânica."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Reactors_S3Overgrowth_Complete"
+      }
+     ],
+     "alvo": "q:subquest_DF_Reactor3",
+     "solto": true
+    },
+    {
+     "id": "subquest_DF_Reactor4",
+     "nome": "Ative o reator Nuvem",
+     "da": "História",
+     "local": "Reatores",
+     "como": [
+      "No Nuvem, os conduítes ficam no fundo. Leve roupa contra radiação."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Reactors_S4RadWaste_Complete"
+      }
+     ],
+     "alvo": "q:subquest_DF_Reactor4",
+     "solto": true
+    },
+    {
+     "id": "c_kill_jotun",
+     "nome": "Mate um Transversal jotun",
+     "da": "Conquista: Sjaund",
+     "local": "Reatores",
+     "como": [
+      "É o gigante de armadura. Mantenha distância, use cobertura e armadilhas.",
+      "Ele costuma soltar a runa de defesa da GATE."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_KILL_JOTUN"
+      }
+     ],
+     "alvo": "b:Gatekeeper_Heavy@sector_fusion",
+     "solto": true
+    },
+    {
+     "id": "c_opencrate_gk",
+     "nome": "Abra um caixote rúnico",
+     "da": "Conquista: Tesouro antigo",
+     "local": "Reatores",
+     "como": [
+      "Precisa da runa de defesa da GATE, que cai dos Transversais mais fortes."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_OPENCRATE_GK"
+      }
+     ],
+     "alvo": "x:ACH_OPENCRATE_GK@sector_fusion",
+     "solto": true
+    },
+    {
+     "id": "c_kill_gk",
+     "nome": "Mate 100 Transversais",
+     "da": "Conquista: Ragnarok",
+     "local": "Reatores",
+     "como": [
+      "Eles aparecem nos reatores, na Shadowgate e nos Fragmentos. A contagem vem do próprio jogo."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_KILL_GK"
+      }
+     ],
+     "alvo": "b:Gatekeeper_Phyter",
+     "solto": true
+    },
+    {
+     "id": "quest_DF_Intrados",
+     "nome": "Acesse o gerador de fusão",
+     "da": "História",
+     "local": "Reatores",
+     "como": [
+      "Com os quatro reatores ligados, vença o problema elétrico do gerador de fusão. O Dr. Hill ajuda."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Reactors_SG_Opened"
+      }
+     ],
+     "alvo": "n:Reactors_DrHill_03"
+    },
+    {
+     "id": "quest_DF_EnterSG",
+     "nome": "Descubra o que está além",
+     "da": "História",
+     "local": "Reatores",
+     "como": [
+      "Entre no portal do centro. Vá com munição e cura."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Reactors_SG_Entered"
+      }
+     ],
+     "alvo": "p:vignette_shadowgate"
+    },
+    {
+     "id": "quest_DF_ExploreSG",
+     "nome": "Explore a Shadowgate",
+     "da": "História",
+     "local": "Shadowgate",
+     "como": [
+      "Fale com o Dr. Cahn e derrube o escudo da entrada."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Reactors_SG_InteriorContact"
+      }
+     ],
+     "alvo": "n:SHADOWGATE_Cahn"
+    },
+    {
+     "id": "quest_DF_EndSG",
+     "nome": "Expulse a entidade",
+     "da": "História",
+     "local": "Shadowgate",
+     "como": [
+      "Quebre os cinco dispositivos que prendem a criatura."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Reactors_SG_ExitOpened"
+      }
+     ],
+     "alvo": "n:SHADOWGATE_Cahn_02"
+    },
+    {
+     "id": "quest_DF_ExitSG",
+     "nome": "Entre na fenda",
+     "da": "História",
+     "local": "Shadowgate",
+     "como": [
+      "Pule na fenda que a criatura deixou."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Reactors_SG_End"
+      }
+     ],
+     "alvo": "x:ACH_SUOMI"
+    },
+    {
+     "id": "c_suomi",
+     "nome": "Termine a Shadowgate",
+     "da": "Conquista: Shadowgate",
+     "local": "Shadowgate",
+     "como": [
+      "Sai ao deixar o lugar pela fenda."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_SUOMI"
+      }
+     ],
+     "alvo": "x:ACH_SUOMI",
+     "solto": true
+    },
+    {
+     "id": "c_sector_6",
+     "nome": "Complete os reatores",
+     "da": "Conquista: Energia escura",
+     "local": "Reatores",
+     "como": [
+      "Volte pelo centro do setor depois da Shadowgate."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_SECTOR_6"
+      }
+     ],
+     "alvo": "x:ACH_SECTOR_6",
+     "solto": true
+    }
+   ]
+  },
+  {
+   "id": "residencial",
+   "nome": "Praetorium e setor residencial",
+   "nota": "Sem o disco solar, o frio do setor residencial mata.",
+   "cadeia": true,
+   "passos": [
+    {
+     "id": "subquest_inquisition_A",
+     "nome": "Entre no Praetorium",
+     "da": "História",
+     "local": "Praetorium",
+     "como": [
+      "O Hasta Tria mostra a entrada. O portal também fica nos reatores."
+     ],
+     "auto": [
+      {
+       "sinal": "w:V_INQ_Entrance"
+      }
+     ],
+     "alvo": "p:vignette_inquisition"
+    },
+    {
+     "id": "quest_inquisition",
+     "nome": "Localize o disco solar",
+     "da": "História",
+     "local": "Praetorium",
+     "como": [
+      "Atravesse os salões da Ordem até o disco solar e toque nele.",
+      "Isso dá resistência ao frio do setor residencial."
+     ],
+     "auto": [
+      {
+       "sinal": "w:V_INQ_SunDiskTouched"
+      }
+     ],
+     "alvo": "q:subquest_inquisition_B"
+    },
+    {
+     "id": "c_inq",
+     "nome": "Complete o Praetorium",
+     "da": "Conquista: A inquisição",
+     "local": "Praetorium",
+     "como": [
+      "Sai ao tocar o disco solar."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_INQ"
+      }
+     ],
+     "alvo": "q:subquest_inquisition_B",
+     "solto": true
+    },
+    {
+     "id": "quest_residences",
+     "nome": "Acessar o setor residencial",
+     "da": "História",
+     "local": "Setor residencial",
+     "como": [
+      "Entre no setor residencial e fale com o Abe e a Janet."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Residence_AbeJanetMet"
+      }
+     ],
+     "alvo": "q:quest_residences"
+    },
+    {
+     "id": "quest_res_obj1",
+     "nome": "Suprima a tempestade",
+     "da": "História",
+     "local": "Setor residencial",
+     "como": [
+      "O dispositivo de contenção pede três peças: coração da corrupção, superliga transurânica e essência de leyak."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Res_Objective1_Complete"
+      }
+     ],
+     "alvo": "q:quest_res_obj1"
+    },
+    {
+     "id": "quest_mall",
+     "nome": "Encontre jeito de atravessar o muro de gelo",
+     "da": "História",
+     "local": "Fragmentos",
+     "como": [
+      "Procure nos dormitórios o equipamento térmico do Dr. Wakeman e use-o no muro de gelo."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Residence_IceWallRemoved"
+      }
+     ],
+     "alvo": "q:quest_mall"
+    },
+    {
+     "id": "quest_KylieHint_Lab",
+     "nome": "Investigue o laboratório do Stewart",
+     "da": "Conquista: Sonhos elétricos",
+     "local": "Fragmentos",
+     "como": [
+      "Na Ala Botânica, ache o laboratório que a Kylie reconhece."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Residence_Kylie_FoundLab"
+      }
+     ],
+     "alvo": "q:quest_KylieHint_Lab",
+     "solto": true
+    },
+    {
+     "id": "quest_Kylie_UploadToBody",
+     "nome": "Transfira a Kylie para o robô",
+     "da": "Conquista: Sonhos elétricos",
+     "local": "Fragmentos",
+     "como": [
+      "Encaixe o amuleto da Kylie no robô de defesa parado."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Residence_Kylie_Robot"
+      }
+     ],
+     "alvo": "q:quest_Kylie_UploadToBody",
+     "aviso": "Faça antes de sair da instalação.",
+     "solto": true
+    },
+    {
+     "id": "c_botanic",
+     "nome": "Atravesse a Ala Botânica",
+     "da": "Conquista: Os hortos",
+     "local": "Instalação GATE Arch",
+     "como": [
+      "Siga pela Ala Botânica até a passagem do alto. Você acorda numa instalação desconhecida; ouça até o fim."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_BOTANIC"
+      }
+     ],
+     "alvo": "p:vignette_thewall",
+     "solto": true
+    },
+    {
+     "id": "quest_RES_darklens",
+     "nome": "Acesse a lente escura",
+     "da": "História",
+     "local": "Fragmentos",
+     "como": [
+      "Desligue os escudos com módulos de movimento e vença os Transversais do pousio."
+     ],
+     "auto": [
+      {
+       "sinal": "w:Residence_Fracture_Complete"
+      }
+     ],
+     "alvo": "q:quest_RES_darklens"
+    },
+    {
+     "id": "quest_RES_ExitFacility",
+     "nome": "Saia da instalação",
+     "da": "História",
+     "local": "Fragmentos",
+     "como": [
+      "Passe pelo portal que a lente escura abriu.",
+      "Vá preparado: a parte final vem em seguida."
+     ],
+     "auto": [
+      {
+       "sinal": "w:End_Entered"
+      }
+     ],
+     "alvo": "q:quest_RES_ExitFacility"
+    },
+    {
+     "id": "c_sector_7",
+     "nome": "Chegue ao Albatroz",
+     "da": "Conquista: O fim da Terra",
+     "local": "Albatroz",
+     "como": [
+      "Sai logo depois do portal."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_SECTOR_7"
+      }
+     ],
+     "alvo": "p:vignette_southisland",
+     "solto": true
+    }
+   ]
+  },
+  {
+   "id": "fim",
+   "nome": "Albatroz",
+   "nota": "A última parada da história.",
+   "cadeia": true,
+   "passos": [
+    {
+     "id": "quest_RES_ExploreSouthIsland",
+     "nome": "Explore a ilha",
+     "da": "História",
+     "local": "Albatroz",
+     "como": [
+      "Explore a ilha e fale com o Dr. Cahn."
+     ],
+     "auto": [
+      {
+       "sinal": "w:End_Contact"
+      }
+     ],
+     "alvo": "n:Res_Cahn_SouthIsland_PreBoss"
+    },
+    {
+     "id": "c_kylie",
+     "nome": "Leve a Kylie até o Albatroz",
+     "da": "Conquista: Sonhos elétricos",
+     "local": "Albatroz",
+     "como": [
+      "Com a Kylie no robô, encontre-a na ilha antes do chefe final."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_KYLIE"
+      }
+     ],
+     "alvo": "n:End_Kylie_PreBossFight",
+     "solto": true
+    },
+    {
+     "id": "quest_RES_ActivateHenge",
+     "nome": "Ative o altar",
+     "da": "História",
+     "local": "Albatroz",
+     "como": [
+      "Ative o santuário da montanha e vença o chefe final."
+     ],
+     "auto": [
+      {
+       "sinal": "w:EndBossDefeated"
+      }
+     ],
+     "alvo": "q:quest_RES_ActivateHenge"
+    },
+    {
+     "id": "quest_RES_EndInterlude",
+     "nome": "O fim?",
+     "da": "História",
+     "local": "Albatroz",
+     "como": [
+      "Converse com quem ficou na ilha."
+     ],
+     "auto": [
+      {
+       "sinal": "w:End_MainStoryComplete"
+      }
+     ],
+     "alvo": "q:subquest_EndInterlude_C"
+    },
+    {
+     "id": "c_end",
+     "nome": "Termine a história",
+     "da": "Conquista: Apocalíptico",
+     "local": "Albatroz",
+     "como": [
+      "Sai no fim da história."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_END"
+      }
+     ],
+     "alvo": "q:quest_RES_ActivateHenge",
+     "solto": true
+    }
+   ]
+  },
+  {
+   "id": "quando_quiser",
+   "nome": "Quando quiser",
+   "nota": "Nada aqui depende da ordem da história.",
+   "cadeia": true,
+   "passos": [
+    {
+     "id": "c_kitted_out",
+     "nome": "Preencha todos os espaços de equipamento",
+     "da": "Conquista: Equipadaço",
+     "local": "Na sua base",
+     "como": [
+      "Nenhum espaço do inventário de equipamento pode ficar vazio, nem os de amuleto e relógio."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_KITTED_OUT"
+      }
+     ],
+     "onde_mapa": false,
+     "solto": true
+    },
+    {
+     "id": "c_fashion_spec",
+     "nome": "Vista um conjunto completo",
+     "da": "Conquista: Especificações de moda",
+     "local": "Na sua base",
+     "como": [
+      "Vista todas as peças do mesmo conjunto. O jogo mostra o bônus na descrição de cada peça."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_FASHION_SPEC"
+      }
+     ],
+     "onde_mapa": false,
+     "solto": true
+    },
+    {
+     "id": "c_kill_order",
+     "nome": "Mate 50 combatentes da Ordem",
+     "da": "Conquista: Supremus Ordo Petrae",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "Eles aparecem na fabricação, nos laboratórios e nos ataques à base. A contagem vem do próprio jogo."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_KILL_ORDER"
+      }
+     ],
+     "alvo": "b:Grunt_Captain",
+     "solto": true
+    },
+    {
+     "id": "c_labrat",
+     "nome": "Vista o traje e a mochila de rato juntos",
+     "da": "Conquista: Rato de laboratório",
+     "local": "Ala oeste da fabricação",
+     "como": [
+      "O traje sai ao cortar o corpo de um rato de laboratório.",
+      "A mochila cai quando ele morre preso na rede do lança-redes, com pancada de arma contundente."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_LABRAT"
+      }
+     ],
+     "alvo": "b:Grunt_LabRat",
+     "solto": true
+    },
+    {
+     "id": "c_fishonce",
+     "nome": "Pesque um peixe",
+     "da": "Conquista: Pegue um peixe",
+     "local": "Setor de escritórios",
+     "como": [
+      "Faça uma vara de pescar e use em qualquer água. O mapa mostra os pontos de pesca."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_FISHONCE"
+      }
+     ],
+     "alvo": "g:pesca",
+     "solto": true
+    },
+    {
+     "id": "c_rarefish",
+     "nome": "Pesque um peixe raro",
+     "da": "Conquista: Captura rara",
+     "local": "Setor de escritórios",
+     "como": [
+      "Quase todo ponto de pesca tem uma variante rara. A isca e a hora do dia mudam a chance.",
+      "O diário do Bittraker lista cada peixe, onde vive e o melhor horário."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_RAREFISH"
+      }
+     ],
+     "alvo": "g:pesca",
+     "solto": true
+    },
+    {
+     "id": "c_coffeehole",
+     "nome": "Dê café ao colega de trabalho",
+     "da": "Conquista: Café demais",
+     "local": "Perto da sua base, à noite",
+     "como": [
+      "O IS-0223 aparece de vez em quando à noite, pedindo comida, e some às 6 da manhã. Não é perigoso.",
+      "Deixe uma caneca de café pronta e entregue quando ele pedir. As máquinas de café estão no mapa."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_COFFEEHOLE"
+      }
+     ],
+     "onde_mapa": false,
+     "solto": true
+    },
+    {
+     "id": "c_shore",
+     "nome": "Visite alguma praia distante",
+     "da": "Conquista: Não se fala daquele lugar",
+     "local": "Alguma praia distante",
+     "como": [
+      "Fabrique o banheiro do portal com 4 corações de exor, 2 células de energia, 2 bombas rotativas e 4 bobinas melhoradas.",
+      "Coloque na base e use para viajar."
+     ],
+     "auto": [
+      {
+       "ach": "ACH_SHORE"
+      }
+     ],
+     "onde_mapa": false,
+     "solto": true
+    }
+   ]
+  }
+ ],
+ "lendarios": [
+  {
+   "tipo": "m",
+   "nome": "Mapas de bolso",
+   "itens": [
+    {
+     "id": "Map_Containment",
+     "nome": "Contenção",
+     "onde": "",
+     "sinal": "m:Map_Containment"
+    },
+    {
+     "id": "Map_Dam",
+     "nome": "Barragem",
+     "onde": "Hidrelétrica",
+     "sinal": "m:Map_Dam"
+    },
+    {
+     "id": "Map_Lab",
+     "nome": "Laboratórios",
+     "onde": "Laboratórios Cascade",
+     "sinal": "m:Map_Lab"
+    },
+    {
+     "id": "Map_MF",
+     "nome": "Fabricação",
+     "onde": "Ala oeste da fabricação",
+     "sinal": "m:Map_MF"
+    },
+    {
+     "id": "Map_Office1",
+     "nome": "Escritórios, nível 1",
+     "onde": "Setor de escritórios",
+     "sinal": "m:Map_Office1"
+    },
+    {
+     "id": "Map_Office2",
+     "nome": "Escritórios, nível 2",
+     "onde": "Setor de escritórios",
+     "sinal": "m:Map_Office2"
+    },
+    {
+     "id": "Map_Office3",
+     "nome": "Escritórios, nível 3",
+     "onde": "Setor de escritórios",
+     "sinal": "m:Map_Office3"
+    },
+    {
+     "id": "Map_Pens",
+     "nome": "Celas de contenção",
+     "onde": "Laboratórios Cascade",
+     "sinal": "m:Map_Pens"
+    },
+    {
+     "id": "Map_Reactors",
+     "nome": "Reatores",
+     "onde": "Reatores",
+     "sinal": "m:Map_Reactors"
+    },
+    {
+     "id": "Map_Residence",
+     "nome": "Setor residencial",
+     "onde": "Setor residencial",
+     "sinal": "m:Map_Residence"
+    },
+    {
+     "id": "Map_Security",
+     "nome": "Setor de segurança",
+     "onde": "Setor de segurança",
+     "sinal": "m:Map_Security"
+    }
+   ]
+  },
+  {
+   "tipo": "r",
+   "nome": "Roupas dos corpos",
+   "itens": [
+    {
+     "id": "a:Facility_MFWest.CharacterCorpse_Human_BP_C_1",
+     "nome": "Fabricação",
+     "onde": "Ala oeste da fabricação",
+     "sinal": "a:Facility_MFWest.CharacterCorpse_Human_BP_C_1"
+    },
+    {
+     "id": "a:Facility_MFHQ.CharacterCorpse_Human_BP_C_0",
+     "nome": "Administração da fabricação",
+     "onde": "Ala oeste da fabricação",
+     "sinal": "a:Facility_MFHQ.CharacterCorpse_Human_BP_C_0"
+    },
+    {
+     "id": "a:Facility_MFMaggot.CharacterCorpse_Human_BP_C_1",
+     "nome": "Intrusão",
+     "onde": "Ala oeste da fabricação",
+     "sinal": "a:Facility_MFMaggot.CharacterCorpse_Human_BP_C_1"
+    },
+    {
+     "id": "a:Facility_Containment.CharacterCorpse_Human_BP_C_8",
+     "nome": "Contenção",
+     "onde": "Laboratórios Cascade",
+     "sinal": "a:Facility_Containment.CharacterCorpse_Human_BP_C_8"
+    },
+    {
+     "id": "a:Facility_Dam_Lower.CharacterCorpse_Human_BP_C_1",
+     "nome": "Câmara inferior",
+     "onde": "Hidrelétrica",
+     "sinal": "a:Facility_Dam_Lower.CharacterCorpse_Human_BP_C_1"
+    },
+    {
+     "id": "a:V_NIGHT.CharacterCorpse_Human_BP_C_1",
+     "nome": "Dimensão Noturna",
+     "onde": "Dimensão Noturna",
+     "sinal": "a:V_NIGHT.CharacterCorpse_Human_BP_C_1"
+    },
+    {
+     "id": "a:V_Winter.CharacterCorpse_Human_BP_C_1",
+     "nome": "Cordilheira Real",
+     "onde": "Cordilheira Real",
+     "sinal": "a:V_Winter.CharacterCorpse_Human_BP_C_1"
+    },
+    {
+     "id": "a:V_Winter.CharacterCorpse_Human_BP_C_2",
+     "nome": "Cordilheira Real",
+     "onde": "Cordilheira Real",
+     "sinal": "a:V_Winter.CharacterCorpse_Human_BP_C_2"
+    },
+    {
+     "id": "a:V_Winter.CharacterCorpse_Human_BP_C_3",
+     "nome": "Cordilheira Real",
+     "onde": "Cordilheira Real",
+     "sinal": "a:V_Winter.CharacterCorpse_Human_BP_C_3"
+    },
+    {
+     "id": "a:V_Winter.CharacterCorpse_ParentBP_C_1",
+     "nome": "Cordilheira Real",
+     "onde": "Cordilheira Real",
+     "sinal": "a:V_Winter.CharacterCorpse_ParentBP_C_1"
+    },
+    {
+     "id": "a:V_Salem.CharacterCorpse_Human_BP_C_0",
+     "nome": "Canaã",
+     "onde": "Canaã",
+     "sinal": "a:V_Salem.CharacterCorpse_Human_BP_C_0"
+    },
+    {
+     "id": "a:Facility_DF_RadWaste.CharacterCorpse_Human_BP_C_2",
+     "nome": "Reator Nuvem",
+     "onde": "Reatores",
+     "sinal": "a:Facility_DF_RadWaste.CharacterCorpse_Human_BP_C_2"
+    }
+   ]
+  },
+  {
+   "tipo": "f",
+   "nome": "Peixes raros",
+   "itens": [
+    {
+     "id": "Antefish_rare1",
+     "nome": "Antepeixe",
+     "onde": "Tanques de antessuco",
+     "sinal": "f:Antefish_rare1"
+    },
+    {
+     "id": "DarkwaterFish_rare1",
+     "nome": "Peixe-de-água-sombria",
+     "onde": "Água-sombria",
+     "sinal": "f:DarkwaterFish_rare1"
+    },
+    {
+     "id": "Eel_rare1",
+     "nome": "Enguia-tripa",
+     "onde": "Águas infestadas com enguias",
+     "sinal": "f:Eel_rare1"
+    },
+    {
+     "id": "Eel_rare2",
+     "nome": "Enguia-tripa",
+     "onde": "Águas infestadas com enguias",
+     "sinal": "f:Eel_rare2"
+    },
+    {
+     "id": "Eel_rare3",
+     "nome": "Enguia-tripa",
+     "onde": "Águas infestadas com enguias",
+     "sinal": "f:Eel_rare3"
+    },
+    {
+     "id": "Fogfish_rare1",
+     "nome": "Peixe-corda",
+     "onde": "Redemoinhos de névoa",
+     "sinal": "f:Fogfish_rare1"
+    },
+    {
+     "id": "GemCrab_rare1",
+     "nome": "Caranguejo-gema",
+     "onde": "Intrusão",
+     "sinal": "f:GemCrab_rare1"
+    },
+    {
+     "id": "IS0098_rare1",
+     "nome": "IS-0098",
+     "onde": "Tanques de antessuco",
+     "sinal": "f:IS0098_rare1"
+    },
+    {
+     "id": "IceFish_rare1",
+     "nome": "Peixe-rainha-gélido",
+     "onde": "IS-0083",
+     "sinal": "f:IceFish_rare1"
+    },
+    {
+     "id": "MoonFish_rare1",
+     "nome": "Peixe-lua",
+     "onde": "Tanques com pouca luz",
+     "sinal": "f:MoonFish_rare1"
+    },
+    {
+     "id": "MoonFish_rare1_AllDay",
+     "nome": "Peixe-lua",
+     "onde": "Cavernas",
+     "sinal": "f:MoonFish_rare1_AllDay"
+    },
+    {
+     "id": "Portalfish_rare1",
+     "nome": "Peixe-portal",
+     "onde": "Portais",
+     "sinal": "f:Portalfish_rare1"
+    },
+    {
+     "id": "Portalfish_rare2",
+     "nome": "Peixe-portal",
+     "onde": "Alguma praia distante",
+     "sinal": "f:Portalfish_rare2"
+    },
+    {
+     "id": "Portalfish_rare_torii",
+     "nome": "Peixe-portal",
+     "onde": "Torii",
+     "sinal": "f:Portalfish_rare_torii"
+    },
+    {
+     "id": "Radfish_rare1",
+     "nome": "Peixe-radiante",
+     "onde": "Resíduo radioativo",
+     "sinal": "f:Radfish_rare1"
+    },
+    {
+     "id": "ReaperFish_rare1",
+     "nome": "Peixe-tinta",
+     "onde": "Tanques com tinta",
+     "sinal": "f:ReaperFish_rare1"
+    },
+    {
+     "id": "SilkFish_rare1",
+     "nome": "Beta-sedoso",
+     "onde": "Serviços de energia",
+     "sinal": "f:SilkFish_rare1"
+    },
+    {
+     "id": "UmbraFish_rare1",
+     "nome": "Penumbra",
+     "onde": "Shadowgate",
+     "sinal": "f:UmbraFish_rare1"
+    }
+   ]
+  }
+ ],
+ "conquistas": {
+  "ACH_INTRO_COMPLETE": "Siga os avisos do holograma até o elevador e desça para a instalação.",
+  "ACH_CRAFTY": "Junte sucata nas salas, monte a bancada de fabricação e faça qualquer item nela.",
+  "ACH_KILL_PEST_1": "As pragas andam pelo primeiro nível. Uma pancada ou duas resolvem.",
+  "ACH_GREEN_THUMB": "Faça um canteiro, plante uma semente, regue e espere crescer.",
+  "ACH_POOP_SELF": "Ignore o aviso da barra de necessidade até ela encher.",
+  "ACH_HACKERMAN": "A Dra. Mayfield, no nível 3, ensina a receita do invasor de teclados.",
+  "ACH_FOG": "Conta ao sair pelo portal do fim, depois das três células.",
+  "ACH_MAESTRO": "Depois do Platô, eles passam a aparecer na instalação. São cegos: guiam-se pelo som.",
+  "ACH_OPENCRATE_FOG": "Precisa da chave de porcelana, que cai do Sinfonista e do Compositor. A Marion também vende.",
+  "ACH_FARGARDEN": "O portal fica no próprio setor de escritórios. Conta ao sair pelo portal do fim.",
+  "ACH_SECTOR_1": "Passe pela porta que a empilhadeira levantou e siga em frente.",
+  "ACH_MFGARB": "O corpo está na parte alta da expedição. Suba pelo elevador perto da garagem.",
+  "ACH_TRAIN": "O portal fica no setor da fabricação. Atravesse os vagões até o fim e saia pelo portal de lá.",
+  "ACH_DUMMY": "Entre no portal das minas da fabricação. Ele leva a uma cópia da área do treinamento.",
+  "ACH_OPENCRATE_ORN": "Precisa da chave ornada, que cai de oficiais da Ordem, como o Capitão e o Clericus.",
+  "ACH_MGT": "Na área da Intrusão, leve fragmentos de núcleo até o núcleo da caverna.",
+  "ACH_SECTOR_2": "Atravesse a passagem aberta pelo síncrotron.",
+  "ACH_HELMHOLTZ": "O portal fica na contenção. É uma loja de móveis infestada: corra e não desperdice munição.",
+  "ACH_MYCOFIELDS": "Leve proteção contra esporos e recolha antetermita. Conta ao sair pelo portal do fim.",
+  "ACH_FUNGUS_AMONGUS": "Fabrique o capacete de cogumelo, vista e atravesse os Campos fúngicos até a saída.",
+  "ACH_SECTOR_3": "Atravesse a câmara de vácuo em direção ao setor de segurança.",
+  "ACH_91": "Fabrique a Unidade de contenção: 91. A receita pede chip neural, vidro quântico, chave de bonde e lâmpadas de raios X.",
+  "ACH_TILE": "O IS-0018 fica numa cela da contenção. Sentar leva ao salão de azulejos.",
+  "ACH_MIRROR": "O portal fica nos laboratórios. Atravesse o espelho e vá para fora até encostar na grama.",
+  "ACH_RISE": "Queime a gosma da ala de ajuste com antetermita e resolva o jogo de espelhos do laser. O portal abre no epicentro das lentes.",
+  "ACH_WINTER": "Interaja com o fliperama IS-0083, na contenção. A porta da cela pede o invasor de teclados da categoria 5.",
+  "ACH_NIGHTR": "Entre tocando numa das passagens escuras do setor, ou deixe o Ceifeiro pegar você.",
+  "ACH_SALEM": "É o pregador da aldeia. Os moradores são hostis: evite o portão principal e entre por outro lado.",
+  "ACH_OPENCRATE_SEC": "Precisa da chave de segurança GATE. O Warren, na praça dos escritórios, vende.",
+  "ACH_SECTOR_4": "Passe pelo último portão e desça em direção à água.",
+  "ACH_ALPS": "O portal fica na hidrelétrica. É uma instalação nos Alpes: leve roupa de frio.",
+  "ACH_HYDROGARB": "O corpo está debaixo d'água, no poço do elevador da câmara inferior. Leve algo para respirar.",
+  "ACH_SECTOR_5": "Com o vertedouro aberto, siga pela câmara inferior até os serviços de energia.",
+  "ACH_WARHEAD": "O portal de ida fica nos serviços de energia. O vermelho aparece depois que você pega a gelatina antifúngica.",
+  "ACH_DUSK": "Sai junto com o passo anterior.",
+  "ACH_KILL_JOTUN": "É o gigante de armadura. Mantenha distância, use cobertura e armadilhas.",
+  "ACH_OPENCRATE_GK": "Precisa da runa de defesa da GATE, que cai dos Transversais mais fortes.",
+  "ACH_KILL_GK": "Eles aparecem nos reatores, na Shadowgate e nos Fragmentos. A contagem vem do próprio jogo.",
+  "ACH_SUOMI": "Sai ao deixar o lugar pela fenda.",
+  "ACH_SECTOR_6": "Volte pelo centro do setor depois da Shadowgate.",
+  "ACH_INQ": "Sai ao tocar o disco solar.",
+  "ACH_BOTANIC": "Siga pela Ala Botânica até a passagem do alto. Você acorda numa instalação desconhecida; ouça até o fim.",
+  "ACH_SECTOR_7": "Sai logo depois do portal.",
+  "ACH_KYLIE": "Com a Kylie no robô, encontre-a na ilha antes do chefe final.",
+  "ACH_END": "Sai no fim da história.",
+  "ACH_KITTED_OUT": "Nenhum espaço do inventário de equipamento pode ficar vazio, nem os de amuleto e relógio.",
+  "ACH_FASHION_SPEC": "Vista todas as peças do mesmo conjunto. O jogo mostra o bônus na descrição de cada peça.",
+  "ACH_KILL_ORDER": "Eles aparecem na fabricação, nos laboratórios e nos ataques à base. A contagem vem do próprio jogo.",
+  "ACH_LABRAT": "O traje sai ao cortar o corpo de um rato de laboratório.",
+  "ACH_FISHONCE": "Faça uma vara de pescar e use em qualquer água. O mapa mostra os pontos de pesca.",
+  "ACH_RAREFISH": "Quase todo ponto de pesca tem uma variante rara. A isca e a hora do dia mudam a chance.",
+  "ACH_COFFEEHOLE": "O IS-0223 aparece de vez em quando à noite, pedindo comida, e some às 6 da manhã. Não é perigoso.",
+  "ACH_SHORE": "Fabrique o banheiro do portal com 4 corações de exor, 2 células de energia, 2 bombas rotativas e 4 bobinas melhoradas."
+ },
+ "passoDaConquista": {
+  "ACH_INTRO_COMPLETE": "c_intro_complete",
+  "ACH_CRAFTY": "c_crafty",
+  "ACH_KILL_PEST_1": "c_kill_pest_1",
+  "ACH_GREEN_THUMB": "c_green_thumb",
+  "ACH_POOP_SELF": "c_poop_self",
+  "ACH_HACKERMAN": "c_hackerman",
+  "ACH_FOG": "c_fog",
+  "ACH_MAESTRO": "c_maestro",
+  "ACH_OPENCRATE_FOG": "c_opencrate_fog",
+  "ACH_FARGARDEN": "c_fargarden",
+  "ACH_SECTOR_1": "c_sector_1",
+  "ACH_MFGARB": "c_mfgarb",
+  "ACH_TRAIN": "c_train",
+  "ACH_DUMMY": "c_dummy",
+  "ACH_OPENCRATE_ORN": "c_opencrate_orn",
+  "ACH_MGT": "c_mgt",
+  "ACH_SECTOR_2": "c_sector_2",
+  "ACH_HELMHOLTZ": "c_helmholtz",
+  "ACH_MYCOFIELDS": "c_mycofields",
+  "ACH_FUNGUS_AMONGUS": "c_fungus_amongus",
+  "ACH_SECTOR_3": "c_sector_3",
+  "ACH_91": "c_91",
+  "ACH_TILE": "c_tile",
+  "ACH_MIRROR": "c_mirror",
+  "ACH_RISE": "c_rise",
+  "ACH_WINTER": "c_winter",
+  "ACH_NIGHTR": "c_nightr",
+  "ACH_SALEM": "c_salem",
+  "ACH_OPENCRATE_SEC": "c_opencrate_sec",
+  "ACH_SECTOR_4": "c_sector_4",
+  "ACH_ALPS": "c_alps",
+  "ACH_HYDROGARB": "c_hydrogarb",
+  "ACH_SECTOR_5": "c_sector_5",
+  "ACH_WARHEAD": "c_warhead",
+  "ACH_DUSK": "c_dusk",
+  "ACH_KILL_JOTUN": "c_kill_jotun",
+  "ACH_OPENCRATE_GK": "c_opencrate_gk",
+  "ACH_KILL_GK": "c_kill_gk",
+  "ACH_SUOMI": "c_suomi",
+  "ACH_SECTOR_6": "c_sector_6",
+  "ACH_INQ": "c_inq",
+  "ACH_BOTANIC": "c_botanic",
+  "ACH_SECTOR_7": "c_sector_7",
+  "ACH_KYLIE": "c_kylie",
+  "ACH_END": "c_end",
+  "ACH_KITTED_OUT": "c_kitted_out",
+  "ACH_FASHION_SPEC": "c_fashion_spec",
+  "ACH_KILL_ORDER": "c_kill_order",
+  "ACH_LABRAT": "c_labrat",
+  "ACH_FISHONCE": "c_fishonce",
+  "ACH_RAREFISH": "c_rarefish",
+  "ACH_COFFEEHOLE": "c_coffeehole",
+  "ACH_SHORE": "c_shore"
+ }
+}

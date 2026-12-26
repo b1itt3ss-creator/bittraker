@@ -1,6 +1,6 @@
 //! Saves do Baldur's Gate 3. Cada campanha vira um "personagem": o jogo guarda vários saves dela, e o mais novo manda.
 use idioma::tr;
-use super::Personagem;
+use super::{Personagem, Responde};
 use larian::ecs::Entidades;
 use larian::osiris::Historia;
 use larian::{lsf, Lsf, Pak};
@@ -23,9 +23,9 @@ struct Nivel { quando: u64, livres: HashSet<String>, abertos: HashSet<String>, v
 /// O que a campanha já fez, respondido por sinais como `d:<guid>` (morto) ou `q:<missão>` (encerrada).
 #[derive(Default)]
 pub struct Sinais { niveis: HashMap<String, Nivel>, livres: HashSet<String>, meus: HashSet<String>, mortos: HashSet<String>, viagens: HashSet<String>, encerradas: HashSet<String>, passos: HashSet<String>, livros: HashSet<String>, conquistas: HashSet<String>, marcas: HashSet<String>, equipe: HashSet<String> }
-impl Sinais {
+impl Responde for Sinais {
     /// `nivel` é onde o objeto mora: sem ter passado por lá, ele não foi pego.
-    pub fn tem(&self, chave: &str, nivel: &str) -> bool {
+    fn tem(&self, chave: &str, nivel: &str) -> bool {
         chave.split('|').any(|c| {
             let Some((t, x)) = c.split_once(':') else { return false };
             let n = self.niveis.get(nivel);
@@ -60,7 +60,7 @@ fn saves(d: &Path) -> Vec<(PathBuf, SystemTime)> {
         .flat_map(sub).flat_map(sub).filter(|f| f.extension().is_some_and(|e| e.eq_ignore_ascii_case("lsv")))
         .filter_map(|f| { let t = fs::metadata(&f).ok()?.modified().ok()?; Some((f, t)) }).collect()
 }
-/// O save mais novo: é ele que diz quando reler e o que copiar antes de jogar.
+/// O save mais novo: é ele que diz quando reler.
 pub fn recente(d: &Path) -> Option<PathBuf> { saves(d).into_iter().max_by_key(|x| x.1).map(|x| x.0) }
 
 fn resumo(arq: &Path) -> Option<Resumo> {

@@ -2,9 +2,13 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+pub mod abioticfactor;
 pub mod baldursgate3;
 pub mod eldenring;
 pub use eldenring::Flags;
+
+/// Diz se o save confirma um sinal como `q:<missão>`. `nivel` é onde o objeto mora, nos jogos que guardam cada nível à parte.
+pub trait Responde: Send + Sync { fn tem(&self, chave: &str, nivel: &str) -> bool; }
 
 /// Um personagem (ou perfil) do save, já no formato que o tracker entende.
 #[derive(Default, Clone)]
@@ -26,7 +30,7 @@ pub struct Personagem {
     /// Contadores que o próprio jogo mantém, por tipo de coleção.
     pub contadores: BTreeMap<&'static str, u32>,
     /// Jogos sem flags numeradas: responde a sinais com nome (ver `chaves` no mundo.json).
-    pub sinais: Option<Arc<baldursgate3::Sinais>>,
+    pub sinais: Option<Arc<dyn Responde>>,
     /// Conquistas cumpridas nesta campanha, quando o save sabe. A Steam pode não ter registrado.
     pub campanha: Option<Vec<String>>,
     /// Conquistas com contagem: feito e meta.
@@ -38,5 +42,6 @@ pub struct Leitor { pub achar: fn() -> Result<PathBuf, String>, pub ler: fn(&Pat
 
 pub fn leitor(nome: &str) -> Option<Leitor> {
     match nome { "eldenring" => Some(Leitor { achar: eldenring::achar, ler: eldenring::ler, conta: eldenring::conta, recente: |f| Some(f.into()) }),
-        "baldursgate3" => Some(Leitor { achar: baldursgate3::achar, ler: baldursgate3::ler, conta: |_| None, recente: baldursgate3::recente }), _ => None }
+        "baldursgate3" => Some(Leitor { achar: baldursgate3::achar, ler: baldursgate3::ler, conta: |_| None, recente: baldursgate3::recente }),
+        "abioticfactor" => Some(Leitor { achar: abioticfactor::achar, ler: abioticfactor::ler, conta: abioticfactor::conta, recente: abioticfactor::recente }), _ => None }
 }

@@ -53,13 +53,17 @@ mod testes {
         // Tudo que está marcado na página e nos programas tem tradução, com os mesmos valores.
         let raiz = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let mut faltam = vec![];
-        for d in ["launcher/src", "launcher/src/leitores", "overlay/src", "extrator-bg3/src"] {
+        for d in ["launcher/src", "launcher/src/leitores", "overlay/src", "extrator-bg3/src", "extrator-abf/src"] {
             for f in std::fs::read_dir(raiz.join(d)).unwrap().flatten().filter(|f| f.path().is_file()) {
                 let t = std::fs::read_to_string(f.path()).unwrap();
                 let rs = f.path().extension().is_some_and(|e| e == "rs");
                 let marcas: Vec<&str> = if rs { ["tr(\"", "tf!(\""].iter().flat_map(|m| t.split(m).skip(1).filter_map(|x| x.split_once('"').map(|x| x.0))).collect() } else { t.split('⟦').skip(1).filter_map(|x| x.split_once('⟧').map(|x| x.0)).collect() };
                 for m in marcas { match dicionario().get(m) { None => faltam.push(format!("{}: {m}", f.path().display())), Some(e) if rs && e.matches('{').count() != m.matches('{').count() => faltam.push(format!("valores: {m}")), _ => {} } }
             }
+        }
+        let catalogo: Vec<serde_json::Value> = serde_json::from_str(&std::fs::read_to_string(raiz.join("jogos/catalogo.json")).unwrap()).unwrap();
+        for j in &catalogo {
+            for t in j["traz"].as_array().unwrap().iter().chain([&j["resumo"]]).filter_map(|t| t.as_str()) { if !dicionario().contains_key(t) { faltam.push(format!("catalogo.json: {t}")); } }
         }
         assert!(faltam.is_empty(), "sem tradução:\n{}", faltam.join("\n"));
     }

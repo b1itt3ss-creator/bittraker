@@ -42,17 +42,21 @@ Off the map, a green dot on the game's compass points to the current stage of yo
 
 The points show up on the big map and on the minimap. If your next step is out of view, an arrow at the edge points to it.
 
+### Abiotic Factor
+
+The game has no map, so Bittraker draws one from the levels themselves, seen from above and split by floor. `M` opens and closes it. Off the map, a green marker sits where your step is, with the distance; if the step is in another sector, it leads to the right portal.
+
 ## Supported games
 
-| | Elden Ring | Baldur's Gate 3 |
-|---|---|---|
-| Achievements | 42 | 54 |
-| Points on the map | 6,194 | 7,753, across 124 regions |
-| Route | 37 steps, from the late-game pickups and quests | 97 steps, from the prologue to act 3 |
-| Also has | items, collections, a card for every point | items, quests, shops, bosses, companions |
-| Overlay | DirectX 12 | DirectX 11 |
-| Progress | live, when started from Bittraker | every time the game saves |
-| How it starts | offline, without Easy Anti-Cheat | directly, without the Larian launcher |
+| | Elden Ring | Baldur's Gate 3 | Abiotic Factor |
+|---|---|---|---|
+| Achievements | 42 | 54 | 53 |
+| Points on the map | 6,194 | 7,753, across 124 regions | 16,878, across 35 sectors and worlds |
+| Route | 37 steps, from the late-game pickups and quests | 97 steps, from the prologue to act 3 | 115 steps, from arrival to the end of the story and the collections |
+| Also has | items, collections, a card for every point | items, quests, shops, bosses, companions | items, recipes, compendium, emails, fish, trades |
+| Overlay | DirectX 12 | DirectX 11 | DirectX 12 |
+| Progress | live, when started from Bittraker | every time the game saves | every time the game saves |
+| How it starts | offline, without Easy Anti-Cheat | directly, without the Larian launcher | directly |
 
 ## The library
 
@@ -62,9 +66,11 @@ In color, what's installed in Bittraker; in gray, what isn't yet. **Install** do
 
 ## Updates
 
-When it opens, and every 6 hours while the window is open, Bittraker looks for a new version here on GitHub and downloads it in the background. Once it's ready, an **Update** button appears at the top of the window. If you don't click it, the update goes in the next time the program opens. Installed games update along with it, and nothing is swapped while you play.
+When it opens, and every 6 hours while the window is open, Bittraker looks for a new version here on GitHub and downloads it in the background. Once it's ready, an **Update** button appears at the top of the window. If you don't click it, the update goes in the next time the program opens. Nothing is swapped while you play.
 
-Your marks, notes, colors and save backups stay as they are. If the swap fails, the previous version is put back.
+Each game has its own version, shown next to its name in the library. When a fix is for one game only, Bittraker downloads just that game, on its own and without restarting.
+
+Your marks, notes and colors stay as they are. If the swap fails, the previous version is put back.
 
 ## In the window
 
@@ -100,6 +106,7 @@ On a Windows set to Portuguese, Bittraker opens in Portuguese; on any other, in 
 | `Ctrl+B` | Library |
 | `Ctrl+K` | Search for a step, achievement, item or look |
 | `Ctrl+T` | Change the look and the language |
+| `Ctrl+R` | Report a problem |
 
 | In Elden Ring | Keyboard | Controller |
 |---|---|---|
@@ -117,6 +124,12 @@ On a Windows set to Portuguese, Bittraker opens in Portuguese; on any other, in 
 | `Delete` and `Shift+Delete` | Next step and previous step |
 | `Insert` | Overlay size; on the big map, collapses the menu |
 
+| In Abiotic Factor | |
+|---|---|
+| `M` | Opens and closes the map |
+| `Delete` and `Shift+Delete` | Next step and previous step |
+| `Insert` | Overlay size; on the map, collapses the menu |
+
 ## Questions
 
 <details>
@@ -128,7 +141,7 @@ Bittraker starts the game offline, without Easy Anti-Cheat, and closes the proce
 <details>
 <summary><b>Does it change my save?</b></summary>
 
-No, saves are only read. Every time you press **Play**, it keeps a copy of the save in `backups`, in Bittraker's folder.
+No, saves are only read.
 </details>
 
 <details>
@@ -140,7 +153,7 @@ No. It shows what's missing and where it is. The game unlocks the achievement, o
 <details>
 <summary><b>Does it work with a controller?</b></summary>
 
-In Elden Ring, yes. In Baldur's Gate 3 the overlay was tested with keyboard and mouse; not with a controller yet.
+In Elden Ring, yes. In Baldur's Gate 3 and Abiotic Factor the overlay shortcuts are keyboard and mouse only.
 </details>
 
 <details>
@@ -161,8 +174,8 @@ Yes: open an [issue](https://github.com/b1itt3ss-creator/bittraker/issues). Each
 |---|---|
 | [`launcher`](launcher) | The program: window, save readers, library |
 | [`overlay`](overlay) | The DLL drawn inside the game |
-| [`extrator`](extrator) and [`extrator-bg3`](extrator-bg3) | Read the installed game and build the map, items and icons |
-| [`larian`](larian) | Reads the formats of Baldur's Gate 3 |
+| [`extrator`](extrator), [`extrator-bg3`](extrator-bg3) and [`extrator-abf`](extrator-abf) | Read the installed game and build the map, items and icons |
+| [`larian`](larian) and [`unreal`](unreal) | Read the formats of Baldur's Gate 3 and Unreal Engine 5 |
 | [`jogos`](jogos) | Route, collections and tips for each game |
 | [`idioma`](idioma) | The texts in English |
 
@@ -172,4 +185,4 @@ Building, formats and how to add a game: [docs/DESENVOLVIMENTO.md](docs/DESENVOL
 
 Code under [GPL-3.0](LICENSE). The overlay uses [hudhook](https://github.com/veeenu/hudhook), and the Elden Ring reader uses `fromsoft-formats`; the full list is in [LICENCAS-DE-TERCEIROS.txt](LICENCAS-DE-TERCEIROS.txt).
 
-A fan project, not affiliated with FromSoftware, Bandai Namco, Larian Studios, Wizards of the Coast or Valve. Names, art and maps shown in the images belong to their owners. The downloads don't include anything extracted from the games: the map and icons are built on your PC, from your own copy.
+A fan project, not affiliated with FromSoftware, Bandai Namco, Larian Studios, Wizards of the Coast, Deep Field Games, Playstack or Valve. Names, art and maps shown in the images belong to their owners. The downloads don't include anything extracted from the games: the map and icons are built on your PC, from your own copy.

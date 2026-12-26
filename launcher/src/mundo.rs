@@ -9,27 +9,24 @@ use std::path::Path;
 use std::process::Command;
 use std::{fs, ptr};
 
-/// Muda quando o extrator passa a gravar algo diferente: os dados são refeitos na próxima abertura.
-const FORMATO: u32 = 5;
-const FORMATO_BG3: u32 = 2;
-
 pub struct Mundo { flags: Vec<u32>, /** Nome do sinal de cada flag e o nível dele, nos jogos sem flags numeradas. */ chaves: Vec<(String, String)>, pub ultimo: String }
 
-/// O que identifica a versão do jogo: tamanho e data do arquivo que muda a cada atualização.
-fn versao(jogo: &Path, idioma: &str) -> Option<String> {
-    // Elden Ring muda o regulation.bin; o Baldur's Gate 3, algum dos pacotes de dados.
-    let um = fs::metadata(jogo.join("regulation.bin")).map(|m| vec![m]).unwrap_or_else(|_| fs::read_dir(jogo.join("Data")).into_iter().flatten().flatten().filter(|f| f.path().extension().is_some_and(|e| e == "pak")).filter_map(|f| f.metadata().ok()).collect());
+/// O que identifica a versão do jogo: tamanho e data do arquivo que muda a cada atualização. `formato` é o `dados` do módulo: muda quando o
+/// extrator passa a gravar algo diferente, e o mapa é refeito na próxima abertura.
+fn versao(jogo: &Path, idioma: &str, formato: u64) -> Option<String> {
+    // Elden Ring muda o regulation.bin; os outros, algum dos pacotes de dados.
+    let pacotes = |d: &str| -> Vec<fs::Metadata> { fs::read_dir(jogo.join(d)).into_iter().flatten().flatten().filter(|f| f.path().extension().is_some_and(|e| e == "pak" || e == "ucas")).filter_map(|f| f.metadata().ok()).collect() };
+    let um = if let Ok(m) = fs::metadata(jogo.join("regulation.bin")) { vec![m] } else if jogo.join("Content/Paks").is_dir() { pacotes("Content/Paks") } else { pacotes("Data") };
     let t = um.iter().filter_map(|m| m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()).max()?.as_secs();
-    let formato = if jogo.join("regulation.bin").exists() { FORMATO } else { FORMATO_BG3 };
     Some(format!("{formato}:{}:{t}:{idioma}", um.iter().map(|m| m.len()).sum::<u64>()))
 }
 /// O nome que cada jogo dá ao idioma em uso.
-pub fn idioma(jogo: &str) -> &'static str { match (jogo, idioma::ingles()) { ("baldursgate3", true) => "English", ("baldursgate3", _) => "BrazilianPortuguese", (_, true) => "engus", _ => "porbr" } }
-pub fn pronto(dir: &Path, jogo: &Path, idioma: &str) -> bool { versao(jogo, idioma).is_some_and(|v| fs::read_to_string(dir.join("versao.txt")).is_ok_and(|t| t == v)) && Mundo::abrir(dir).is_some() }
+pub fn idioma(jogo: &str) -> &'static str { match (jogo, idioma::ingles()) { ("baldursgate3", true) => "English", ("baldursgate3", _) => "BrazilianPortuguese", ("abioticfactor", true) => "en", ("abioticfactor", _) => "pt-BR", (_, true) => "engus", _ => "porbr" } }
+pub fn pronto(dir: &Path, jogo: &Path, idioma: &str, formato: u64) -> bool { versao(jogo, idioma, formato).is_some_and(|v| fs::read_to_string(dir.join("versao.txt")).is_ok_and(|t| t == v)) && Mundo::abrir(dir).is_some() }
 
 /// Roda o extrator numa pasta nova e só troca a antiga se tudo deu certo.
-pub fn preparar(extrator: &Path, jogo: &Path, idioma: &str, dir: &Path) -> Result<(), String> {
-    let v = versao(jogo, idioma).ok_or(tr("Não achei os arquivos do jogo."))?;
+pub fn preparar(extrator: &Path, jogo: &Path, idioma: &str, formato: u64, dir: &Path) -> Result<(), String> {
+    let v = versao(jogo, idioma, formato).ok_or(tr("Não achei os arquivos do jogo."))?;
     let nova = dir.with_extension("novo");
     let _ = fs::remove_dir_all(&nova);
     let roda = |parte: &str| Command::new(extrator).arg(jogo).arg(&nova).arg(parte).arg(idioma).creation_flags(0x0800_0000).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::piped()).spawn().map_err(|e| tf!("Não consegui rodar o extrator: {}", e));
@@ -60,6 +57,8 @@ impl Mundo {
         }
         for x in v["missoes"].as_array().into_iter().flatten() { f.extend(x["f"].as_u64()); }
         for x in v["sem_lugar"].as_array().into_iter().flatten() { f.extend(x[2].as_u64()); }
+        // Jogos com listas próprias (receitas, e-mails) pedem todas de uma vez.
+        if v["todas"] == true { f.extend(1..=v["chaves"].as_array()?.len() as u64); }
         let nome = |i: usize| v["niveis"][v["nivel_da_chave"][i].as_u64()? as usize].as_str();
         let chaves = v["chaves"].as_array().into_iter().flatten().enumerate().map(|(i, c)| (c.as_str().unwrap_or("").into(), nome(i).unwrap_or("").into())).collect();
         Some(Mundo { chaves, flags: f.into_iter().map(|x| x as u32).collect(), ultimo: String::new() })
@@ -118,7 +117,9 @@ pub fn servir(dados: &Path, caminho: &str) -> Option<(&'static str, Vec<u8>)> {
         "" => return Some(("text/html; charset=utf-8", idioma::pagina(include_str!("ui.html")).into_bytes())),
         "mundo.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("mundo.js")).into_bytes())),
         "bg3.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("bg3.js")).into_bytes())),
+        "abf.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("abf.js")).into_bytes())),
         "visual.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("visual.js")).into_bytes())),
+        "relato.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("relato.js")).into_bytes())),
         "biblioteca.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("biblioteca.js")).into_bytes())),
         "cores.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("cores.js")).into_bytes())),
         "visual.css" => return Some(("text/css; charset=utf-8", include_bytes!("visual.css").to_vec())),
@@ -131,4 +132,13 @@ pub fn servir(dados: &Path, caminho: &str) -> Option<(&'static str, Vec<u8>)> {
     let (jogo, resto) = c.split_once('/')?;
     if !dados.join(jogo).join("versao.txt").exists() { return None; }
     Some((tipo, fs::read(dados.join(jogo).join(resto)).ok()?))
+}
+
+/// Todo arquivo que a página pede tem que sair daqui: sem um deles, o jogo dele fica sem mapa.
+#[test]
+fn entrega_o_que_a_pagina_pede() {
+    let p = String::from_utf8(servir(Path::new("nada"), "/").unwrap().1).unwrap();
+    let pedidos: Vec<&str> = ["src=\"", "href=\""].iter().flat_map(|m| p.split(m).skip(1).filter_map(|x| x.split_once('"').map(|x| x.0))).filter(|x| x.ends_with(".js") || x.ends_with(".css")).collect();
+    assert!(pedidos.iter().any(|x| x.ends_with("abf.js")), "{pedidos:?}");
+    for x in pedidos { assert!(servir(Path::new("nada"), x).is_some(), "{x}"); }
 }

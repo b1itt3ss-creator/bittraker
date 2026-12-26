@@ -40,17 +40,21 @@ Fora do mapa, um ponto verde na bússola do jogo aponta para a etapa atual do pa
 
 Os pontos aparecem no mapa grande e no minimapa. Se o próximo passo estiver fora da vista, uma seta na borda aponta para ele.
 
+### Abiotic Factor
+
+O jogo não tem mapa, então o Bittraker desenha um a partir das próprias fases, visto de cima e separado por andar. `M` abre e fecha. Fora dele, uma marca verde aparece no lugar do passo, com a distância; se o passo está em outro setor, ela leva ao portal certo.
+
 ## Jogos com suporte
 
-| | Elden Ring | Baldur's Gate 3 |
-|---|---|---|
-| Conquistas | 42 | 54 |
-| Pontos no mapa | 6.194 | 7.753, em 124 regiões |
-| Rota | 37 passos, das coletas e missões do fim do jogo | 97 passos, do prólogo ao ato 3 |
-| Também tem | itens, coleções, ficha de cada ponto | itens, missões, lojas, chefes, companheiros |
-| Overlay | DirectX 12 | DirectX 11 |
-| Progresso | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva |
-| Como abre | offline, sem o Easy Anti-Cheat | direto, sem o launcher da Larian |
+| | Elden Ring | Baldur's Gate 3 | Abiotic Factor |
+|---|---|---|---|
+| Conquistas | 42 | 54 | 53 |
+| Pontos no mapa | 6.194 | 7.753, em 124 regiões | 16.878, em 35 setores e mundos |
+| Rota | 37 passos, das coletas e missões do fim do jogo | 97 passos, do prólogo ao ato 3 | 115 passos, da chegada ao fim da história e às coleções |
+| Também tem | itens, coleções, ficha de cada ponto | itens, missões, lojas, chefes, companheiros | itens, receitas, compêndio, e-mails, peixes, trocas |
+| Overlay | DirectX 12 | DirectX 11 | DirectX 12 |
+| Progresso | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva | a cada vez que o jogo salva |
+| Como abre | offline, sem o Easy Anti-Cheat | direto, sem o launcher da Larian | direto |
 
 ## A biblioteca
 
@@ -60,9 +64,11 @@ Em cores, o que está instalado no Bittraker; em cinza, o que ainda não está. 
 
 ## Atualizações
 
-Ao abrir, e a cada 6 horas com a janela aberta, o Bittraker procura a versão nova aqui no GitHub e baixa em segundo plano. Quando ela está pronta, aparece o botão **Atualizar** no alto da janela. Se você não clicar, ela entra na próxima vez que o programa abrir. Os jogos instalados se atualizam junto, e nada é trocado enquanto você joga.
+Ao abrir, e a cada 6 horas com a janela aberta, o Bittraker procura a versão nova aqui no GitHub e baixa em segundo plano. Quando ela está pronta, aparece o botão **Atualizar** no alto da janela. Se você não clicar, ela entra na próxima vez que o programa abrir. Nada é trocado enquanto você joga.
 
-Suas marcações, anotações, cores e cópias de save ficam como estão. Se a troca falhar, a versão anterior volta ao lugar.
+Cada jogo tem a própria versão, que aparece ao lado do nome na biblioteca. Quando a correção é só num jogo, o Bittraker baixa só ele, sozinho e sem reabrir.
+
+Suas marcações, anotações e cores ficam como estão. Se a troca falhar, a versão anterior volta ao lugar.
 
 ## Na janela
 
@@ -98,6 +104,7 @@ Num Windows em português, o Bittraker abre em português; em qualquer outro, em
 | `Ctrl+B` | Biblioteca |
 | `Ctrl+K` | Buscar passo, conquista, item ou visual |
 | `Ctrl+T` | Mudar o visual e o idioma |
+| `Ctrl+R` | Reportar um problema |
 
 | No Elden Ring | Teclado | Controle |
 |---|---|---|
@@ -115,6 +122,12 @@ Num Windows em português, o Bittraker abre em português; em qualquer outro, em
 | `Delete` e `Shift+Delete` | Próximo passo e anterior |
 | `Insert` | Tamanho do overlay; no mapa grande, recolhe o menu |
 
+| No Abiotic Factor | |
+|---|---|
+| `M` | Abre e fecha o mapa |
+| `Delete` e `Shift+Delete` | Próximo passo e anterior |
+| `Insert` | Tamanho do overlay; no mapa, recolhe o menu |
+
 ## Perguntas
 
 <details>
@@ -126,7 +139,7 @@ O Bittraker abre o jogo offline, sem o Easy Anti-Cheat, e fecha o processo se o 
 <details>
 <summary><b>Ele altera o meu save?</b></summary>
 
-Não, os saves só são lidos. A cada **Jogar**, ele guarda uma cópia do save em `backups`, na pasta do Bittraker.
+Não, os saves só são lidos.
 </details>
 
 <details>
@@ -138,7 +151,7 @@ Não. Ele mostra o que falta e onde está. Quem libera a conquista é o jogo, qu
 <details>
 <summary><b>Funciona com controle?</b></summary>
 
-No Elden Ring, sim. No Baldur's Gate 3 o overlay foi testado com teclado e mouse; com controle, ainda não.
+No Elden Ring, sim. No Baldur's Gate 3 e no Abiotic Factor os atalhos do overlay são só no teclado e no mouse.
 </details>
 
 <details>
@@ -159,8 +172,8 @@ Dá: abra uma [issue](https://github.com/b1itt3ss-creator/bittraker/issues). Cad
 |---|---|
 | [`launcher`](launcher) | O programa: janela, leitores de save, biblioteca |
 | [`overlay`](overlay) | A DLL desenhada dentro do jogo |
-| [`extrator`](extrator) e [`extrator-bg3`](extrator-bg3) | Leem o jogo instalado e montam mapa, itens e ícones |
-| [`larian`](larian) | Lê os formatos do Baldur's Gate 3 |
+| [`extrator`](extrator), [`extrator-bg3`](extrator-bg3) e [`extrator-abf`](extrator-abf) | Leem o jogo instalado e montam mapa, itens e ícones |
+| [`larian`](larian) e [`unreal`](unreal) | Leem os formatos do Baldur's Gate 3 e da Unreal Engine 5 |
 | [`jogos`](jogos) | Rota, coleções e dicas de cada jogo |
 | [`idioma`](idioma) | Os textos em inglês |
 
@@ -170,4 +183,4 @@ Compilar, formatos e como adicionar um jogo: [docs/DESENVOLVIMENTO.md](docs/DESE
 
 Código sob [GPL-3.0](LICENSE). O overlay usa o [hudhook](https://github.com/veeenu/hudhook), e o leitor do Elden Ring usa o `fromsoft-formats`; a lista completa está em [LICENCAS-DE-TERCEIROS.txt](LICENCAS-DE-TERCEIROS.txt).
 
-Projeto de fã, sem vínculo com FromSoftware, Bandai Namco, Larian Studios, Wizards of the Coast ou Valve. Nomes, artes e mapas que aparecem nas imagens são dos seus donos. Os arquivos para baixar não trazem nada extraído dos jogos: o mapa e os ícones são montados no seu PC, a partir da sua cópia.
+Projeto de fã, sem vínculo com FromSoftware, Bandai Namco, Larian Studios, Wizards of the Coast, Deep Field Games, Playstack ou Valve. Nomes, artes e mapas que aparecem nas imagens são dos seus donos. Os arquivos para baixar não trazem nada extraído dos jogos: o mapa e os ícones são montados no seu PC, a partir da sua cópia.

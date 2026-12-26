@@ -1,6 +1,7 @@
 //! Overlay de conquistas dentro do jogo (DirectX 11 ou 12). No Elden Ring também desenha o mapa interativo em cima do mapa do próprio jogo;
-//! no Baldur's Gate 3, marca o passo e o que falta no minimapa e no mapa grande.
+//! no Baldur's Gate 3, marca o passo e o que falta no minimapa e no mapa grande; no Abiotic Factor, que não tem mapa, traz um.
 //! Só liga se o tracker abriu o jogo: a variável TRACKER_OVERLAY aponta para os dados que ele grava.
+mod abiotic;
 mod bussola;
 mod categorias;
 mod controle;
@@ -38,7 +39,7 @@ struct Dados { cor: Option<String>, /** Teclas de mapa, tamanho, passo anterior 
 
 #[derive(PartialEq, Clone, Copy)]
 enum Modo { Compacto, Completo, /** Só o ponto na bússola. */ Ponto, Oculto }
-struct Hud { arquivo: PathBuf, mini: Option<minimapa::Minimapa>, mtime: Option<SystemTime>, lido: Instant, dados: Dados, modo: Modo, passo: usize, teclas: [bool; 4], /** O passo está sendo mostrado no mapa; qual dos lugares dele. */ rota: Option<usize>, pedido: Option<Instant>, /** O jogo não atendeu da primeira vez. */ de_novo: bool, recado: Option<(String, Instant)>, destinos: Vec<pinos::Destino>, vistos: Option<(Instant, usize)>, /** Uma família por jeito de escrever: comum, a da Edição e a do Comando. */ fontes: Option<Fontes>, escala: f32, avisou: bool, pinos: Option<pinos::Pinos> }
+struct Hud { arquivo: PathBuf, mini: Option<minimapa::Minimapa>, guia: Option<abiotic::Guia>, mtime: Option<SystemTime>, lido: Instant, dados: Dados, modo: Modo, passo: usize, teclas: [bool; 4], /** O passo está sendo mostrado no mapa; qual dos lugares dele. */ rota: Option<usize>, pedido: Option<Instant>, /** O jogo não atendeu da primeira vez. */ de_novo: bool, recado: Option<(String, Instant)>, destinos: Vec<pinos::Destino>, vistos: Option<(Instant, usize)>, /** Uma família por jeito de escrever: comum, a da Edição e a do Comando. */ fontes: Option<Fontes>, escala: f32, avisou: bool, pinos: Option<pinos::Pinos> }
 #[derive(Clone, Copy)]
 pub struct Fontes { normal: FontId, titulo: FontId, forte: FontId, pequena: FontId }
 
@@ -51,10 +52,10 @@ const FUNDO: [f32; 4] = [0.055, 0.06, 0.08, 1.0];
 
 /// O id do passo pode ser número ou texto.
 fn chave(v: &serde_json::Value) -> String { v.as_str().map_or_else(|| v.to_string(), String::from) }
-/// "Shift+Delete": código da tecla e se pede Shift.
+/// "Shift+Delete", "M": código da tecla e se pede Shift.
 fn tecla(t: &str) -> (i32, bool) {
     let (com, n) = t.strip_prefix("Shift+").map_or((false, t), |n| (true, n));
-    (match n { "Insert" => 0x2d, "Delete" => 0x2e, "End" => 0x23, "Home" => 0x24, "Pause" => 0x13, _ => n.strip_prefix('F').and_then(|n| n.parse::<i32>().ok()).map_or(0xff, |n| 0x6f + n) }, com)
+    (match n { "Insert" => 0x2d, "Delete" => 0x2e, "End" => 0x23, "Home" => 0x24, "Pause" => 0x13, _ if n.len() == 1 => n.as_bytes()[0] as i32, _ => n.strip_prefix('F').and_then(|n| n.parse::<i32>().ok()).map_or(0xff, |n| 0x6f + n) }, com)
 }
 
 /// "#rrggbb" do jogo.json; azul claro se o jogo não definir.
@@ -69,7 +70,8 @@ impl Hud {
     fn new(arquivo: PathBuf) -> Self {
         let pinos = (|| eldenring::aqui().then_some(pinos::Pinos::novo(arquivo.parent()?, arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?)))();
         let mini = (|| minimapa::aqui().then_some(minimapa::Minimapa::novo(arquivo.parent()?.join(arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?))))();
-        let mut h = Hud { pinos, mini, arquivo, mtime: None, lido: Instant::now(), dados: Dados::default(), modo: Modo::Compacto, passo: 0, teclas: [false; 4], rota: None, pedido: None, de_novo: false, recado: None, destinos: vec![], vistos: None, fontes: None, escala: 1.0, avisou: false };
+        let guia = (|| abiotic::aqui().then_some(abiotic::Guia::novo(arquivo.parent()?.join(arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?))))();
+        let mut h = Hud { pinos, mini, guia, arquivo, mtime: None, lido: Instant::now(), dados: Dados::default(), modo: Modo::Compacto, passo: 0, teclas: [false; 4], rota: None, pedido: None, de_novo: false, recado: None, destinos: vec![], vistos: None, fontes: None, escala: 1.0, avisou: false };
         h.reler();
         h
     }
@@ -95,12 +97,15 @@ impl Hud {
         let shift = unsafe { GetAsyncKeyState(0x10) } < 0;
         let dados = controle::comandos();
         let mut quer = if foco { dados } else { 0 };
+        let teclas: Option<Vec<_>> = self.dados.teclas.as_ref().map(|t| t.iter().map(|t| tecla(t)).collect());
+        // Uma letra também serve para escrever: não vale no chat nem com um menu do jogo aberto.
+        let escreve = self.guia.as_mut().is_some_and(|g| g.escreve(foco));
         for i in 0..4 {
             // Bit alto: apertada agora. Bit baixo: apertada desde a última leitura (toque mais curto que um quadro).
             // Lê mesmo sem foco, para um toque dado em outra janela não valer ao voltar.
-            let (tecla, com) = self.dados.teclas.as_ref().map_or((0x76 + i as i32, false), |t| tecla(&t[i]));
+            let (tecla, com) = teclas.as_ref().map_or((0x76 + i as i32, false), |t| t[i]);
             // Só diferencia o Shift quando a mesma tecla faz as duas coisas.
-            let vale = self.dados.teclas.is_none() || com == shift;
+            let vale = (com == shift || !teclas.as_ref().is_some_and(|t| t.contains(&(tecla, !com)))) && !(escreve && (0x30..=0x5a).contains(&tecla));
             let k = unsafe { GetAsyncKeyState(tecla) } as u16;
             let agora = foco && k & 0x8000 != 0;
             if foco && vale && k & 0x8001 != 0 && !self.teclas[i] {
@@ -110,19 +115,25 @@ impl Hud {
         }
         // No mapa grande do BG3, a mesma tecla abre e recolhe o menu de categorias.
         if quer & controle::CIMA != 0 && let Some(m) = self.mini.as_mut().filter(|m| m.tela == minimapa::Tela::Grande) { m.menu.recolhe(); }
+        else if quer & controle::CIMA != 0 && let Some(g) = self.guia.as_mut().filter(|g| g.aberto) { g.menu.recolhe(); }
         // No mapa, com a mira em algo dentro de uma masmorra, o mesmo comando leva à porta dela.
         else if quer & controle::CIMA != 0 && self.pinos.as_mut().is_some_and(|p| p.vai_entrada()) {}
         else if quer & controle::CIMA != 0 {
-            self.modo = match self.modo { Modo::Compacto => Modo::Completo, Modo::Completo if self.pinos.is_some() => Modo::Ponto, Modo::Completo | Modo::Ponto => Modo::Oculto, Modo::Oculto => Modo::Compacto };
+            self.modo = match self.modo { Modo::Compacto => Modo::Completo, Modo::Completo if self.pinos.is_some() || self.guia.is_some() => Modo::Ponto, Modo::Completo | Modo::Ponto => Modo::Oculto, Modo::Oculto => Modo::Compacto };
             // O painel não gasta uma linha com as teclas: elas aparecem ao abrir.
-            self.recado = match self.modo { Modo::Ponto => Some((tr("Só o ponto verde na bússola.").into(), Instant::now())), Modo::Completo => Some((self.teclas(), Instant::now())), _ => None };
+            self.recado = match self.modo { Modo::Ponto => Some((if self.guia.is_some() { tr("Só a marca verde no lugar do passo.") } else { tr("Só o ponto verde na bússola.") }.into(), Instant::now())), Modo::Completo => Some((self.teclas(), Instant::now())), _ => None };
+        }
+        if quer & controle::BAIXO != 0 && self.guia.is_some() {
+            quer &= !controle::BAIXO;
+            let id = self.dados.passos.get(self.passo).map(|p| chave(&p.id));
+            if let Some(g) = self.guia.as_mut() { if g.pronto() { g.abre(id.as_deref()); } else { self.recado = Some((tr("O mapa ainda não ficou pronto. Deixe o Bittraker aberto.").into(), Instant::now())); } }
         }
         let n = self.dados.passos.len();
         if n == 0 { return; }
         if quer & controle::ESQUERDA != 0 { self.passo = (self.passo + n - 1) % n; }
         if quer & controle::DIREITA != 0 { self.passo = (self.passo + 1) % n; }
         let trocou = quer & (controle::ESQUERDA | controle::DIREITA) != 0;
-        if trocou { self.vistos = None; }
+        if trocou { self.vistos = None; let id = self.dados.passos.get(self.passo).map(|p| chave(&p.id)); if let Some(g) = self.guia.as_mut().filter(|g| g.aberto) { g.vai_passo(id.as_deref()); } }
         if quer & controle::BAIXO != 0 || trocou && self.rota.is_some() { self.mostra(trocou); }
     }
     /// Onde ficam a graça e o objetivo do passo; refaz de vez em quando, porque uma graça pode ter sido achada.
@@ -167,9 +178,9 @@ impl ImguiRenderLoop for Hud {
         self.fontes = (|| Some(Fontes { normal: add(comum, 17. * e)?, titulo: add(forte, 20. * e)?, forte: add(forte, 16. * e)?, pequena: add(comum, 14.5 * e)? }))();
     }
 
-    fn before_render<'a>(&'a mut self, _: &mut Context, r: &'a mut dyn RenderContext) { if let Some(p) = &mut self.pinos { p.carrega(r); } if let Some(m) = &mut self.mini { m.carrega(r); } }
+    fn before_render<'a>(&'a mut self, _: &mut Context, r: &'a mut dyn RenderContext) { if let Some(p) = &mut self.pinos { p.carrega(r); } if let Some(m) = &mut self.mini { m.carrega(r); } if let Some(g) = &mut self.guia { g.carrega(r); } }
     /// Com o mouse em cima do menu, o clique e a roda são dele, não do mapa do jogo.
-    fn message_filter(&self, _: &Io) -> MessageFilter { if self.mini.as_ref().is_some_and(|m| m.menu.segura()) { MessageFilter::InputMouse | MessageFilter::InputRaw } else { MessageFilter::empty() } }
+    fn message_filter(&self, _: &Io) -> MessageFilter { if self.guia.as_ref().is_some_and(|g| g.aberto) || self.mini.as_ref().is_some_and(|m| m.menu.segura()) { MessageFilter::InputMouse | MessageFilter::InputRaw } else { MessageFilter::empty() } }
 
     fn render(&mut self, ui: &mut Ui) {
         if !self.avisou { self.avisou = true; let _ = fs::write(self.arquivo.with_extension("ok"), "ok"); }
@@ -184,8 +195,14 @@ impl ImguiRenderLoop for Hud {
             ui.push_style_color(StyleColor::WindowBg, tm.fundo), ui.push_style_color(StyleColor::PlotHistogram, tm.cor), ui.push_style_color(StyleColor::FrameBg, tm.veu(0.14)), ui.push_style_var(StyleVar::FrameRounding(4.0 * e)), ui.push_style_color(StyleColor::Text, tm.texto));
         let destaque = tm.cor;
         if let Some(m) = &mut self.mini { m.desenha(ui, fontes, self.dados.passos.get(self.passo).map(|p| chave(&p.id)).as_deref()); }
+        if let Some(g) = &mut self.guia {
+            if g.tecla.is_empty() { g.tecla = self.dados.teclas.as_ref().map_or("F7".into(), |t| t[0].clone()); }
+            g.desenha(ui, fontes, self.dados.passos.get(self.passo).map(|p| chave(&p.id)).as_deref(), self.modo != Modo::Oculto, e);
+            // O mapa ocupa a tela toda.
+            if g.aberto { return; }
+        }
         // O minimapa do Baldur's Gate 3 mora no canto: o painel fica embaixo dele.
-        let mut y = if self.mini.is_some() { 742. * (larg / 3840.).min(ui.io().display_size[1] / 2160.) } else { 18. * e };
+        let mut y = if self.mini.is_some() { 742. * (larg / 3840.).min(ui.io().display_size[1] / 2160.) } else if self.guia.is_some() && self.aberto() { 236. * e } else { 18. * e };
 
         let novos: Vec<&str> = self.dados.eventos.iter().filter(|v| agora.saturating_sub(v.quando) < 12_000).map(|v| v.nome.as_str()).collect();
         if !novos.is_empty() {
@@ -236,7 +253,7 @@ impl Hud {
         let grande = self.mini.as_ref().is_some_and(|m| m.tela == minimapa::Tela::Grande);
         let eu = self.eu();
         let caixa = |id: &str, pos: [f32; 2], f: &dyn Fn()| {
-            let (pos, eixo) = if grande { ([larg / 2., alt - 18. * e], [0.5, 1.]) } else { (pos, [1., 0.]) };
+            let (pos, eixo) = if grande { ([larg / 2., alt - 18. * e], [0.5, 1.]) } else if self.guia.is_some() { ([larg / 2., pos[1]], [0.5, 0.]) } else { (pos, [1., 0.]) };
             ui.window(id).position(pos, Condition::Always).position_pivot(eixo).bg_alpha(tm.alfa).flags(FLAGS).build(f);
         };
         let Some(p) = d.passos.get(self.passo) else {
@@ -246,7 +263,7 @@ impl Hud {
         // A que distância está a etapa atual.
         let longe = |x: &pinos::Destino| match eu { Some((p, c)) if c == x.camada => format!("{}, {}", pinos::metros((x.p[0] - p[0]).hypot(x.p[1] - p[1])), pinos::rumo(x.p[0] - p[0], x.p[1] - p[1])), Some(_) => [tr("na superfície"), tr("no subterrâneo"), tr("na Terra das Sombras")][x.camada.min(2) as usize].into(), None => String::new() };
         let distancia = self.destinos.iter().find(|x| !x.graca).or(self.destinos.first()).map(|o| (o, longe(o))).filter(|x| !x.1.is_empty()).map(|(o, t)| if o.t.is_empty() { t } else { format!("{}: {t}", o.nome) })
-            .or(self.mini.as_ref().and_then(|m| m.distancia(&chave(&p.id)))).or(p.local.clone());
+            .or(self.mini.as_ref().and_then(|m| m.distancia(&chave(&p.id)))).or(self.guia.as_ref().and_then(|g| g.distancia(&chave(&p.id)))).or(p.local.clone());
 
         // Das maiúsculas ao fio, a mesma folga em cima e embaixo: 13,5.
         let _s = ui.push_style_var(StyleVar::WindowPadding([26. * e, 7.8 * e]));
@@ -267,7 +284,7 @@ pub unsafe extern "system" fn DllMain(module: HINSTANCE, reason: u32, _: *mut st
         let m = module.0 as usize;
         thread::spawn(move || {
             let Some(arquivo) = std::env::var_os("TRACKER_OVERLAY") else { return };
-            if let Some(d) = std::path::Path::new(&arquivo).parent() { eldenring::iniciar(d.into()); minimapa::iniciar(d.into()); }
+            if let Some(d) = std::path::Path::new(&arquivo).parent() { eldenring::iniciar(d.into()); minimapa::iniciar(d.into()); abiotic::iniciar(d.into()); }
             let (b, h) = (Hudhook::builder(), Hud::new(arquivo.into()));
             let b = if std::env::var("TRACKER_API").is_ok_and(|a| a == "dx11") { b.with::<ImguiDx11Hooks>(h) } else { b.with::<ImguiDx12Hooks>(h) };
             let _ = b.with_hmodule(HINSTANCE(m as _)).build().apply();

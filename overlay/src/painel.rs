@@ -30,6 +30,10 @@ impl Hud {
         let alvo = self.destinos.iter().find(|x| !x.graca).or(self.destinos.first());
         let eu = self.eu();
         let perto = alvo.zip(eu).filter(|(o, (_, c))| *c == o.camada).map(|(o, (q, _))| (o.p[0] - q[0], o.p[1] - q[1]));
+        let id = crate::chave(&p.id);
+        let guia = self.guia.as_ref();
+        let perto = perto.or_else(|| guia?.perto(&id));
+        let olhar = bussola::olhar().or_else(|| guia?.olhar());
         let n = p.como.as_ref().map_or(0, Vec::len);
         // O que ainda falta: as etapas que têm lugar dizem quais são; sem elas, vale a etapa em que você está.
         let falta = |i: usize| if p.etapas.is_empty() { p.atual.is_none_or(|a| i >= a) } else { p.etapas.iter().any(|x| x.k.contains(&(i + 1))) };
@@ -68,14 +72,14 @@ impl Hud {
             else if let Some(t) = &p.duvida { ar(4.); na(pequena, tm.tinta, t); }
 
             // Para onde ir: a seta vale para a câmera; sem a bússola na tela, fica só o ponto.
-            let mini = self.mini.as_ref().and_then(|m| Some((m.lugar(&crate::chave(&p.id))?, m.distancia(&crate::chave(&p.id)))));
+            let mini = self.mini.as_ref().and_then(|m| Some((m.lugar(&id)?, m.distancia(&id)))).or_else(|| guia.and_then(|g| Some((g.lugar(&id)?, g.distancia(&id)))));
             let nome = alvo.map(|o| o.nome.as_str()).or(mini.as_ref().map(|m| m.0.0)).or(p.local.as_deref());
             if let Some(nome) = nome {
                 ar(7.);
                 let [_, y] = ui.cursor_screen_pos();
                 let (r, c) = (19. * e, [x0 + 19. * e, y + 20. * e]);
                 { let l = ui.get_window_draw_list(); l.add_circle(c, r, [verde[0], verde[1], verde[2], 0.15]).filled(true).num_segments(40).build(); l.add_circle(c, r, [verde[0], verde[1], verde[2], 0.5]).thickness(1.3 * e).num_segments(40).build(); }
-                match perto.zip(bussola::olhar()) {
+                match perto.zip(olhar) {
                     Some(((x, y), o)) if x.hypot(y) > 3. => seta(ui, c, r, x.atan2(-y).to_degrees() - o, verde),
                     _ => { ui.get_window_draw_list().add_circle(c, 5. * e, verde).filled(true).num_segments(20).build(); }
                 }
@@ -113,7 +117,7 @@ impl Hud {
                 ar(1.); na(pequena, tm.cinza, &tf!("Graça: {}", g.nome));
                 if !g.achada && eu.is_some() { na(pequena, tm.cinza, tr("Ainda não encontrada")); }
             }
-            if let Some(v) = mini.as_ref().and_then(|m| m.0.1) { na(pequena, tm.cinza, &tf!("Viagem: {}", v)); }
+            if let Some(v) = mini.as_ref().and_then(|m| m.0.1).filter(|_| guia.is_none()) { na(pequena, tm.cinza, &tf!("Viagem: {}", v)); }
             if let Some((i, q, tem)) = &p.leve { na(pequena, if tem >= q { tm.cinza } else { tm.legivel(ALERTA) }, &tf!("Leve {}: {} (você tem {})", i, q, tem)); }
 
             if let Some(a) = &p.aviso {
@@ -143,7 +147,7 @@ impl Hud {
     /// As teclas, por um instante depois de mudar o tamanho.
     pub(crate) fn teclas(&self) -> String {
         if let Some(t) = &self.dados.teclas { tf!("{} mapa   {} tamanho   {} e {} passo", t[0], t[1], t[2], t[3]) }
-        else if self.pinos.is_none() { tr("F8 tamanho   F9 F10 passo").into() }
+        else if self.pinos.is_none() && self.guia.is_none() { tr("F8 tamanho   F9 F10 passo").into() }
         else if controle::em_uso() { tr("R3 com   ↓ mapa   ← → passo   ↑ tamanho").into() } else { tr("F7 mapa   F8 tamanho   F9 F10 passo").into() }
     }
 }

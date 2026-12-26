@@ -1,5 +1,5 @@
 //! Atualização do próprio programa: procura a última versão no GitHub, baixa em segundo plano e troca os arquivos na próxima abertura
-//! (ou na hora, se a pessoa pedir). Os módulos dos jogos vêm atrás sozinhos, porque têm que ser da mesma versão.
+//! (ou na hora, se a pessoa pedir). Os jogos têm versão própria e se atualizam à parte, em `modulos.rs`.
 use idioma::{tf, tr};
 use crate::modulos::{REPO, VERSAO, windows};
 use std::path::{Path, PathBuf};
@@ -7,7 +7,7 @@ use std::process::Command;
 use std::{fs, io};
 
 const PROGRAMA: &str = "Bittraker.exe";
-fn numeros(v: &str) -> Option<[u32; 3]> { let mut p = v.trim().split('.').map(|n| n.parse().ok()); let n = [p.next()??, p.next()??, p.next()??]; p.next().is_none().then_some(n) }
+pub fn numeros(v: &str) -> Option<[u32; 3]> { let mut p = v.trim().split('.').map(|n| n.parse().ok()); let n = [p.next()??, p.next()??, p.next()??]; p.next().is_none().then_some(n) }
 fn mais_nova(v: &str) -> bool { numeros(v) > numeros(VERSAO) }
 fn pasta(base: &Path) -> PathBuf { base.join("dados").join("atualizacao") }
 fn versao_de(dir: &Path) -> Option<String> { fs::read_to_string(dir.join("versao.txt")).ok().map(|v| v.trim().to_string()) }

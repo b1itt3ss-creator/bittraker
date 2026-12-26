@@ -1,5 +1,6 @@
 //! Fotografa o overlay sem abrir o jogo: `FOTO_DADOS=app/dados FOTO_SAIDA=pasta cargo test --release -p overlay foto`.
 //! `FOTO_JOGO=baldursgate3` (e `FOTO_PASSO=n`) fotografa outro jogo, com o mapa do passo de perto e de longe.
+//! No Abiotic Factor, `FOTO_EU=leste,sul,altura,giro[,sobe]` é a câmera, e `FOTO_NO_PASSO=1` abre o mapa no lugar do passo.
 //! `FOTO_PERTO=x,y,escala[,camada]` faz a foto `mapa` do Elden Ring com o mapa do jogo centrado nesse ponto.
 //! `FOTO_EU=x,y,camada,olhar` diz onde você está no mapa e para onde a câmera olha (graus): sem o jogo, é o que faz a bússola e a seta aparecerem.
 //! O imgui diz os triângulos e isto aqui pinta, em cima de `FOTO_FUNDO` (PNG RGB ou RGBA) ou de um cinza.
@@ -60,7 +61,8 @@ fn foto() {
     let jogo = std::env::var("FOTO_JOGO").unwrap_or("eldenring".into());
     let er = jogo == "eldenring";
     let mut h = Hud::new(dados.join(format!("overlay-{jogo}.json")));
-    h.mini = (!er).then(|| { let mut m = crate::minimapa::Minimapa::novo(dados.join(&jogo)); m.amostra = 1; m.menu.mouse = [868., 114.]; m });
+    h.mini = (jogo == "baldursgate3").then(|| { let mut m = crate::minimapa::Minimapa::novo(dados.join(&jogo)); m.amostra = 1; m.menu.mouse = [868., 114.]; m });
+    h.guia = (jogo == "abioticfactor").then(|| crate::abiotic::Guia::novo(dados.join(&jogo)));
     h.passo = std::env::var("FOTO_PASSO").ok().and_then(|p| p.parse().ok()).unwrap_or(0);
     h.pinos = er.then(|| pinos::Pinos::novo(&dados, "eldenring"));
     let mut ctx = Context::create();
@@ -84,6 +86,7 @@ fn foto() {
             h.modo = modo;
             if let Some(p) = &pinos { let passo = &h.dados.passos[h.passo]; h.destinos = p.destinos(passo.graca.as_deref().unwrap_or(&[]), passo.ponto, &passo.etapas); }
             if let Some(m) = &mut h.mini { m.amostra = if nome == "mapa" || nome == "aviso" { 2 } else { 1 }; }
+            if let Some(g) = &mut h.guia && g.aberto != (nome == "mapa") { let id = h.dados.passos.get(h.passo).map(|p| crate::chave(&p.id)); g.abre(id.as_deref()); if std::env::var_os("FOTO_NO_PASSO").is_some() && g.aberto { g.vai_passo(id.as_deref()); } }
             h.recado = (nome == "aviso").then(|| (tr("O mapa não abriu agora. Abra quando der: ele vai direto para o lugar.").into(), Instant::now()));
             if nome == "aviso" { let agora = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64; h.dados.eventos = vec![crate::Evento { nome: "Ícone de Radagon".into(), quando: agora }]; } else { h.dados.eventos.clear(); }
             let mut tela = fundo.clone();

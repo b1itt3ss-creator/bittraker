@@ -11,7 +11,7 @@ cd bittraker
 powershell -ExecutionPolicy Bypass -File monta.ps1
 ```
 
-- `monta.ps1` compila e monta `app\` (o que se usa: `app\Bittraker.exe`) e `pacote\` (o que vai para o lançamento: `Bittraker.zip`, sem nenhum jogo, e um zip por jogo).
+- `monta.ps1` compila e monta `app\` (o que se usa: `app\Bittraker.exe`) e `pacote\` (o que vai para o GitHub: `Bittraker.zip`, sem nenhum jogo, e `jogos\`, com um zip por jogo e o índice das versões).
 - `launcher\` é o programa, `overlay\` é a DLL desenhada no jogo (DirectX 11 ou 12), `jogos\` são os dados de cada jogo.
 - `vendor\hudhook\` é a biblioteca do overlay (MIT, 0.9.3) com uma mudança (em `dx11.rs` e `dx12.rs`): a janela de teste que ela cria para achar endereços usa o adaptador por software. Na placa de verdade, ela desligava o Smooth Motion da NVIDIA.
 - `extrator\` lê o jogo instalado e gera o mapa, os itens e os ícones em `app\dados\<jogo>\`. Roda sozinho no primeiro uso e quando o jogo atualiza. É um programa separado com licença GPL-3.0, por causa da biblioteca `fromsoft-formats`.
@@ -53,8 +53,14 @@ Português e inglês. No automático, segue o Windows: português se ele estiver
 - `extrator-bg3\rota.mjs` gera o `jogos\baldursgate3\jogo.json` (rota, coleções, dicas e o lugar de cada passo). Mudou a rota: rodar com `node`, não editar o JSON.
 - O progresso muda quando o jogo salva. A posição no mapa é a do último save.
 - **No jogo (DirectX 11):** o passo e os pontos aparecem no minimapa e no mapa grande do próprio jogo; o passo fora da vista vira uma seta na borda. No mapa grande, o menu à esquerda liga e desliga cada categoria (botão direito: só esta; Insert recolhe) e o mouse num pino mostra o que há ali. End escolhe o que marcar (tudo, só o passo, nada), Delete próximo passo, Shift+Delete passo anterior, Insert tamanho. As teclas F não servem: F8 é o carregamento rápido do BG3. Mudam em `abrir.teclas`.
-- Cada Jogar copia o save mais novo para `app\backups\baldursgate3` (ficam 5).
 - Testar o overlay sem abrir o jogo: `FOTO_JOGO=baldursgate3` no teste por foto, ou `cargo run --release -p overlay --example janela_dx11 -- <overlay.dll> <dados\overlay-baldursgate3.json> <saida.png>`.
+
+## Abiotic Factor
+- `unreal\` lê os formatos da Unreal Engine 5.4 (contêineres, pacotes, texturas, malhas, saves). O jogo vem sem os nomes dos campos; `unreal\src\exe.rs` tira do programa do jogo a descrição deles, então uma atualização comum não quebra a leitura.
+- `extrator-abf\` gera `app\dados\abioticfactor\`: o mapa, desenhado de cima a partir das malhas das fases e cortado em andares, mais itens, receitas, diário, e-mails, trocas e pesca. O leitor do save é `launcher\src\leitores\abioticfactor.rs`; os saves só são lidos. O jogo troca maiúsculas e minúsculas nos nomes que grava: comparar sempre sem diferenciar.
+- `extrator-abf\rota.cjs` gera o `jogo.json` e o `en.json` da rota. Mudou a rota: rodar com `node`, não editar o JSON. Ele precisa dos dados nos dois idiomas: `extrator-abf.exe <jogo> <pasta> dados pt-BR` e `dados en`.
+- **No jogo (DirectX 12):** `overlay\src\abiotic.rs`. Ele lê a câmera e a posição da memória, sem endereço fixo; o que achou fica em `dados\abioticfactor-overlay.log`. M abre o mapa (menos no chat e com o cursor do jogo na tela), Delete próximo passo, Shift+Delete anterior, Insert tamanho.
+- Testar o overlay sem abrir o jogo: `FOTO_JOGO=abioticfactor` no teste por foto, com `FOTO_EU=leste,sul,altura,giro` para escolher a posição.
 
 ## A pasta do jogo fica limpa
 Nada é gravado nela: overlay e pinos só existem na memória do processo que o Bittraker abriu. Pela Steam o jogo é o original. `abrir.originais` no `jogo.json` lista os programas e DLLs que vêm com o jogo; se aparecer outro na pasta, o Bittraker avisa.
@@ -62,10 +68,16 @@ Nada é gravado nela: overlay e pinos só existem na memória do processo que o 
 ## Biblioteca e módulos
 Botão no canto direito ou **Ctrl+B**. Mostra os jogos com suporte; em cinza, os que não estão instalados no Bittraker.
 
-- Cada jogo é um módulo em `app\jogos\<id>\`: `jogo.json`, `en.json`, `extrator.exe` e `versao.txt`. Código: `launcher\src\modulos.rs` e `biblioteca.js`.
-- **Instalar** abre `app\modulos\<id>.zip`; se não houver, baixa do lançamento `v<versão>` no GitHub. O endereço vem de `repository`, no `launcher\Cargo.toml`; a variável `BITTRAKER_ORIGEM`, na compilação, troca por outro.
-- **Remover** apaga o módulo, o mapa e os ícones. Ficam as marcações, as anotações e as cópias do save.
-- O módulo tem que ser da versão do Bittraker: quando o programa é atualizado, os jogos se atualizam sozinhos ao abrir. Mudou a versão no `launcher\Cargo.toml`: publicar os três zips juntos, num lançamento com a etiqueta `v<versão>`.
+- Cada jogo é um módulo em `app\jogos\<id>\`: `jogo.json`, `en.json`, `extrator.exe` e `modulo.json`. Código: `launcher\src\modulos.rs` e `biblioteca.js`.
+- **Instalar** abre `app\modulos\<id>.zip`; se não houver, baixa do lançamento `jogos` no GitHub. O endereço vem de `repository`, no `launcher\Cargo.toml`; a variável `BITTRAKER_ORIGEM`, na compilação, troca por outro.
+- **Remover** apaga o módulo, o mapa e os ícones. Ficam as marcações e as anotações.
+- **Cada jogo tem versão própria**, no `jogos\catalogo.json`; o `monta.ps1` passa para o `modulo.json` de cada um:
+  - `versao`: a do jogo. Mudou rota, dica, texto, mapa ou itens dele: aumentar.
+  - `programa`: o Bittraker mais antigo em que ele funciona. Só muda quando o jogo passa a depender de algo novo do programa.
+  - `dados`: muda quando o extrator passa a gravar algo diferente. O mapa de quem já usa é refeito.
+- Ao abrir, a cada 6 horas e no botão de procurar, o Bittraker lê o `jogos.json` do lançamento `jogos` e atualiza sozinho os jogos instalados que ficaram para trás. O que pede um Bittraker mais novo espera o programa. Com o jogo aberto, espera ele fechar.
+- A versão do catálogo que vai dentro do programa é a mínima que ele aceita.
+- O overlay (`overlay.dll`), a janela e os leitores de save são do programa: correção neles sai com versão nova do Bittraker, mesmo que seja de um jogo só.
 - Mudou o `Cargo.lock`: rodar `node docs/licencas.mjs`.
 
 ## Atualizador
@@ -74,16 +86,22 @@ Código em `launcher\src\atualizador.rs`.
 - **Procura** pelo redirecionamento de `releases/latest`, sem usar a API: vale a etiqueta `v<versão>` do último lançamento que não seja prévia.
 - **Baixa** o `Bittraker.zip` para `dados\atualizacao\` e só aceita se tiver o programa, a DLL e o `versao.txt` da versão anunciada.
 - **Troca** na abertura ou pelo botão: renomeia os arquivos atuais para `.velho`, copia os novos e abre o programa novo com `--atualizado --espera <pid>`. Erro no meio desfaz tudo.
-- Testar sem o GitHub: compilar com `BITTRAKER_ORIGEM=http://127.0.0.1:<porta>` e servir `/releases/latest` e `/releases/download/v<versão>/`.
+- Testar sem o GitHub: compilar com `BITTRAKER_ORIGEM=http://127.0.0.1:<porta>` e servir `/releases/latest`, `/releases/download/v<versão>/` e `/releases/download/jogos/`.
 
-### Publicar uma versão
+### Publicar um jogo
+1. Aumentar a `versao` dele em `jogos\catalogo.json`.
+2. Rodar `monta.ps1` e depois `publica.ps1`, que mostra o que iria. Ele recusa um jogo que mudou e continua com o mesmo número.
+3. `publica.ps1 -Envia`. Vai tudo para o lançamento `jogos`, sem criar outro.
+
+### Publicar o programa
+0. Publicar antes os jogos que mudaram: o programa novo procura por eles ao abrir.
 1. Mudar `version` no `launcher\Cargo.toml`.
 2. Rodar `monta.ps1`.
-3. `gh release create v<versão> pacote\Bittraker.zip pacote\eldenring.zip pacote\baldursgate3.zip`, de uma vez: quem procurar no meio do envio recebe erro e tenta de novo mais tarde.
+3. `gh release create v<versão> pacote\Bittraker.zip`. Quem procurar no meio do envio recebe erro e tenta de novo mais tarde.
 
 ## Adicionar um jogo
 Só entra jogo com suporte. Falta de qualquer um destes passos deixa o jogo fora da biblioteca.
-1. **Na biblioteca:** uma entrada em `jogos\catalogo.json` (vai dentro do programa) e o extrator dele em `$extrator`, no `monta.ps1`.
+1. **Na biblioteca:** uma entrada em `jogos\catalogo.json` (vai dentro do programa), com a `versao` dele, e o extrator em `$extrator`, no `monta.ps1`.
 2. **Rota e coleções:** criar `jogos\<nome>\jogo.json` seguindo o do Elden Ring (`fases`, `lendarios`, `conquistas`). Sem `leitor`, os passos são marcados à mão. O inglês dos textos vai num `en.json` ao lado.
 3. **Marcando sozinho pelo save:** um leitor em `launcher\src\leitores\`, registrado em `leitor()` no `mod.rs`, e `"leitor"` no `jogo.json`.
 
@@ -93,4 +111,4 @@ Só entra jogo com suporte. Falta de qualquer um destes passos deixa o jogo fora
 
 O overlay só é injetado no processo que o Bittraker criou, e a DLL não faz nada sem a variável `TRACKER_OVERLAY`.
 
-`"mundo": true` liga as telas Mapa e Itens; hoje há extrator para Elden Ring e Baldur's Gate 3. O que muda de um jogo para outro na página fica em `PERFIS` (`mundo.js`, `bg3.js`).
+`"mundo": true` liga as telas Mapa e Itens; hoje há extrator para Elden Ring, Baldur's Gate 3 e Abiotic Factor. O que muda de um jogo para outro na página fica em `PERFIS` (`mundo.js`, `bg3.js`, `abf.js`).

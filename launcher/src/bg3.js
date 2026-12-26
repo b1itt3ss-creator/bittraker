@@ -1,3 +1,4 @@
+// Regiões com andares e diário também servem aos outros jogos com `adapta`.
 // Baldur's Gate 3 no mapa e na lista de itens: o que muda em relação ao perfil padrão de mundo.js.
 // O mapa do jogo vem em 124 regiões separadas, várias com andares. 10 pixels = 1 metro.
 PERFIS.baldursgate3={escala:10,noMapa:true,missoes:true,viagem:'viagem',nomeViagem:'⟦Ponto de viagem⟧',faltaViagem:'⟦ainda não encontrado⟧',papel:'#0b0c11',itensDe:5,CAM:[],LOCAIS:{},
@@ -42,19 +43,19 @@ PERFIS.baldursgate3={escala:10,noMapa:true,missoes:true,viagem:'viagem',nomeViag
 // ---- regiões e andares
 const andarNome=a=>a===0?'⟦Térreo⟧':a>0?`⟦${a}º andar⟧`:`⟦Subsolo⟧${a<-1?' '+-a:''}`,andarCurto=a=>a===0?'⟦Térreo⟧':a>0?'+'+a:'−'+-a;
 function regioesBg3(M){const W=M.W,n=M.porCamada??=W.camadas.map((_,i)=>W.marcas.filter(m=>m.p?.[2]===i).length),as=Object.keys(M.andares?.[M.camada]??{}).map(Number).sort((a,b)=>a-b);
- return `<select id="qual-camada" aria-label="⟦Região do mapa⟧">${[...new Set(W.camadas.map(c=>c.ato))].map(a=>`<optgroup label="${esc(a)}">${W.camadas.map((c,i)=>[c,i]).filter(x=>x[0].ato===a).sort((a,b)=>n[b[1]]-n[a[1]]).map(([c,i])=>`<option value="${i}" ${i===M.camada?'selected':''}>${esc(c.n)}</option>`).join('')}</optgroup>`).join('')}</select>${as.length>1?[null,...as].map(a=>`<button data-andar="${a??''}" aria-pressed="${(M.andar??null)===a}" aria-selected="${(M.andar??null)===a}" ${a?`aria-label="${andarNome(a)}" title="${andarNome(a)}"`:''}>${a===null?'⟦Todos⟧':andarCurto(a)}</button>`).join(''):''}`}
+ return `<select id="qual-camada" aria-label="⟦Região do mapa⟧">${[...new Set(W.camadas.map(c=>c.ato))].map(a=>`<optgroup label="${esc(a)}">${W.camadas.map((c,i)=>[c,i]).filter(x=>x[0].ato===a).sort((a,b)=>(a[0].o??99)-(b[0].o??99)||n[b[1]]-n[a[1]]).map(([c,i])=>`<option value="${i}" ${i===M.camada?'selected':''}>${esc(c.n)}</option>`).join('')}</optgroup>`).join('')}</select>${as.length>1?[null,...as].map(a=>`<button data-andar="${a??''}" aria-pressed="${(M.andar??null)===a}" aria-selected="${(M.andar??null)===a}" ${a?`aria-label="${andarNome(a)}" title="${andarNome(a)}"`:''}>${a===null?'⟦Todos⟧':andarCurto(a)}</button>`).join(''):''}`}
 /// Azulejos do andar escolhido, por cima do térreo. Só existem onde há construção.
-function temAndar(M,z,x,y){const l=M.andares?.[M.camada]?.[M.andar];if(!l)return false;const c=(M.cacheAndar??={}),k=`${M.camada}|${M.andar}|${z}`;return (c[k]??=new Set(l.map(([a,b])=>(a>>z)+'_'+(b>>z)))).has(x+'_'+y)}
+function temAndar(M,z,x,y,n=M.andar){const l=M.andares?.[M.camada]?.[n];if(!l)return false;const c=(M.cacheAndar??={}),k=`${M.camada}|${n}|${z}`;return (c[k]??=new Set(l.map(([a,b])=>(a>>z)+'_'+(b>>z)))).has(x+'_'+y)}
 
 // ---- missões
-const missaoFeita=(M,q)=>flag(M,q.f),missoesVisiveis=M=>M.W.missoes.toSorted((a,b)=>(b.cid==='MainQuest')-(a.cid==='MainQuest')||(b.cid==='Companions')-(a.cid==='Companions')).filter(q=>!/^HIDDEN|\|/.test(q.id+q.n)&&(!/^ORI_Avatar_/.test(q.id)||missaoFeita(M,q)));
-const linhaMissao=(M,q)=>`<li class="linha ${missaoFeita(M,q)?'feito':''}">${ok()}<button class="nome" data-missao="${q.k}"><b>${esc(q.n)}</b>${q.premios.length?`<small>${q.premios.length} ${q.premios.length>1?'⟦recompensas⟧':'⟦recompensa⟧'}</small>`:''}</button></li>`;
+const missaoFeita=(M,q)=>flag(M,q.f)||!!P.cumprida?.(q),missoesVisiveis=M=>P.inteiro?M.W.missoes:M.W.missoes.toSorted((a,b)=>(b.cid==='MainQuest')-(a.cid==='MainQuest')||(b.cid==='Companions')-(a.cid==='Companions')).filter(q=>!/^HIDDEN|\|/.test(q.id+q.n)&&(!/^ORI_Avatar_/.test(q.id)||missaoFeita(M,q)));
+const linhaMissao=(M,q)=>`<li class="linha ${missaoFeita(M,q)?'feito':''}">${ok()}${q.img!==undefined?`<img class="fig" alt="" loading="lazy" src="/${M.id}/icones/item/${q.img}.png">`:''}<button class="nome" data-missao="${q.k}"><b>${esc(q.n)}</b>${q.s?`<small>${esc(q.s)}</small>`:q.premios.length?`<small>${q.premios.length} ${q.premios.length>1?'⟦recompensas⟧':'⟦recompensa⟧'}</small>`:''}</button></li>`;
 function verMissao(k){const M=mundos[v?.id],W=M?.W,q=W?.missoes[k],d=$('#item');if(!q)return;M.missaoAberta=k;M.itemAberto=null;const topo=d.open?d.scrollTop:0,ps=q.p.map(k=>W.marcas[k]).filter(m=>m.p),pai=q.pai&&W.missoes.find(x=>x.id===q.pai),f=missaoFeita(M,q);
  d.innerHTML=`<header><div><h2>${esc(q.n)}</h2><p>${esc(q.c)}</p></div><button data-fecha-item aria-label="⟦Fechar⟧">${ic('M6 6l12 12M18 6 6 18')}</button></header>
-  <p class="selo ${f?'sim':''}">${f?'⟦Encerrada nesta campanha⟧':'⟦Ainda não encerrada⟧'}</p>
-  ${pai?`<p>⟦Parte de⟧ <button class="ir" data-missao="${pai.k}">${esc(pai.n)}</button></p>`:''}
+  <p class="selo ${f?'sim':''}">${f?P.TXT.fechada??'⟦Encerrada nesta campanha⟧':P.TXT.aberta??'⟦Ainda não encerrada⟧'}</p>
+  ${P.extraMissao?.(M,q)??''}${pai?`<p>⟦Parte de⟧ <button class="ir" data-missao="${pai.k}">${esc(pai.n)}</button></p>`:''}
   ${q.subs.length?`<h3>⟦Partes⟧</h3><ul>${q.subs.map(s=>linhaMissao(M,W.missoes[s])).join('')}</ul>`:''}
-  ${ps.length?`<h3>⟦Onde⟧</h3><ul>${ps.map(m=>`<li class="linha"><span class="nome"><b>${esc([m.l,m.r].filter(Boolean).join(', '))}</b><small>${esc(m.d)}</small></span><button class="ir" data-foca="${m.k}">⟦Ver no mapa⟧</button></li>`).join('')}</ul>`:''}
+  ${ps.length?`<h3>⟦Onde⟧</h3><ul>${ps.map(m=>`<li class="linha"><span class="nome"><b>${esc([m.l,m.r].filter(Boolean).join(', '))}</b><small>${esc(m.i||!P.inteiro?m.d??'':m.n)}</small></span><button class="ir" data-foca="${m.k}">⟦Ver no mapa⟧</button></li>`).join('')}</ul>`:''}
   ${q.premios.length?`<h3>⟦Recompensas⟧</h3><ul>${q.premios.map(([i,c])=>{const x=W.itens[i];return `<li><button class="res ${pego(M,x)?'pego':''}" data-item="${esc(i)}"><img alt="" src="/${M.id}/icones/item/${x.i}.png"><span><b>${esc(x.n)}</b><small>${pego(M,x)?'⟦Você já tem⟧':c?'⟦Garantida⟧':'⟦Depende da escolha ou do sorteio⟧'}</small></span></button></li>`}).join('')}</ul>`:''}
   ${q.passos.length?`<details class="historia"><summary>⟦Diário completo (conta a história)⟧</summary>${q.passos.map(p=>`<p>${esc(p[1])}</p>`).join('')}</details>`:''}`;
  if(!d.open)d.showModal();d.scrollTop=topo}

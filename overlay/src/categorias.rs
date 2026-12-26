@@ -1,7 +1,7 @@
-//! Menu do mapa grande do Baldur's Gate 3: liga e desliga cada categoria, como num mapa interativo.
+//! Menu do mapa (Baldur's Gate 3 e Abiotic Factor): liga e desliga cada categoria, como num mapa interativo.
 use idioma::{tf, tr};
 use crate::{cor, tema, Fontes, BRANCO, FUNDO};
-use hudhook::imgui::{FontId, TextureId, Ui};
+use hudhook::imgui::{FontId, MouseButton, TextureId, Ui};
 use hudhook::windows::Win32::Foundation::POINT;
 use hudhook::windows::Win32::Graphics::Gdi::ScreenToClient;
 use hudhook::windows::Win32::System::Threading::GetCurrentProcessId;
@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::fs;
 use std::path::PathBuf;
+use std::time::{Duration, Instant};
 
 #[derive(Deserialize, Default)]
 pub struct Cat { id: String, pub n: String, #[serde(default)] off: bool, #[serde(default)] mede: bool, cor: String }
@@ -26,12 +27,12 @@ pub struct Menu {
     salvo: PathBuf, cats: Vec<Cat>, grupos: Vec<Grupo>, pub cores: Vec<[f32; 4]>,
     pub ligadas: Vec<bool>, fechados: HashSet<usize>, /** Mostra também o que já foi pego. */ pub tudo: bool, recolhido: bool, antes: Option<Vec<bool>>,
     /** Feitos e total de cada categoria no nível de agora. */ pub conta: Vec<[u32; 2]>, total: [u32; 2],
-    rolagem: f32, pub mouse: [f32; 2], sobre: bool, /** O botão foi apertado em cima do menu. */ meu: bool, botao: [bool; 2],
+    rolagem: f32, pub mouse: [f32; 2], sobre: bool, /** Clique novo fora do menu, neste quadro. */ pub fora: bool, /** O botão foi apertado em cima do menu. */ meu: bool, botao: [bool; 2], /** Quando foi o último clique: as duas leituras podem ver o mesmo. */ ultimo: [Option<Instant>; 2],
 }
 fn com(c: [f32; 4], a: f32) -> [f32; 4] { [c[0], c[1], c[2], c[3] * a] }
 
 impl Menu {
-    pub fn novo(salvo: PathBuf) -> Self { Menu { salvo, cats: vec![], grupos: vec![], cores: vec![], ligadas: vec![], fechados: HashSet::new(), tudo: false, recolhido: false, antes: None, conta: vec![], total: [0; 2], rolagem: 0., mouse: [-1.; 2], sobre: false, meu: false, botao: [false; 2] } }
+    pub fn novo(salvo: PathBuf) -> Self { Menu { salvo, cats: vec![], grupos: vec![], cores: vec![], ligadas: vec![], fechados: HashSet::new(), tudo: false, recolhido: false, antes: None, conta: vec![], total: [0; 2], rolagem: 0., mouse: [-1.; 2], sobre: false, fora: false, meu: false, botao: [false; 2], ultimo: [None; 2] } }
     /// Categorias que o tracker mandou. A escolha de antes continua valendo.
     pub fn recebe(&mut self, cats: Vec<Cat>, grupos: Vec<Grupo>) {
         let e: Escolha = fs::read(&self.salvo).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_else(|| Escolha { ligadas: cats.iter().filter(|c| !c.off).map(|c| c.id.clone()).collect(), fechados: vec![tr("Consumo").into()], ..Default::default() });
@@ -94,7 +95,7 @@ impl Menu {
         self.grava();
     }
     /// Lê o mouse. Devolve os cliques novos: esquerdo e direito.
-    fn cliques(&mut self, dentro: impl Fn([f32; 2]) -> bool) -> [bool; 2] {
+    fn cliques(&mut self, ui: &Ui, dentro: impl Fn([f32; 2]) -> bool) -> [bool; 2] {
         let (mut pid, mut c) = (0, POINT::default());
         let dono = unsafe { GetForegroundWindow() };
         unsafe { GetWindowThreadProcessId(dono, Some(&mut pid)); }
@@ -103,12 +104,15 @@ impl Menu {
         self.sobre = dentro(self.mouse);
         let mut novos = [false; 2];
         for i in 0..2 {
-            // Bit baixo: um clique mais curto que um quadro.
+            // Bit baixo: um clique mais curto que um quadro. O jogo pode ler antes e apagar esse bit; o imgui guarda o clique até o quadro seguinte.
             let k = unsafe { GetAsyncKeyState(i as i32 + 1) } as u16;
-            novos[i] = k & 0x8001 != 0 && !self.botao[i];
+            let imgui = ui.is_mouse_clicked(if i == 0 { MouseButton::Left } else { MouseButton::Right });
+            novos[i] = (k & 0x8001 != 0 || imgui) && !self.botao[i] && self.ultimo[i].is_none_or(|u| u.elapsed() > Duration::from_millis(90));
+            if novos[i] { self.ultimo[i] = Some(Instant::now()); }
             if novos[i] { self.meu = self.sobre; }
             self.botao[i] = k & 0x8000 != 0;
         }
+        self.fora = novos[0] && !self.sobre;
         novos.map(|n| n && self.sobre)
     }
 
@@ -121,7 +125,7 @@ impl Menu {
         let larg = 326. * e;
         let cabeca = 52. * e;
         let alto = if self.recolhido { cabeca } else { alt };
-        let [clique, direito] = self.cliques(|m| m[0] >= o[0] && m[0] < o[0] + larg && m[1] >= o[1] && m[1] < o[1] + alto);
+        let [clique, direito] = self.cliques(ui, |m| m[0] >= o[0] && m[0] < o[0] + larg && m[1] >= o[1] && m[1] < o[1] + alto);
         let m = self.mouse;
         let no_topo = m[1] < o[1] + cabeca;
         if clique && no_topo { self.recolhe(); }

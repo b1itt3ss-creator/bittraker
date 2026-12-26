@@ -1,0 +1,13 @@
+[package]
+name = "unreal"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Lê os arquivos de jogos da Unreal Engine 5.4: contêineres (utoc/ucas e pak), pacotes sem nomes de campos, texturas, malhas e saves"
+[dependencies]
+memmap2 = "0.9"
+serde_json = "1"
+bcdec_rs = "0.2"
+[dev-dependencies]
+image = { version = "0.25", default-features = false, features = ["png"] }
+rayon = "1"

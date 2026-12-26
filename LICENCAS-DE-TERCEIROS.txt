@@ -42,6 +42,8 @@ crc 3.4.0  MIT OR Apache-2.0  https://github.com/mrhooray/crc-rs.git
 crc-catalog 2.5.0  MIT OR Apache-2.0  https://github.com/akhilles/crc-catalog.git
 crc32fast 1.5.6  MIT OR Apache-2.0  https://github.com/srijs/rust-crc32fast
 crossbeam-channel 0.5.17  MIT OR Apache-2.0  https://github.com/crossbeam-rs/crossbeam
+crossbeam-deque 0.8.8  MIT OR Apache-2.0  https://github.com/crossbeam-rs/crossbeam
+crossbeam-epoch 0.9.21  MIT OR Apache-2.0  https://github.com/crossbeam-rs/crossbeam
 crossbeam-utils 0.8.23  MIT OR Apache-2.0  https://github.com/crossbeam-rs/crossbeam
 crypto-common 0.1.7  MIT OR Apache-2.0  https://github.com/RustCrypto/traits
 crypto-common 0.2.2  MIT OR Apache-2.0  https://github.com/RustCrypto/traits
@@ -53,6 +55,7 @@ digest 0.11.3  MIT OR Apache-2.0  https://github.com/RustCrypto/traits
 displaydoc 0.2.7  MIT OR Apache-2.0  https://github.com/yaahc/displaydoc
 dpi 0.1.2  Apache-2.0 AND MIT  https://github.com/rust-windowing/winit
 dunce 1.0.5  CC0-1.0 OR MIT-0 OR Apache-2.0  https://gitlab.com/kornelski/dunce
+either 1.19.0  MIT OR Apache-2.0  https://github.com/rayon-rs/either
 eldenring 0.14.0  MIT OR Apache-2.0  https://github.com/vswarte/eldenring-rs
 encoding_rs 0.8.42  (Apache-2.0 OR MIT) AND BSD-3-Clause  https://github.com/hsivonen/encoding_rs
 env_filter 2.1.0  MIT OR Apache-2.0  https://github.com/rust-cli/env_logger
@@ -152,6 +155,8 @@ proc-macro2 1.0.107  MIT OR Apache-2.0  https://github.com/dtolnay/proc-macro2
 pxfm 0.2.3  BSD-3-Clause OR Apache-2.0  https://github.com/awxkee/pxfm
 quote 1.0.47  MIT OR Apache-2.0  https://github.com/dtolnay/quote
 raw-window-handle 0.6.2  MIT OR Apache-2.0 OR Zlib  https://github.com/rust-windowing/raw-window-handle
+rayon 1.12.0  MIT OR Apache-2.0  https://github.com/rayon-rs/rayon
+rayon-core 1.13.0  MIT OR Apache-2.0  https://github.com/rayon-rs/rayon
 regex 1.13.2  MIT OR Apache-2.0  https://github.com/rust-lang/regex
 regex-automata 0.4.19  MIT OR Apache-2.0  https://github.com/rust-lang/regex
 regex-syntax 0.8.12  MIT OR Apache-2.0  https://github.com/rust-lang/regex
@@ -1282,7 +1287,7 @@ Apache License
    limitations under the License.
 
 ==============================================================================
-arrayvec (LICENSE-APACHE), autocfg (LICENSE-APACHE), bitflags (LICENSE-APACHE), bitflags (LICENSE-APACHE), bumpalo (LICENSE-APACHE), cc (LICENSE-APACHE), cfg-if (LICENSE-APACHE), core_detect (LICENSE-APACHE), crossbeam-channel (LICENSE-APACHE), crossbeam-utils (LICENSE-APACHE), displaydoc (LICENSE-APACHE), equivalent (LICENSE-APACHE), find-msvc-tools (LICENSE-APACHE), flate2 (LICENSE-APACHE), form_urlencoded (LICENSE-APACHE), hashbrown (LICENSE-APACHE), idna (LICENSE-APACHE), idna_adapter (LICENSE-APACHE), indexmap (LICENSE-APACHE), jobserver (LICENSE-APACHE), lazy_static (LICENSE-APACHE), lock_api (LICENSE-APACHE), log (LICENSE-APACHE), num-bigint (LICENSE-APACHE), num-integer (LICENSE-APACHE), num-traits (LICENSE-APACHE), once_cell (LICENSE-APACHE), parking_lot (LICENSE-APACHE), parking_lot_core (LICENSE-APACHE), percent-encoding (LICENSE-APACHE), pkg-config (LICENSE-APACHE), png (LICENSE-APACHE), regex (LICENSE-APACHE), regex-automata (LICENSE-APACHE), regex-syntax (LICENSE-APACHE), scopeguard (LICENSE-APACHE), smallvec (LICENSE-APACHE), stable_deref_trait (LICENSE-APACHE), thread_local (LICENSE-APACHE), unicode-segmentation (LICENSE-APACHE), url (LICENSE-APACHE), version_check (LICENSE-APACHE), wry (LICENSE-APACHE)
+arrayvec (LICENSE-APACHE), autocfg (LICENSE-APACHE), bitflags (LICENSE-APACHE), bitflags (LICENSE-APACHE), bumpalo (LICENSE-APACHE), cc (LICENSE-APACHE), cfg-if (LICENSE-APACHE), core_detect (LICENSE-APACHE), crossbeam-channel (LICENSE-APACHE), crossbeam-deque (LICENSE-APACHE), crossbeam-epoch (LICENSE-APACHE), crossbeam-utils (LICENSE-APACHE), displaydoc (LICENSE-APACHE), either (LICENSE-APACHE), equivalent (LICENSE-APACHE), find-msvc-tools (LICENSE-APACHE), flate2 (LICENSE-APACHE), form_urlencoded (LICENSE-APACHE), hashbrown (LICENSE-APACHE), idna (LICENSE-APACHE), idna_adapter (LICENSE-APACHE), indexmap (LICENSE-APACHE), jobserver (LICENSE-APACHE), lazy_static (LICENSE-APACHE), lock_api (LICENSE-APACHE), log (LICENSE-APACHE), num-bigint (LICENSE-APACHE), num-integer (LICENSE-APACHE), num-traits (LICENSE-APACHE), once_cell (LICENSE-APACHE), parking_lot (LICENSE-APACHE), parking_lot_core (LICENSE-APACHE), percent-encoding (LICENSE-APACHE), pkg-config (LICENSE-APACHE), png (LICENSE-APACHE), rayon (LICENSE-APACHE), rayon-core (LICENSE-APACHE), regex (LICENSE-APACHE), regex-automata (LICENSE-APACHE), regex-syntax (LICENSE-APACHE), scopeguard (LICENSE-APACHE), smallvec (LICENSE-APACHE), stable_deref_trait (LICENSE-APACHE), thread_local (LICENSE-APACHE), unicode-segmentation (LICENSE-APACHE), url (LICENSE-APACHE), version_check (LICENSE-APACHE), wry (LICENSE-APACHE)
 ==============================================================================
 Apache License
                         Version 2.0, January 2004
@@ -2528,7 +2533,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-crossbeam-channel (LICENSE-MIT), crossbeam-utils (LICENSE-MIT)
+crossbeam-channel (LICENSE-MIT), crossbeam-deque (LICENSE-MIT), crossbeam-epoch (LICENSE-MIT), crossbeam-utils (LICENSE-MIT)
 ==============================================================================
 The MIT License (MIT)
 
@@ -3690,6 +3695,35 @@ express Statement of Purpose.
  d. Affirmer understands and acknowledges that Creative Commons is not a
     party to this document and has no duty or obligation with respect to
     this CC0 or use of the Work.
+
+==============================================================================
+either (LICENSE-MIT)
+==============================================================================
+Copyright (c) 2015
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
 encoding_rs (LICENSE-APACHE), multiversion_no_op (LICENSE-APACHE), static_assertions (LICENSE-APACHE), utf_types (LICENSE-APACHE), utf8_iter (LICENSE-APACHE), zune-core (LICENSE-APACHE), zune-jpeg (LICENSE-APACHE)
@@ -8089,6 +8123,35 @@ Permission is granted to anyone to use this software for any purpose, including 
 2. Altered source versions must be plainly marked as such, and must not be misrepresented as being the original software.
 
 3. This notice may not be removed or altered from any source distribution.
+
+==============================================================================
+rayon (LICENSE-MIT), rayon-core (LICENSE-MIT)
+==============================================================================
+Copyright (c) 2010 The Rust Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
 ruzstd (LICENSE)

@@ -17,7 +17,7 @@ use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::*};
 pub struct Pedido {
     pub id: String, pub appid: u32, pub exe: PathBuf, pub bloqueia: Vec<String>, pub overlay: Option<PathBuf>, /** "dx11" ou "dx12". */ pub api: String,
     /** O que dizer com o jogo aberto e quando o overlay aparecer. */ pub aberto: String, pub dica: String,
-    pub dados_overlay: PathBuf, pub save: Option<PathBuf>, pub backups: PathBuf, pub root: PathBuf,
+    pub dados_overlay: PathBuf, pub root: PathBuf,
 }
 #[derive(Clone, Serialize)]
 pub struct Status { pub jogo: String, pub estado: &'static str, pub texto: String }
@@ -83,21 +83,6 @@ fn inject(child: &Child, dll: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn backup(p: &Pedido) -> Result<(), String> {
-    let Some(save) = p.save.as_ref().filter(|s| s.exists()) else { return Ok(()) };
-    let e = |e: std::io::Error| tf!("Não consegui copiar o save: {}", e);
-    fs::create_dir_all(&p.backups).map_err(e)?;
-    let name = save.file_name().unwrap_or_default().to_string_lossy();
-    let muda = name.ends_with(".lsv");
-    fs::copy(save, p.backups.join(format!("{}_{name}", crate::tracker::now()))).map_err(e)?;
-    let mut old: Vec<_> = fs::read_dir(&p.backups).map_err(e)?.flatten().map(|d| d.path())
-        // Há jogos que dão um nome novo a cada save: aí vale a extensão.
-        .filter(|f| f.file_name().is_some_and(|n| n.to_string_lossy().ends_with(&if muda { ".lsv".into() } else { format!("_{name}") }))).collect();
-    old.sort();
-    for f in old.iter().rev().skip(if muda { 5 } else { 10 }) { let _ = fs::remove_file(f); }
-    Ok(())
-}
-
 /// Programas, DLLs e configurações na pasta do jogo que não vieram com ele.
 pub fn estranhos(dir: &Path, originais: &[serde_json::Value]) -> Vec<String> {
     let mut v: Vec<_> = fs::read_dir(dir).into_iter().flatten().flatten().map(|f| f.file_name().to_string_lossy().into_owned())
@@ -126,8 +111,6 @@ fn tentar(p: &Pedido, st: &dyn Fn(&'static str, &str)) -> Result<(), String> {
         if t.elapsed() > Duration::from_secs(90) { return Err(tr("A Steam não ficou pronta. Entre na sua conta e tente de novo.").into()); }
         thread::sleep(Duration::from_secs(1));
     }
-    st("abrindo", tr("Copiando o save"));
-    backup(p)?;
 
     // Com o appid no ambiente a Steam não reabre o jogo pelo executável que liga o anti-cheat.
     // Nada é gravado na pasta do jogo: aberto pela Steam, ele é o original.
