@@ -27,7 +27,8 @@ fn marcas(m: &[u8]) -> R<Vec<u32>> {
     secao(m, FOGUEIRAS, 8)?;
     secao(m, ITENS, 9)?;
     let mut v = vec![];
-    for i in 0..77 { if bytes(m, FOGUEIRAS + 0x17b8 + i, 1)?[0] == 1 { v.push(u16at(m, FOGUEIRAS + 0x15b8 + i * 2)?); } }
+    // 0 é apagada; o ascético sobe o número.
+    for i in 0..77 { if bytes(m, FOGUEIRAS + 0x17b8 + i, 1)?[0] != 0 { v.push(u16at(m, FOGUEIRAS + 0x15b8 + i * 2)?); } }
     // Antes da lista de cada mapa vêm as áreas carregadas quando o jogo salvou, que são de uma a três.
     let areas = u32at(m, ITENS + 0x20)? as usize;
     let c = ITENS + 0x24 + areas.min(8) * 0x6008;

@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
+use std::sync::atomic::Ordering::Relaxed;
 use std::time::SystemTime;
 
 type R<T> = Result<T, String>;
@@ -218,7 +219,7 @@ pub fn ler(d: &Path) -> R<Vec<Personagem>> {
     for (f, t) in &arqs {
         if m.resumos.get(f).is_some_and(|r| r.0 == *t) { continue; }
         // Save pela metade, com o jogo gravando agora: fica para a próxima volta.
-        if let Some(r) = resumo(f) { m.resumos.insert(f.clone(), (*t, Some(r))); }
+        match resumo(f) { Some(r) => { m.resumos.insert(f.clone(), (*t, Some(r))); } None => super::PELA_METADE.store(true, Relaxed) }
     }
     let mut por: BTreeMap<String, Vec<Resumo>> = BTreeMap::new();
     for r in m.resumos.values().filter_map(|r| r.1.clone()) { por.entry(r.campanha.clone()).or_default().push(r); }
@@ -229,6 +230,7 @@ pub fn ler(d: &Path) -> R<Vec<Personagem>> {
         for r in l.iter().take(3) {
             if let Some(x) = m.lidos.get(&k).filter(|x| x.0 == r.arq && x.1 == r.quando) { v.push(x.2.clone()); break; }
             if let Some(p) = campanha(r, &l) { m.lidos.insert(k.clone(), (r.arq.clone(), r.quando, p.clone())); v.push(p); break; }
+            super::PELA_METADE.store(true, Relaxed);
         }
     }
     if v.is_empty() { return Err(tr("Não consegui ler os saves do Baldur's Gate 3.").into()); }

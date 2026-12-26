@@ -27,7 +27,7 @@ pub fn baixar(base: &Path, versao: &str) -> Result<(), String> {
     let faz = || -> Result<(), String> {
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&abrindo).map_err(|e| e.to_string())?;
-        let s = windows("curl.exe").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "-o"]).arg(&zip).arg(format!("{REPO}/releases/download/v{versao}/Bittraker.zip")).status().map_err(|e| e.to_string())?;
+        let s = windows("curl.exe").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(&zip).arg(format!("{REPO}/releases/download/v{versao}/Bittraker.zip")).status().map_err(|e| e.to_string())?;
         if !s.success() { return Err(tr("Não consegui baixar a versão nova.").into()); }
         let s = windows("tar.exe").arg("-xf").arg(&zip).arg("-C").arg(&abrindo).status().map_err(|e| e.to_string())?;
         let novo = abrindo.join("Bittraker");

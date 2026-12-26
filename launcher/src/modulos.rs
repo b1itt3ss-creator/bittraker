@@ -51,7 +51,7 @@ pub fn windows(programa: &str) -> Command {
 }
 fn baixar(id: &str, versao: &str, zip: &Path) -> Result<(), String> {
     fs::create_dir_all(zip.parent().unwrap()).map_err(|e| e.to_string())?;
-    let s = windows("curl.exe").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "-o"]).arg(zip).arg(format!("{REPO}/releases/download/jogos/{id}-{versao}.zip")).status().map_err(|e| format!("Não consegui baixar: {e}"))?;
+    let s = windows("curl.exe").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(zip).arg(format!("{REPO}/releases/download/jogos/{id}-{versao}.zip")).status().map_err(|e| tf!("Não consegui baixar: {}", e))?;
     match s.code() { Some(0) => Ok(()), Some(22) => Err(tr("Este jogo não está no GitHub para esta versão do Bittraker.").into()), _ => Err(tr("Não consegui baixar. Veja se há internet e tente de novo.").into()) }
 }
 /// Abre o módulo numa pasta nova e só troca a antiga se ele estiver inteiro, servir neste programa e for da versão pedida ou mais nova.

@@ -1,14 +1,14 @@
 [
-  { "id": "eldenring", "versao": "1.0.1", "programa": "0.1.2", "dados": 5, "nome": "Elden Ring", "appid": 1245620, "cor": "#e6b965", "espaco": 85, "resumo": "As 42 conquistas, com a rota do que falta e o save lido sozinho.",
+  { "id": "eldenring", "versao": "1.0.2", "programa": "0.1.2", "dados": 5, "nome": "Elden Ring", "appid": 1245620, "cor": "#e6b965", "espaco": 85, "resumo": "As 42 conquistas, com a rota do que falta e o save lido sozinho.",
     "traz": ["Mapa interativo dentro do jogo", "Itens e coleções", "Overlay com o próximo passo", "Abre offline, sem o anti-cheat"] },
   { "id": "baldursgate3", "versao": "1.0.1", "programa": "0.1.2", "dados": 2, "nome": "Baldur's Gate 3", "appid": 1086940, "cor": "#5fb0f5", "espaco": 200, "resumo": "As 54 conquistas, com a rota do que falta e o save lido sozinho.",
     "traz": ["Mapa interativo dentro do jogo", "Itens e coleções", "Overlay com o próximo passo", "Abre direto, sem o launcher da Larian"] },
   { "id": "abioticfactor", "versao": "1.0.1", "programa": "0.1.2", "dados": 1, "nome": "Abiotic Factor", "appid": 427410, "cor": "#5feedb", "espaco": 330, "resumo": "As 53 conquistas, com a rota do que falta e o save lido sozinho.",
     "traz": ["Mapa interativo dentro do jogo", "Itens e coleções", "Overlay com o próximo passo", "Abre direto no jogo"] },
-  { "id": "darksouls3", "versao": "1.0.0", "programa": "0.1.3", "dados": 2, "nome": "Dark Souls III", "appid": 374320, "cor": "#f0763c", "espaco": 45, "resumo": "As 43 conquistas, o save lido sozinho e o mapa que o jogo não tem.",
+  { "id": "darksouls3", "versao": "1.0.1", "programa": "0.1.3", "dados": 2, "nome": "Dark Souls III", "appid": 374320, "cor": "#f0763c", "espaco": 45, "resumo": "As 43 conquistas, o save lido sozinho e o mapa que o jogo não tem.",
     "traz": ["Mapa interativo dentro do jogo", "Itens e fogueiras", "Overlay com o próximo passo", "Abre offline, com janela sem bordas"] },
-  { "id": "darksouls2", "versao": "1.0.0", "programa": "0.1.3", "dados": 1, "nome": "Dark Souls II", "appid": 335300, "cor": "#5fc4b8", "espaco": 45, "resumo": "As 38 conquistas, o save lido sozinho e o mapa que o jogo não tem.",
+  { "id": "darksouls2", "versao": "1.0.1", "programa": "0.1.3", "dados": 1, "nome": "Dark Souls II", "appid": 335300, "cor": "#5fc4b8", "espaco": 45, "resumo": "As 38 conquistas, o save lido sozinho e o mapa que o jogo não tem.",
     "traz": ["Mapa das 26 áreas, também dentro do jogo", "Itens, fogueiras e chefes", "Fogueiras e itens lidos do save", "Abre offline, com janela sem bordas"] },
-  { "id": "darksouls1", "versao": "1.0.0", "programa": "0.1.3", "dados": 1, "nome": "Dark Souls Remastered", "appid": 570940, "cor": "#b9c4d6", "espaco": 40, "resumo": "As 41 conquistas, o save lido sozinho e o mapa que o jogo não tem.",
+  { "id": "darksouls1", "versao": "1.0.1", "programa": "0.1.3", "dados": 1, "nome": "Dark Souls Remastered", "appid": 570940, "cor": "#b9c4d6", "espaco": 40, "resumo": "As 41 conquistas, o save lido sozinho e o mapa que o jogo não tem.",
     "traz": ["Mapa das 17 áreas, também dentro do jogo", "Itens, fogueiras, chefes e lojas", "Fogueiras, chefes e itens lidos do save", "Abre offline"] }
 ]

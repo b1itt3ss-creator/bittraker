@@ -87,8 +87,8 @@ impl Hud {
         if let Some(d) = fs::read_to_string(&self.arquivo).ok().and_then(|t| serde_json::from_str::<Dados>(&t).ok()) {
             idioma::usa(d.ingles);
             // Mantém o passo que o jogador estava olhando, se ele ainda falta.
-            let atual = self.dados.passos.get(self.passo).map(|p| p.nome.clone());
-            self.passo = d.passos.iter().position(|p| Some(&p.nome) == atual.as_ref()).unwrap_or(0);
+            let atual = self.dados.passos.get(self.passo).map(|p| chave(&p.id));
+            self.passo = d.passos.iter().position(|p| Some(chave(&p.id)) == atual).unwrap_or(0);
             if let Some(p) = &mut self.pinos { p.progresso(&d.manual, &d.itens); }
             tema::Tema::usa(d.claro, cor(&d.cor), &d.cores);
             self.dados = d; self.mtime = m; self.vistos = None;
@@ -135,8 +135,9 @@ impl Hud {
             let id = id.filter(|_| passos);
             if let Some(g) = self.guia.as_mut().filter(|_| mapa) { if g.pronto() { g.abre(id.as_deref()); } else { self.recado = Some((tr("O mapa ainda não ficou pronto. Deixe o Bittraker aberto.").into(), Instant::now())); } }
         }
-        let n = self.dados.passos.len();
-        if n == 0 || !passos { return; }
+        // Com a rota toda feita, no minimapa ainda se escolhe o que aparece.
+        if !passos || self.dados.passos.is_empty() && self.mini.is_none() { return; }
+        let n = self.dados.passos.len().max(1);
         if quer & controle::ESQUERDA != 0 { self.passo = (self.passo + n - 1) % n; }
         if quer & controle::DIREITA != 0 { self.passo = (self.passo + 1) % n; }
         let trocou = quer & (controle::ESQUERDA | controle::DIREITA) != 0;

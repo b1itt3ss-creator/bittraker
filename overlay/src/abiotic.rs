@@ -212,7 +212,7 @@ pub struct Guia {
     /** O chão de cada mapa, nos jogos em que o andar não sai só da altura. */ chao: Vec<Chao>, chega_chao: Receiver<Vec<Chao>>,
     /** O mapa está na tela. */ pub aberto: bool, nitidez: u8, camada: usize, andar: i32, /** Ponto do desenho no meio da tela. */ meio: [f32; 2], /** Pontos da tela por ponto do desenho. */ zoom: f32,
     conversa: Conversa, arrasta: Option<[f32; 2]>, moveu: f32, /** Onde o mouse estava quando o mapa abriu: até ele mexer, o cursor não cobre você. */ parado: Option<[f32; 2]>, cursor: bool,
-    olho: Option<Olho>, /** Setor e andar em que você está. */ eu: Option<(usize, i32)>, achou: Option<Instant>, rumo: Option<(String, Rumo)>, inicio: Instant,
+    olho: Option<Olho>, /** Setor e andar em que você está. */ eu: Option<(usize, i32)>, achou: Option<Instant>, rumo: Option<(String, Rumo)>, /** O passo da última busca, tendo achado um lugar ou não. */ pedido: Option<String>, inicio: Instant,
 }
 fn com(c: [f32; 4], a: f32) -> [f32; 4] { [c[0], c[1], c[2], c[3] * a] }
 /// Se a pessoa está escrevendo no chat. O jogo não mostra o cursor nele, então vale o Enter que abre e o que envia.
@@ -259,7 +259,7 @@ impl Guia {
         };
         if cfg!(test) { le(); } else { std::thread::spawn(move || while le() { std::thread::sleep(Duration::from_secs(1)); }); }
         let menu = Menu::novo(dir.with_file_name(format!("{}-no-mapa.json", dir.file_name().unwrap_or_default().to_string_lossy())));
-        Guia { sem_mapa: false, nitidez: nitidez(&dir), chao: vec![], chega_chao: Chao::ler(dir.join("mundo.json")), azulejos: Azulejos::novo(dir.clone()), dir, chega, d: Mundo::default(), folha: None, olhou: None, menu, tecla: String::new(), contado: None, aberto: false, camada: 0, andar: 0, meio: [0.; 2], zoom: 0.6, conversa: Conversa::default(), arrasta: None, moveu: 0., parado: None, cursor: false, olho: None, eu: None, achou: None, rumo: None, inicio: Instant::now() }
+        Guia { sem_mapa: false, nitidez: nitidez(&dir), chao: vec![], chega_chao: Chao::ler(dir.join("mundo.json")), azulejos: Azulejos::novo(dir.clone()), dir, chega, d: Mundo::default(), folha: None, olhou: None, menu, tecla: String::new(), contado: None, aberto: false, camada: 0, andar: 0, meio: [0.; 2], zoom: 0.6, conversa: Conversa::default(), arrasta: None, moveu: 0., parado: None, cursor: false, olho: None, eu: None, achou: None, rumo: None, pedido: None, inicio: Instant::now() }
     }
     pub fn carrega(&mut self, r: &mut dyn RenderContext) {
         self.azulejos.carrega(r);
@@ -271,7 +271,8 @@ impl Guia {
         if let Ok(c) = self.chega_chao.try_recv() { self.chao = c; }
         while let Ok(mut d) = self.chega.try_recv() {
             self.menu.recebe(std::mem::take(&mut d.cats), std::mem::take(&mut d.grupos));
-            (self.d, self.contado, self.achou) = (d, None, None);
+            (self.d, self.contado, self.achou, self.eu) = (d, None, None, None);
+            self.camada = self.camada.min(self.d.camadas.len().saturating_sub(1));
         }
     }
     fn andar_de(&self, c: usize, p: [f32; 3]) -> i32 { if let Some(a) = self.chao.get(c).and_then(|h| h.andar(&self.d.camadas[c], p)) { return a; } let (z, l) = (p[2], &self.d.camadas[c].andares); l.iter().take_while(|a| z * 100. >= a.1 - 60.).last().or(l.first()).map_or(0, |a| a.0) }
@@ -297,9 +298,10 @@ impl Guia {
         crate::darksouls3::MAPA.store(self.aberto, Relaxed);
         self.olho = olho();
         let Some(o) = self.olho else { self.eu = None; self.rumo = None; return };
-        let mudou = self.rumo.as_ref().map(|r| r.0.as_str()) != id;
+        let mudou = self.pedido.as_deref() != id;
         if !mudou && self.achou.is_some_and(|a| a.elapsed() < Duration::from_millis(400)) { return; }
         self.achou = Some(Instant::now());
+        if mudou { self.pedido = id.map(String::from); }
         let p = o.eu;
         self.eu = self.onde(p, o.mapa);
         self.rumo = (|| {

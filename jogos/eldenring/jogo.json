@@ -26,6 +26,730 @@
  },
  "fases": [
   {
+   "id": "limgrave",
+   "nome": "Limgrave e Península das Lágrimas",
+   "nota": "O começo da jornada, na ordem mais tranquila de nível.",
+   "passos": [
+    {
+     "id": "leonino",
+     "nome": "Bastardo Leonino",
+     "da": "Conquista",
+     "local": "Península das Lágrimas, Castelo Morne",
+     "auto": [
+      {
+       "flag": 1043300800
+      },
+      {
+       "ach": "ACH34"
+      }
+     ],
+     "como": [
+      "O castelo fica no extremo sul da península. Da graça Elevador do Castelo Morne, suba no elevador até o pátio.",
+      "Atravesse o pátio, suba a escada de mão do fundo e siga pelas muralhas. Num trecho de mureta quebrada, pule para baixo: ali fica a graça Fundos do Castelo.",
+      "Continue pelo muro de fora até a graça Cárcere do Forte.",
+      "Vá para sudoeste, atravesse a ponte de madeira até a torre e desça pela escada de mão até a praia. A arena fica ao sul.",
+      "Ele deixa a Espada Grande com Lâmina Enxertada, uma das nove armas lendárias."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Leonine+Misbegotten",
+     "graca": [
+      76160,
+      76159,
+      76158
+     ],
+     "ponto": 1043300800,
+     "etapas": [
+      {"p":[4072.4,8578.9,0],"n":"Elevador do Castelo Morne","feito":[76158,76159,76160]},
+      {"p":[4006.3,8691.7,0],"n":"Fundos do Castelo","feito":[76159,76160],"de":[76158]},
+      {"p":[3984.9,8719.5,0],"n":"Cárcere do Forte","feito":[76160],"de":[76159,76158]},
+      {"p":[3937.5,8839.4,0],"n":"Bastardo Leonino","de":[76160]},
+      null
+     ]
+    },
+    {
+     "id": "margit",
+     "nome": "Margit, o Agouro Caído",
+     "da": "Conquista",
+     "local": "Colina da Tormenta, entrada do Castelo Tempesvéu",
+     "auto": [
+      {
+       "flag": 10000850
+      },
+      {
+       "ach": "ACH25"
+      }
+     ],
+     "como": [
+      "Da graça Cabana da Colina da Tormenta, siga a estrada para o norte e vire à esquerda na bifurcação. Suba o morro cheio de soldados até a graça Túnel ao Castelo.",
+      "Atravesse o túnel até a névoa. O feiticeiro Rogier deixa um sinal de invocação antes dela.",
+      "Se ele estiver difícil, a Algema de Margit prende o chefe no chão por uns segundos, só na primeira fase. O Patches vende nas Cavernas Turváguas."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Margit,+the+Fell+Omen",
+     "graca": [
+      71002,
+      76102
+     ],
+     "ponto": 10000850,
+     "etapas": [
+      {"p":[3367.7,6805,0],"n":"Túnel ao Castelo","feito":[71002],"de":[76102]},
+      {"p":[3312.8,6827.7,0],"n":"Margit, o Agouro Caído","de":[71002]},
+      null
+     ]
+    },
+    {
+     "id": "mesa",
+     "nome": "Chegar à Mesa-Redonda",
+     "da": "Conquista",
+     "local": "Convite da Melina, numa graça",
+     "auto": [
+      {
+       "flag": 71190
+      },
+      {
+       "ach": "ACH39"
+      }
+     ],
+     "como": [
+      "O convite vem de dois jeitos. O primeiro é enfrentar o Margit, mesmo perdendo, e descansar na graça Túnel ao Castelo.",
+      "O segundo é acender uma graça ao ar livre fora de Limgrave e da península. A mais perto é Penhascos da Vista do Lago: da ponte quebrada ao norte da Cabana da Colina da Tormenta, desça pelo oeste e contorne o castelo por fora.",
+      "Descanse numa graça ao ar livre. A Melina aparece sozinha: aceite o convite. Depois disso dá para viajar para lá pelo mapa."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Roundtable+Hold",
+     "graca": [
+      71002,
+      76200
+     ],
+     "ponto": 76200,
+     "etapas": [
+      null,
+      null,
+      {"p":[2960.2,6343.1,0],"n":"Penhascos da Vista do Lago"}
+     ]
+    },
+    {
+     "id": "godrick",
+     "nome": "Godrick, o Enxertado",
+     "da": "Conquista",
+     "local": "Castelo Tempesvéu",
+     "auto": [
+      {
+       "flag": 10000800
+      },
+      {
+       "ach": "ACH04"
+      }
+     ],
+     "como": [
+      "Depois do Margit, entre na sala ao lado do portão e fale com o Gostoc. Ele pode abrir o portão principal, que é curto e cheio de balistas, ou indicar o caminho lateral, mais longo e mais seguro.",
+      "Pelo caminho lateral, saia pela abertura à esquerda, suba os penhascos e atravesse a adega. A porta trancada do segundo andar abre com a Chave Enferrujada, que está ali mesmo. Suba até a graça Torre do Forte.",
+      "Suba ao topo da torre e siga pelas beiradas e telhados do castelo até a graça Câmara da Lateral do Elevador.",
+      "Pegue o elevador dessa sala e siga em frente até a graça Cela Isolada. A Nepheli está numa sala desse trecho: converse com ela até o fim e ela pode ser invocada contra o Godrick.",
+      "Saia para o pátio e entre na névoa. Na segunda fase ele troca o braço por uma cabeça de dragão: fique do lado ou atrás dele quando ele soltar fogo."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Godrick+the+Grafted",
+     "graca": [
+      71007,
+      71006,
+      71005,
+      71003
+     ],
+     "ponto": 10000800,
+     "etapas": [
+      {"p":[3208.9,6798.5,0],"n":"Câmara Lateral do Portão","feito":[71003,71004,71005,71006,71007],"de":[71001]},
+      {"p":[3069.1,6697.4,0],"n":"Torre do Forte","feito":[71005,71006,71007],"de":[71004,71003]},
+      {"p":[3058.3,6568.9,0],"n":"Câmara da Lateral do Elevador","feito":[71006,71007],"de":[71005]},
+      {"p":[3141.4,6496.9,0],"n":"Cela Isolada","feito":[71007],"de":[71006]},
+      {"p":[3095.7,6462,0],"n":"Godrick, o Enxertado","de":[71007,71008]}
+     ]
+    },
+    {
+     "id": "runa",
+     "nome": "Restaurar uma Grande Runa",
+     "da": "Conquista",
+     "local": "Torre Divina de Limgrave",
+     "auto": [
+      {
+       "flag": 191
+      },
+      {
+       "flag": 192
+      },
+      {
+       "flag": 193
+      },
+      {
+       "flag": 194
+      },
+      {
+       "flag": 195
+      },
+      {
+       "flag": 196
+      },
+      {
+       "ach": "ACH40"
+      }
+     ],
+     "como": [
+      "Derrote o Godrick: ele deixa a Grande Runa.",
+      "Da graça Portão Principal de Tempesvéu, atravesse correndo o corredor das balistas até a graça Ponte da Torre de Limgrave, no lado leste do castelo.",
+      "Atravesse a ponte comprida, passando pelos golens. No fim dela, um portal leva à frente da torre.",
+      "Suba no elevador do centro e depois a escada até o topo. Interaja com os Dois Dedos mortos para restaurar a runa.",
+      "A runa de outro chefe também serve, cada uma na torre indicada na descrição dela. A da Rennala não conta: ela não precisa de torre."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Great+Runes",
+     "graca": [
+      73412,
+      73410,
+      71008
+     ],
+     "ponto": 191,
+     "etapas": [
+      {"p":[3095.7,6462,0],"n":"Godrick, o Enxertado","feito":[10000800]},
+      {"p":[3269.3,6678.5,0],"n":"Ponte da Torre de Limgrave","feito":[73410,73412],"de":[71008]},
+      {"p":[3541.3,6550.2,0],"n":"Portal para a Torre Divina","feito":[73412],"de":[73410]},
+      {"p":[4241.9,6219.7,0],"n":"Topo da Torre Divina de Limgrave","de":[73412]},
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "id": "liurnia",
+   "nome": "Liurnia dos Lagos",
+   "nota": "A academia, a mansão e as duas saídas por baixo e por cima do lago.",
+   "passos": [
+    {
+     "id": "lobo",
+     "nome": "Lobo Vermelho de Radagon",
+     "da": "Conquista",
+     "local": "Academia de Raya Lucaria, Salão de Debates",
+     "auto": [
+      {
+       "flag": 14000850
+      },
+      {
+       "ach": "ACH26"
+      }
+     ],
+     "como": [
+      "A academia pede a Chave Pedrilhante da Academia. Ela está num corpo atrás do dragão Smarag, a oeste da academia: dá para pegar correndo montado.",
+      "Use a chave no selo do Portão Sul de Raya Lucaria, entre pelo portão principal e siga em frente até a graça Igreja do Cuco.",
+      "Atravesse a ponte de madeira e o cemitério dos mortos-vivos e suba pela roda d'água até a graça Sala de Aula da Escola.",
+      "Saia pela porta sul e siga o corredor dos feiticeiros. Na sala seguinte, vire para oeste, suba os dois lances de escada e volte para leste pelo corredor até a névoa."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Red+Wolf+of+Radagon",
+     "graca": [
+      71403,
+      71402,
+      76205
+     ],
+     "ponto": 14000850,
+     "etapas": [
+      {"p":[1608.3,4927.7,0],"n":"Chave Pedrilhante da Academia","feito":[1034457100,71402,71403,71401]},
+      {"p":[1794,4893.4,0],"n":"Igreja do Cuco","feito":[71402,71403,71401],"de":[76206,76205]},
+      {"p":[1942.2,4982.7,0],"n":"Sala de Aula da Escola","feito":[71403,71401],"de":[71402]},
+      {"p":[1957.2,5020.6,0],"n":"Lobo Vermelho de Radagon","de":[71403,71402]}
+     ]
+    },
+    {
+     "id": "rennala",
+     "nome": "Rennala, Rainha da Lua Cheia",
+     "da": "Conquista",
+     "local": "Academia de Raya Lucaria, Grande Biblioteca",
+     "auto": [
+      {
+       "flag": 14000800
+      },
+      {
+       "ach": "ACH18"
+      }
+     ],
+     "como": [
+      "Derrote o Lobo Vermelho: a graça Salão de Debates aparece na sala dele.",
+      "Saia para o pátio e suba a escadaria. Uma bola de ferro desce rolando por ela: espere passar e suba atrás.",
+      "No jardim lá em cima fica o cavaleiro Moongrum. O elevador logo depois dele leva à porta da biblioteca.",
+      "Na primeira fase, procure as estudantes com um halo dourado e bata nelas. Quando o escudo da Rennala quebra, ela cai e dá para atacar.",
+      "Na segunda, encoste nela: os feitiços são fortes de longe e ela quase não se defende de perto."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Rennala+Queen+of+the+Full+Moon",
+     "graca": [
+      71401
+     ],
+     "ponto": 14000800,
+     "etapas": [
+      {"p":[1962.7,5020.1,0],"n":"Salão de Debates","feito":[71401],"de":[71403]},
+      null,
+      {"p":[1878.6,4821,0],"n":"Rennala, Rainha da Lua Cheia","de":[71401]},
+      null,
+      null
+     ]
+    },
+    {
+     "id": "lorettareal",
+     "nome": "Loretta, Cavaleira Real",
+     "da": "Conquista",
+     "local": "Mansão de Caria, Observatório Real",
+     "auto": [
+      {
+       "flag": 1035500800
+      },
+      {
+       "ach": "ACH35"
+      }
+     ],
+     "como": [
+      "Siga a estrada do oeste de Liurnia para o norte. Perto da mansão chovem flechas mágicas: vá montado, sem parar, até a graça Portão Principal da Mansão de Caria.",
+      "Atravesse os jardins e suba na capela do lado oeste. A graça Nível Inferior da Mansão fica no andar de cima.",
+      "Siga pelas passarelas para leste até a torre e pegue o elevador até a graça Nível Superior da Mansão. As espadas fincadas no chão são armadilhas que jogam você para baixo.",
+      "Saia pela porta oeste, siga o caminho para nordeste e suba a escadaria grande do noroeste, passando pelo cavaleiro troll. A Loretta fica no pátio de água lá no alto."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Royal+Knight+Loretta",
+     "graca": [
+      76230,
+      76231,
+      76214
+     ],
+     "ponto": 1035500800,
+     "etapas": [
+      {"p":[1902.5,3846.4,0],"n":"Portão Principal da Mansão de Caria","feito":[76214,76231,76230],"de":[76213,76212]},
+      {"p":[1843.7,3748.5,0],"n":"Nível Inferior da Mansão","feito":[76231,76230],"de":[76214]},
+      {"p":[2022.2,3755.3,0],"n":"Nível Superior da Mansão","feito":[76230],"de":[76231]},
+      {"p":[1888.1,3611.4,0],"n":"Loretta, Cavaleira Real","de":[76230]}
+     ]
+    },
+    {
+     "id": "nokstella",
+     "nome": "Soldado Draconiano de Nokstella",
+     "da": "Conquista",
+     "local": "Rio Ainsel, embaixo de Liurnia",
+     "auto": [
+      {
+       "flag": 12010800
+      },
+      {
+       "ach": "ACH22"
+      }
+     ],
+     "como": [
+      "Desça pelo elevador do Poço do Rio Ainsel, no leste de Liurnia.",
+      "Lá embaixo, siga pela caverna até a graça Comporta do Rio Ainsel e continue até a graça Parte Baixa do Rio Ainsel.",
+      "Caia da beirada para o rio e siga a correnteza para oeste, até a caverna das formigas gigantes. Vá para o norte até a porta do chefe.",
+      "Só este do Rio Ainsel conta. Os do Lago da Podridão e de Nokron são outros chefes."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Dragonkin+Soldier+of+Nokstella",
+     "graca": [
+      71213,
+      71212,
+      71211
+     ],
+     "ponto": 12010800,
+     "etapas": [
+      {"p":[2776.9,4659.3,0],"n":"Poço do Rio Ainsel","feito":[71211,71212,71213,71210]},
+      {"p":[2358.8,4644.4,1],"n":"Parte Baixa do Rio Ainsel","feito":[71213,71210],"de":[71212,71211]},
+      {"p":[2326.5,4452.3,1],"n":"Soldado Draconiano de Nokstella","de":[71213,71212]},
+      null
+     ]
+    },
+    {
+     "id": "makar",
+     "nome": "Wyrm de Magma de Makar",
+     "da": "Conquista",
+     "local": "Precipício Pontilhado de Ruínas",
+     "auto": [
+      {
+       "flag": 39200800
+      },
+      {
+       "ach": "ACH28"
+      }
+     ],
+     "como": [
+      "No norte de Liurnia, siga a ravina até a graça Vilarejo Oculto da Ravina. Suba pelas escadas e plataformas do vilarejo até a entrada das cavernas.",
+      "Suba o precipício pelas escadas de mão, pontes e pelo elevador de plataforma até a graça Vista das Ruínas do Penhasco.",
+      "O Makar fica no salão logo depois da graça. Fique embaixo dele ou do lado das pernas de trás e saia quando ele cuspir lava.",
+      "Depois dele, os elevadores do fundo levam ao Platô Altus sem precisar do Medalhão de Dectus."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Magma+Wyrm+Makar",
+     "graca": [
+      73902,
+      73901,
+      76229
+     ],
+     "ponto": 39200800,
+     "etapas": [
+      {"p":[2564.4,3616.9,0],"n":"Vilarejo Oculto da Ravina","feito":[76229,73901,73902,73900]},
+      {"p":[2467.5,3640.7,0],"n":"Vista das Ruínas do Penhasco","feito":[73902,73900],"de":[73901,76229]},
+      {"p":[2378.1,3594.6,0],"n":"Wyrm de Magma de Makar","de":[73902]},
+      null
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rios",
+   "nome": "Caelid e os rios subterrâneos",
+   "nota": "O Radahn abre Nokron, e Nokron leva aos Abismos da Raiz Profunda.",
+   "passos": [
+    {
+     "id": "ancestral",
+     "nome": "Espírito Ancestral",
+     "da": "Conquista",
+     "local": "Rio Siofra, Campo Sagrado do Chifre",
+     "auto": [
+      {
+       "flag": 12080800
+      },
+      {
+       "ach": "ACH37"
+      }
+     ],
+     "como": [
+      "Desça pelo elevador do Poço do Rio Siofra, na Floresta Nebulosa, no leste de Limgrave.",
+      "Siga até a graça Margem do Rio Siofra.",
+      "Acenda os oito pilares com braseiro. O primeiro fica logo a leste dessa graça; os outros se espalham para o norte e para o leste, em volta da graça Floresta dos Idólatras e do caminho até a graça Abaixo do Poço.",
+      "Cada pilar aceso acende uma chama na escadaria do Campo Sagrado do Chifre. Com as oito, suba até o fundo e toque na carcaça do cervo, que passa a brilhar: ela leva até o chefe."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Ancestor+Spirit",
+     "graca": [
+      71222,
+      71223,
+      71270
+     ],
+     "ponto": 12080800,
+     "etapas": [
+      {"p":[4583.9,7032,0],"n":"Poço do Rio Siofra","feito":[71270,71222,71223]},
+      {"p":[4939.9,6928.3,1],"n":"Margem do Rio Siofra","feito":[71222,71223],"de":[71270]},
+      null,
+      {"p":[5063,6999.5,1],"n":"Campo Sagrado do Chifre","de":[71222,71223]}
+     ]
+    },
+    {
+     "id": "radahn",
+     "nome": "Flagelo Estelar Radahn",
+     "da": "Conquista",
+     "local": "Caelid, Castelo da Juba Vermelha",
+     "auto": [
+      {
+       "flag": 1252380800
+      },
+      {
+       "ach": "ACH05"
+      }
+     ],
+     "como": [
+      "O Radahn só luta com o festival ativo. Para ativar, acenda uma graça do Platô Altus ou do Monte Gelmir, ou avance a quest da Ranni até falar dele com o Blaidd ou com o Iji.",
+      "Vá até a graça Grande Ponte Intransponível, no sudeste de Caelid. Com o festival ativo, o portal ao lado dela leva para dentro do castelo.",
+      "Entre na praça e fale com o Jerren até a cena do festival começar.",
+      "Suba a escada, atravesse a capela e saia pela porta leste. Desça no elevador e toque no portal da praia.",
+      "Na arena, corra de cobertura em cobertura e invoque os aliados pelos sinais no chão. Eles voltam: chame de novo os que caírem e bata enquanto ele estiver distraído.",
+      "A Podridão Escarlate funciona muito bem nele. Na metade da vida ele some no céu e cai em cima de você: continue correndo montado."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Starscourge+Radahn",
+     "graca": [
+      76420,
+      76417
+     ],
+     "ponto": 1252380800,
+     "etapas": [
+      null,
+      {"p":[5691.7,7378.8,0],"n":"Grande Ponte Intransponível","feito":[76417,76420,76419]},
+      {"p":[6091.9,7245.6,0],"n":"Castelão Jerren","de":[76420,76419]},
+      null,
+      {"p":[6222.3,6805.7,0],"n":"Flagelo Estelar Radahn","de":[76420]},
+      null
+     ]
+    },
+    {
+     "id": "imitadora",
+     "nome": "Lágrima Imitadora",
+     "da": "Conquista",
+     "local": "Nokron, Cidade Eterna",
+     "auto": [
+      {
+       "flag": 12020850
+      },
+      {
+       "ach": "ACH31"
+      }
+     ],
+     "como": [
+      "A queda do Radahn abre uma cratera ao sul da Floresta Nebulosa, a oeste do Forte Haight. Desça pelas plataformas do lado leste dela: pular em qualquer ponto mata.",
+      "Lá embaixo, siga pelos telhados para nordeste, entre pela janela do prédio e atravesse a caverna até a graça Nokron, Cidade Eterna.",
+      "Siga pela cidade até a névoa, antes da ponte grande.",
+      "Ela copia o que você estiver usando ao entrar. Entre sem armas e sem armadura e equipe tudo assim que a luta começar."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Mimic+Tear",
+     "graca": [
+      71271,
+      76105
+     ],
+     "ponto": 12020850,
+     "etapas": [
+      {"p":[4599.6,7340,0],"n":"Forte Haight - Oeste","feito":[76105,71271,71221,71224]},
+      {"p":[4551.6,6961.1,1],"n":"Nokron, Cidade Eterna","feito":[71271,71221,71224],"de":[76105]},
+      {"p":[4871.3,7021.1,1],"n":"Lágrima Imitadora","de":[71271]},
+      null
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[1252380800],"diz":"Derrote o Radahn neste ciclo.","p":[6222.3,6805.7,0],"n":"Flagelo Estelar Radahn"}
+     ]
+    },
+    {
+     "id": "ancestralnobre",
+     "nome": "Espírito Ancestral Nobre",
+     "da": "Conquista",
+     "local": "Nokron, Campo Sagrado do Chifre",
+     "auto": [
+      {
+       "flag": 12090800
+      },
+      {
+       "ach": "ACH23"
+      }
+     ],
+     "como": [
+      "Depois da Lágrima Imitadora, atravesse a ponte e siga o caminho de tijolos até a graça Floresta Ancestral.",
+      "Acenda os seis pilares com braseiro da região: um na beira do penhasco, perto da ponte quebrada; um ao lado da estrada de tijolos, a leste da graça; um atrás da pedra alta no campo aberto, a noroeste. Os outros três ficam na mesma floresta.",
+      "Com os seis acesos, suba no Campo Sagrado do Chifre, a nordeste da graça, e toque na carcaça brilhante do fundo."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Regal+Ancestor+Spirit",
+     "graca": [
+      71224,
+      71226
+     ],
+     "ponto": 12090800,
+     "etapas": [
+      {"p":[4858.1,6732.2,1],"n":"Floresta Ancestral","feito":[71224],"de":[71221,71271]},
+      null,
+      {"p":[5011.5,6596.4,1],"n":"Campo Sagrado do Chifre","de":[71224]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[1252380800],"diz":"Derrote o Radahn neste ciclo.","p":[6222.3,6805.7,0],"n":"Flagelo Estelar Radahn"}
+     ]
+    },
+    {
+     "id": "gargulas",
+     "nome": "Gárgulas Valentes",
+     "da": "Conquista",
+     "local": "Nokron, Aqueduto de Siofra",
+     "auto": [
+      {
+       "flag": 12020800
+      },
+      {
+       "ach": "ACH24"
+      }
+     ],
+     "como": [
+      "Da Floresta Ancestral, passe pelo Campo Sagrado do Chifre até a graça Penhascos da Vista do Aqueduto.",
+      "Siga para leste pelo túnel e pela encosta e caia no contraforte logo abaixo da beirada. Ande por ele até a parede e caia de novo, na plataforma de baixo.",
+      "Suba os dois lances de escada, entre na primeira porta à direita e siga o corredor alagado para o norte até a sacada. A escada do noroeste dá no salão da cachoeira.",
+      "A segunda gárgula entra no meio da luta. Bata na primeira sem parar para ela estar quase morta quando isso acontecer, e fuja da nuvem de veneno.",
+      "Depois delas, o caixão no fundo do salão leva aos Abismos da Raiz Profunda."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Valiant+Gargoyle",
+     "graca": [
+      71225,
+      71224
+     ],
+     "ponto": 12020800,
+     "etapas": [
+      {"p":[5017.8,6440.7,1],"n":"Penhascos da Vista do Aqueduto","feito":[71225],"de":[71224]},
+      null,
+      {"p":[5048,6292.6,1],"n":"Gárgula Valente","de":[71225]},
+      null,
+      null
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[1252380800],"diz":"Derrote o Radahn neste ciclo.","p":[6222.3,6805.7,0],"n":"Flagelo Estelar Radahn"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "altus",
+   "nome": "Platô Altus e Leyndell",
+   "nota": "A capital só abre com duas Grandes Runas.",
+   "passos": [
+    {
+     "id": "elemer",
+     "nome": "Elemer dos Espinhos",
+     "da": "Conquista",
+     "local": "Platô Altus, O Castelo Sombreado",
+     "auto": [
+      {
+       "flag": 1039540800
+      },
+      {
+       "ach": "ACH36"
+      }
+     ],
+     "como": [
+      "O castelo fica no norte de Altus, cercado de pântano. Entre pelo lado nordeste, onde o chão sobe e o muro fica baixo, e siga o muro para o sul até a graça Forte do Castelo Sombreado.",
+      "Atravesse o pátio de veneno pelas partes altas e suba pelo lado oeste até a graça Portão Interno do Castelo Sombreado.",
+      "Siga o corredor para o norte, vire para oeste na bifurcação e suba a escada de mão até a sacada dos dois cães. Atravesse o prédio para leste, a ponte e o prédio seguinte.",
+      "Suba a escada e vá para o sul até outro pátio. Entre pela porta de onde sai um cavaleiro, suba no elevador e siga em frente.",
+      "Ele deixa a Espada de Carrasco de Marais, uma das nove armas lendárias."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Elemer+of+the+Briar",
+     "graca": [
+      76321,
+      76320
+     ],
+     "ponto": 1039540800,
+     "etapas": [
+      {"p":[2966,2736.3,0],"n":"Forte do Castelo Sombreado","feito":[76320,76321]},
+      {"p":[2893.1,2639.7,0],"n":"Portão Interno do Castelo Sombreado","feito":[76321],"de":[76320]},
+      null,
+      {"p":[2890.3,2631.5,0],"n":"Elemer dos Espinhos","de":[76321,76320]},
+      null
+     ]
+    },
+    {
+     "id": "pelenobre",
+     "nome": "Nobre da Pele Divina",
+     "da": "Conquista",
+     "local": "Mansão Vulcânica, Templo de Eiglay",
+     "auto": [
+      {
+       "flag": 16000850
+      },
+      {
+       "ach": "ACH27"
+      }
+     ],
+     "como": [
+      "Na Mansão Vulcânica, fale com a Tanith e aceite se juntar: ela dá a Chave do Quarto de Hóspedes.",
+      "Siga pelo corredor até a primeira porta à direita. Lá dentro, bata na parede do canto nordeste, atrás do corpo: ela é falsa.",
+      "Siga pela passagem, desça a escada e atravesse o distrito até a graça Igreja do Distrito Carcerário.",
+      "Saia da igreja pelos telhados e passe pela área da estátua do diabrete até a graça Saguão de Convidados.",
+      "Vá para leste atravessando a lava e suba pelos telhados até a plataforma de pedra do elevador de gaiola. Lá em cima, suba a escada: o chefe fica dentro do templo.",
+      "Use as colunas para se proteger quando ele rolar. O sono funciona nele: potes ou flechas de Sta. Trina dão tempo de bater ou de se curar."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Godskin+Noble",
+     "graca": [
+      71604,
+      71603,
+      71602
+     ],
+     "ponto": 16000850,
+     "etapas": [
+      {"p":[2227.3,2905.4,0],"n":"Tanith, Proprietária da Mansão Vulcânica","feito":[16009208,16000552,16000622,71603,71604,71601,71605]},
+      {"p":[2202.9,2883.8,0],"n":"Parede ilusória","de":[71602],"feito":[16000622,71603,71604,71601,71605]},
+      {"p":[2124.9,2947.8,0],"n":"Igreja do Distrito Carcerário","de":[71602],"feito":[71603,71604,71601,71605]},
+      {"p":[2056.5,3047.4,0],"n":"Saguão de Convidados","de":[71603,71602],"feito":[71604,71601,71605]},
+      {"p":[2246.4,3043.5,0],"n":"Nobre da Pele Divina","de":[71604,71603,71602]},
+      null
+     ]
+    },
+    {
+     "id": "godfrey",
+     "nome": "Godfrey, a sombra dourada",
+     "da": "Conquista",
+     "local": "Leyndell, Santuário da Térvore",
+     "auto": [
+      {
+       "flag": 11000850
+      },
+      {
+       "ach": "ACH29"
+      }
+     ],
+     "como": [
+      "Com duas Grandes Runas, fale com a Enia na Mesa-Redonda: é isso que libera o portão da capital.",
+      "Vá ao portão nordeste da capital. O Sentinela da Árvore Dracônico guarda a entrada. Depois dele, passe pela graça Forte da Capital e suba no elevador até a graça Forte Leste da Capital.",
+      "Desça pela cidade até a graça Varanda da Avenida.",
+      "Desça à avenida e vá até o corpo do dragão Gransax. Suba pela asa dele, pule para dentro do trecho quebrado da muralha e siga para cima até a graça Forte Oeste da Capital.",
+      "Saia pela porta sul, passe pela gárgula, suba a escadaria e pegue o elevador até o santuário."
+     ],
+     "aviso": "Aproveite para pegar a Seta de Gransax, na lança do dragão: é a única arma lendária que some quando a capital vira cinzas.",
+     "fonte": "https://eldenring.wiki.fextralife.com/Godfrey,+First+Elden+Lord",
+     "graca": [
+      71105,
+      71104,
+      71102,
+      76314
+     ],
+     "ponto": 11000850,
+     "etapas": [
+      {"p":[2815.8,7630.1,0],"n":"Leitora de Dedos Enia","feito":[76314,71102,71104,71105,71101],"de":[71190]},
+      {"p":[4463.6,3401.1,0],"n":"Forte Leste da Capital","feito":[71102,71104,71105,71101],"de":[76314]},
+      {"p":[4316.3,3506.1,0],"n":"Varanda da Avenida","feito":[71104,71105,71101],"de":[71102]},
+      {"p":[4279.1,3581.1,0],"n":"Forte Oeste da Capital","feito":[71105,71101],"de":[71104]},
+      {"p":[4365.1,3706.9,0],"n":"Godfrey, o Primeiro Lorde Prístino","de":[71105,71104]}
+     ]
+    },
+    {
+     "id": "morgott",
+     "nome": "Morgott, o Rei Agouro",
+     "da": "Conquista",
+     "local": "Leyndell, Trono Prístino",
+     "auto": [
+      {
+       "flag": 11000800
+      },
+      {
+       "ach": "ACH06"
+      }
+     ],
+     "como": [
+      "Do Santuário da Térvore, vá para a sacada do leste e suba pelo galho até o segundo andar. Atravesse a ponte até a graça Quarto da Rainha.",
+      "Suba a escadaria ao sul até a névoa. A Melina deixa um sinal de invocação antes dela."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Morgott,+the+Omen+King",
+     "graca": [
+      71107,
+      71101
+     ],
+     "ponto": 11000800,
+     "etapas": [
+      {"p":[4441.6,3627.7,0],"n":"Quarto da Rainha","feito":[71107],"de":[71101]},
+      {"p":[4538.5,3742.5,0],"n":"Morgott, o Rei Agouro","de":[71107,71101]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[11000850],"diz":"Derrote o Godfrey dourado: ele guarda o caminho até o trono.","p":[4365.1,3706.9,0],"n":"Godfrey, o Primeiro Lorde Prístino"}
+     ]
+    },
+    {
+     "id": "mohgagouro",
+     "nome": "Mohg, o Agouro",
+     "da": "Conquista",
+     "local": "Esgotos de Leyndell, Catedral dos Abandonados",
+     "auto": [
+      {
+       "flag": 35000800
+      },
+      {
+       "ach": "ACH30"
+      }
+     ],
+     "como": [
+      "Da graça Varanda da Avenida, desça a escada da direita e vire à esquerda pela porta dupla de grade. Na mureta, siga para noroeste até os telhados e desça por eles até a praça. O poço fica no canto norte: desça nele.",
+      "Nos esgotos, siga a passagem do noroeste até o caminho principal e vá para nordeste. A graça Beira da Estrada Subterrânea fica à esquerda.",
+      "Entre nos canos e siga o rato. No cruzamento com uma Runa Dourada, vire à esquerda e caia no buraco. Destranque a porta à direita: ela vira o atalho da volta.",
+      "Continue reto pelo cano e desça as escadas até a sala dos jarros vivos. Saia pela direita e desça no elevador até a graça Profundezas Abandonadas.",
+      "O chefe fica na sala em frente à graça. A Algema de Mohg, achada nesses esgotos, prende ele no chão por uns segundos.",
+      "Os esgotos continuam abertos depois que a capital vira cinzas."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Subterranean+Shunning-Grounds",
+     "graca": [
+      73502,
+      73501,
+      71104
+     ],
+     "ponto": 35000800,
+     "etapas": [
+      {"p":[4316.3,3506.1,0],"n":"Varanda da Avenida","feito":[71104,73501,73502,73500]},
+      {"p":[4349.2,3486.5,0],"n":"Beira da Estrada Subterrânea","feito":[73501,73502,73500],"de":[71104,71123]},
+      null,
+      {"p":[4447.3,3472.7,0],"n":"Profundezas Abandonadas","feito":[73502,73500],"de":[73501]},
+      {"p":[4570.7,3401.5,0],"n":"Mohg, o Agouro","de":[73502,73501]},
+      null
+     ]
+    }
+   ]
+  },
+  {
    "id": "deeproot",
    "nome": "Abismos da Raiz Profunda",
    "nota": "Os dois ficam na mesma região.",
@@ -389,6 +1113,36 @@
       {"p":[6282.3,1913.2,0],"n":"Ponte quebrada"},
       null,
       {"p":[6373.9,1981.8,0],"n":"Chuva de Estrelas Fundadora"}
+     ]
+    },
+    {
+     "id": "arma",
+     "nome": "Arma Matadora de Deuses",
+     "da": "Conquista",
+     "local": "Mesa-Redonda, com o ferreiro Hewg",
+     "auto": [
+      {
+       "ach": "ACH13"
+      }
+     ],
+     "como": [
+      "O caminho mais barato é uma arma sombria: vai só até +10 e gasta uma pedra por nível. A arma normal vai até +25 e gasta doze pedras de cada nível.",
+      "As Pedras de Forja Sombria [1] a [9] dá para comprar das Gêmeas Idosas, na Mesa-Redonda, entregando os Sinos do Minerador de Pedra Sombria: Túnel de Pedrilhante de Sellia, Túnel Altus, Primeira Igreja de Marika e dois em Farum Azula.",
+      "A última é a Pedra de Forja Dracônica Sombria. Uma está num baú no Palácio de Mohgwyn, aos pés da estátua enorme perto da graça Ponto Central do Mausoléu da Dinastia.",
+      "Para arma normal, a última é a Pedra de Forja de Dragão Ancião. Uma está no Túnel de Yelough Anix, no Campo de Neve Consagrado.",
+      "Leve tudo ao Hewg, na Mesa-Redonda, e melhore até o máximo."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Smithing+Stones",
+     "graca": [
+      71190
+     ],
+     "ponto": 12057900,
+     "etapas": [
+      null,
+      null,
+      {"p":[5688.7,6854.5,1],"n":"Pedra de Forja Dracônica Sombria","feito":[12057900,13007005,400411,11057010,15007590,15007610,1048567800],"de":[71253,71252]},
+      null,
+      {"p":[2877.3,7615.4,0],"n":"Mestre Ferreiro Hewg","de":[71190]}
      ]
     }
    ]
@@ -785,9 +1539,91 @@
    ]
   },
   {
+   "id": "montanha",
+   "nome": "Montanha dos Gigantes",
+   "nota": "Abre depois do Morgott. O Castelo Sol também dá metade do medalhão da Árvore Sacra.",
+   "passos": [
+    {
+     "id": "niall",
+     "nome": "Comandante Niall",
+     "da": "Conquista",
+     "local": "Montanha dos Gigantes, Castelo Sol",
+     "auto": [
+      {
+       "flag": 1051570800
+      },
+      {
+       "ach": "ACH38"
+      }
+     ],
+     "como": [
+      "Com o Morgott morto, a Melina entrega o Medalhão dos Rolds. Saia de Leyndell pelo leste, atravesse as Terras Proibidas e use o medalhão no Grande Elevador dos Rolds.",
+      "O Castelo Sol fica no extremo nordeste da montanha. Siga a estrada montado até a graça Portão Principal do Castelo Sol.",
+      "Atravesse o castelo até a igreja do lado sudeste, onde fica a graça Igreja do Eclipse. A Shotel do Eclipse, uma das armas lendárias, está ali.",
+      "Saia pela porta leste da igreja e atravesse o prédio seguinte até o andar de cima. A névoa fica ali, e o elevador ao lado vira atalho.",
+      "Ele começa chamando dois cavaleiros. Derrube os dois primeiro e guarde a cura: sozinho ele fica bem mais agressivo, com gelo e raio."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Commander+Niall",
+     "graca": [
+      76523,
+      76522
+     ],
+     "ponto": 1051570800,
+     "etapas": [
+      {"p":[5496,3044.1,0],"n":"Grande Elevador dos Rolds","feito":[76502,76501,76503,76504,76520,76521,76522,76523,76524],"de":[76500]},
+      {"p":[6000,1860.1,0],"n":"Portão Principal do Castelo Sol","feito":[76522,76523,76524],"de":[76521,76503,76501]},
+      {"p":[6089.2,1805.8,0],"n":"Igreja do Eclipse","feito":[76523,76524],"de":[76522]},
+      {"p":[6094,1709.8,0],"n":"Comandante Niall","de":[76523,76522]},
+      null
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[11000800],"diz":"Derrote o Morgott: a montanha só abre depois dele.","p":[4538.5,3742.5,0],"n":"Morgott, o Rei Agouro"}
+     ]
+    },
+    {
+     "id": "gigante",
+     "nome": "Gigante de Fogo",
+     "da": "Conquista",
+     "local": "Montanha dos Gigantes, Pico da Chama",
+     "auto": [
+      {
+       "flag": 1052520800
+      },
+      {
+       "ach": "ACH21"
+      }
+     ],
+     "como": [
+      "Do Grande Elevador dos Rolds, siga até a graça Ruínas de Zamor.",
+      "Atravesse a montanha para leste, passando pelo Lago Congelante. No sul dele, passe pelo acampamento e atravesse a corrente gigante até a graça Lápide do Gigante.",
+      "Siga para o sul, passando pela Igreja do Repouso, até a graça Base da Forja.",
+      "Atravesse o abismo por uma das correntes: a arena começa do outro lado. Lute montado.",
+      "Na primeira fase, bata na perna machucada, a da tala. Na segunda ele fica sentado: ataque as mãos e o olho do peito e afaste-se das bolas de fogo."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Fire+Giant",
+     "graca": [
+      76508,
+      76507,
+      76506
+     ],
+     "ponto": 1052520800,
+     "etapas": [
+      {"p":[5582.9,2843,0],"n":"Ruínas de Zamor","feito":[76501,76506,76507,76508,76509],"de":[76502]},
+      {"p":[6218.3,2621.2,0],"n":"Lápide do Gigante","feito":[76506,76507,76508,76509],"de":[76504,76503,76501]},
+      {"p":[6192.8,2990.1,0],"n":"Base da Forja","feito":[76508,76509],"de":[76507,76506]},
+      {"p":[6387.3,3109.7,0],"n":"Gigante de Fogo","de":[76508,76507]},
+      null
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[11000800],"diz":"Derrote o Morgott: a montanha só abre depois dele.","p":[4538.5,3742.5,0],"n":"Morgott, o Rei Agouro"}
+     ]
+    }
+   ]
+  },
+  {
    "id": "haligtree",
    "nome": "Árvore Sacra",
-   "nota": "Duas conquistas de chefe e quatro itens lendários na mesma região.",
+   "nota": "Três conquistas de chefe e quatro itens lendários na mesma região.",
    "passos": [
     {
      "id": "medright",
@@ -1144,6 +1980,45 @@
       {"tipo":"falta","sem":[71506],"diz":"Resolva Ordina para abrir a Árvore Sacra.","p":[5278.6,1955.7,0],"n":"Ordina, Cidade Sacramental"},
       {"tipo":"falta","sem":[15000850,71505,71501],"diz":"Derrote a Loretta: Elphael fica depois dela.","p":[5788.2,1061.5,0],"n":"Loretta, Cavaleira da Árvore Sacra"}
      ]
+    },
+    {
+     "id": "sangue",
+     "nome": "Mohg, Lorde do Sangue",
+     "da": "Conquista",
+     "local": "Palácio de Mohgwyn",
+     "auto": [
+      {
+       "flag": 12050800
+      },
+      {
+       "ach": "ACH09"
+      }
+     ],
+     "como": [
+      "Dá para ir cedo pela quest do Varré, na Igreja da Rosa, em Liurnia, depois de ter uma Grande Runa e falar com a Enia. Offline, as três invasões que ele pede valem no sinal do Magnus, nas Ruínas do Sangue Exaltado. No fim ele dá a Medalha de Cavaleiro Sangue Puro, que leva ao palácio.",
+      "Sem a medalha, vá ao oeste do Campo de Neve Consagrado, a noroeste das Ruínas de Yelough Anix. Derrote o nobre que invade ali perto: só então o portal funciona.",
+      "Siga pelas cavernas até a graça Estrada do Penhasco para Chegar ao Palácio.",
+      "Desça a encosta dos albináuricos e atravesse o lago de sangue até a graça Entrada do Mausoléu da Dinastia. Montado, dá para passar por todo mundo.",
+      "Suba ao mausoléu e pegue a escada da esquerda, depois do mercador preso. No alto, vire à direita e siga; a porta à direita do outro lance de escada dá na graça Ponto Central do Mausoléu da Dinastia.",
+      "Siga em frente e pegue o elevador à direita até o chefe.",
+      "Na metade da vida ele faz uma contagem de três e causa um dano enorme. A Lágrima de Cristal Purificadora, misturada na poção de lágrimas, corta quase todo esse dano. Sem ela, esteja com a vida cheia e vá se curando."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Mohg,+Lord+of+Blood",
+     "graca": [
+      71253,
+      71252,
+      71251
+     ],
+     "ponto": 12050800,
+     "etapas": [
+      null,
+      {"p":[4885,2232.6,0],"n":"Portal para o Palácio de Mohgwyn","feito":[71251,71252,71253],"de":[76551,76550]},
+      {"p":[5918.7,6917.4,1],"n":"Estrada do Penhasco para Chegar ao Palácio","feito":[71251,71252,71253]},
+      {"p":[5719,6745.3,1],"n":"Entrada do Mausoléu da Dinastia","feito":[71252,71253],"de":[71251]},
+      {"p":[5653.7,6786,1],"n":"Ponto Central do Mausoléu da Dinastia","feito":[71253],"de":[71252]},
+      {"p":[5544.3,6788.7,1],"n":"Mohg, Lorde do Sangue","de":[71253]},
+      null
+     ]
     }
    ]
   },
@@ -1189,6 +2064,103 @@
       {"p":[2242.8,3042.1,0],"n":"Templo de Eiglay","feito":[71601,71605],"de":[71604,71603,71602]},
       {"p":[2252.9,2872.5,0],"n":"Portal para o Rykard","feito":[71605],"de":[71601,71604,71603,71602]},
       {"p":[2282.2,2950.6,0],"n":"Rykard, Lorde Blasfemo","de":[71605,71601,71602]}
+     ]
+    },
+    {
+     "id": "chama",
+     "nome": "Queimar a Térvore",
+     "da": "Conquista",
+     "local": "Forja dos Gigantes",
+     "auto": [
+      {
+       "flag": 71303
+      },
+      {
+       "ach": "ACH41"
+      }
+     ],
+     "como": [
+      "Derrote o Gigante de Fogo.",
+      "Suba pela corrente até a borda da forja e siga pela esquerda até a graça do fim. Não entre no meio: o fogo mata na hora.",
+      "Descanse na graça, fale com a Melina e aceite. Quem já recebeu a Chama Frenética não vê a Melina: basta interagir com a forja.",
+      "A cena leva você para a Ruína de Farum Azula, mas dá para voltar pelas graças. A Mesa-Redonda pega fogo, e o Hewg e a Roderika continuam atendendo."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Forge+of+the+Giants",
+     "graca": [
+      76510,
+      76509,
+      76508
+     ],
+     "ponto": 76510,
+     "etapas": [
+      {"p":[6387.3,3109.7,0],"n":"Gigante de Fogo","feito":[1052520800,76509,76510],"de":[76508]},
+      {"p":[6762.2,2965.1,0],"n":"Forja dos Gigantes","feito":[76510],"de":[76509]},
+      {"p":[6762.2,2965.1,0],"n":"Forja dos Gigantes","de":[76510,76509]},
+      null
+     ]
+    },
+    {
+     "id": "dupla",
+     "nome": "Dupla da Pele Divina",
+     "da": "Conquista",
+     "local": "Ruína de Farum Azula, Templo do Dragão",
+     "auto": [
+      {
+       "flag": 13000850
+      },
+      {
+       "ach": "ACH20"
+      }
+     ],
+     "como": [
+      "Da chegada em Farum Azula, siga pelas graças Túmulo da Fera Decadente e Varanda em Frente à Tempestade até a graça Templo do Dragão.",
+      "Para um caminho mais curto até o chefe, pule da beirada a oeste da graça, vire-se, caia na plataforma mais baixa e siga para leste até a graça Transepto do Templo do Dragão.",
+      "A névoa fica ao norte dessa graça.",
+      "Os dois dividem uma barra de vida, e quem cai volta. Use as colunas para separar os dois. O sono funciona nos dois: faça um dormir e bata no outro."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Godskin+Duo",
+     "graca": [
+      71307,
+      71306
+     ],
+     "ponto": 13000850,
+     "etapas": [
+      {"p":[8413.5,4431,0],"n":"Templo do Dragão","feito":[71306,71307,71302],"de":[71305,71304,71303]},
+      {"p":[8519.3,4473.9,0],"n":"Transepto do Templo do Dragão","feito":[71307,71302],"de":[71306]},
+      {"p":[8485.4,4429.2,0],"n":"Dupla da Pele Divina","de":[71307,71306]},
+      null
+     ]
+    },
+    {
+     "id": "placidusax",
+     "nome": "Placidusax, o Lorde Dragão",
+     "da": "Conquista",
+     "local": "Ruína de Farum Azula, arena escondida",
+     "auto": [
+      {
+       "flag": 13000830
+      },
+      {
+       "ach": "ACH12"
+      }
+     ],
+     "como": [
+      "Chegue à graça Lateral da Grande Ponte.",
+      "Dê meia-volta, desça no elevador até a capela, passe pelos Homens-Fera e saia.",
+      "Siga reto até as árvores e olhe pela beirada: há uma plataforma para cair. Desça pelas pedras até o fim e procure um vão no chão sem ossos. Interaja para deitar: isso leva à arena.",
+      "Corra até ele no começo para escapar dos raios. Na segunda fase ele some e mergulha: role na hora do impacto."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Dragonlord+Placidusax",
+     "graca": [
+      71310,
+      71309
+     ],
+     "ponto": 13000830,
+     "etapas": [
+      {"p":[8553,4338.2,0],"n":"Lateral da Grande Ponte","feito":[71310,71301],"de":[71309,71302]},
+      null,
+      {"p":[8503.4,4506.2,0],"n":"Placidusax, o Lorde Dragão","de":[71310]},
+      null
      ]
     },
     {
@@ -1263,6 +2235,42 @@
      ]
     },
     {
+     "id": "hoarah",
+     "nome": "Hoarah Loux, Guerreiro",
+     "da": "Conquista",
+     "local": "Leyndell, Capital das Cinzas",
+     "auto": [
+      {
+       "flag": 11050800
+      },
+      {
+       "ach": "ACH11"
+      }
+     ],
+     "como": [
+      "Da graça Leyndell, Capital das Cinzas, vá para o sul até os prédios e contorne as paredes, pulando os galhos enterrados, até uma escada curva sem cinzas. Suba e pegue o elevador.",
+      "O Gideon espera no Santuário da Térvore. Derrote-o.",
+      "Vá para a sacada do leste, suba pela raiz até o andar de cima e atravesse até a graça Quarto da Rainha.",
+      "Suba a escadaria até a arena do Morgott. O Godfrey vira Hoarah Loux na metade da luta e passa a agarrar: role para longe quando ele correr de mãos vazias."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Hoarah+Loux,+Warrior",
+     "graca": [
+      71124,
+      71121,
+      71123
+     ],
+     "ponto": 11050800,
+     "etapas": [
+      null,
+      {"p":[4365.2,3707.1,0],"n":"Senhor Gideon Ofnir, o Sabe-Tudo","feito":[11050850,71121,71124],"de":[71123]},
+      {"p":[4442,3626.9,0],"n":"Quarto da Rainha","feito":[71124],"de":[71121]},
+      {"p":[4535.9,3745.7,0],"n":"Godfrey, o Primeiro Lorde Prístino","de":[71124,71121]}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[13000800],"diz":"Derrote o Maliketh: é isso que transforma a capital.","p":[8686.9,4461.4,0],"n":"Maliketh, a Lâmina Negra"}
+     ]
+    },
+    {
      "id": "favor2",
      "nome": "Bênção da Térvore +2",
      "da": "Talismã lendário",
@@ -1293,6 +2301,111 @@
      ],
      "checa": [
       {"tipo":"falta","sem":[13000800],"diz":"Derrote o Maliketh: é isso que transforma a capital.","p":[8686.9,4461.4,0],"n":"Maliketh, a Lâmina Negra"}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "finais",
+   "nome": "Os três finais",
+   "nota": "Saem os três na mesma jornada se você copiar o save antes de tocar em Marika. Sem a cópia, é um por ciclo.",
+   "passos": [
+    {
+     "id": "senhor",
+     "nome": "Final Lorde Prístino",
+     "da": "Conquista",
+     "local": "Leyndell, Trono Prístino",
+     "auto": [
+      {
+       "ach": "ACH01"
+      }
+     ],
+     "como": [
+      "Da graça Trono Prístino, suba a escada e toque na luz dourada.",
+      "Derrote o Radagon e, em seguida, a Fera Prístina. Se morrer para a Fera, a luta volta ao Radagon.",
+      "Acenda a graça Marika Quebrada e não toque na estátua ainda. Feche o jogo e copie a pasta %APPDATA%\\EldenRing: com ela você volta a este ponto para os outros finais.",
+      "Toque em Marika e escolha consertar o Anel Prístino."
+     ],
+     "aviso": "Com a Chama Frenética recebida, este final fica bloqueado.",
+     "fonte": "https://eldenring.wiki.fextralife.com/Endings",
+     "graca": [
+      71900,
+      71120
+     ],
+     "ponto": 19000800,
+     "etapas": [
+      {"p":[4533.9,3736.5,0],"n":"Trono Prístino","feito":[71120,19000800,71900]},
+      {"p":[4710.5,4007.2,0],"n":"Fera Prístina","feito":[19000800,71900],"de":[71120]},
+      {"p":[4677.8,3927.6,0],"n":"Marika Quebrada"},
+      {"p":[4677.8,3927.6,0],"n":"Marika Quebrada"}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[11050800],"diz":"Derrote o Hoarah Loux: ele abre o caminho até a Térvore.","p":[4535.9,3745.7,0],"n":"Godfrey, o Primeiro Lorde Prístino"}
+     ]
+    },
+    {
+     "id": "estrelas",
+     "nome": "Final Era das Estrelas",
+     "da": "Conquista",
+     "local": "Marika Quebrada, sinal da Ranni",
+     "auto": [
+      {
+       "ach": "ACH02"
+      }
+     ],
+     "como": [
+      "Derrote a Fera Prístina.",
+      "Não toque em Marika. Procure no chão, perto dela, o sinal azul da Ranni e invoque.",
+      "Se o sinal não aparece, a quest não terminou ou você recebeu a Chama Frenética. A Agulha de Miquella, usada na arena do Placidusax, apaga a chama."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Endings",
+     "graca": [
+      71900,
+      71120
+     ],
+     "ponto": 19000800,
+     "etapas": [
+      {"p":[4710.5,4007.2,0],"n":"Fera Prístina","feito":[19000800,71900],"de":[71120]},
+      {"p":[4677.8,3927.6,0],"n":"Marika Quebrada"},
+      null
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[400393],"diz":"Termine a quest da Ranni: ponha o anel no dedo dela e pegue a espada.","p":[1952.5,5753.4,0],"n":"Espada Grande da Lua Sombria"}
+     ]
+    },
+    {
+     "id": "frenesi",
+     "nome": "Final Lorde da Chama Frenética",
+     "da": "Conquista",
+     "local": "Esgotos de Leyndell e Marika Quebrada",
+     "auto": [
+      {
+       "ach": "ACH03"
+      }
+     ],
+     "como": [
+      "Deixe por último, com o save copiado: a chama bloqueia todos os outros finais.",
+      "Derrote o Mohg, o Agouro, nos esgotos.",
+      "Na Catedral dos Abandonados, bata no altar atrás do baú: a parede é falsa. Desça o poço pulando pelas lápides e vigas até o fundo, onde fica a graça Interdição da Chama Frenética.",
+      "Tire toda a armadura e abra a porta selada para receber a chama dos Três Dedos. A quest da Hyetta não é necessária.",
+      "Derrote a Fera Prístina, toque em Marika e escolha virar o Lorde da Chama Frenética."
+     ],
+     "fonte": "https://eldenring.wiki.fextralife.com/Frenzied+Flame+Proscription",
+     "graca": [
+      73504,
+      73500,
+      73502
+     ],
+     "ponto": 73504,
+     "etapas": [
+      null,
+      {"p":[4570.7,3401.5,0],"n":"Mohg, o Agouro","feito":[35000800],"de":[73502,73501]},
+      {"p":[4622.7,3383.9,0],"n":"Interdição da Chama Frenética","feito":[73504],"de":[73500]},
+      {"p":[4634.2,3398.4,0],"n":"Porta dos Três Dedos","de":[73504]},
+      {"p":[4677.8,3927.6,0],"n":"Marika Quebrada"}
+     ],
+     "checa": [
+      {"tipo":"falta","sem":[11000800],"diz":"Derrote o Morgott: enquanto ele vive, um selo fecha a passagem atrás do altar.","p":[4538.5,3742.5,0],"n":"Morgott, o Rei Agouro"}
      ]
     },
     {
@@ -1558,9 +2671,43 @@
   "ACH41": "Acender a forja dos gigantes."
  },
  "passoDaConquista": {
+  "ACH01": "senhor",
+  "ACH02": "estrelas",
+  "ACH03": "frenesi",
+  "ACH04": "godrick",
+  "ACH05": "radahn",
+  "ACH06": "morgott",
+  "ACH07": "rykard",
   "ACH08": "malenia",
+  "ACH09": "sangue",
+  "ACH10": "maliketh",
+  "ACH11": "hoarah",
+  "ACH12": "placidusax",
+  "ACH13": "arma",
+  "ACH18": "rennala",
   "ACH19": "fortissax",
+  "ACH20": "dupla",
+  "ACH21": "gigante",
+  "ACH22": "nokstella",
+  "ACH23": "ancestralnobre",
+  "ACH24": "gargulas",
+  "ACH25": "margit",
+  "ACH26": "lobo",
+  "ACH27": "pelenobre",
+  "ACH28": "makar",
+  "ACH29": "godfrey",
+  "ACH30": "mohgagouro",
+  "ACH31": "imitadora",
   "ACH32": "loretta2",
+  "ACH33": "astel",
+  "ACH34": "leonino",
+  "ACH35": "lorettareal",
+  "ACH36": "elemer",
+  "ACH37": "ancestral",
+  "ACH38": "niall",
+  "ACH39": "mesa",
+  "ACH40": "runa",
+  "ACH41": "chama",
   "ACH00": "platina"
  },
  "lugares": {

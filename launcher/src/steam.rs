@@ -11,7 +11,7 @@ pub struct Installed { pub appid: u32, pub nome: String, pub dir: PathBuf }
 
 pub fn root() -> R<PathBuf> {
     RegKey::predef(HKEY_CURRENT_USER).open_subkey("Software\\Valve\\Steam").and_then(|k| k.get_value::<String, _>("SteamPath"))
-        .map(|p| PathBuf::from(p.replace('/', "\\"))).map_err(|_| "Não achei a Steam neste computador.".into())
+        .map(|p| PathBuf::from(p.replace('/', "\\"))).map_err(|_| tr("Não achei a Steam neste computador.").into())
 }
 /// Conta logada agora (0 = ninguém).
 pub fn active_user() -> u32 {

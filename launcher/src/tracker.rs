@@ -1,6 +1,6 @@
 //! Um jogo acompanhado: junta save, conquistas e marcações num estado só, para a janela e para o overlay.
 use idioma::{tf, tr};
-use crate::leitores::{leitor, Leitor, Personagem};
+use crate::leitores::{leitor, Leitor, Personagem, PELA_METADE};
 use crate::mundo::Vivo;
 use crate::steam::{self, Achievement};
 use serde::{Deserialize, Serialize};
@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::cell::RefCell;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::Ordering::Relaxed;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 #[derive(Serialize, Deserialize, Default, Clone)]
@@ -22,7 +23,7 @@ pub struct State { selected: Option<String>, chars: BTreeMap<String, CharState>,
 
 pub struct Tracker {
     pub id: String, pub data: Value, pub state: State, pub appid: u32, overlay_file: PathBuf,
-    leitor: Option<Leitor>, pub save_file: Option<PathBuf>, stats_file: PathBuf, root: PathBuf, seen: Vec<Option<SystemTime>>,
+    leitor: Option<Leitor>, pub save_file: Option<PathBuf>, stats_file: PathBuf, root: PathBuf, seen: Vec<Option<SystemTime>>, /** Quantas vezes seguidas o save veio pela metade. */ faltou: u8, /** O save disse de quem ele é. */ conta_do_save: bool,
     chars: Vec<Personagem>, ach: Vec<Achievement>, error: Option<String>, pub view: Value,
     /// O que o save confirma. A janela e o overlay mostram isto mais o que o jogo aberto já diz.
     firme: Value,
@@ -45,12 +46,18 @@ pub fn write(file: &Path, text: String) {
     if fs::write(&tmp, text).is_ok() { let _ = fs::rename(tmp, file); }
 }
 
+/// Para o que não pode se perder: só troca o arquivo antigo depois que o novo chegou ao disco.
+pub fn write_firme(file: &Path, text: &str) -> bool {
+    let tmp = file.with_extension("tmp");
+    fs::File::create(&tmp).and_then(|mut f| { std::io::Write::write_all(&mut f, text.as_bytes())?; f.sync_all() }).and_then(|_| fs::rename(tmp, file)).is_ok()
+}
+
 impl Tracker {
     pub fn new(id: String, data: Value, state: State, root: &Path, account: u32, dados: &Path) -> Result<Self, String> {
         let appid = data["appid"].as_u64().ok_or(tr("jogo.json sem appid"))? as u32;
         let leitor = data["leitor"].as_str().map(|n| leitor(n).ok_or(tf!("Leitor de save desconhecido: {}", n))).transpose()?;
         let mut t = Tracker { overlay_file: dados.join(format!("overlay-{id}.json")), id, data, state, appid, leitor, save_file: None,
-            stats_file: steam::stats_file(root, account, appid), root: root.into(), seen: vec![], chars: vec![], ach: vec![], error: None, view: Value::Null, firme: Value::Null, vivo: None, pendentes: BTreeMap::new(), escrito: RefCell::default(), visual: (false, json!({})) };
+            stats_file: steam::stats_file(root, account, appid), root: root.into(), seen: vec![], faltou: 0, conta_do_save: false, chars: vec![], ach: vec![], error: None, view: Value::Null, firme: Value::Null, vivo: None, pendentes: BTreeMap::new(), escrito: RefCell::default(), visual: (false, json!({})) };
         t.locate();
         t.refresh(false);
         Ok(t)
@@ -60,8 +67,11 @@ impl Tracker {
     fn locate(&mut self) {
         let Some(l) = &self.leitor else { return };
         let found = match std::env::var_os(format!("TRACKER_SAVE_{}", self.id)) { Some(f) => Ok(f.into()), None => (l.achar)() };
-        if let Ok(f) = found { if let Some(c) = (l.conta)(&f) { self.stats_file = steam::stats_file(&self.root, c, self.appid); } self.save_file = Some(f); }
+        if let Ok(f) = found { if let Some(c) = (l.conta)(&f) { self.stats_file = steam::stats_file(&self.root, c, self.appid); self.conta_do_save = true; } self.save_file = Some(f); }
     }
+
+    /// Outra conta na Steam. Quando o save diz de quem é, vale ele.
+    pub fn usa_conta(&mut self, conta: u32) { if !self.conta_do_save { self.stats_file = steam::stats_file(&self.root, conta, self.appid); } }
 
     /// Relê se algum arquivo mudou. Devolve true quando a tela precisa atualizar.
     pub fn poll(&mut self) -> bool {
@@ -184,7 +194,12 @@ impl Tracker {
 
     pub fn refresh(&mut self, log: bool) {
         self.seen = self.stamps();
-        match self.read() {
+        PELA_METADE.store(false, Relaxed);
+        let lido = self.read();
+        // O jogo estava gravando: tenta de novo na próxima volta, sem insistir num arquivo que está mesmo estragado.
+        self.faltou = if PELA_METADE.swap(false, Relaxed) { (self.faltou + 1) % 6 } else { 0 };
+        if self.faltou > 0 { self.seen.clear(); }
+        match lido {
             Ok((c, a)) => { self.chars = c; self.ach = a; self.error = None; self.absorb(); }
             Err(e) => { self.error = Some(e); if self.chars.is_empty() { self.view = json!({ "id": self.id, "appid": self.appid, "cor": self.data["cor"], "jogo": self.data["nome"], "abrir": self.data["abrir"], "erro": self.error }); return; } }
         }
@@ -275,7 +290,8 @@ impl Tracker {
         let k = self.view["personagem"]["chave"].as_str()?;
         Some((self.chars.iter().find(|c| c.chave == k)?, self.state.chars.get(k)?.manual.keys().filter_map(|k| k.strip_prefix("mapa:")).map(String::from).collect()))
     }
-    pub fn select_nome(&mut self, n: &str) { if let Some(k) = self.chars.iter().find(|c| c.nome == n).map(|c| c.chave.clone()) { self.select(&k); } }
+    /// Dois personagens podem ter o mesmo nome: se o de agora já serve, fica ele.
+    pub fn select_nome(&mut self, n: &str) { if self.view["personagem"]["nome"] == n { return; } if let Some(k) = self.chars.iter().find(|c| c.nome == n).map(|c| c.chave.clone()) { self.select(&k); } }
     pub fn select(&mut self, k: &str) {
         if self.chars.iter().any(|c| c.chave == k) { self.state.selected = Some(k.into()); self.refresh(false); }
     }
@@ -284,7 +300,7 @@ impl Tracker {
 fn done(v: &Value) -> Map<String, Value> { 
     let mut m = Map::new();
     for p in arr(&v["fases"]).iter().flat_map(|f| arr(&f["passos"])).filter(|p| p["feito"] == true) { m.insert(format!("p{}", p["id"]), p["nome"].clone()); }
-    for a in arr(&v["conquistas"]).iter().filter(|a| a["done"] == true) { m.insert(format!("c{}", a["id"]), format!("Conquista: {}", a["pt"].as_str().unwrap_or("")).into()); }
+    for a in arr(&v["conquistas"]).iter().filter(|a| a["done"] == true) { m.insert(format!("c{}", a["id"]), tf!("Conquista: {}", a["pt"].as_str().unwrap_or("")).into()); }
     m
 }
 
@@ -370,10 +386,23 @@ fn etapas_e_situacao() {
     assert_eq!(paradas("malenia", &[71506, 71505, 71503])[0], par("Raízes da Árvore Sacra", "[4]"));
     assert_eq!(paradas("favor2", &[13000800, 76500]), [par("Bênção da Térvore +2", "[1,2,3]")]);
     assert_eq!(paradas("snowfield", &[400130, 1051587800, 73020]), [par("Campo de Neve Consagrado", "[3]")]);
+    // Os guias das conquistas: a graça acesa pula o começo, e quem já venceu o Radahn entra em Nokron.
+    assert_eq!(paradas("godrick", &[71002, 71006])[0], par("Cela Isolada", "[4]"));
+    assert_eq!(paradas("mohgagouro", &[71104, 73501])[0], par("Profundezas Abandonadas", "[3,4]"));
+    assert_eq!(paradas("sangue", &[])[0], par("Portal para o Palácio de Mohgwyn", "[1,2]"));
+    assert_eq!(paradas("imitadora", &[])[0].0, "Flagelo Estelar Radahn");
+    assert_eq!(paradas("imitadora", &[1252380800, 71271]), [par("Lágrima Imitadora", "[3]")]);
+    // Toda conquista leva a um passo, menos as coleções, que têm a lista própria.
+    let colecoes: Vec<&str> = arr(&j["lendarios"]).iter().filter_map(|g| g["ach"].as_str()).collect();
+    for a in j["conquistas"].as_object().unwrap().keys().filter(|a| !colecoes.contains(&a.as_str())) {
+        let id = j["passoDaConquista"][a].as_str().unwrap_or_else(|| panic!("{a} sem passo"));
+        assert!(arr(&j["fases"]).iter().flat_map(|f| arr(&f["passos"])).any(|p| p["id"] == id), "{a}: {id}");
+    }
     // Todo lugar tem nome, e o inglês de cada texto novo existe.
     let en: Value = serde_json::from_str(include_str!("../../jogos/eldenring/en.json")).unwrap();
     for p in arr(&j["fases"]).iter().flat_map(|f| arr(&f["passos"])) {
         assert!(p["etapas"].is_null() || arr(&p["etapas"]).len() == arr(&p["como"]).len(), "{}", p["id"]);
+        for t in arr(&p["como"]).iter().chain([&p["nome"], &p["da"], &p["local"], &p["aviso"]]).filter_map(Value::as_str) { assert!(en[t].is_string(), "{t}"); }
         for x in arr(&p["etapas"]).iter().filter(|e| !e.is_null()).chain(arr(&p["checa"])) { for k in ["n", "diz"] { if let Some(t) = x[k].as_str() { assert!(en[t].is_string(), "{t}"); } } assert!(x["p"].is_null() == x["n"].is_null()); }
     }
 }

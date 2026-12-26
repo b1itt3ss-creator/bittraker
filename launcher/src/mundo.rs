@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::os::windows::process::CommandExt;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Child, Command};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::{fs, ptr};
 
@@ -38,8 +38,16 @@ pub fn apagar_mapa(dir: &Path) -> Result<(), String> {
     for n in ["andares.json", "mapa.txt"] { let _ = fs::remove_file(dir.join(n)); }
     Ok(())
 }
-/// Apaga o mapa removido. Se o programa fechou no meio, termina na próxima abertura.
-pub fn limpar(dir: &Path) { let fora = dir.with_extension("fora"); if fora.is_dir() { std::thread::spawn(move || fs::remove_dir_all(fora)); } }
+/// Apaga o mapa removido e o que sobrou de uma leitura ou compilação que não terminou. Só com o jogo desocupado.
+/// O que sobrou muda de nome antes: a pasta de trabalho fica livre na hora, e apagar milhares de arquivos fica para o segundo plano.
+pub fn limpar(dir: &Path) {
+    // Fechou bem no meio da troca: a pasta antiga ainda é a boa.
+    if !dir.exists() { let _ = fs::rename(dir.with_extension("velho"), dir); }
+    let mut lixo = vec![dir.with_extension("fora")];
+    for e in ["novo", "mapa", "velho"] { let l = dir.with_extension(format!("{e}-fora")); let _ = fs::rename(dir.with_extension(e), &l); lixo.push(l); }
+    lixo.retain(|l| l.is_dir());
+    if !lixo.is_empty() { std::thread::spawn(move || for l in lixo { let _ = fs::remove_dir_all(l); }); }
+}
 /// Desenha o mapa de um jogo que não tem um. É a parte demorada, e só acontece quando a pessoa pede. `diz`: quanto já foi, de 0 a 1, e a área em que está.
 /// O desenho antigo só sai quando o novo está pronto. `para`: a pessoa desistiu; o erro volta vazio.
 #[allow(clippy::too_many_arguments)]
@@ -50,6 +58,7 @@ pub fn compilar(extrator: &Path, jogo: &Path, idioma: &str, formato: u64, dir: &
     let _ = fs::remove_dir_all(&nova);
     fs::create_dir_all(&nova).map_err(|e| e.to_string())?;
     let mut f = Command::new(extrator).arg(jogo).arg(&nova).arg("mapa").arg(idioma).arg(nitidez.to_string()).creation_flags(0x0800_0000).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped()).spawn().map_err(|e| tf!("Não consegui rodar o extrator: {}", e))?;
+    prende(&f);
     // Os dois canos são lidos juntos: um cheio pararia o extrator.
     let erros = f.stderr.take().map(|mut e| std::thread::spawn(move || { let mut t = vec![]; let _ = e.read_to_end(&mut t); String::from_utf8_lossy(&t).into_owned() }));
     for l in f.stdout.take().into_iter().flat_map(|s| BufReader::new(s).lines().map_while(Result::ok)) {
@@ -60,35 +69,69 @@ pub fn compilar(extrator: &Path, jogo: &Path, idioma: &str, formato: u64, dir: &
     let erros = erros.and_then(|e| e.join().ok()).unwrap_or_default();
     if para.load(Relaxed) { let _ = fs::remove_dir_all(&nova); return Err(String::new()); }
     if !bem { let _ = fs::remove_dir_all(&nova); return Err(tf!("Não consegui ler os arquivos do jogo. {}", erros.lines().last().unwrap_or(""))); }
-    let _ = fs::remove_file(dir.join("mapa.txt"));
-    let _ = fs::remove_dir_all(dir.join("mapa"));
-    for n in ["mapa", "andares.json"] { fs::rename(nova.join(n), dir.join(n)).map_err(|e| e.to_string())?; }
-    let _ = fs::remove_dir_all(&nova);
+    // O antigo sai do lugar inteiro: se a troca não der certo, ele volta.
+    let (mapa, fora) = (dir.join("mapa"), dir.with_extension("fora"));
+    let _ = fs::remove_dir_all(&fora);
+    let havia = mapa.is_dir();
+    if havia { fs::rename(&mapa, &fora).map_err(|e| e.to_string())?; }
+    if let Err(e) = fs::rename(nova.join("mapa"), &mapa).and_then(|_| fs::rename(nova.join("andares.json"), dir.join("andares.json"))) {
+        let _ = fs::remove_dir_all(&mapa);
+        if havia { let _ = fs::rename(&fora, &mapa); }
+        let _ = fs::remove_dir_all(&nova);
+        return Err(e.to_string());
+    }
+    for d in [&fora, &nova] { let _ = fs::remove_dir_all(d); }
     fs::write(dir.join("mapa.txt"), v).map_err(|e| e.to_string())
 }
 pub fn pronto(dir: &Path, jogo: &Path, idioma: &str, formato: u64) -> bool { versao(jogo, idioma, formato).is_some_and(|v| fs::read_to_string(dir.join("versao.txt")).is_ok_and(|t| t == v)) && Mundo::abrir(dir).is_some() }
 
+/// Se o Bittraker fechar no meio, o extrator fecha junto: sozinho, ele gravaria na pasta que a próxima abertura vai usar.
+fn prende(f: &Child) {
+    use std::os::windows::io::AsRawHandle;
+    use windows_sys::Win32::System::JobObjects::*;
+    static GRUPO: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+    unsafe {
+        let g = *GRUPO.get_or_init(|| {
+            let g = CreateJobObjectW(ptr::null(), ptr::null());
+            let mut i: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
+            i.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+            SetInformationJobObject(g, JobObjectExtendedLimitInformation, (&raw const i).cast(), size_of_val(&i) as u32);
+            g as usize
+        });
+        AssignProcessToJobObject(g as _, f.as_raw_handle());
+    }
+}
 /// Roda o extrator numa pasta nova e só troca a antiga se tudo deu certo. Sem `mapa`, o desenho fica para quando a pessoa pedir.
 pub fn preparar(extrator: &Path, jogo: &Path, idioma: &str, formato: u64, dir: &Path, mapa: bool) -> Result<(), String> {
     let v = versao(jogo, idioma, formato).ok_or(tr("Não achei os arquivos do jogo."))?;
     let nova = dir.with_extension("novo");
     let _ = fs::remove_dir_all(&nova);
-    let roda = |parte: &str| Command::new(extrator).arg(jogo).arg(&nova).arg(parte).arg(idioma).creation_flags(0x0800_0000).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::piped()).spawn().map_err(|e| tf!("Não consegui rodar o extrator: {}", e));
+    let roda = |parte: &str| -> Result<Child, String> { let f = Command::new(extrator).arg(jogo).arg(&nova).arg(parte).arg(idioma).creation_flags(0x0800_0000).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::piped()).spawn().map_err(|e| tf!("Não consegui rodar o extrator: {}", e))?; prende(&f); Ok(f) };
     fs::create_dir_all(&nova).map_err(|e| e.to_string())?;
     // As duas partes não dependem uma da outra.
-    let partes = [Some(roda("dados")?), if mapa { Some(roda("mapa")?) } else { None }];
-    for f in partes.into_iter().flatten() {
-        let o = f.wait_with_output().map_err(|e| e.to_string())?;
-        if !o.status.success() { return Err(tf!("Não consegui ler os arquivos do jogo. {}", String::from_utf8_lossy(&o.stderr).lines().last().unwrap_or(""))); }
-    }
-    if Mundo::abrir(&nova).is_none() { return Err(tr("O extrator terminou, mas os dados não abriram.").into()); }
-    fs::write(nova.join("versao.txt"), v).map_err(|e| e.to_string())?;
-    // O desenho que ainda serve vai junto.
-    if !mapa && mapa_pronto(dir, jogo, formato) { for n in ["mapa", "andares.json", "mapa.txt"] { let _ = fs::rename(dir.join(n), nova.join(n)); } }
+    let mut partes: Vec<Child> = vec![];
+    let faz = || -> Result<(), String> {
+        for p in ["dados", "mapa"].iter().take(1 + mapa as usize) { partes.push(roda(p)?); }
+        while !partes.is_empty() {
+            let o = partes.remove(0).wait_with_output().map_err(|e| e.to_string())?;
+            if !o.status.success() { return Err(tf!("Não consegui ler os arquivos do jogo. {}", String::from_utf8_lossy(&o.stderr).lines().last().unwrap_or(""))); }
+        }
+        if Mundo::abrir(&nova).is_none() { return Err(tr("O extrator terminou, mas os dados não abriram.").into()); }
+        fs::write(nova.join("versao.txt"), v).map_err(|e| e.to_string())
+    };
+    let r = faz().and_then(|_| troca(dir, &nova, !mapa && mapa_pronto(dir, jogo, formato)));
+    // Uma parte falhou: a outra não pode continuar gravando na pasta que vai ser apagada.
+    for f in &mut partes { let _ = f.kill(); let _ = f.wait(); }
+    if r.is_err() { let _ = fs::remove_dir_all(&nova); }
+    r
+}
+/// Põe a pasta nova no lugar da antiga. Se não der, a antiga volta. `desenho`: o mapa compilado ainda serve e vai junto.
+fn troca(dir: &Path, nova: &Path, desenho: bool) -> Result<(), String> {
     let velha = dir.with_extension("velho");
     let _ = fs::remove_dir_all(&velha);
     if dir.exists() { fs::rename(dir, &velha).map_err(|e| e.to_string())?; }
-    fs::rename(&nova, dir).map_err(|e| e.to_string())?;
+    if let Err(e) = fs::rename(nova, dir) { let _ = fs::rename(&velha, dir); return Err(e.to_string()); }
+    if desenho { for n in ["mapa", "andares.json", "mapa.txt"] { let _ = fs::rename(velha.join(n), dir.join(n)); } }
     let _ = fs::remove_dir_all(&velha);
     Ok(())
 }
@@ -183,6 +226,28 @@ pub fn servir(dados: &Path, caminho: &str) -> Option<(&'static str, Vec<u8>)> {
     let (jogo, resto) = c.split_once('/')?;
     if !dados.join(jogo).join("versao.txt").exists() { return None; }
     Some((tipo, fs::read(dados.join(jogo).join(resto)).ok()?))
+}
+
+#[test]
+fn troca_sem_perder_o_desenho() {
+    let d = std::env::temp_dir().join(format!("bittraker-troca-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&d);
+    let (dir, nova) = (d.join("x"), d.join("x.novo"));
+    let poe = |p: &Path, t: &str| { fs::create_dir_all(p).unwrap(); fs::write(p.join("versao.txt"), t).unwrap(); };
+    let tem = || fs::read_to_string(dir.join("versao.txt")).unwrap();
+    poe(&dir, "1"); fs::create_dir_all(dir.join("mapa")).unwrap(); fs::write(dir.join("mapa/a.jpg"), "a").unwrap(); fs::write(dir.join("mapa.txt"), "v").unwrap();
+    // Sem a pasta nova, a troca falha e tudo fica como estava.
+    assert!(troca(&dir, &nova, true).is_err() && tem() == "1" && dir.join("mapa/a.jpg").exists());
+    poe(&nova, "2");
+    assert!(troca(&dir, &nova, true).is_ok() && tem() == "2" && dir.join("mapa/a.jpg").exists() && dir.join("mapa.txt").exists());
+    poe(&nova, "3");
+    assert!(troca(&dir, &nova, false).is_ok() && tem() == "3" && !dir.join("mapa").exists() && !d.join("x.velho").exists());
+    // Fechado no meio da troca: volta o que estava, e a sobra sai da pasta de trabalho.
+    fs::rename(&dir, d.join("x.velho")).unwrap(); poe(&nova, "4");
+    limpar(&dir);
+    assert!(tem() == "3" && !nova.exists());
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    fs::remove_dir_all(&d).unwrap();
 }
 
 /// Todo arquivo que a página pede tem que sair daqui: sem um deles, o jogo dele fica sem mapa.

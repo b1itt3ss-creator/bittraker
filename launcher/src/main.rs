@@ -14,6 +14,7 @@ use abrir::{Pedido, Status};
 use modulos::Modulo;
 use mundo::{Canal, Mundo, Vivo};
 use serde_json::{json, Map, Value};
+use std::cell::RefCell;
 use std::sync::{Arc, atomic::{AtomicBool, Ordering::Relaxed}};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -64,8 +65,35 @@ impl Visual {
 enum Msg { Tick, Ipc(String), Jogo(Status), Mundo(String, Result<(), String>), /** O desenho do mapa: quanto já foi e a área, ou como terminou. */ Mapa(String, Result<(f64, String), Result<(), String>>), /** Um jogo terminou de ser instalado. */ Modulo(String, Result<(), String>), /** Andamento da versão nova: estado, versão e texto. */ Atualiza(&'static str, String, String), /** A última versão de cada jogo no GitHub. */ Jogos(BTreeMap<String, Modulo>) }
 
 struct App { root: PathBuf, base: PathBuf, /** "auto", "pt" ou "en". */ idioma: String, visual: Visual, /** Os jogos na ordem em que a pessoa os deixou; os que faltam vêm depois, na do catálogo. */ ordem: Vec<String>, conta: u32, jogos: Vec<Tracker>, avisos: Vec<String>, rodando: Option<Status>, /** O que estava desligado quando o jogo abriu. */ sem_ao_abrir: Vec<String>,
-    mundos: BTreeMap<String, Mundo>, preparo: BTreeMap<String, (&'static str, String)>, /** Jogos em que o mapa é desenhado a pedido: estado, quanto já foi e a área ou o erro. */ mapas: BTreeMap<String, (&'static str, f64, String)>, /** Pede para a compilação do mapa parar. */ para_mapa: Arc<AtomicBool>, canal: Option<Canal>, vivo: Option<Vivo>,
-    /** O que está guardado dos jogos que não estão instalados aqui. */ fora: Map<String, Value>, /** Instalação em andamento ou que falhou. */ modulos: BTreeMap<String, (&'static str, String)>, /** Versão nova do programa: estado, número e texto. */ atualiza: (&'static str, String, String), /** A última versão de cada jogo no GitHub. */ novos: BTreeMap<String, Modulo>, /** Para as tarefas em segundo plano avisarem a janela. */ ponte: Option<EventLoopProxy<Msg>> }
+    mundos: BTreeMap<String, Mundo>, preparo: BTreeMap<String, (&'static str, String)>, /** Jogos em que o mapa é desenhado a pedido: estado, quanto já foi e a área ou o erro. */ mapas: BTreeMap<String, (&'static str, f64, String)>, /** Pede para a compilação do mapa de um jogo parar. */ para_mapa: BTreeMap<String, Arc<AtomicBool>>, canal: Option<Canal>, vivo: Option<Vivo>,
+    /** O que está guardado dos jogos que não estão instalados aqui. */ fora: Map<String, Value>, /** Instalação em andamento ou que falhou. */ modulos: BTreeMap<String, (&'static str, String)>, /** Versão nova do programa: estado, número e texto. */ atualiza: (&'static str, String, String), /** A última versão de cada jogo no GitHub. */ novos: BTreeMap<String, Modulo>, /** Para as tarefas em segundo plano avisarem a janela. */ ponte: Option<EventLoopProxy<Msg>>, /** O estado.json como está no disco. */ gravado: RefCell<String> }
+
+/// As marcações guardadas e, se o arquivo estava estragado, o aviso. Faltar luz na hora de gravar não pode virar "nada marcado": vale a cópia da última vez que abriu bem.
+fn le_estado(base: &Path) -> Result<(Value, Option<String>), String> {
+    let (f, copia) = (base.join("estado.json"), base.join("estado.bak"));
+    let b = match fs::read(&f) { Ok(b) => b, Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok((json!({}), None)), Err(e) => return Err(tf!("Não consegui ler o estado.json: {}", e)) };
+    let bom = |b: &[u8]| serde_json::from_slice::<Value>(b).ok().filter(|v| v.is_object());
+    if let Some(v) = bom(&b) { let _ = fs::copy(&f, &copia); return Ok((v, None)); }
+    let ruim = base.join("estado-com-defeito.json");
+    fs::rename(&f, &ruim).map_err(|e| tf!("Não consegui ler o estado.json: {}", e))?;
+    Ok(match fs::read(&copia).ok().and_then(|b| bom(&b)) {
+        Some(v) => (v, Some(tf!("O arquivo das suas marcações estava com defeito. Voltou a cópia da última abertura, e o arquivo com defeito ficou em {}.", ruim.display()))),
+        None => (json!({}), Some(tf!("O arquivo das suas marcações estava com defeito e não havia uma cópia. Ele ficou guardado em {}.", ruim.display()))),
+    })
+}
+#[cfg(test)]
+#[test]
+fn estado_com_defeito() {
+    let d = std::env::temp_dir().join(format!("bittraker-estado-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&d); fs::create_dir_all(&d).unwrap();
+    let poe = |t: &str| fs::write(d.join("estado.json"), t).unwrap();
+    assert_eq!(le_estado(&d).unwrap(), (json!({}), None));
+    poe("\0\0\0"); let (v, a) = le_estado(&d).unwrap(); assert!(v == json!({}) && a.is_some() && !d.join("estado.json").exists());
+    poe(r#"{"conta":7}"#); assert_eq!(le_estado(&d).unwrap(), (json!({ "conta": 7 }), None));
+    poe(r#"{"conta":"#); let (v, a) = le_estado(&d).unwrap(); assert!(v["conta"] == 7 && a.is_some());
+    assert_eq!(fs::read_to_string(d.join("estado-com-defeito.json")).unwrap(), r#"{"conta":"#);
+    fs::remove_dir_all(&d).unwrap();
+}
 
 fn base64(b: &[u8]) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -97,14 +125,13 @@ impl App {
     fn new() -> Result<Self, String> {
         let root = steam::root()?;
         let base = std::env::current_exe().map_err(|e| e.to_string())?.parent().unwrap().to_path_buf();
-        let mut saved: Value = match fs::read_to_string(base.join("estado.json")) {
-            Ok(t) => serde_json::from_str(&t).map_err(|e| tf!("O arquivo estado.json está com erro: {}", e))?, Err(_) => json!({}) };
+        let (mut saved, aviso) = le_estado(&base)?;
         // Até a 0.1.2 havia uma chave só para o overlay de todos os jogos.
         if saved["overlay"] == false { for m in modulos::catalogo() { saved["jogos"][m["id"].as_str().unwrap()]["sem"] = json!(["mapa", "passos"]); } }
         let conta = match steam::active_user() { 0 => saved["conta"].as_u64().unwrap_or(0) as u32, c => c };
         let idioma = saved["idioma"].as_str().filter(|i| ["pt", "en"].contains(i)).unwrap_or("auto").to_string();
         idioma::usa(em_ingles(&idioma, unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() }));
-        let mut app = App { root, base, idioma, visual: Visual::de(&saved["visual"]), ordem: serde_json::from_value(saved["ordem"].clone()).unwrap_or_default(), conta, jogos: vec![], avisos: vec![], rodando: None, sem_ao_abrir: vec![], mundos: BTreeMap::new(), mapas: BTreeMap::new(), para_mapa: Arc::default(), preparo: BTreeMap::new(), canal: None, vivo: None, modulos: BTreeMap::new(), atualiza: Default::default(), novos: BTreeMap::new(), ponte: None,
+        let mut app = App { root, base, idioma, visual: Visual::de(&saved["visual"]), ordem: serde_json::from_value(saved["ordem"].clone()).unwrap_or_default(), conta, jogos: vec![], avisos: aviso.into_iter().collect(), rodando: None, sem_ao_abrir: vec![], mundos: BTreeMap::new(), mapas: BTreeMap::new(), para_mapa: BTreeMap::new(), preparo: BTreeMap::new(), canal: None, vivo: None, modulos: BTreeMap::new(), atualiza: Default::default(), novos: BTreeMap::new(), ponte: None, gravado: RefCell::default(),
             fora: saved["jogos"].as_object().into_iter().flatten().filter(|(k, _)| modulos::catalogo().iter().any(|m| m["id"] == **k)).map(|(k, v)| (k.clone(), v.clone())).collect() };
         fs::create_dir_all(app.base.join("dados")).map_err(|e| tf!("Sem permissão para gravar na pasta do Bittraker: {}", e))?;
         for m in modulos::catalogo() { app.load(m["id"].as_str().unwrap()); }
@@ -199,7 +226,13 @@ impl App {
     fn save(&self) {
         self.poe_bordas();
         let jogos: Map<String, Value> = self.jogos.iter().map(|t| (t.id.clone(), json!(t.state))).chain(self.fora.clone()).collect();
-        tracker::write(&self.base.join("estado.json"), serde_json::to_string_pretty(&json!({ "idioma": self.idioma, "visual": self.visual, "ordem": self.ordem, "conta": self.conta, "jogos": jogos })).unwrap());
+        let t = serde_json::to_string_pretty(&json!({ "idioma": self.idioma, "visual": self.visual, "ordem": self.ordem, "conta": self.conta, "jogos": jogos })).unwrap();
+        if *self.gravado.borrow() != t && tracker::write_firme(&self.base.join("estado.json"), &t) { self.gravado.replace(t); }
+    }
+    /// A Steam pode ter sido aberta, ou trocado de conta, com o Bittraker já aberto.
+    fn confere_conta(&mut self) {
+        let c = steam::active_user();
+        if c != 0 && c != self.conta { self.conta = c; for t in &mut self.jogos { t.usa_conta(c); } self.save(); }
     }
     /// A janela sem bordas que fica por conta do Bittraker: só a do Dark Souls II.
     fn poe_bordas(&self) { bordas::liga(self.jogos.iter().any(|t| t.id == "darksouls2" && !t.state.sem.iter().any(|s| s == "bordas"))); }
@@ -257,8 +290,9 @@ impl App {
         if t.data["compila"] != true || self.mapas.get(id).is_some_and(|m| m.0 == "compilando") || self.preparo.get(id).is_none_or(|p| p.0 != "pronto") { return; }
         let Some((jogo, extrator, dir, formato)) = self.fontes(id, t.appid, &t.data["abrir"]["exe"].as_str().unwrap_or("").replace('/', "\\")) else { return };
         self.mapas.insert(id.into(), ("compilando", 0., String::new()));
-        self.para_mapa.store(false, Relaxed);
-        let (id, idioma, para) = (id.to_string(), mundo::idioma(id), self.para_mapa.clone());
+        let para = Arc::new(AtomicBool::new(false));
+        self.para_mapa.insert(id.into(), para.clone());
+        let (id, idioma) = (id.to_string(), mundo::idioma(id));
         thread::spawn(move || {
             let r = mundo::compilar(&extrator, &jogo, idioma, formato, &dir, nitidez, &para, |q, n| { let _ = ponte.send_event(Msg::Mapa(id.clone(), Ok((q, n.into())))); });
             let _ = ponte.send_event(Msg::Mapa(id, Err(r)));
@@ -271,8 +305,8 @@ impl App {
         for (id, appid, exe, compila) in alvos {
             let Some((jogo, extrator, dir, formato)) = self.fontes(&id, appid, &exe) else { self.preparo.insert(id, ("erro", tr("O jogo não está instalado.").into())); continue };
             let idioma = mundo::idioma(&id);
+            mundo::limpar(&dir);
             if compila {
-                mundo::limpar(&dir);
                 // O erro da última tentativa fica na tela, mesmo que o desenho antigo continue valendo.
                 let erro = self.mapas.remove(&id).filter(|m| m.0 == "erro").map(|m| m.2);
                 self.mapas.insert(id.clone(), (if mundo::mapa_pronto(&dir, &jogo, formato) { "pronto" } else if erro.is_some() { "erro" } else { "falta" }, 0., erro.unwrap_or_default()));
@@ -371,7 +405,7 @@ impl App {
                 self.mapas.insert(jogo.clone(), match r { Ok(()) => ("falta", 0., String::new()), Err(e) => ("erro", 0., e) });
                 self.preparar_mundos(Some(&jogo));
             }
-            ("para-mapa", _) => { self.para_mapa.store(true, Relaxed); return None }
+            ("para-mapa", _) => { if let Some(p) = self.para_mapa.get(&jogo) { p.store(true, Relaxed); } return None }
             ("remover", Some(_)) if !self.ocupado(&jogo) => {
                 self.descarrega(&jogo);
                 if let Err(e) = modulos::remover(&self.base, &jogo) { self.modulos.insert(jogo.clone(), ("erro", e)); self.load(&jogo); }
@@ -385,10 +419,10 @@ impl App {
                     id: t.id.clone(), appid: t.appid, exe: dir.join(a["exe"].as_str().unwrap_or("").replace('/', "\\")),
                     bloqueia: a["bloqueia"].as_array().into_iter().flatten().filter_map(|b| b.as_str().map(String::from)).collect(),
                     offline: a["offline"] == true, overlay: Some(self.base.join("overlay.dll")).filter(|f| (t.desenha() || a["offline"] == true) && f.exists()),
-                    api: a["overlay"].as_str().unwrap_or("dx12").into(), aberto: a["aberto"].as_str().unwrap_or("Aberto").into(), /* A dica fala de tudo: com algo desligado, ela sobraria. */ dica: a["dica"].as_str().filter(|_| t.state.sem.is_empty()).unwrap_or("").into(), dados_overlay: t.overlay_file().into(), root: self.root.clone(),
+                    api: a["overlay"].as_str().unwrap_or("dx12").into(), aberto: a["aberto"].as_str().unwrap_or(tr("Aberto")).into(), /* A dica fala de tudo: com algo desligado, ela sobraria. */ dica: a["dica"].as_str().filter(|_| t.state.sem.is_empty()).unwrap_or("").into(), dados_overlay: t.overlay_file().into(), root: self.root.clone(),
                 };
                 self.sem_ao_abrir = t.state.sem.clone();
-                self.rodando = Some(Status { jogo, estado: "abrindo", texto: "Preparando".into() });
+                self.rodando = Some(Status { jogo, estado: "abrindo", texto: tr("Preparando").into() });
                 thread::spawn(move || abrir::jogar(p, send));
             }
             _ => return None,
@@ -418,6 +452,8 @@ fn sozinho() {
 }
 
 fn main() {
+    // As mensagens de antes de ler as escolhas da pessoa.
+    idioma::usa(em_ingles("auto", unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() }));
     if !std::env::args().any(|a| a == "--estado" || a == "--mapa") { sozinho(); }
     let mut app = App::new().unwrap_or_else(|e| fatal(&e));
     if std::env::args().any(|a| a == "--estado") { println!("{}", app.payload()); return; }
@@ -464,6 +500,7 @@ fn main() {
                 dirty |= mudou;
                 if cheia || mudou {
                     dirty |= app.marcados_no_jogo();
+                    if cheia { app.confere_conta(); }
                     for t in &mut app.jogos { dirty |= t.poll(); }
                     if esperando { esperando = app.acompanhar(); dirty = true; }
                     if dirty { app.save(); }
@@ -471,7 +508,9 @@ fn main() {
                 }
             }
             Event::UserEvent(Msg::Mundo(id, r)) => {
-                match r { Ok(()) => app.abrir_mundo(&id), /* O jogo foi removido enquanto isso. */ _ if !app.jogos.iter().any(|t| t.id == id) => {} Err(e) => { app.preparo.insert(id, ("erro", e)); } }
+                app.preparo.remove(&id);
+                // Confere de novo antes de abrir: o idioma pode ter mudado no meio. Se o jogo foi removido enquanto isso, nada acontece.
+                match r { Ok(()) => app.preparar_mundos(Some(&id)), _ if !app.jogos.iter().any(|t| t.id == id) => {} Err(e) => { app.preparo.insert(id, ("erro", e)); } }
                 dirty = true;
             }
             // O andamento vai direto para a barra: a página não é refeita a cada passo.
@@ -503,7 +542,11 @@ fn main() {
                     app.idioma = m["idioma"].as_str().unwrap_or("auto").into();
                     app.save();
                     match App::new() {
-                        Ok(n) => { let (ponte, atualiza, rodando, novos) = (app.ponte.take(), std::mem::take(&mut app.atualiza), app.rodando.take(), std::mem::take(&mut app.novos)); app = App { ponte, atualiza, rodando, novos, ..n }; app.preparar_mundos(None); if app.atualiza.0 != "pronta" { app.atualiza = Default::default(); app.procurar_versao(); } let _ = view.load_url("http://tracker.localhost/"); }
+                        Ok(n) => { let (ponte, atualiza, rodando, novos) = (app.ponte.take(), std::mem::take(&mut app.atualiza), app.rodando.take(), std::mem::take(&mut app.novos)); 
+                            // O que está em andamento continua: outro extrator na mesma pasta estragaria os dois.
+                            let (mut preparo, mut modulos) = (std::mem::take(&mut app.preparo), std::mem::take(&mut app.modulos));
+                            preparo.retain(|_, p| p.0 == "preparando"); modulos.retain(|_, m| m.0 == "instalando");
+                            app = App { ponte, atualiza, rodando, novos, preparo, modulos: n.modulos.clone().into_iter().chain(modulos).collect(), ..n }; app.preparar_mundos(None); if app.atualiza.0 != "pronta" { app.atualiza = Default::default(); app.procurar_versao(); } let _ = view.load_url("http://tracker.localhost/"); }
                         Err(e) => app.avisos.push(e),
                     }
                     return;

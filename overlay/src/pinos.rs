@@ -111,16 +111,18 @@ impl Pinos {
             self.fechados = (0..p.grupos.len()).filter(|&g| e.fechados.contains(&p.grupos[g].0)).collect();
             (self.tudo, self.nao_tenho) = (e.tudo, e.nao_tenho);
             (self.folha, self.fixas, self.p) = (Some(folha), p.marcas.len(), Some(p));
-            self.tempos = [t[0], None]; self.mudou += 1;
+            self.tempos = [t[0], None]; self.esquece();
         }
         if t[1] != self.tempos[1] && let Some(p) = &mut self.p {
             p.marcas.truncate(self.fixas);
             let meu = p.cats.iter().position(|c| c.id == "meu").unwrap_or(0);
             let l: Vec<Nota> = fs::read(&self.notas).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
             p.marcas.extend(l.into_iter().map(|n| Marca { x: n.p[0], y: n.p[1], c: n.p[2] as u8, h: None, g: vec![meu], n: n.n, s: tr("Ponto seu").into(), falta: String::new(), feito: String::new(), d: n.d, f: vec![], so: None, e: None, id: n.id, i: vec![], v: vec![], p: None }));
-            self.tempos[1] = t[1]; self.mudou += 1;
+            self.tempos[1] = t[1]; self.esquece();
         }
     }
+    /// Os pontos foram lidos de novo: o que apontava para um deles pelo número já não vale.
+    fn esquece(&mut self) { self.mudou += 1; self.guia = None; self.sob = None; self.perto.clear(); self.montes.clear(); }
     fn grava(&mut self) {
         let Some(p) = &self.p else { return };
         self.mudou += 1;

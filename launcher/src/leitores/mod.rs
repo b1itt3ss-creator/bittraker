@@ -10,6 +10,9 @@ pub mod darksouls3;
 pub mod eldenring;
 pub use eldenring::Flags;
 
+/// Um arquivo do save não abriu, provavelmente porque o jogo está gravando: quem pediu a leitura tenta de novo.
+pub static PELA_METADE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 /// De que jogo vieram as flags e os itens lidos.
 #[derive(Default, Clone, Copy, PartialEq)]
 pub enum Jogo { #[default] EldenRing, DarkSouls3, DarkSouls2, DarkSouls1 }

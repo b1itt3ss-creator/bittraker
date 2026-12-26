@@ -84,7 +84,7 @@ fn foto() {
             h.dados = Dados { claro: id == "claro", ..novo() };
             tema::Tema::usa(id == "claro", crate::cor(&h.dados.cor), &h.dados.cores);
             h.modo = modo;
-            if let Some(p) = &pinos { let passo = &h.dados.passos[h.passo]; h.destinos = p.destinos(passo.graca.as_deref().unwrap_or(&[]), passo.ponto, &passo.etapas); }
+            if let Some((p, passo)) = pinos.as_ref().zip(h.dados.passos.get(h.passo)) { h.destinos = p.destinos(passo.graca.as_deref().unwrap_or(&[]), passo.ponto, &passo.etapas); }
             if let Some(m) = &mut h.mini { m.amostra = if nome == "mapa" || nome == "aviso" { 2 } else { 1 }; }
             if let Some(g) = &mut h.guia && g.aberto != (nome == "mapa") { let id = h.dados.passos.get(h.passo).map(|p| crate::chave(&p.id)); g.abre(id.as_deref()); if std::env::var_os("FOTO_NO_PASSO").is_some() && g.aberto { g.vai_passo(id.as_deref()); } }
             h.recado = (nome == "aviso").then(|| (tr("O mapa não abriu agora. Abra quando der: ele vai direto para o lugar.").into(), Instant::now()));
