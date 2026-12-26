@@ -1,11 +1,11 @@
 [package]
 name = "bittraker"
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
 build = "build.rs"
 license = "GPL-3.0-or-later"
 description = "Launcher de conquistas com mapa interativo e overlay dentro do jogo"
-repository = "https://github.com/b1itt3ss-creator/bittraker"
+repository = "https://github.com/madebybit/bittraker"
 [dependencies]
 idioma = { path = "../idioma" }
 wry = "0.58"

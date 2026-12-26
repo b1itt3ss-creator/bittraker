@@ -3,14 +3,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/b1itt3ss-creator/bittraker/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/b1itt3ss-creator/bittraker?style=for-the-badge&label=version&color=e0a03c&labelColor=0b0b0e"></a>
+  <a href="https://github.com/madebybit/bittraker/releases/latest"><img alt="Version" src="https://img.shields.io/github/v/release/madebybit/bittraker?style=for-the-badge&label=version&color=e0a03c&labelColor=0b0b0e"></a>
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20and%2011-e0a03c?style=for-the-badge&labelColor=0b0b0e">
   <img alt="Made with Rust" src="https://img.shields.io/badge/made%20with-Rust-e0a03c?style=for-the-badge&labelColor=0b0b0e">
   <a href="LICENSE"><img alt="GPL-3.0 license" src="https://img.shields.io/badge/license-GPL--3.0-e0a03c?style=for-the-badge&labelColor=0b0b0e"></a>
 </p>
 
 <h3 align="center">
-  <a href="https://github.com/b1itt3ss-creator/bittraker/releases/latest/download/Bittraker.zip">Download Bittraker</a>
+  <a href="https://github.com/madebybit/bittraker/releases/latest/download/Bittraker.zip">Download Bittraker</a>
 </h3>
 
 <p align="center"><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
@@ -124,7 +124,7 @@ There are four layouts, light or dark:
 
 ## How to install
 
-1. Download [`Bittraker.zip`](https://github.com/b1itt3ss-creator/bittraker/releases/latest/download/Bittraker.zip) and extract it to a folder of yours. Avoid `Program Files`: it keeps its data next to the program.
+1. Download [`Bittraker.zip`](https://github.com/madebybit/bittraker/releases/latest/download/Bittraker.zip) and extract it to a folder of yours. Avoid `Program Files`: it keeps its data next to the program.
 2. Open `Bittraker.exe`. The library shows up the first time.
 3. Click **Install** on the games you have on Steam.
 4. Press **Play**. The overlay only exists when the game is started from here. The arrow next to the button turns the interactive map, the steps and, in Dark Souls II and III, the borderless window on or off.
@@ -190,7 +190,7 @@ No. The program uses the internet to look for and download versions and modules 
 <details>
 <summary><b>Can I ask for another game?</b></summary>
 
-Yes: open an [issue](https://github.com/b1itt3ss-creator/bittraker/issues). Each game needs a save reader and a map reader, so only games with real support enter the library. The [development guide](docs/DESENVOLVIMENTO.md#adicionar-um-jogo) (in Portuguese) shows the way if you want to make one.
+Yes: open an [issue](https://github.com/madebybit/bittraker/issues). Each game needs a save reader and a map reader, so only games with real support enter the library. The [development guide](docs/DESENVOLVIMENTO.md#adicionar-um-jogo) (in Portuguese) shows the way if you want to make one.
 </details>
 
 ## Under the hood

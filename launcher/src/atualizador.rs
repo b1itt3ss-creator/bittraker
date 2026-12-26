@@ -14,9 +14,9 @@ fn versao_de(dir: &Path) -> Option<String> { fs::read_to_string(dir.join("versao
 /// A versão que já foi baixada e espera a troca.
 pub fn pronta(base: &Path) -> Option<String> { versao_de(&pasta(base).join("pronta")).filter(|v| mais_nova(v)) }
 
-/// A última versão publicada, se for mais nova que esta. O endereço `releases/latest` redireciona para a etiqueta dela.
+/// A última versão publicada, se for mais nova que esta. O endereço `releases/latest` redireciona para a etiqueta dela; se o repositório mudou de nome, há um redirecionamento a mais, por isso vale o endereço final.
 pub fn procurar() -> Result<Option<String>, String> {
-    let s = windows("curl.exe").args(["-fsS", "--connect-timeout", "15", "--max-time", "30", "-o", "NUL", "-w", "%{redirect_url}"]).arg(format!("{REPO}/releases/latest")).output().map_err(|e| e.to_string())?;
+    let s = windows("curl.exe").args(["-fsSL", "--connect-timeout", "15", "--max-time", "30", "-o", "NUL", "-w", "%{url_effective}"]).arg(format!("{REPO}/releases/latest")).output().map_err(|e| e.to_string())?;
     if !s.status.success() { return Err(tr("Não consegui falar com o GitHub.").into()); }
     Ok(String::from_utf8_lossy(&s.stdout).rsplit_once("/releases/tag/v").map(|(_, v)| v.trim().to_string()).filter(|v| mais_nova(v)))
 }

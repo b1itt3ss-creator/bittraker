@@ -3,14 +3,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/b1itt3ss-creator/bittraker/releases/latest"><img alt="Versão" src="https://img.shields.io/github/v/release/b1itt3ss-creator/bittraker?style=for-the-badge&label=vers%C3%A3o&color=e0a03c&labelColor=0b0b0e"></a>
+  <a href="https://github.com/madebybit/bittraker/releases/latest"><img alt="Versão" src="https://img.shields.io/github/v/release/madebybit/bittraker?style=for-the-badge&label=vers%C3%A3o&color=e0a03c&labelColor=0b0b0e"></a>
   <img alt="Windows 10 e 11" src="https://img.shields.io/badge/Windows-10%20e%2011-e0a03c?style=for-the-badge&labelColor=0b0b0e">
   <img alt="Feito em Rust" src="https://img.shields.io/badge/feito%20em-Rust-e0a03c?style=for-the-badge&labelColor=0b0b0e">
   <a href="LICENSE"><img alt="Licença GPL-3.0" src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-e0a03c?style=for-the-badge&labelColor=0b0b0e"></a>
 </p>
 
 <h3 align="center">
-  <a href="https://github.com/b1itt3ss-creator/bittraker/releases/latest/download/Bittraker.zip">Baixar o Bittraker</a>
+  <a href="https://github.com/madebybit/bittraker/releases/latest/download/Bittraker.zip">Baixar o Bittraker</a>
 </h3>
 
 <p align="center"><a href="README.md">English</a> · <b>Português</b></p>
@@ -122,7 +122,7 @@ São quatro layouts, em claro ou escuro:
 
 ## Como instalar
 
-1. Baixe o [`Bittraker.zip`](https://github.com/b1itt3ss-creator/bittraker/releases/latest/download/Bittraker.zip) e extraia numa pasta sua. Evite `Arquivos de Programas`: ele guarda os dados ao lado do programa.
+1. Baixe o [`Bittraker.zip`](https://github.com/madebybit/bittraker/releases/latest/download/Bittraker.zip) e extraia numa pasta sua. Evite `Arquivos de Programas`: ele guarda os dados ao lado do programa.
 2. Abra o `Bittraker.exe`. A biblioteca aparece na primeira vez.
 3. Clique em **Instalar** nos jogos que você tem na Steam.
 4. Aperte **Jogar**. O overlay só existe quando o jogo é aberto por aqui. A seta ao lado do botão liga e desliga o mapa interativo, os passos e, no Dark Souls II e no III, a janela sem bordas.
@@ -188,7 +188,7 @@ Não. O programa usa a internet para procurar e baixar versões e módulos aqui 
 <details>
 <summary><b>Dá para pedir outro jogo?</b></summary>
 
-Dá: abra uma [issue](https://github.com/b1itt3ss-creator/bittraker/issues). Cada jogo exige um leitor de save e um de mapa, por isso só entra na biblioteca o que tem suporte de verdade. O [guia de desenvolvimento](docs/DESENVOLVIMENTO.md#adicionar-um-jogo) mostra o caminho para quem quiser fazer.
+Dá: abra uma [issue](https://github.com/madebybit/bittraker/issues). Cada jogo exige um leitor de save e um de mapa, por isso só entra na biblioteca o que tem suporte de verdade. O [guia de desenvolvimento](docs/DESENVOLVIMENTO.md#adicionar-um-jogo) mostra o caminho para quem quiser fazer.
 </details>
 
 ## Por dentro

@@ -4,10 +4,10 @@
 # Rodar o monta.ps1 antes. O programa se publica a parte: ver docs\DESENVOLVIMENTO.md.
 param([switch]$Envia, [string]$Publicado)
 $ErrorActionPreference = 'Stop'
-$repo = 'b1itt3ss-creator/bittraker'
+$repo = 'madebybit/bittraker'
 $dir = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'pacote\jogos'
 $novo = [IO.File]::ReadAllText("$dir\jogos.json") | ConvertFrom-Json
-$env:GH_TOKEN = gh auth token -h github.com -u b1itt3ss-creator
+$env:GH_TOKEN = gh auth token -h github.com
 try {
   # -Publicado: um jogos.json do disco no lugar do que esta no GitHub, para testar.
   $existe = [bool]$Publicado

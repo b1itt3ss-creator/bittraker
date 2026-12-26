@@ -6,7 +6,7 @@ Como o Bittraker funciona por dentro. Para usar, veja o [README](../README.pt-BR
 Precisa do [Rust](https://rustup.rs) (1.90 ou mais novo) com as ferramentas de C++ do Visual Studio.
 
 ```powershell
-git clone https://github.com/b1itt3ss-creator/bittraker
+git clone https://github.com/madebybit/bittraker
 cd bittraker
 powershell -ExecutionPolicy Bypass -File monta.ps1
 ```
