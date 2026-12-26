@@ -1,5 +1,5 @@
 [workspace]
-members = ["extrator", "extrator-abf", "extrator-bg3", "idioma", "larian", "launcher", "overlay", "unreal"]
+members = ["extrator", "extrator-abf", "extrator-bg3", "extrator-ds1", "extrator-ds2", "extrator-ds3", "idioma", "larian", "launcher", "overlay", "souls", "unreal"]
 resolver = "2"
 [profile.release]
 panic = "unwind"

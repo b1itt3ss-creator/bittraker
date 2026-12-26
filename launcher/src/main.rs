@@ -2,6 +2,7 @@
 //! Bittraker: conquistas de vários jogos. Cada pasta em `jogos/` é um jogo (ver docs/DESENVOLVIMENTO.md).
 mod abrir;
 mod atualizador;
+mod bordas;
 mod leitores;
 mod modulos;
 mod mundo;
@@ -13,6 +14,7 @@ use abrir::{Pedido, Status};
 use modulos::Modulo;
 use mundo::{Canal, Mundo, Vivo};
 use serde_json::{json, Map, Value};
+use std::sync::{Arc, atomic::{AtomicBool, Ordering::Relaxed}};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -59,10 +61,10 @@ impl Visual {
     fn moldura(&self) -> Option<Theme> { Some(if self.claro { Theme::Light } else { Theme::Dark }) }
 }
 
-enum Msg { Tick, Ipc(String), Jogo(Status), Mundo(String, Result<(), String>), /** Um jogo terminou de ser instalado. */ Modulo(String, Result<(), String>), /** Andamento da versão nova: estado, versão e texto. */ Atualiza(&'static str, String, String), /** A última versão de cada jogo no GitHub. */ Jogos(BTreeMap<String, Modulo>) }
+enum Msg { Tick, Ipc(String), Jogo(Status), Mundo(String, Result<(), String>), /** O desenho do mapa: quanto já foi e a área, ou como terminou. */ Mapa(String, Result<(f64, String), Result<(), String>>), /** Um jogo terminou de ser instalado. */ Modulo(String, Result<(), String>), /** Andamento da versão nova: estado, versão e texto. */ Atualiza(&'static str, String, String), /** A última versão de cada jogo no GitHub. */ Jogos(BTreeMap<String, Modulo>) }
 
-struct App { root: PathBuf, base: PathBuf, /** "auto", "pt" ou "en". */ idioma: String, overlay: bool, visual: Visual, conta: u32, jogos: Vec<Tracker>, avisos: Vec<String>, rodando: Option<Status>,
-    mundos: BTreeMap<String, Mundo>, preparo: BTreeMap<String, (&'static str, String)>, canal: Option<Canal>, vivo: Option<Vivo>,
+struct App { root: PathBuf, base: PathBuf, /** "auto", "pt" ou "en". */ idioma: String, visual: Visual, /** Os jogos na ordem em que a pessoa os deixou; os que faltam vêm depois, na do catálogo. */ ordem: Vec<String>, conta: u32, jogos: Vec<Tracker>, avisos: Vec<String>, rodando: Option<Status>, /** O que estava desligado quando o jogo abriu. */ sem_ao_abrir: Vec<String>,
+    mundos: BTreeMap<String, Mundo>, preparo: BTreeMap<String, (&'static str, String)>, /** Jogos em que o mapa é desenhado a pedido: estado, quanto já foi e a área ou o erro. */ mapas: BTreeMap<String, (&'static str, f64, String)>, /** Pede para a compilação do mapa parar. */ para_mapa: Arc<AtomicBool>, canal: Option<Canal>, vivo: Option<Vivo>,
     /** O que está guardado dos jogos que não estão instalados aqui. */ fora: Map<String, Value>, /** Instalação em andamento ou que falhou. */ modulos: BTreeMap<String, (&'static str, String)>, /** Versão nova do programa: estado, número e texto. */ atualiza: (&'static str, String, String), /** A última versão de cada jogo no GitHub. */ novos: BTreeMap<String, Modulo>, /** Para as tarefas em segundo plano avisarem a janela. */ ponte: Option<EventLoopProxy<Msg>> }
 
 fn base64(b: &[u8]) -> String {
@@ -95,15 +97,18 @@ impl App {
     fn new() -> Result<Self, String> {
         let root = steam::root()?;
         let base = std::env::current_exe().map_err(|e| e.to_string())?.parent().unwrap().to_path_buf();
-        let saved: Value = match fs::read_to_string(base.join("estado.json")) {
+        let mut saved: Value = match fs::read_to_string(base.join("estado.json")) {
             Ok(t) => serde_json::from_str(&t).map_err(|e| tf!("O arquivo estado.json está com erro: {}", e))?, Err(_) => json!({}) };
+        // Até a 0.1.2 havia uma chave só para o overlay de todos os jogos.
+        if saved["overlay"] == false { for m in modulos::catalogo() { saved["jogos"][m["id"].as_str().unwrap()]["sem"] = json!(["mapa", "passos"]); } }
         let conta = match steam::active_user() { 0 => saved["conta"].as_u64().unwrap_or(0) as u32, c => c };
         let idioma = saved["idioma"].as_str().filter(|i| ["pt", "en"].contains(i)).unwrap_or("auto").to_string();
         idioma::usa(em_ingles(&idioma, unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() }));
-        let mut app = App { root, base, idioma, overlay: saved["overlay"].as_bool().unwrap_or(true), visual: Visual::de(&saved["visual"]), conta, jogos: vec![], avisos: vec![], rodando: None, mundos: BTreeMap::new(), preparo: BTreeMap::new(), canal: None, vivo: None, modulos: BTreeMap::new(), atualiza: Default::default(), novos: BTreeMap::new(), ponte: None,
+        let mut app = App { root, base, idioma, visual: Visual::de(&saved["visual"]), ordem: serde_json::from_value(saved["ordem"].clone()).unwrap_or_default(), conta, jogos: vec![], avisos: vec![], rodando: None, sem_ao_abrir: vec![], mundos: BTreeMap::new(), mapas: BTreeMap::new(), para_mapa: Arc::default(), preparo: BTreeMap::new(), canal: None, vivo: None, modulos: BTreeMap::new(), atualiza: Default::default(), novos: BTreeMap::new(), ponte: None,
             fora: saved["jogos"].as_object().into_iter().flatten().filter(|(k, _)| modulos::catalogo().iter().any(|m| m["id"] == **k)).map(|(k, v)| (k.clone(), v.clone())).collect() };
         fs::create_dir_all(app.base.join("dados")).map_err(|e| tf!("Sem permissão para gravar na pasta do Bittraker: {}", e))?;
         for m in modulos::catalogo() { app.load(m["id"].as_str().unwrap()); }
+        app.ordena();
         app.save();
         Ok(app)
     }
@@ -132,7 +137,7 @@ impl App {
     /// Tira da memória um jogo que vai ser trocado ou apagado, sem perder as marcações.
     fn descarrega(&mut self, id: &str) {
         if let Some(i) = self.jogos.iter().position(|t| t.id == id) { let t = self.jogos.remove(i); self.fora.insert(t.id, json!(t.state)); }
-        self.mundos.remove(id); self.preparo.remove(id);
+        self.mundos.remove(id); self.preparo.remove(id); self.mapas.remove(id);
     }
     /// Instala ou atualiza um jogo do catálogo, em segundo plano.
     fn instalar(&mut self, id: &str) {
@@ -162,7 +167,7 @@ impl App {
         match r {
             Ok(()) => {
                 self.modulos.remove(id); self.descarrega(id); self.load(id);
-                let ordem = modulos::catalogo(); self.jogos.sort_by_key(|t| ordem.iter().position(|m| m["id"] == *t.id));
+                self.ordena();
                 self.save();
             }
             Err(e) => { self.modulos.insert(id.into(), ("erro", e)); }
@@ -171,7 +176,7 @@ impl App {
     }
     /// Jogo aberto, sendo instalado ou com o mapa sendo lido: não dá para trocar nem apagar.
     fn ocupado(&self, id: &str) -> bool {
-        self.modulos.get(id).is_some_and(|m| m.0 == "instalando") || self.preparo.get(id).is_some_and(|p| p.0 == "preparando") || self.playing() && self.rodando.as_ref().is_some_and(|s| s.jogo == id)
+        self.modulos.get(id).is_some_and(|m| m.0 == "instalando") || self.preparo.get(id).is_some_and(|p| p.0 == "preparando") || self.mapas.get(id).is_some_and(|p| p.0 == "compilando") || self.playing() && self.rodando.as_ref().is_some_and(|s| s.jogo == id)
     }
     /// A biblioteca: tudo que tem suporte e como cada um está aqui.
     fn biblioteca(&self) -> Value {
@@ -187,10 +192,17 @@ impl App {
         }).collect()
     }
 
-    fn save(&self) {
-        let jogos: Map<String, Value> = self.jogos.iter().map(|t| (t.id.clone(), json!(t.state))).chain(self.fora.clone()).collect();
-        tracker::write(&self.base.join("estado.json"), serde_json::to_string_pretty(&json!({ "overlay": self.overlay, "idioma": self.idioma, "visual": self.visual, "conta": self.conta, "jogos": jogos })).unwrap());
+    fn ordena(&mut self) {
+        let (c, o) = (modulos::catalogo(), &self.ordem);
+        self.jogos.sort_by_key(|t| (o.iter().position(|i| *i == t.id).unwrap_or(usize::MAX), c.iter().position(|m| m["id"] == *t.id)));
     }
+    fn save(&self) {
+        self.poe_bordas();
+        let jogos: Map<String, Value> = self.jogos.iter().map(|t| (t.id.clone(), json!(t.state))).chain(self.fora.clone()).collect();
+        tracker::write(&self.base.join("estado.json"), serde_json::to_string_pretty(&json!({ "idioma": self.idioma, "visual": self.visual, "ordem": self.ordem, "conta": self.conta, "jogos": jogos })).unwrap());
+    }
+    /// A janela sem bordas que fica por conta do Bittraker: só a do Dark Souls II.
+    fn poe_bordas(&self) { bordas::liga(self.jogos.iter().any(|t| t.id == "darksouls2" && !t.state.sem.iter().any(|s| s == "bordas"))); }
     /// Mods deixados na pasta de um jogo que lista os `originais`: abertos pela Steam, eles carregariam no modo online.
     fn estranhos(&self) -> Vec<String> {
         let l = steam::installed(&self.root);
@@ -201,8 +213,8 @@ impl App {
         }).collect()
     }
     fn payload(&self) -> Value {
-        json!({ "jogos": self.jogos.iter().map(|t| &t.view).collect::<Vec<_>>(), "overlay": self.overlay, "visual": self.visual, "avisos": self.avisos.iter().cloned().chain(self.estranhos()).collect::<Vec<_>>(), "rodando": self.rodando, "versao": modulos::VERSAO, "idioma": self.idioma, "repo": modulos::REPO, "atualiza": { "estado": self.atualiza.0, "versao": self.atualiza.1, "texto": self.atualiza.2 }, "biblioteca": self.biblioteca(),
-            "mundos": self.preparo.iter().map(|(k, (e, t))| (k.clone(), json!({ "estado": e, "texto": t, "notas": self.notas(k) }))).collect::<Map<_, _>>() })
+        json!({ "jogos": self.jogos.iter().map(|t| &t.view).collect::<Vec<_>>(), "sem": self.jogos.iter().map(|t| (t.id.clone(), json!(t.state.sem))).collect::<Map<_, _>>(), "semAoAbrir": self.sem_ao_abrir, "visual": self.visual, "avisos": self.avisos.iter().cloned().chain(self.estranhos()).collect::<Vec<_>>(), "rodando": self.rodando, "versao": modulos::VERSAO, "idioma": self.idioma, "repo": modulos::REPO, "atualiza": { "estado": self.atualiza.0, "versao": self.atualiza.1, "texto": self.atualiza.2 }, "biblioteca": self.biblioteca(),
+            "mundos": self.preparo.iter().map(|(k, (e, t))| (k.clone(), json!({ "estado": e, "texto": t, "notas": self.notas(k), "mapa": self.mapas.get(k).map(|(e, q, t)| json!({ "estado": e, "foi": q, "texto": t, "nitidez": mundo::nitidez(&self.base.join("dados").join(k)) })) }))).collect::<Map<_, _>>() })
     }
     /// Pontos que a própria pessoa marcou no mapa.
     fn notas(&self, jogo: &str) -> Option<Value> { serde_json::from_slice(&fs::read(self.base.join(format!("dados/{jogo}-notas.json"))).ok()?).ok() }
@@ -230,21 +242,45 @@ impl App {
         modulos::catalogo().iter().map(|m| { let id = m["id"].as_str().unwrap();
             (id.to_string(), json!({ "capa": self.image(m["appid"].as_u64().unwrap() as u32, steam::RETRATO), "bytes": modulos::tamanho(&modulos::pasta(&self.base, id)) + modulos::tamanho(&self.base.join("dados").join(id)) })) }).collect::<Map<_, _>>().into()
     }
+    /// De onde saem os dados do mapa: a pasta do jogo, o extrator, a pasta dos dados e o número deles.
+    fn fontes(&self, id: &str, appid: u32, exe: &str) -> Option<(PathBuf, PathBuf, PathBuf, u64)> {
+        let i = steam::installed(&self.root).into_iter().find(|i| i.appid == appid)?;
+        // O Elden Ring guarda os dados ao lado do executável; o Baldur's Gate 3, na raiz; o Abiotic Factor, na pasta do projeto.
+        let jogo = if id == "baldursgate3" { i.dir.clone() } else if id == "abioticfactor" { i.dir.join("AbioticFactor") } else { i.dir.join(exe).parent().unwrap_or(Path::new("")).to_path_buf() };
+        Some((jogo, modulos::pasta(&self.base, id).join("extrator.exe"), self.base.join("dados").join(id), Modulo::aqui(&self.base, id).or(Modulo::daqui(id)).map_or(0, |m| m.dados)))
+    }
+    /// Desenha o mapa de um jogo que não tem um, porque a pessoa pediu.
+    fn compilar(&mut self, id: &str, nitidez: u8) {
+        let (Some(ponte), Some(t)) = (self.ponte.clone(), self.jogos.iter().find(|t| t.id == id)) else { return };
+        // O overlay lê os desenhos enquanto o jogo está aberto: só o primeiro pode chegar no meio.
+        if self.playing() && self.rodando.as_ref().is_some_and(|s| s.jogo == id) && mundo::nitidez(&self.base.join("dados").join(id)) > 0 { return; }
+        if t.data["compila"] != true || self.mapas.get(id).is_some_and(|m| m.0 == "compilando") || self.preparo.get(id).is_none_or(|p| p.0 != "pronto") { return; }
+        let Some((jogo, extrator, dir, formato)) = self.fontes(id, t.appid, &t.data["abrir"]["exe"].as_str().unwrap_or("").replace('/', "\\")) else { return };
+        self.mapas.insert(id.into(), ("compilando", 0., String::new()));
+        self.para_mapa.store(false, Relaxed);
+        let (id, idioma, para) = (id.to_string(), mundo::idioma(id), self.para_mapa.clone());
+        thread::spawn(move || {
+            let r = mundo::compilar(&extrator, &jogo, idioma, formato, &dir, nitidez, &para, |q, n| { let _ = ponte.send_event(Msg::Mapa(id.clone(), Ok((q, n.into())))); });
+            let _ = ponte.send_event(Msg::Mapa(id, Err(r)));
+        });
+    }
     /// Jogos com `"mundo": true`: abre os dados do mapa ou manda preparar, em segundo plano, se o jogo mudou ou é a primeira vez. `so` limita a um jogo.
     fn preparar_mundos(&mut self, so: Option<&str>) {
         let Some(ponte) = self.ponte.clone() else { return };
-        let alvos: Vec<_> = self.jogos.iter().filter(|t| t.data["mundo"] == true && so.is_none_or(|s| s == t.id) && !self.ocupado(&t.id)).map(|t| (t.id.clone(), t.appid, t.data["abrir"]["exe"].as_str().unwrap_or("").replace('/', "\\"))).collect();
-        for (id, appid, exe) in alvos {
-            let Some(i) = steam::installed(&self.root).into_iter().find(|i| i.appid == appid) else { self.preparo.insert(id, ("erro", tr("O jogo não está instalado.").into())); continue };
-            // O Elden Ring guarda os dados ao lado do executável; o Baldur's Gate 3, na raiz; o Abiotic Factor, na pasta do projeto.
-            let jogo = if id == "baldursgate3" { i.dir.clone() } else if id == "abioticfactor" { i.dir.join("AbioticFactor") } else { i.dir.join(exe).parent().unwrap_or(Path::new("")).to_path_buf() };
-            let extrator = modulos::pasta(&self.base, &id).join("extrator.exe");
-            let (dir, idioma) = (self.base.join("dados").join(&id), mundo::idioma(&id));
-            let formato = Modulo::aqui(&self.base, &id).or(Modulo::daqui(&id)).map_or(0, |m| m.dados);
+        let alvos: Vec<_> = self.jogos.iter().filter(|t| t.data["mundo"] == true && so.is_none_or(|s| s == t.id) && !self.ocupado(&t.id)).map(|t| (t.id.clone(), t.appid, t.data["abrir"]["exe"].as_str().unwrap_or("").replace('/', "\\"), t.data["compila"] == true)).collect();
+        for (id, appid, exe, compila) in alvos {
+            let Some((jogo, extrator, dir, formato)) = self.fontes(&id, appid, &exe) else { self.preparo.insert(id, ("erro", tr("O jogo não está instalado.").into())); continue };
+            let idioma = mundo::idioma(&id);
+            if compila {
+                mundo::limpar(&dir);
+                // O erro da última tentativa fica na tela, mesmo que o desenho antigo continue valendo.
+                let erro = self.mapas.remove(&id).filter(|m| m.0 == "erro").map(|m| m.2);
+                self.mapas.insert(id.clone(), (if mundo::mapa_pronto(&dir, &jogo, formato) { "pronto" } else if erro.is_some() { "erro" } else { "falta" }, 0., erro.unwrap_or_default()));
+            }
             if mundo::pronto(&dir, &jogo, idioma, formato) { self.abrir_mundo(&id); continue; }
-            self.preparo.insert(id.clone(), ("preparando", tr("Lendo o mapa e os itens do jogo instalado. Leva um ou dois minutos e só acontece quando o jogo atualiza.").into()));
+            self.preparo.insert(id.clone(), ("preparando", if compila { tr("Lendo os itens e as fogueiras do jogo instalado. Leva alguns segundos.") } else { tr("Lendo o mapa e os itens do jogo instalado. Leva um ou dois minutos e só acontece quando o jogo atualiza.") }.into()));
             let p = ponte.clone();
-            thread::spawn(move || { let r = mundo::preparar(&extrator, &jogo, idioma, formato, &dir); let _ = p.send_event(Msg::Mundo(id, r)); });
+            thread::spawn(move || { let r = mundo::preparar(&extrator, &jogo, idioma, formato, &dir, !compila); let _ = p.send_event(Msg::Mundo(id, r)); });
         }
     }
     fn abrir_mundo(&mut self, id: &str) {
@@ -270,7 +306,7 @@ impl App {
         let id = self.rodando.as_ref().filter(|s| s.estado == "aberto").map(|s| s.jogo.clone()).filter(|id| self.mundos.contains_key(id));
         let Some(id) = id else { self.canal = None; self.vivo = None; let mut m = false; for t in &mut self.jogos { m |= t.ao_vivo(None); } return (None, m) };
         if self.canal.is_none() { if !flags { return (None, false); } self.canal = Canal::abrir(); }
-        let Some(v) = self.canal.as_ref().and_then(|c| c.ler(flags)) else { if flags { self.vivo = None; } return (None, false) };
+        let Some(v) = self.canal.as_ref().and_then(|c| c.ler(flags, leitores::Jogo::de(&id))) else { if flags { self.vivo = None; } return (None, false) };
         if !flags && self.vivo.as_ref().is_some_and(|a| a.itens != v.itens) { return self.ao_vivo(true); }
         let mut mudou = false;
         let js = format!("onde({}, {}, true)", json!(id), json!([v.mapa, v.pos]));
@@ -322,12 +358,20 @@ impl App {
                 let id = self.jogos[i].appid;
                 return Some(format!("arte({}, {}, {})", json!(jogo), self.image(id, steam::FUNDO), self.image(id, steam::LOGO)));
             }
-            ("overlay", _) => self.overlay = m["ligado"] == true,
+            ("recurso", Some(i)) if ["mapa", "passos", "bordas"].contains(&s("qual").as_str()) => self.jogos[i].recurso(&s("qual"), m["ligado"] == true),
             ("visual", _) => { self.visual = Visual::de(m); for t in &mut self.jogos { t.usa_visual(self.visual.para_jogo()); } }
+            ("ordem", _) => { self.ordem = serde_json::from_value(m["ordem"].clone()).unwrap_or_default(); self.ordena(); }
             ("abrir", _) if s("url").starts_with("https://") => { abrir::shell(&s("url")); return None }
             ("procurar", _) => self.procurar_versao(),
             ("biblioteca", _) => return Some(format!("capasDaBiblioteca({})", self.capas_da_biblioteca())),
             ("instalar", _) => self.instalar(&jogo),
+            ("compilar", Some(_)) => self.compilar(&jogo, m["nitidez"].as_u64().unwrap_or(1).clamp(1, 4) as u8),
+            ("apaga-mapa", Some(_)) if !self.ocupado(&jogo) && self.mapas.contains_key(&jogo) => {
+                let r = mundo::apagar_mapa(&self.base.join("dados").join(&jogo));
+                self.mapas.insert(jogo.clone(), match r { Ok(()) => ("falta", 0., String::new()), Err(e) => ("erro", 0., e) });
+                self.preparar_mundos(Some(&jogo));
+            }
+            ("para-mapa", _) => { self.para_mapa.store(true, Relaxed); return None }
             ("remover", Some(_)) if !self.ocupado(&jogo) => {
                 self.descarrega(&jogo);
                 if let Err(e) = modulos::remover(&self.base, &jogo) { self.modulos.insert(jogo.clone(), ("erro", e)); self.load(&jogo); }
@@ -340,9 +384,10 @@ impl App {
                 let p = Pedido {
                     id: t.id.clone(), appid: t.appid, exe: dir.join(a["exe"].as_str().unwrap_or("").replace('/', "\\")),
                     bloqueia: a["bloqueia"].as_array().into_iter().flatten().filter_map(|b| b.as_str().map(String::from)).collect(),
-                    overlay: Some(self.base.join("overlay.dll")).filter(|f| self.overlay && (a["overlay"] == true || a["overlay"].is_string()) && f.exists()),
-                    api: a["overlay"].as_str().unwrap_or("dx12").into(), aberto: a["aberto"].as_str().unwrap_or("Aberto").into(), dica: a["dica"].as_str().unwrap_or("").into(), dados_overlay: t.overlay_file().into(), root: self.root.clone(),
+                    offline: a["offline"] == true, overlay: Some(self.base.join("overlay.dll")).filter(|f| (t.desenha() || a["offline"] == true) && f.exists()),
+                    api: a["overlay"].as_str().unwrap_or("dx12").into(), aberto: a["aberto"].as_str().unwrap_or("Aberto").into(), /* A dica fala de tudo: com algo desligado, ela sobraria. */ dica: a["dica"].as_str().filter(|_| t.state.sem.is_empty()).unwrap_or("").into(), dados_overlay: t.overlay_file().into(), root: self.root.clone(),
                 };
+                self.sem_ao_abrir = t.state.sem.clone();
                 self.rodando = Some(Status { jogo, estado: "abrindo", texto: "Preparando".into() });
                 thread::spawn(move || abrir::jogar(p, send));
             }
@@ -381,6 +426,8 @@ fn main() {
     let events = EventLoopBuilder::<Msg>::with_user_event().build();
     let (tick, ipc, game) = (events.create_proxy(), events.create_proxy(), events.create_proxy());
     app.ponte = Some(events.create_proxy());
+    bordas::acompanha(app.base.clone());
+    app.poe_bordas();
     // Os jogos que este programa já não aceita, por terem saído antes dele.
     let mut esperando = app.acompanhar();
     app.preparar_mundos(None);
@@ -427,6 +474,14 @@ fn main() {
                 match r { Ok(()) => app.abrir_mundo(&id), /* O jogo foi removido enquanto isso. */ _ if !app.jogos.iter().any(|t| t.id == id) => {} Err(e) => { app.preparo.insert(id, ("erro", e)); } }
                 dirty = true;
             }
+            // O andamento vai direto para a barra: a página não é refeita a cada passo.
+            Event::UserEvent(Msg::Mapa(id, Ok((q, n)))) => if let Some(m) = app.mapas.get_mut(&id) { *m = ("compilando", q, n); roda(&format!("andaMapa({},{},{})", json!(id), q, json!(m.2))); },
+            Event::UserEvent(Msg::Mapa(id, Err(r))) => {
+                if app.jogos.iter().any(|t| t.id == id) { app.mapas.insert(id.clone(), match r { Ok(()) => ("pronto", 1., String::new()), Err(e) if e.is_empty() => ("falta", 0., e), Err(e) => ("erro", 0., e) }); }
+                // O idioma pode ter mudado no meio.
+                app.preparar_mundos(Some(&id));
+                dirty = true;
+            }
             Event::UserEvent(Msg::Modulo(id, r)) => { app.instalou(&id, r); roda(&format!("capas({})", app.covers())); dirty = true; }
             Event::UserEvent(Msg::Atualiza(e, v, t)) => { app.atualiza = (e, v, t); dirty = true; }
             Event::UserEvent(Msg::Jogos(m)) => {
@@ -444,7 +499,7 @@ fn main() {
                     match atualizador::trocar(&app.base) { Ok(true) => { *flow = ControlFlow::Exit; return } Ok(false) => app.atualiza.0 = "", Err(e) => app.atualiza = ("erro", String::new(), e) }
                 }
                 // Outro idioma: relê tudo, inclusive os nomes que vêm do jogo, e recarrega a página.
-                if m["c"] == "idioma" && !app.playing() {
+                if m["c"] == "idioma" && !app.playing() && !app.mapas.values().any(|m| m.0 == "compilando") {
                     app.idioma = m["idioma"].as_str().unwrap_or("auto").into();
                     app.save();
                     match App::new() {

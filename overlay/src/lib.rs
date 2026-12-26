@@ -1,15 +1,19 @@
 //! Overlay de conquistas dentro do jogo (DirectX 11 ou 12). No Elden Ring também desenha o mapa interativo em cima do mapa do próprio jogo;
-//! no Baldur's Gate 3, marca o passo e o que falta no minimapa e no mapa grande; no Abiotic Factor, que não tem mapa, traz um.
+//! no Baldur's Gate 3, marca o passo e o que falta no minimapa e no mapa grande; no Abiotic Factor e nos Dark Souls, que não têm mapa, traz um.
 //! Só liga se o tracker abriu o jogo: a variável TRACKER_OVERLAY aponta para os dados que ele grava.
 mod abiotic;
 mod bussola;
 mod categorias;
 mod controle;
+mod darksouls1;
+mod darksouls2;
+mod darksouls3;
 mod eldenring;
 mod mapa;
 mod minimapa;
 mod painel;
 mod pinos;
+mod souls;
 mod tema;
 #[cfg(test)]
 mod foto;
@@ -35,7 +39,7 @@ struct Passo { #[serde(default)] etapas: Vec<Etapa>, /** Etapa em que você est�
 #[derive(Deserialize, Default)]
 struct Evento { nome: String, quando: u64 }
 #[derive(Deserialize, Default)]
-struct Dados { cor: Option<String>, /** Teclas de mapa, tamanho, passo anterior e próximo. */ #[serde(default)] teclas: Option<[String; 4]>, #[serde(default)] claro: bool, #[serde(default)] ingles: bool, /** O que foi personalizado no tracker. */ #[serde(default)] cores: tema::Cores, feitas: u32, total: u32, contadores: Vec<(String, u32, u32)>, passos: Vec<Passo>, eventos: Vec<Evento>, #[serde(default)] manual: Vec<String>, #[serde(default)] itens: Vec<String> }
+struct Dados { cor: Option<String>, /** Teclas de mapa, tamanho, passo anterior e próximo. */ #[serde(default)] teclas: Option<[String; 4]>, #[serde(default)] claro: bool, #[serde(default)] ingles: bool, /** O que foi personalizado no tracker. */ #[serde(default)] cores: tema::Cores, feitas: u32, total: u32, contadores: Vec<(String, u32, u32)>, passos: Vec<Passo>, eventos: Vec<Evento>, /** O que a pessoa desligou no tracker: "mapa", "passos", "bordas". */ #[serde(default)] sem: Vec<String>, #[serde(default)] manual: Vec<String>, #[serde(default)] itens: Vec<String> }
 
 #[derive(PartialEq, Clone, Copy)]
 enum Modo { Compacto, Completo, /** Só o ponto na bússola. */ Ponto, Oculto }
@@ -70,11 +74,12 @@ impl Hud {
     fn new(arquivo: PathBuf) -> Self {
         let pinos = (|| eldenring::aqui().then_some(pinos::Pinos::novo(arquivo.parent()?, arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?)))();
         let mini = (|| minimapa::aqui().then_some(minimapa::Minimapa::novo(arquivo.parent()?.join(arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?))))();
-        let guia = (|| abiotic::aqui().then_some(abiotic::Guia::novo(arquivo.parent()?.join(arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?))))();
+        let guia = (|| (abiotic::aqui() || souls::aqui()).then_some(abiotic::Guia::novo(arquivo.parent()?.join(arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?))))();
         let mut h = Hud { pinos, mini, guia, arquivo, mtime: None, lido: Instant::now(), dados: Dados::default(), modo: Modo::Compacto, passo: 0, teclas: [false; 4], rota: None, pedido: None, de_novo: false, recado: None, destinos: vec![], vistos: None, fontes: None, escala: 1.0, avisou: false };
         h.reler();
         h
     }
+    fn liga(&self, qual: &str) -> bool { !self.dados.sem.iter().any(|s| s == qual) }
     fn reler(&mut self) {
         self.lido = Instant::now();
         let m = fs::metadata(&self.arquivo).and_then(|m| m.modified()).ok();
@@ -113,12 +118,13 @@ impl Hud {
             }
             self.teclas[i] = agora;
         }
+        let (mapa, passos) = (self.liga("mapa"), self.liga("passos"));
         // No mapa grande do BG3, a mesma tecla abre e recolhe o menu de categorias.
-        if quer & controle::CIMA != 0 && let Some(m) = self.mini.as_mut().filter(|m| m.tela == minimapa::Tela::Grande) { m.menu.recolhe(); }
+        if quer & controle::CIMA != 0 && mapa && let Some(m) = self.mini.as_mut().filter(|m| m.tela == minimapa::Tela::Grande) { m.menu.recolhe(); }
         else if quer & controle::CIMA != 0 && let Some(g) = self.guia.as_mut().filter(|g| g.aberto) { g.menu.recolhe(); }
         // No mapa, com a mira em algo dentro de uma masmorra, o mesmo comando leva à porta dela.
-        else if quer & controle::CIMA != 0 && self.pinos.as_mut().is_some_and(|p| p.vai_entrada()) {}
-        else if quer & controle::CIMA != 0 {
+        else if quer & controle::CIMA != 0 && mapa && self.pinos.as_mut().is_some_and(|p| p.vai_entrada()) {}
+        else if quer & controle::CIMA != 0 && passos {
             self.modo = match self.modo { Modo::Compacto => Modo::Completo, Modo::Completo if self.pinos.is_some() || self.guia.is_some() => Modo::Ponto, Modo::Completo | Modo::Ponto => Modo::Oculto, Modo::Oculto => Modo::Compacto };
             // O painel não gasta uma linha com as teclas: elas aparecem ao abrir.
             self.recado = match self.modo { Modo::Ponto => Some((if self.guia.is_some() { tr("Só a marca verde no lugar do passo.") } else { tr("Só o ponto verde na bússola.") }.into(), Instant::now())), Modo::Completo => Some((self.teclas(), Instant::now())), _ => None };
@@ -126,10 +132,11 @@ impl Hud {
         if quer & controle::BAIXO != 0 && self.guia.is_some() {
             quer &= !controle::BAIXO;
             let id = self.dados.passos.get(self.passo).map(|p| chave(&p.id));
-            if let Some(g) = self.guia.as_mut() { if g.pronto() { g.abre(id.as_deref()); } else { self.recado = Some((tr("O mapa ainda não ficou pronto. Deixe o Bittraker aberto.").into(), Instant::now())); } }
+            let id = id.filter(|_| passos);
+            if let Some(g) = self.guia.as_mut().filter(|_| mapa) { if g.pronto() { g.abre(id.as_deref()); } else { self.recado = Some((tr("O mapa ainda não ficou pronto. Deixe o Bittraker aberto.").into(), Instant::now())); } }
         }
         let n = self.dados.passos.len();
-        if n == 0 { return; }
+        if n == 0 || !passos { return; }
         if quer & controle::ESQUERDA != 0 { self.passo = (self.passo + n - 1) % n; }
         if quer & controle::DIREITA != 0 { self.passo = (self.passo + 1) % n; }
         let trocou = quer & (controle::ESQUERDA | controle::DIREITA) != 0;
@@ -140,14 +147,18 @@ impl Hud {
     fn lugares(&mut self) {
         if self.vistos.is_some_and(|(q, p)| p == self.passo && q.elapsed() < Duration::from_secs(2)) { return; }
         self.vistos = Some((Instant::now(), self.passo));
+        if !self.liga("passos") { self.destinos.clear(); self.rota = None; return; }
         self.destinos = self.dados.passos.get(self.passo).zip(self.pinos.as_ref()).map_or(vec![], |(p, m)| m.destinos(p.graca.as_deref().unwrap_or(&[]), p.ponto, &p.etapas));
         if let Some(r) = &mut self.rota { *r = (*r).min(self.destinos.len().saturating_sub(1)); }
     }
     /// Leva o mapa do jogo até o passo: primeiro a graça; de novo, o objetivo. Abre o mapa se ele estiver fechado.
     fn mostra(&mut self, outro: bool) {
+        let mapa = self.liga("mapa");
         if let Some(m) = &mut self.mini {
             if outro { return; }
             m.mostra = (m.mostra + 1) % 3;
+            // Sem o mapa interativo, só há o passo para mostrar.
+            if !mapa && m.mostra == 0 { m.mostra = 1; }
             let tem = self.dados.passos.get(self.passo).is_some_and(|p| m.tem(&chave(&p.id)));
             self.recado = Some((match m.mostra { 0 => tr("No mapa: o passo e o que falta"), 1 if tem => tr("No mapa: só o passo"), 1 => tr("Este passo não tem um lugar no mapa."), _ => tr("No mapa: nada") }.into(), Instant::now()));
             return;
@@ -194,17 +205,21 @@ impl ImguiRenderLoop for Hud {
         let _estilo = (ui.push_style_var(StyleVar::WindowPadding([16.0 * e, 14.0 * e])), ui.push_style_var(StyleVar::WindowRounding(tm.raio * e)), ui.push_style_var(StyleVar::WindowBorderSize(0.0)),
             ui.push_style_color(StyleColor::WindowBg, tm.fundo), ui.push_style_color(StyleColor::PlotHistogram, tm.cor), ui.push_style_color(StyleColor::FrameBg, tm.veu(0.14)), ui.push_style_var(StyleVar::FrameRounding(4.0 * e)), ui.push_style_color(StyleColor::Text, tm.texto));
         let destaque = tm.cor;
-        if let Some(m) = &mut self.mini { m.desenha(ui, fontes, self.dados.passos.get(self.passo).map(|p| chave(&p.id)).as_deref()); }
+        let (mapa, passos) = (self.liga("mapa"), self.liga("passos"));
+        let id = self.dados.passos.get(self.passo).filter(|_| passos).map(|p| chave(&p.id));
+        if let Some(m) = &mut self.mini { m.desenha(ui, fontes, id.as_deref(), mapa); }
         if let Some(g) = &mut self.guia {
             if g.tecla.is_empty() { g.tecla = self.dados.teclas.as_ref().map_or("F7".into(), |t| t[0].clone()); }
-            g.desenha(ui, fontes, self.dados.passos.get(self.passo).map(|p| chave(&p.id)).as_deref(), self.modo != Modo::Oculto, e);
+            // Desligado no tracker com o mapa aberto: fecha.
+            if !mapa && g.aberto { g.abre(None); }
+            g.desenha(ui, fontes, id.as_deref(), passos && self.modo != Modo::Oculto, e);
             // O mapa ocupa a tela toda.
             if g.aberto { return; }
         }
         // O minimapa do Baldur's Gate 3 mora no canto: o painel fica embaixo dele.
         let mut y = if self.mini.is_some() { 742. * (larg / 3840.).min(ui.io().display_size[1] / 2160.) } else if self.guia.is_some() && self.aberto() { 236. * e } else { 18. * e };
 
-        let novos: Vec<&str> = self.dados.eventos.iter().filter(|v| agora.saturating_sub(v.quando) < 12_000).map(|v| v.nome.as_str()).collect();
+        let novos: Vec<&str> = self.dados.eventos.iter().filter(|v| passos && agora.saturating_sub(v.quando) < 12_000).map(|v| v.nome.as_str()).collect();
         if !novos.is_empty() {
             let _c = (ui.push_style_color(StyleColor::WindowBg, destaque), ui.push_style_color(StyleColor::Text, tm.sobre));
             ui.window("##feito").position([larg - 18.0 * e, y], Condition::Always).position_pivot([1.0, 0.0]).bg_alpha(0.96).flags(FLAGS).build(|| {
@@ -217,7 +232,7 @@ impl ImguiRenderLoop for Hud {
         self.lugares();
         let rota = self.rota.zip(self.dados.passos.get(self.passo)).filter(|_| !self.destinos.is_empty()).map(|(em, p)| pinos::Rota { titulo: tf!("Passo {} de {}", self.passo + 1, self.dados.passos.len()), nome: p.nome.clone(), destinos: self.destinos.clone(), em });
         // Com o mapa do jogo aberto, o canto é da ficha do ponto.
-        let no_mapa = self.pinos.as_mut().is_some_and(|p| p.desenha(ui, fontes, destaque, rota.as_ref()));
+        let no_mapa = self.pinos.as_mut().is_some_and(|p| { p.desligado = !mapa; p.desenha(ui, fontes, destaque, rota.as_ref()) });
         if no_mapa { self.pedido = None; self.recado = self.recado.take().filter(|r| r.0 == tr("Este passo não tem um lugar no mapa.")); }
         else if let Some(q) = self.pedido {
             if controle::em_uso() && !self.de_novo && q.elapsed() > Duration::from_millis(1200) { self.de_novo = true; controle::abre_mapa(); }
@@ -230,7 +245,7 @@ impl ImguiRenderLoop for Hud {
             let y = if self.pinos.is_some() { 186. } else { 96. };
             ui.window("##recado").position([larg / 2.0, y * e], Condition::Always).position_pivot([0.5, 0.0]).bg_alpha(0.95).flags(FLAGS).build(|| ui.text(t));
         }
-        if no_mapa { return; }
+        if no_mapa || !passos { return; }
         // O ponto verde na bússola do jogo aponta para a etapa atual, se ela está no mesmo mapa que você.
         if self.modo != Modo::Oculto && let Some(o) = self.destinos.iter().find(|x| !x.graca).or(self.destinos.first()) && let Some(a) = bussola::olhar()
             && let Some((p, c)) = self.eu() && c == o.camada { bussola::desenha(ui, fontes, a, (o.p[0] - p[0], o.p[1] - p[1])); }
@@ -278,13 +293,35 @@ impl Hud {
     }
 }
 
+/// O jogo já tem uma janela na tela?
+fn janela() -> bool {
+    use hudhook::windows::core::BOOL;
+    use hudhook::windows::Win32::Foundation::{HWND, LPARAM};
+    use hudhook::windows::Win32::UI::WindowsAndMessaging::{EnumWindows, IsWindowVisible};
+    unsafe extern "system" fn cada(h: HWND, l: LPARAM) -> BOOL { unsafe { let mut p = 0; GetWindowThreadProcessId(h, Some(&mut p)); if p == GetCurrentProcessId() && IsWindowVisible(h).as_bool() { *(l.0 as *mut bool) = true; } } true.into() }
+    let mut tem = false;
+    let _ = unsafe { EnumWindows(Some(cada), LPARAM(&mut tem as *mut bool as isize)) };
+    tem
+}
+
 #[unsafe(no_mangle)]
 pub unsafe extern "system" fn DllMain(module: HINSTANCE, reason: u32, _: *mut std::ffi::c_void) -> i32 {
     if reason == 1 {
         let m = module.0 as usize;
         thread::spawn(move || {
             let Some(arquivo) = std::env::var_os("TRACKER_OVERLAY") else { return };
-            if let Some(d) = std::path::Path::new(&arquivo).parent() { eldenring::iniciar(d.into()); minimapa::iniciar(d.into()); abiotic::iniciar(d.into()); }
+            let souls = souls::qual();
+            if souls.is_some() {
+                // O jogo ainda nem começou a rodar: primeiro a rede, depois esperar a janela.
+                darksouls3::sem_rede(PathBuf::from(&arquivo).with_extension("rede"));
+                while !janela() { thread::sleep(Duration::from_millis(200)); }
+                thread::sleep(Duration::from_secs(4));
+            }
+            let sem = fs::read_to_string(&arquivo).ok().and_then(|t| serde_json::from_str::<Dados>(&t).ok()).map(|d| { idioma::usa(d.ingles); d.sem }).unwrap_or_default();
+            let tem = |q: &str| !sem.iter().any(|s| s == q);
+            if let Some(d) = std::path::Path::new(&arquivo).parent() { if souls == Some(souls::Qual::Dois) && tem("bordas") { darksouls2::iniciar(d.into()); } souls::iniciar(d.into()); darksouls3::iniciar(d.into(), tem("bordas")); eldenring::iniciar(d.into()); minimapa::iniciar(d.into()); abiotic::iniciar(d.into()); }
+            // Mapa e passos desligados no tracker: aqui dentro fica só o que não aparece.
+            if !tem("mapa") && !tem("passos") { let _ = std::fs::write(PathBuf::from(&arquivo).with_extension("ok"), ""); return; }
             let (b, h) = (Hudhook::builder(), Hud::new(arquivo.into()));
             let b = if std::env::var("TRACKER_API").is_ok_and(|a| a == "dx11") { b.with::<ImguiDx11Hooks>(h) } else { b.with::<ImguiDx12Hooks>(h) };
             let _ = b.with_hmodule(HINSTANCE(m as _)).build().apply();

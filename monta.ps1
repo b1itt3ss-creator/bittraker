@@ -13,7 +13,7 @@ try {
   if ($LASTEXITCODE) { throw 'A compilacao falhou.' }
   $versao = [regex]::Match((Get-Content launcher\Cargo.toml -Raw), 'version = "([^"]+)"').Groups[1].Value
   # O programa que le cada jogo e as pastas de onde ele sai.
-  $extrator = @{ eldenring = 'extrator', 'extrator'; baldursgate3 = 'extrator-bg3', 'extrator-bg3', 'larian'; abioticfactor = 'extrator-abf', 'extrator-abf', 'unreal' }
+  $extrator = @{ eldenring = 'extrator', 'extrator'; baldursgate3 = 'extrator-bg3', 'extrator-bg3', 'larian'; abioticfactor = 'extrator-abf', 'extrator-abf', 'unreal'; darksouls3 = 'extrator-ds3', 'extrator-ds3', 'souls'; darksouls2 = 'extrator-ds2', 'extrator-ds2', 'souls'; darksouls1 = 'extrator-ds1', 'extrator-ds1', 'souls' }
   $catalogo = [IO.File]::ReadAllText("$aqui\jogos\catalogo.json") | ConvertFrom-Json
   $sha = [Security.Cryptography.SHA256]::Create()
   $indice = [ordered]@{}

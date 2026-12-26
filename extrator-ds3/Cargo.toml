@@ -1,0 +1,14 @@
+[package]
+name = "extrator-ds3"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Tira do Dark Souls III instalado o mapa, os itens e os textos que o Bittraker mostra"
+
+[dependencies]
+idioma = { path = "../idioma" }
+souls = { path = "../souls" }
+fromsoft-formats = "0.17"
+havok-formats = "0.10"
+serde_json = { version = "1", features = ["preserve_order"] }
+aes = "0.8"

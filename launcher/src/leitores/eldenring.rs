@@ -1,6 +1,6 @@
 //! Save do Elden Ring (só leitura). Estrutura conforme o ER-Save-Editor, de ClayAmore.
 use idioma::tr;
-use super::Personagem;
+use super::{Jogo, Personagem};
 use md5::{Digest, Md5};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
@@ -18,10 +18,11 @@ fn blocos() -> &'static HashMap<u32, u32> {
 }
 /// Todas as flags do jogo, na ordem em que ele as guarda.
 #[derive(Default, Clone, PartialEq)]
-pub struct Flags(pub Vec<u8>);
+pub struct Flags { pub bits: Vec<u8>, /** Cada jogo guarda de um jeito. */ pub jogo: Jogo }
 impl Flags {
     pub fn tem(&self, f: u32) -> bool {
-        blocos().get(&(f / 1000)).and_then(|b| self.0.get(*b as usize * 125 + (f % 1000 / 8) as usize)).is_some_and(|b| b >> (7 - f % 8) & 1 == 1)
+        match self.jogo { Jogo::DarkSouls3 => return super::darksouls3::tem(&self.bits, f), Jogo::DarkSouls2 => return super::darksouls2::tem(&self.bits, f), Jogo::DarkSouls1 => return super::darksouls1::tem(&self.bits, f), Jogo::EldenRing => {} }
+        blocos().get(&(f / 1000)).and_then(|b| self.bits.get(*b as usize * 125 + (f % 1000 / 8) as usize)).is_some_and(|b| b >> (7 - f % 8) & 1 == 1)
     }
 }
 /// Cinza melhorada é a mesma cinza: o último algarismo do milhar é o nível.
@@ -102,7 +103,7 @@ fn slot(s: &[u8]) -> R<Personagem> {
         Ok([f(0)?, f(1)?, f(2)?, 0.])
     })().ok();
     Ok(Personagem {
-        ciclo: ng, onde: onde.map(|p| serde_json::json!([[map[3], map[2], map[1], map[0]], p])), lugar: vec![format!("{}.{}", map[3], map[2]), map[3].to_string()], flags: Flags(ev.to_vec()),
+        ciclo: ng, onde: onde.map(|p| serde_json::json!([[map[3], map[2], map[1], map[0]], p])), lugar: vec![format!("{}.{}", map[3], map[2]), map[3].to_string()], flags: Flags { bits: ev.to_vec(), jogo: Jogo::EldenRing },
         mochila: mochila(|i| inv.goods.get(&i).copied().unwrap_or(0)),
         itens: inv.weapons.keys().map(|i| format!("w{i}")).chain(inv.talismans.keys().map(|i| format!("t{i}"))).chain(inv.goods.keys().map(|&i| bem(i)))
             .chain(inv.armor.iter().map(|i| format!("p{i}"))).chain(inv.gems.iter().map(|i| format!("c{i}"))).collect(),

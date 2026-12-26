@@ -62,7 +62,7 @@ fn foto() {
     let er = jogo == "eldenring";
     let mut h = Hud::new(dados.join(format!("overlay-{jogo}.json")));
     h.mini = (jogo == "baldursgate3").then(|| { let mut m = crate::minimapa::Minimapa::novo(dados.join(&jogo)); m.amostra = 1; m.menu.mouse = [868., 114.]; m });
-    h.guia = (jogo == "abioticfactor").then(|| crate::abiotic::Guia::novo(dados.join(&jogo)));
+    h.guia = ["abioticfactor", "darksouls3", "darksouls2", "darksouls1"].contains(&jogo.as_str()).then(|| crate::abiotic::Guia::novo(dados.join(&jogo)));
     h.passo = std::env::var("FOTO_PASSO").ok().and_then(|p| p.parse().ok()).unwrap_or(0);
     h.pinos = er.then(|| pinos::Pinos::novo(&dados, "eldenring"));
     let mut ctx = Context::create();

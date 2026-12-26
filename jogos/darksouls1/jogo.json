@@ -1,0 +1,767 @@
+{
+ "appid": 570940,
+ "nome": "Dark Souls Remastered",
+ "cor": "#b9c4d6",
+ "mundo": true,
+ "compila": true,
+ "leitor": "darksouls1",
+ "abrir": {
+  "modo": "direto",
+  "exe": "DarkSoulsRemastered.exe",
+  "bloqueia": [],
+  "offline": true,
+  "overlay": "dx11",
+  "teclas": [
+   "M",
+   "Insert",
+   "Shift+Delete",
+   "Delete"
+  ],
+  "aberto": "Aberto em modo offline",
+  "nota": "Abre offline, com a rede do jogo fechada",
+  "dica": "Uma marca verde mostra o lugar do passo. M abre o mapa, Delete passa para o próximo passo e Insert muda o tamanho do painel"
+ },
+ "fases": [
+  {
+   "id": "historia",
+   "nome": "História e chefes",
+   "nota": "Na ordem em que a história costuma passar por eles.",
+   "passos": [
+    {
+     "id": "c26",
+     "nome": "Acenda uma fogueira",
+     "da": "Conquista: Acendendo",
+     "local": "Asilo dos Mortos-vivos do Norte",
+     "como": [
+      "A primeira fica no pátio do asilo, logo depois da escada da cela."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_26"
+      }
+     ],
+     "alvo": "f:1811960"
+    },
+    {
+     "id": "c27",
+     "nome": "Pegue o Frasco de Estus",
+     "da": "Conquista: Frasco de Estus",
+     "local": "Asilo dos Mortos-vivos do Norte",
+     "como": [
+      "Fuja do Demônio do Asilo pela porta pequena à esquerda e siga até a bola de ferro na escada. Ela quebra uma parede ali perto.",
+      "O cavaleiro caído atrás da parede quebrada entrega o frasco. Fale com ele até o fim."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_27"
+      }
+     ],
+     "alvo": "f:1811961"
+    },
+    {
+     "id": "c28",
+     "nome": "Chegue a Lordran",
+     "da": "Conquista: Chegada a Lordran",
+     "local": "Asilo dos Mortos-vivos do Norte",
+     "como": [
+      "Vença o Demônio do Asilo, saia pela porta grande e suba o morro até a beirada: o corvo leva você."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_28"
+      }
+     ],
+     "alvo": "f:1810800"
+    },
+    {
+     "id": "c29",
+     "nome": "Toque o sino da igreja",
+     "da": "Conquista: Soar do sino (Igreja dos Mort.)",
+     "local": "Paróquia dos Mortos-vivos",
+     "como": [
+      "Da fogueira do Burgo, passe pela torre do Demônio-touro e pela ponte do dragão até a igreja, na Paróquia. Suba as escadas dentro dela até a escada de mão que leva ao telhado: a névoa fica ali.",
+      "Vença as Gárgulas do Sino: a segunda entra no meio da luta, então bata forte na primeira. Depois suba a torre e puxe a alavanca."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_29"
+      }
+     ],
+     "alvo": "f:1010800"
+    },
+    {
+     "id": "c30",
+     "nome": "Toque o sino do Domínio de Quelaag",
+     "da": "Conquista: Soar do sino (Dom. de Quelaag)",
+     "local": "Domínio de Quelaag",
+     "como": [
+      "O Demônio-cabra, na parte baixa do Burgo, dá a chave das Profundezas; o Dragão Abocanhante, no fundo delas, dá a da Cidade das Moléstias. Desça até o pântano e descanse na fogueira do cano. O ninho branco de teias fica do outro lado, a leste.",
+      "Vença Quelaag e puxe a alavanca logo depois dela. Fique atrás ou ao lado e corra quando ela se curvar sobre a aranha: vem uma explosão.",
+      "Com a Chave-mestra dá para pular as Profundezas: desça o elevador de Nova Londo, abra a porta para o Vale dos Dragonetes e entre no pântano por lá."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_30"
+      }
+     ],
+     "alvo": "f:1400800"
+    },
+    {
+     "id": "c33",
+     "nome": "Chegue a Anor Londo",
+     "da": "Conquista: Chegada a Anor Londo",
+     "local": "Fortaleza de Sen",
+     "como": [
+      "O portão de Sen abre com os dois sinos tocados e fica depois da fogueira acima do Andre. Suba passando pelas lâminas e pelas pedras que rolam. A fogueira do topo é fácil de perder: procure a beirada quebrada na mureta e deixe-se cair na sacada logo abaixo.",
+      "Vença o Golem de Ferro no alto da torre: bata nos calcanhares até ele cair. Depois toque o anel de luz na arena."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_33"
+      }
+     ],
+     "alvo": "f:1500800"
+    },
+    {
+     "id": "c34",
+     "nome": "Receba a Urna do Lorde",
+     "da": "Conquista: Urna do Lorde",
+     "local": "Anor Londo",
+     "como": [
+      "Da fogueira da chegada, desça no elevador e, na ponte do outro lado, suba o arco de pedra até a janela quebrada da capela. Atravesse as vigas do teto até a ponte giratória. Depois dos dois arqueiros da beirada fica a sala da lareira, com fogueira. Dali, desça até o salão principal: a névoa fica no fundo.",
+      "Vença Ornstein e Smough usando as colunas para separar os dois. Suba num dos elevadores do fundo e fale com Gwynevere."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_34"
+      }
+     ],
+     "alvo": "f:1510600",
+     "aviso": "Antes de entregar a Urna ao Frampt, veja o pacto da Aparição Negra: ele depende disso."
+    },
+    {
+     "id": "c31",
+     "nome": "Pegue o Rito de Acendimento",
+     "da": "Conquista: Rito de Acendimento",
+     "local": "As Catacumbas",
+     "como": [
+      "Entre pelo cemitério ao lado do Elo de Fogo. Da primeira fogueira das Catacumbas, siga as alavancas que viram as pontes e desça até o fundo do desfiladeiro; o corredor do fim leva à névoa.",
+      "Vença o Catavento: ele entrega o rito. Mate primeiro os necromantes das lanternas, senão os esqueletos se levantam sempre."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_31"
+      }
+     ],
+     "alvo": "f:1300800"
+    },
+    {
+     "id": "c32",
+     "nome": "Aprenda a trilhar o abismo",
+     "da": "Conquista: Arte de Trilhar o Abismo",
+     "local": "Jardim da Raiz Negra",
+     "como": [
+      "Compre o Brasão de Artorias com o Andre (20 mil almas) e abra a porta selada do Jardim da Raiz Negra. A fogueira do jardim fica atrás da parede falsa ao lado dessa porta. Depois dela, passe pela ruína da gata Alvina e pela ponte de pedra até a clareira da espada gigante.",
+      "Vença o lobo Sif: fique embaixo dele. O Anel do pacto de Artorias vem com a vitória."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_32"
+      }
+     ],
+     "alvo": "f:1200800"
+    },
+    {
+     "id": "c37",
+     "nome": "Derrote os Quatro Reis",
+     "da": "Conquista: Derrota dos Quatro Reis",
+     "local": "Ruínas de Nova Londo",
+     "como": [
+      "Com a Urna do Lorde em mãos, fale com Ingward no telhado de Nova Londo: ele dá a Chave do selo. Ela abre a porta da alavanca que escoa a água. Desça pela cidade seca até a escada em espiral, no fundo.",
+      "Equipe o Anel do pacto de Artorias antes de pular e não tire durante a luta. Use armadura pesada e bata sem parar: a cada tempo surge outro rei. Os fantasmas do caminho só são atingidos com Maldição transitória."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_37"
+      }
+     ],
+     "alvo": "f:1600800",
+     "aviso": "Para o pacto da Aparição Negra, faça isto antes de entregar a Urna ao Frampt."
+    },
+    {
+     "id": "c38",
+     "nome": "Derrote Seath",
+     "da": "Conquista: Derrota de Seath, o Descamado",
+     "local": "A Biblioteca do Duque e Caverna de Cristal",
+     "como": [
+      "Ponha a Urna no Altar do Elo de Fogo. Isso abre a névoa dourada no caminho à esquerda da fogueira da chegada, em Anor Londo. Na Biblioteca, o primeiro encontro com Seath mata você: faz parte. Na cela, acerte o guarda que dorme junto à grade para pegar a chave.",
+      "Saia da torre, atravesse a biblioteca e o jardim e entre na Caverna de Cristal. As pontes são invisíveis: siga onde a neve para no ar.",
+      "Quebre o cristal no fundo da arena para ele deixar de ser imortal. Só depois disso os golpes valem."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_38"
+      }
+     ],
+     "alvo": "f:1700800"
+    },
+    {
+     "id": "c35",
+     "nome": "Derrote Nito",
+     "da": "Conquista: Derrota de Nito Lorde das Tumbas",
+     "local": "Tumba dos Gigantes",
+     "como": [
+      "A escada de mão atrás do Catavento leva à Tumba dos Gigantes. Leve luz: Candeeiro de caveira, dos necromantes, Verme da luz solar ou o feitiço Conjurar luz. Desça da fogueira do alto até a de baixo e siga até a névoa dourada, que abre com a Urna no altar.",
+      "Lute perto de onde você cai: mais para dentro, os esqueletos gigantes acordam. Fogo tira muito dele."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_35"
+      }
+     ],
+     "alvo": "f:1310800",
+     "aviso": "Entre no pacto dele antes: com Nito morto, só na próxima jornada."
+    },
+    {
+     "id": "c36",
+     "nome": "Derrote o Berço do Caos",
+     "da": "Conquista: Derrota do Berço do Caos",
+     "local": "Ruínas do Demônio e Izalith Perdida",
+     "como": [
+      "Da fogueira da Filha do Caos, abaixo do sino, desça às Ruínas do Demônio. Vença o Alastramento Incessante para a lava baixar e siga pela escadaria até a névoa dourada, que abre com a Urna no altar. Depois vêm o Demônio Sábio de Fogo e o Demônio-centopéia.",
+      "Equipe o Anel de pedra laranja, que vem do Demônio-centopéia, para andar na lava até Izalith.",
+      "Quebre os dois globos dos lados e depois corra pelo meio e pule no galho até o inseto. O que você já quebrou continua quebrado se morrer."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_36"
+      }
+     ],
+     "alvo": "f:1410802",
+     "aviso": "Quelana some quando ele morre. Compre as piromancias dela antes."
+    },
+    {
+     "id": "c40",
+     "nome": "Derrote Priscilla",
+     "da": "Conquista: Derrota de Priscilla Mestiça",
+     "local": "Mundo da Pintura de Ariamis",
+     "como": [
+      "Volte ao asilo: no Elo de Fogo, suba no elevador da igreja, pule para o telhado no meio da subida e vá até o ninho do corvo. Deite-se nele e espere. A Boneca peculiar está na cela em que o jogo começa.",
+      "Com a boneca, toque o quadro grande da capela de Anor Londo, embaixo das vigas. No Mundo da Pintura, gire a alavanca no subterrâneo do pátio para abrir a porta da torre: Priscilla fica depois dela.",
+      "Ela deixa você ir embora sem lutar. Para a conquista, ataque: quando ela sumir, siga as pegadas na neve."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_40"
+      }
+     ],
+     "alvo": "f:1100160"
+    },
+    {
+     "id": "c39",
+     "nome": "Derrote Gwyndolin",
+     "da": "Conquista: Derrota de Gwyndolin Sol Negro",
+     "local": "Anor Londo",
+     "como": [
+      "Desça a ponte giratória de Anor Londo até o fim e entre na torre: a fogueira Tumba da Lua Negra fica lá. Equipe o Anel de devoção da Lua Negra, das Catacumbas, e a estátua do fundo some.",
+      "Atravesse a névoa e corra atrás dele pelo corredor sem fim, usando as colunas contra as flechas."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_39"
+      }
+     ],
+     "alvo": "f:1510650",
+     "aviso": "Isso encerra o pacto da Lâmina da Lua Negra nesta jornada. Entre nele e pegue o milagre antes."
+    },
+    {
+     "id": "c02",
+     "nome": "Final: O Lorde Negro",
+     "da": "Conquista: O Lorde Negro",
+     "local": "Fornalha da Primeira Chama",
+     "como": [
+      "Entregue as quatro grandes almas (Nito, Berço do Caos, Quatro Reis e Seath) na Urna, no Altar do Elo de Fogo. A porta da Fornalha abre ali mesmo; depois dos cavaleiros negros fica a névoa.",
+      "Vença Gwyn e saia da arena sem tocar na fogueira. Ele se atrapalha com quem apara os golpes."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_02"
+      }
+     ],
+     "alvo": "f:1800800",
+     "aviso": "O final leva direto à próxima jornada, sem volta. Antes, veja o que falta nesta."
+    },
+    {
+     "id": "c01",
+     "nome": "Final: O Acender do Fogo",
+     "da": "Conquista: O Acender do Fogo",
+     "local": "Fornalha da Primeira Chama",
+     "como": [
+      "Vença Gwyn e acenda a fogueira no meio da arena. Os dois finais pedem duas jornadas: a ordem não importa."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_01"
+      }
+     ],
+     "alvo": "f:1800800",
+     "aviso": "O final leva direto à próxima jornada, sem volta. Antes, veja o que falta nesta."
+    }
+   ]
+  },
+  {
+   "id": "pactos",
+   "nome": "Pactos",
+   "nota": "Basta entrar. Sair de um pacto pelo menu da fogueira não conta como pecado.",
+   "passos": [
+    {
+     "id": "c07",
+     "nome": "Entre no Caminho Branco",
+     "da": "Conquista: Pacto: Caminho Branco",
+     "local": "Santuário do Elo de Fogo",
+     "como": [
+      "Da fogueira do Elo de Fogo, suba as escadas em direção ao elevador da igreja e fale com Petrus. Aceite o convite."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_07"
+      }
+     ],
+     "alvo": "f:6080"
+    },
+    {
+     "id": "c10",
+     "nome": "Entre nos Guerreiros da Luz Solar",
+     "da": "Conquista: Pacto: Guerreiro da Luz Solar",
+     "local": "Paróquia dos Mortos-vivos",
+     "como": [
+      "O altar quebrado fica à direita da fogueira Altar da Luz Solar, embaixo de onde pousa o dragão da ponte.",
+      "Reze ali com 25 de fé. Cada chefe que você ajuda alguém a vencer, como fantasma, baixa a exigência em 5."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_10"
+      }
+     ],
+     "alvo": "f:1011961"
+    },
+    {
+     "id": "c11",
+     "nome": "Entre nos Caçadores da Floresta",
+     "da": "Conquista: Pacto: Caçador da Floresta",
+     "local": "Jardim da Raiz Negra",
+     "como": [
+      "Depois da porta selada do Jardim da Raiz Negra, siga pela mata até a ruína antes da ponte de pedra: a gata Alvina fica na janela.",
+      "Responda sim às duas perguntas."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_11"
+      }
+     ],
+     "alvo": "f:6380"
+    },
+    {
+     "id": "c15",
+     "nome": "Entre nos Servos do Caos",
+     "da": "Conquista: Pacto: Servo do Caos",
+     "local": "Domínio de Quelaag",
+     "como": [
+      "Do sino de Quelaag, desça a escada em espiral e bata na parede ao pé dela: é falsa. Diga a Eingyi que você quer servir.",
+      "Fale com a Filha do Caos, ao lado da fogueira, e escolha entrar no pacto."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_15"
+      }
+     ],
+     "alvo": "f:1400700"
+    },
+    {
+     "id": "c13",
+     "nome": "Entre no Caminho do Dragão",
+     "da": "Conquista: Pacto: Caminho do Dragão",
+     "local": "Lago das Cinzas",
+     "como": [
+      "Na Cidade das Moléstias, da fogueira do pântano, vá até a árvore enorme e suba pela raiz. No fim há duas paredes falsas: uma na entrada e outra atrás do baú.",
+      "Desça o Grande Algar de galho em galho até o Lago das Cinzas e siga a praia até o fim. Reze ao Dragão de Pedra."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_13"
+      }
+     ],
+     "alvo": "f:1320800"
+    },
+    {
+     "id": "c08",
+     "nome": "Entre na Guarda da Princesa",
+     "da": "Conquista: Pacto: Guarda da Princesa",
+     "local": "Anor Londo",
+     "como": [
+      "Depois de receber a Urna do Lorde, fale de novo com Gwynevere e aceite."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_08"
+      }
+     ],
+     "alvo": "f:1510600",
+     "aviso": "Não ataque Gwynevere: o pacto acaba nesta jornada."
+    },
+    {
+     "id": "c09",
+     "nome": "Entre na Lâmina da Lua Negra",
+     "da": "Conquista: Pacto: Lâmina da Lua Negra",
+     "local": "Anor Londo",
+     "como": [
+      "O Anel de devoção da Lua Negra está nas Catacumbas. Com ele equipado, a estátua ao lado da fogueira Tumba da Lua Negra some.",
+      "Desça até a névoa, espere a voz terminar e ajoelhe-se no tapete, sem atravessar. Aceite."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_09"
+      }
+     ],
+     "alvo": "f:1511962",
+     "aviso": "Atravessar a névoa quebra o pacto e começa a luta com Gwyndolin."
+    },
+    {
+     "id": "c14",
+     "nome": "Entre nos Servos do Lorde das Tumbas",
+     "da": "Conquista: Pacto: Servo do Lorde das Tumbas",
+     "local": "As Catacumbas",
+     "como": [
+      "Leve um Olho da morte: há três nas Catacumbas, guardados por um demônio de titanita na cripta logo abaixo da fogueira da parede falsa. O caixão aberto fica ali mesmo.",
+      "Deite-se no caixão e espere uns 30 segundos. Você acorda na sala de Nito: fale com ele e aceite."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_14"
+      }
+     ],
+     "alvo": "i:g109",
+     "aviso": "Só dá enquanto Nito estiver vivo."
+    },
+    {
+     "id": "c12",
+     "nome": "Entre nas Aparições Negras",
+     "da": "Conquista: Pacto: Aparição Negra",
+     "local": "Ruínas de Nova Londo",
+     "como": [
+      "Vença os Quatro Reis com a Urna do Lorde ainda na mochila: não fale com Frampt depois de recebê-la. Kaathe aparece no Abismo. Responda sim."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_12"
+      }
+     ],
+     "alvo": "f:6340",
+     "aviso": "Se a Urna já foi entregue ao Frampt, só na próxima jornada."
+    }
+   ]
+  },
+  {
+   "id": "armas",
+   "nome": "Armas no reforço máximo",
+   "nota": "Dez caminhos de reforço. Uma arma simples serve para todos. Placas de titanita: três comuns, duas azuis, duas brancas e duas vermelhas.",
+   "passos": [
+    {
+     "id": "c19",
+     "nome": "Arma rústica +5",
+     "da": "Conquista: Arma rústica",
+     "local": "Profundezas",
+     "como": [
+      "O Grande braseiro está num baú nas Profundezas, no cômodo atrás do primeiro açougueiro.",
+      "Entregue-o ao Andre. Transforme uma arma +5 em rústica e reforce até +5."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_19"
+      }
+     ],
+     "alvo": "i:g800"
+    },
+    {
+     "id": "c16",
+     "nome": "Arma comum +15",
+     "da": "Conquista: Arma excepcional",
+     "local": "Ruínas de Nova Londo",
+     "como": [
+      "O Enorme braseiro está num baú em Nova Londo, no alto de um prédio perto da saída para o Vale dos Dragonetes. Só dá para chegar depois de escoar a água.",
+      "Entregue-o ao Andre, junto com o Grande braseiro das Profundezas. O último nível pede uma Placa de titanita."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_16"
+      }
+     ],
+     "alvo": "i:g801"
+    },
+    {
+     "id": "c18",
+     "nome": "Arma elétrica +5",
+     "da": "Conquista: Arma elétrica",
+     "local": "Anor Londo",
+     "como": [
+      "O ferreiro gigante fica em Anor Londo, na escada que desce do salão principal.",
+      "Leve uma arma +10. Não precisa de braseiro: só Pedaços de titanita e uma Placa."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_18"
+      }
+     ],
+     "alvo": "f:6210"
+    },
+    {
+     "id": "c17",
+     "nome": "Arma cristalizada +5",
+     "da": "Conquista: Arma cristalizada",
+     "local": "A Biblioteca do Duque e Caverna de Cristal",
+     "como": [
+      "O Braseiro cristalizado está num baú da Biblioteca do Duque, atrás das estantes da sala que desce para o jardim.",
+      "Entregue-o ao ferreiro gigante com uma arma +10."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_17"
+      }
+     ],
+     "alvo": "i:g802",
+     "aviso": "Arma cristalizada quebra e não tem conserto. Use uma que não faça falta."
+    },
+    {
+     "id": "c20",
+     "nome": "Arma mágica +10",
+     "da": "Conquista: Arma mágica",
+     "local": "A Biblioteca do Duque e Caverna de Cristal",
+     "como": [
+      "O Grande braseiro mágico está na Biblioteca do Duque. Depois de vencer Seath, volte à sala do primeiro encontro, no alto, e abra o baú.",
+      "Entregue-o ao Rickert, atrás das grades, em Nova Londo. A arma +5 vira mágica sem braseiro; daí até +10 precisa dele."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_20"
+      }
+     ],
+     "alvo": "i:g806"
+    },
+    {
+     "id": "c21",
+     "nome": "Arma encantada +5",
+     "da": "Conquista: Arma encantada",
+     "local": "Jardim da Raiz Negra",
+     "como": [
+      "O Braseiro encantado está num baú na água rasa do Jardim da Raiz Negra, entre os gatos e a ruína da Alvina, guardado por cogumelos grandes.",
+      "Entregue-o ao Rickert com uma arma mágica +5."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_21"
+      }
+     ],
+     "alvo": "i:g807"
+    },
+    {
+     "id": "c22",
+     "nome": "Arma divina +10",
+     "da": "Conquista: Arma divina",
+     "local": "Tumba dos Gigantes",
+     "como": [
+      "O Braseiro divino está com o ferreiro petrificado no alto da torre depois da Borboleta da Luz Lunar, no Jardim da Raiz Negra. O Grande braseiro divino, na Tumba dos Gigantes, perto da fogueira do alto.",
+      "Entregue os dois ao Andre. O primeiro transforma uma arma +5; o segundo leva até +10."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_22"
+      }
+     ],
+     "alvo": "i:g809"
+    },
+    {
+     "id": "c23",
+     "nome": "Arma oculta +5",
+     "da": "Conquista: Arma oculta",
+     "local": "Mundo da Pintura de Ariamis",
+     "como": [
+      "A Chave do anexo está no Mundo da Pintura e abre o prédio à direita do pátio das lanças. O Braseiro oculto está lá dentro.",
+      "Entregue-o ao Andre com uma arma divina +5."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_23"
+      }
+     ],
+     "alvo": "i:g810"
+    },
+    {
+     "id": "c24",
+     "nome": "Arma ígnea +10",
+     "da": "Conquista: Arma ígnea",
+     "local": "Ruínas do Demônio e Izalith Perdida",
+     "como": [
+      "O Grande braseiro ígneo está num baú nas Ruínas do Demônio: depois da escadaria, pegue o caminho da esquerda antes da névoa.",
+      "Entregue-o ao Vamos, no fundo das Catacumbas. A arma +5 vira ígnea sem braseiro; daí até +10 precisa dele."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_24"
+      }
+     ],
+     "alvo": "i:g812"
+    },
+    {
+     "id": "c25",
+     "nome": "Arma caótica +5",
+     "da": "Conquista: Arma caótica",
+     "local": "Ruínas do Demônio e Izalith Perdida",
+     "como": [
+      "Vença o Alastramento Incessante, nas Ruínas do Demônio. Com a lava mais baixa, o Braseiro de fogo caótico fica num corpo no fundo do lago seco.",
+      "Entregue-o ao Vamos com uma arma ígnea +5."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_25"
+      }
+     ],
+     "alvo": "i:g813"
+    }
+   ]
+  },
+  {
+   "id": "colecoes",
+   "nome": "Coleções",
+   "nota": "Só vale o jogo base: nada da expansão entra nestas quatro.",
+   "passos": [
+    {
+     "id": "c05",
+     "nome": "Todas as piromancias",
+     "da": "Conquista: Vínculo de piromante",
+     "local": "Cidade das Moléstias",
+     "como": [
+      "Laurentius, solto do barril nas Profundezas, vende cinco no Elo de Fogo. Se perguntar de onde veio a sua chama do caos, diga não.",
+      "Quelana fica no pântano, junto de uma coluna de pedra a leste da fogueira, e só aparece com a Chama Piromântica em +10. Compre as oito e fale com ela de novo depois do Berço do Caos: vem Tormenta de fogo.",
+      "Eingyi, atrás do sino de Quelaag, vende Névoa venenosa e Névoa tóxica, mas só para quem está com o ovo na cabeça, que os infectados das Ruínas do Demônio passam.",
+      "Servo do Caos: Grande bola de fogo caótico ao entrar e Tempestade de caos com 30 humanidades.",
+      "No mapa: Poder interior (Cidade das Moléstias), Onda ácida e Onda de fogo (Mundo da Pintura) e Açoite de fogo caótico (Izalith)."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_05"
+      }
+     ],
+     "alvo": "f:6170",
+     "aviso": "Fale com Quelana antes de vencer o Berço do Caos."
+    },
+    {
+     "id": "c04",
+     "nome": "Todos os feitiços",
+     "da": "Conquista: Erudição de sábio",
+     "local": "A Biblioteca do Duque e Caverna de Cristal",
+     "como": [
+      "Griggs, trancado na parte baixa do Burgo (Chave de residência, do mercador), vai ao Elo de Fogo. Compre tudo o que ele vende.",
+      "Logan está numa jaula em Sen (Chave de jaula ou Chave-mestra) e, depois, na torre da Biblioteca do Duque. Solto de novo, vende os de cristal atrás das estantes.",
+      "Compre tudo dele e vença Seath: Logan enlouquece e fica na sala do primeiro encontro. Ao cair, deixa Sopro do dragão branco.",
+      "Dusk, na Depressão da Raiz Negra: vença a hidra, saia e volte à área, e quebre o golem dourado no fim da margem. Ela vende cinco. Ingward, em Nova Londo, vende Resistir maldição.",
+      "No mapa: Panaceia (Cidade das Moléstias), Grande arma mágica (lustre da capela de Anor Londo), Escudo mágico robusto (Biblioteca) e Silêncio (Griggs vazio em Sen, depois de vender tudo)."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_04"
+      }
+     ],
+     "alvo": "f:6032",
+     "aviso": "Compre os de Dusk antes de pegar o Pingente quebrado: depois, só na expansão."
+    },
+    {
+     "id": "c06",
+     "nome": "Todos os milagres",
+     "da": "Conquista: Prece de donzela",
+     "local": "Paróquia dos Mortos-vivos",
+     "como": [
+      "Rhea: na Tumba dos Gigantes, no buraco para onde Patches empurra você, vença os dois companheiros vazios e fale com ela (Restauração). Ela vai para o altar da igreja e vende oito.",
+      "Siegmeyer dá Emitir força no Elo de Fogo, depois de Anor Londo: diga que foi você quem tocou os sinos. Oswald, no campanário da igreja, vende Justiça Cármica.",
+      "Guerreiro da Luz Solar: Lança elétrica ao entrar, Grande lança elétrica com 10 medalhas e Lança de luz solar em troca da alma de Gwyn, já na jornada seguinte.",
+      "Lorde das Tumbas: uma dança ao entrar e a outra com 10 Olhos da morte. Lua Negra: Lâmina da Lua Negra com 10 Provas de retaliação.",
+      "No mapa: Luz solar reconfortante e Luz solar abundante (os dois bichos que choram na torre da Biblioteca), Lâmina de Luz Solar (baú depois de Gwyndolin), Grande barreira mágica (Lago das Cinzas), Voto de silêncio (Mundo da Pintura) e Sereno Caminhar da Paz (Catacumbas)."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_06"
+      }
+     ],
+     "alvo": "f:6072",
+     "aviso": "Compre tudo da Rhea assim que ela chegar à igreja: ela some depois de mais dois ou três chefes. Pegue a Lâmina da Lua Negra antes de lutar com Gwyndolin."
+    },
+    {
+     "id": "c03",
+     "nome": "Todas as armas raras",
+     "da": "Conquista: Honra de cavaleiro",
+     "local": "Vários lugares",
+     "como": [
+      "São 47, e pedem pelo menos três jornadas: a alma de Sif faz três armas e várias outras fazem duas.",
+      "Almas de chefe, com o ferreiro gigante e uma arma +10. Borboleta: Chifre da Borboleta (lança) e Escudo de aro de cristal (escudo). Quelaag: Fúria de Quelaag (espada curva) e Lâmina do caos (katana). Sif: Espada grande de Artorias (espada comum), a outra versão dela (Espada reta quebrada) e Escudo grande de Artorias (escudo). Golem: Machado do Golem (machado) e Osso de dragão (punho). Gwyndolin: Arco da Lua Negra (arco) e Catalisador de estanho da Lua Negra (catalisador). Priscilla: Foice sorvedora de vidas (alabarda). Ornstein: Lança do Matador de Dragões (lança). Smough: Martelo de Smough (martelo). Gwyn: Espada grande do Grande Lorde (espada).",
+      "Cortando a cauda: Espada de dragonete (dragão da ponte), Machado grande do Rei Dragão (Dragão Abocanhante), Adaga de Priscilla, Espada grande da luz lunar (Seath, na caverna) e Grande espada draconiana (Dragão de Pedra).",
+      "De inimigos: as cinco dos cavaleiros negros, as três dos cavaleiros prateados e a Alabarda gigante (Anor Londo), Tridente de Canalizador (Biblioteca), as duas de pedra (cavaleiros do Jardim da Raiz Negra), Escudo brasonado (Oscar, na volta ao asilo), Machado meia-lua (Patches vende) e Grant e Sanctus (invasor Leeroy, na Tumba dos Gigantes, antes de Nito).",
+      "De pactos: Espada do Lorde das Tumbas e Mão sombria (Aparição Negra).",
+      "No mapa: Espada reta de Astora e Escudo de brasão draconiano (Vale dos Dragonetes), Sangrescudo e Rapieira de Velka (Mundo da Pintura), Escudo grande de ferro negro, Arco grande de matador de dragões, Dente de dragão e Escudo grande de Havel (Anor Londo) e Escudo de efígie (Tumba dos Gigantes)."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_FRPG_ACHIEVEMENTS_03"
+      }
+     ],
+     "alvo": "f:6210",
+     "aviso": "Não gaste as almas de chefe. Faça tudo no mesmo personagem."
+    }
+   ]
+  }
+ ],
+ "lendarios": [],
+ "conquistas": {
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_00": "Sai sozinha quando as outras 40 estiverem feitas."
+ },
+ "passoDaConquista": {
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_26": "c26",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_27": "c27",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_28": "c28",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_29": "c29",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_30": "c30",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_33": "c33",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_34": "c34",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_31": "c31",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_32": "c32",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_37": "c37",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_38": "c38",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_35": "c35",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_36": "c36",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_40": "c40",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_39": "c39",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_02": "c02",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_01": "c01",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_07": "c07",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_10": "c10",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_11": "c11",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_15": "c15",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_13": "c13",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_08": "c08",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_09": "c09",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_14": "c14",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_12": "c12",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_19": "c19",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_16": "c16",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_18": "c18",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_17": "c17",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_20": "c20",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_21": "c21",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_22": "c22",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_23": "c23",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_24": "c24",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_25": "c25",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_05": "c05",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_04": "c04",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_06": "c06",
+  "ACHIEVEMENT_FRPG_ACHIEVEMENTS_03": "c03"
+ }
+}

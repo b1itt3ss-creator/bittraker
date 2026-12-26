@@ -1,0 +1,680 @@
+{
+ "appid": 335300,
+ "nome": "Dark Souls II",
+ "cor": "#5fc4b8",
+ "mundo": true,
+ "compila": true,
+ "leitor": "darksouls2",
+ "abrir": {
+  "modo": "direto",
+  "exe": "Game/DarkSoulsII.exe",
+  "bloqueia": [],
+  "offline": true,
+  "bordas": "cheia",
+  "overlay": "dx11",
+  "teclas": [
+   "M",
+   "Insert",
+   "Shift+Delete",
+   "Delete"
+  ],
+  "aberto": "Aberto em modo offline",
+  "nota": "Abre offline, com a rede do jogo fechada",
+  "dica": "Uma marca verde mostra o lugar do passo. M abre o mapa, Delete passa para o próximo passo e Insert muda o tamanho do painel. A janela sem bordas fica nas configurações de vídeo do jogo, em Tela cheia"
+ },
+ "fases": [
+  {
+   "id": "chefes",
+   "nome": "Chefes e lugares",
+   "nota": "Na ordem em que a história costuma passar por eles.",
+   "passos": [
+    {
+     "id": "a37",
+     "nome": "Morra pela primeira vez",
+     "da": "Conquista: Este é Dark Souls",
+     "local": "Vários lugares",
+     "como": [
+      "Sai sozinha na primeira morte."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_37"
+      }
+     ]
+    },
+    {
+     "id": "a01",
+     "nome": "Recupere sua carne",
+     "da": "Conquista: Auto Reminiscência",
+     "local": "Altar Encantado",
+     "como": [
+      "Use uma Efígie Humana. A primeira vem das guardiãs, na casa do começo."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_01"
+      }
+     ],
+     "alvo": "f:2650"
+    },
+    {
+     "id": "a05",
+     "nome": "Vença o Último Gigante",
+     "da": "Conquista: Último Gigante",
+     "local": "Floresta dos Gigantes Caídos",
+     "como": [
+      "Da fogueira Torre Cardeal, a porta trancada ao lado da escada só abre pelo outro lado: dê a volta pela área e abra-a. O elevador atrás dela desce até o corredor da névoa.",
+      "Fique perto das pernas dele e bata nos tornozelos. Quando ele arranca o próprio braço, os golpes alcançam mais longe."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_05"
+      }
+     ],
+     "alvo": "f:110000081"
+    },
+    {
+     "id": "a06",
+     "nome": "Acenda a fogueira da Elevação dos Pecadores",
+     "da": "Conquista: Fogueira do Pecador",
+     "local": "A Bastilha Perdida",
+     "como": [
+      "Depois das Sentinelas das Ruínas, chegue à fogueira O Forte Salino. Desça no elevador de corrente, atravesse a passagem alagada e siga até o prédio com duas escadas: a névoa fica lá dentro.",
+      "Vença a Pecadora Perdida: a fogueira primordial fica logo depois dela. Acender as duas salas ao lado da arena, com a chave da Bastilha, ilumina a luta e ajuda a travar a mira."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_06"
+      }
+     ],
+     "alvo": "f:116000086"
+    },
+    {
+     "id": "a07",
+     "nome": "Acenda a fogueira da Masmorra de Ferro",
+     "da": "Conquista: Fogueira da Masmorra de Ferro",
+     "local": "Masmorra de Ferro",
+     "como": [
+      "Da fogueira Ídolo de Eygil, puxe a alavanca logo acima para calar as estátuas de fogo e desça até a névoa.",
+      "Vença o Antigo Rei de Ferro: a fogueira primordial fica depois dele. Cuidado com o buraco no chão da arena."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_07"
+      }
+     ],
+     "alvo": "f:119000086"
+    },
+    {
+     "id": "a08",
+     "nome": "Acenda a fogueira da Ravina Negra",
+     "da": "Conquista: Fogueira da Ravina",
+     "local": "A Sarjeta e a Ravina Negra",
+     "como": [
+      "Caia de rampa em rampa no poço de Majula até a fogueira Lugar de Descanso de Harval e continue descendo até a Sarjeta. No fundo dela fica a fogueira Foz da Ravina Negra; dali, siga pelo corredor das estátuas de veneno até a queda que leva à névoa.",
+      "O caminho começa no poço de Majula e passa pelo Túmulo de Santos e pela Sarjeta. Vença o Apodrecido: a fogueira primordial fica depois dele."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_08"
+      }
+     ],
+     "alvo": "f:125000081"
+    },
+    {
+     "id": "a09",
+     "nome": "Acenda a fogueira de Tseldora",
+     "da": "Conquista: Fogueira da Pedra Luzente",
+     "local": "Enseada Pedra Luzente Tseldora",
+     "como": [
+      "Da fogueira Enseada Pedra Luzente Inferior, desça a vila coberta de teias até a areia, no fundo. A névoa fica na caverna depois dela.",
+      "Vença a Amada Freja do Duque, batendo só nas cabeças. A fogueira primordial fica depois da sala dela."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_09"
+      }
+     ],
+     "alvo": "f:114000081"
+    },
+    {
+     "id": "a10",
+     "nome": "Vença o Cavaleiro do Espelho",
+     "da": "Conquista: Cavaleiro do Espelho",
+     "local": "Castelo Drangleic",
+     "como": [
+      "O castelo abre quando você vence os quatro donos das fogueiras primordiais e passa pelo Santuário do Inverno, nos Bosques Sombrios. Da fogueira Castelo Drangleic Central, pegue a Chave da Passagem do Rei num baú ali perto: ela abre a porta que leva a ele.",
+      "Fica no alto do castelo. Ele chama ajuda pelo escudo: bata no espelho antes de alguém sair."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_10"
+      }
+     ],
+     "alvo": "f:221000086"
+    },
+    {
+     "id": "a02",
+     "nome": "Pegue o Anel do Rei",
+     "da": "Conquista: Anel do Rei",
+     "local": "Cripta dos Mortos-Vivos",
+     "como": [
+      "A cripta fica depois do Santuário de Amana: um elevador leva até a fogueira Entrada da Cripta dos Mortos-Vivos. Siga até a ponte e atravesse a sala dos sinos até a névoa de Velstadt.",
+      "Vença Velstadt e entre na sala do fundo. O anel está junto da armadura, no chão. Vendrick não ataca se você não bater nele."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_02"
+      }
+     ],
+     "alvo": "f:224000086"
+    },
+    {
+     "id": "a03",
+     "nome": "Consiga o Coração da Neblina de Cinzas",
+     "da": "Conquista: Dragão Ancestral",
+     "local": "Santuário do Dragão",
+     "como": [
+      "Com o Anel do Rei equipado, abra o portão de Aldia, na passagem do meio da fogueira Bifurcação em Ruínas. Vença o Dragão Guardião, suba no elevador e use a tirolesa e as pontes até a fogueira Entrada do Santuário.",
+      "Suba o santuário e fale com o Dragão Ancestral no alto. Ele entrega o item: não precisa lutar."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_03"
+      }
+     ],
+     "alvo": "f:127000081"
+    },
+    {
+     "id": "a11",
+     "nome": "Vença Vendrick",
+     "da": "Conquista: Vendrick",
+     "local": "Cripta dos Mortos-Vivos",
+     "como": [
+      "Volte à sala depois de Velstadt e bata nele até a névoa fechar a saída.",
+      "Junte almas de gigante antes: cada uma, até cinco, derruba pela metade a defesa dele. As das memórias vêm dos três gigantes caídos; outra, do Dragão Ancestral, se você o vencer."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_11"
+      }
+     ],
+     "alvo": "f:224000086"
+    },
+    {
+     "id": "a04",
+     "nome": "Veja o fim do jogo",
+     "da": "Conquista: Herdeiro",
+     "local": "Castelo Drangleic",
+     "como": [
+      "Da fogueira Portão do Rei, saia da sala e vá à esquerda com o Anel do Rei equipado: a porta grande abre. Siga o caminho de tochas até a névoa.",
+      "Vença o Senhor dos Gigantes nas memórias, leve o Anel do Rei ao castelo e derrote os guardas do trono e Nashandra. Depois, sente no trono."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_04"
+      }
+     ],
+     "alvo": "f:221000096",
+     "aviso": "Antes de sentar, veja o que falta: o fim leva ao NG+ quando você descansar na fogueira de Majula."
+    }
+   ]
+  },
+  {
+   "id": "pessoas",
+   "nome": "Personagens",
+   "nota": "Herdar o equipamento de alguém pede que essa pessoa viva. Não bata em ninguém.",
+   "passos": [
+    {
+     "id": "a29",
+     "nome": "Dê uma roupa a Rosabeth",
+     "da": "Conquista: Troca de Roupa",
+     "local": "Majula",
+     "como": [
+      "Ela está petrificada na passagem para os Bosques Sombrios. Use um Ramo Perfumado de Outrora, fale com ela e entregue qualquer peça de roupa pelo menu."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_29"
+      }
+     ],
+     "alvo": "i:60537000"
+    },
+    {
+     "id": "a30",
+     "nome": "Traga gente para Majula",
+     "da": "Conquista: Reunião dos Exilados",
+     "local": "Majula",
+     "como": [
+      "Esgote a conversa de cada um: Melentia e Cale (Floresta dos Gigantes), Licia (Heide), Carhillion (Cais de Ninguém), Rosabeth, Chloanne (Vale da Colheita) e Gilligan (Pico Terroso). Depois descanse em Majula."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_30"
+      }
+     ],
+     "alvo": "f:4650",
+     "aviso": "Se um deles morrer, a conquista só volta na próxima jornada. Carhillion só conversa com 8 de inteligência ou mais."
+    },
+    {
+     "id": "a28",
+     "nome": "Acenda todas as chamas do mapa de Majula",
+     "da": "Conquista: Mapa Curioso",
+     "local": "Majula",
+     "como": [
+      "A mansão fica ao lado da oficina de Maughlin; desça até o porão.",
+      "Cale, na caverna da Floresta dos Gigantes, dá a chave da mansão. As oito chamas do porão: Último Gigante, as quatro fogueiras primordiais, Anel do Rei, guardas do trono e Coração da Neblina de Cinzas. Com todas acesas, fale com Cale até ele repetir."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_28"
+      }
+     ],
+     "alvo": "f:4650"
+    },
+    {
+     "id": "a33",
+     "nome": "Herde o equipamento de Lucatiel",
+     "da": "Conquista: Lucatiel",
+     "local": "Masmorra de Aldia",
+     "como": [
+      "Onde ela está: numa casa do Cais de Ninguém; na torre perto da fogueira A Torre Solitária, na Bastilha; numa sala depois do veneno, no Vale da Colheita; num túnel da Ravina Negra; e, por fim, na fogueira Jardim Dianteiro, em Aldia.",
+      "Vença três chefes com ela viva ao seu lado: Sentinela Flexível, Pecadora Perdida, Demônio da Fornalha ou Apodrecido. Fale com ela em cada área antes de chamá-la. No fim, converse com ela em Aldia."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_33"
+      }
+     ],
+     "alvo": "f:118000081",
+     "aviso": "Só vale se ela sobreviver até o chefe cair. Não fale com ela em Aldia antes das três lutas."
+    },
+    {
+     "id": "a31",
+     "nome": "Herde o equipamento de Benhart",
+     "da": "Conquista: Espada Grande do Luar",
+     "local": "Memórias dos gigantes",
+     "como": [
+      "O sinal da Congregação fica numa barraca do acampamento, perto da fogueira Acampamento do Exército Real. A Memória de Orro fica no corpo de gigante no fim da arena do Perseguidor.",
+      "Ele está ao lado de Rosabeth, na passagem para os Bosques Sombrios. Vença três chefes com ele vivo: Congregação de Tseldora, Cavaleiro do Espelho, Senhor dos Gigantes ou Nashandra. Depois fale com ele na Memória de Orro."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_31"
+      }
+     ],
+     "alvo": "f:114000096",
+     "aviso": "Os guardas do trono não contam. Esgote a conversa com ele antes de cada chamado."
+    },
+    {
+     "id": "a32",
+     "nome": "Herde o equipamento de Drummond",
+     "da": "Conquista: Detentor da Fortaleza",
+     "local": "Memórias dos gigantes",
+     "como": [
+      "A Memória de Vammar é o corpo de gigante, parecido com uma árvore seca, perto da fogueira Torre Cardeal.",
+      "Com o Coração da Neblina de Cinzas, entre na Memória de Vammar e fale com ele até o fim. Vença o Senhor dos Gigantes na Memória de Jeigh, volte e fale de novo."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_32"
+      }
+     ],
+     "alvo": "f:210000081"
+    },
+    {
+     "id": "a34",
+     "nome": "Herde o equipamento de McDuff",
+     "da": "Conquista: Ferreiro para vida",
+     "local": "A Bastilha Perdida",
+     "como": [
+      "Da fogueira A Torre Solitária, pegue o braseiro no baú de ferro. A oficina fica atrás de uma parede quebradiça: role um barril de pólvora até ela.",
+      "Entregue o Braseiro Apagado a ele. Depois gaste umas 14 mil almas nos serviços dele e escolha conversar."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_34"
+      }
+     ],
+     "alvo": "i:50990000"
+    },
+    {
+     "id": "a35",
+     "nome": "Herde o equipamento de Gilligan",
+     "da": "Conquista: Gárrulo Miserável",
+     "local": "Majula",
+     "como": [
+      "Fale com ele no Pico Terroso até ele se mudar para Majula. Lá, compre a escada mais cara para o poço, de 12 mil almas, e fale de novo."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_35"
+      }
+     ],
+     "alvo": "f:17670"
+    },
+    {
+     "id": "a36",
+     "nome": "Herde o equipamento da cabeça de Vengarl",
+     "da": "Conquista: Reflexões na Descorporificação",
+     "local": "Bosques Sombrios",
+     "como": [
+      "Da fogueira Bifurcação em Ruínas, entre na mata com neblina. A cabeça está no chão, junto das ruínas da encosta; o corpo fica no alto do penhasco, logo acima.",
+      "A cabeça fica na mata com neblina dos Bosques Sombrios. Fale com ela até ele agradecer e entregar o elmo. Vencer o corpo, mais adiante, libera as armas dele para comprar."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_36"
+      }
+     ],
+     "alvo": "f:32655"
+    }
+   ]
+  },
+  {
+   "id": "pactos",
+   "nome": "Pactos",
+   "nota": "Basta entrar em cada um. Dá para sair falando com Shalquoir, em Majula.",
+   "passos": [
+    {
+     "id": "a21",
+     "nome": "Caminho Azul",
+     "da": "Conquista: Pacto dos Tímidos",
+     "local": "Majula",
+     "como": [
+      "Fale com Saulden, sentado ao lado do monumento perto da fogueira."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_21"
+      }
+     ],
+     "alvo": "f:4650"
+    },
+    {
+     "id": "a25",
+     "nome": "Companhia de Campeões",
+     "da": "Conquista: Pacto dos Mais Aptos",
+     "local": "Majula",
+     "como": [
+      "Examine a Pedra do Vencedor, na beira do penhasco de Majula."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_25"
+      }
+     ],
+     "alvo": "f:4650",
+     "aviso": "O pacto deixa os inimigos mais fortes. Saia dele logo depois, se não for essa a ideia."
+    },
+    {
+     "id": "a19",
+     "nome": "Sentinelas Azuis",
+     "da": "Conquista: Pacto de Protetor",
+     "local": "Torre das Chamas de Heide",
+     "como": [
+      "O símbolo fica perto da fogueira Acesso à Ponte: caia da ponte na plataforma de baixo. A catedral fica no fim da Torre de Heide, depois da ponte que a alavanca abaixa e do Velho Caçador de Dragões.",
+      "Pegue o Símbolo de Fidelidade no Souto do Caçador e leve a Targray, na Catedral Azul."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_19"
+      }
+     ],
+     "alvo": "i:62100000"
+    },
+    {
+     "id": "a20",
+     "nome": "Irmandade de Sangue",
+     "da": "Conquista: Pacto Sanguinário",
+     "local": "Souto do Caçador",
+     "como": [
+      "O símbolo está num baú no fundo do poço de Majula, depois das escadas de mão e logo antes da Sarjeta. Gren fica na fogueira Purgatório dos Mortos-Vivos.",
+      "Pegue o Símbolo de Rancor no Túmulo de Santos. Depois da Biga do Carrasco, fale com Gren."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_20"
+      }
+     ],
+     "alvo": "i:62110000"
+    },
+    {
+     "id": "a22",
+     "nome": "Rei Rato",
+     "da": "Conquista: Pacto de Roer",
+     "local": "Túmulo de Santos",
+     "como": [
+      "Da fogueira Entrada do Túmulo, atravesse as pontes levadiças: duas travas de Pharros abaixam o caminho.",
+      "Vença a Vanguarda Real dos Ratos e fale com o Rei Rato na sala seguinte, com a cauda de rato que a luta deixa."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_22"
+      }
+     ],
+     "alvo": "f:134000081"
+    },
+    {
+     "id": "a23",
+     "nome": "Guardiões do Sino",
+     "da": "Conquista: Pacto Ressonante",
+     "local": "A Bastilha Perdida",
+     "como": [
+      "Da fogueira Alojamentos dos Serviçais, desça a escada de mão ali perto e use a pedra no rosto da parede.",
+      "Fale com o anão na entrada do Campanário Luna, na Bastilha. Uma Pedra de Pharros abre a passagem. O Campanário Sol, na Masmorra de Ferro, também serve."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_23"
+      }
+     ],
+     "alvo": "f:116000091"
+    },
+    {
+     "id": "a18",
+     "nome": "Herdeiros do Sol",
+     "da": "Conquista: Pacto Brilhante",
+     "local": "Vale da Colheita",
+     "como": [
+      "No Vale da Colheita, siga a passagem lateral no veneno, antes da entrada do Pico Terroso, até o altar quebrado."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_18"
+      }
+     ],
+     "alvo": "f:17650"
+    },
+    {
+     "id": "a24",
+     "nome": "Vestígios de Dragão",
+     "da": "Conquista: Pacto dos Antigos",
+     "local": "Masmorra de Ferro",
+     "como": [
+      "O ovo está na sala do Santuário do Dragão onde Villard invade. Magerold fica no canto direito do fundo do primeiro salão da Masmorra de Ferro.",
+      "Pegue o Ovo Petrificado no Santuário do Dragão e entregue a Magerold, na Masmorra de Ferro."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_24"
+      }
+     ],
+     "alvo": "i:62190000"
+    },
+    {
+     "id": "a26",
+     "nome": "Peregrinos da Escuridão",
+     "da": "Conquista: Pacto Abismal",
+     "local": "Vários lugares",
+     "como": [
+      "Bosques Sombrios: da fogueira Ruínas Sombrias, caia pelo buraco tapado com tábuas no mato alto. Ravina Negra: porta de pedra na beira onde ficam os dois gigantes, com a Chave Esquecida que eles deixam. Castelo: na sala dos seis golens, a última porta à esquerda tem um piso que cede.",
+      "Fale com Grandahl nos três lugares: um esconderijo na Ravina Negra, as ruínas dos Bosques Sombrios e uma sala abaixo do Castelo Drangleic. Na terceira conversa ele abre o pacto."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_26"
+      }
+     ],
+     "alvo": "f:21665"
+    },
+    {
+     "id": "a27",
+     "nome": "Devoção máxima em um pacto",
+     "da": "Conquista: Doadora Altruísta",
+     "local": "Vários lugares",
+     "como": [
+      "Cada abismo se abre no próprio lugar de Grandahl, entregando uma Efígie Humana a ele.",
+      "Sozinho, o mais rápido é o dos Peregrinos da Escuridão: passe pelos três abismos, vença o Espreitador da Escuridão e fale com Grandahl."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_27"
+      }
+     ],
+     "alvo": "f:403000081"
+    }
+   ]
+  },
+  {
+   "id": "colecoes",
+   "nome": "Coleções",
+   "nota": "As das magias juntam vendedores, pactos e almas de chefe. As das expansões também contam.",
+   "passos": [
+    {
+     "id": "a12",
+     "nome": "Uma arma no reforço máximo",
+     "da": "Conquista: Arma Suprema",
+     "local": "Majula",
+     "como": [
+      "Leve uma arma a +10, ou a +5 as que usam titanita cintilante ou osso de dragão. O último reforço das comuns pede uma Placa de Titanita."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_12"
+      }
+     ],
+     "alvo": "i:60990000"
+    },
+    {
+     "id": "a13",
+     "nome": "Todos os gestos",
+     "da": "Conquista: Mestre dos Gestos",
+     "local": "Vários lugares",
+     "como": [
+      "Oito já vêm com você. Os outros: Saulden, Benhart, Gilligan, Drummond, Targray, Creighton, Tark, a cabeça de Vengarl, Straid, Wellager, Agdayne e o altar do sol."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_13"
+      }
+     ],
+     "aviso": "Chegue a Agdayne, na Cripta, com a tocha apagada: a luz o deixa hostil."
+    },
+    {
+     "id": "a14",
+     "nome": "Todos os feitiços",
+     "da": "Conquista: Mestre de Magia",
+     "local": "Vários lugares",
+     "como": [
+      "Carhillion vende a maioria. O resto vem de baús, das almas de chefe e das jornadas NG+."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_14"
+      }
+     ],
+     "alvo": "g:feitico"
+    },
+    {
+     "id": "a15",
+     "nome": "Todos os milagres",
+     "da": "Conquista: Mestre dos Milagres",
+     "local": "Vários lugares",
+     "como": [
+      "Licia vende a maioria. Outros pedem posto nos Herdeiros do Sol, nas Sentinelas Azuis e no Caminho Azul, ou o NG+."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_15"
+      }
+     ],
+     "alvo": "g:milagre"
+    },
+    {
+     "id": "a16",
+     "nome": "Todas as piromancias",
+     "da": "Conquista: Mestre da Chama Piromântica",
+     "local": "Vários lugares",
+     "como": [
+      "Rosabeth vende a maioria. O resto vem de baús, das almas de chefe e das expansões."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_16"
+      }
+     ],
+     "alvo": "g:piromancia"
+    },
+    {
+     "id": "a17",
+     "nome": "Todos os sortilégios",
+     "da": "Conquista: Mestre dos Sortilégios",
+     "local": "Vários lugares",
+     "como": [
+      "Felkin, no Souto do Caçador, e Grandahl vendem a maioria. O último posto dos Peregrinos da Escuridão libera outro."
+     ],
+     "auto": [
+      {
+       "ach": "ACHIEVEMENT_17"
+      }
+     ],
+     "alvo": "g:sortilegio"
+    }
+   ]
+  }
+ ],
+ "lendarios": [],
+ "conquistas": {
+  "ACHIEVEMENT_00": "Sai sozinha quando as outras 37 estiverem feitas."
+ },
+ "passoDaConquista": {
+  "ACHIEVEMENT_37": "a37",
+  "ACHIEVEMENT_01": "a01",
+  "ACHIEVEMENT_05": "a05",
+  "ACHIEVEMENT_06": "a06",
+  "ACHIEVEMENT_07": "a07",
+  "ACHIEVEMENT_08": "a08",
+  "ACHIEVEMENT_09": "a09",
+  "ACHIEVEMENT_10": "a10",
+  "ACHIEVEMENT_02": "a02",
+  "ACHIEVEMENT_03": "a03",
+  "ACHIEVEMENT_11": "a11",
+  "ACHIEVEMENT_04": "a04",
+  "ACHIEVEMENT_29": "a29",
+  "ACHIEVEMENT_30": "a30",
+  "ACHIEVEMENT_28": "a28",
+  "ACHIEVEMENT_33": "a33",
+  "ACHIEVEMENT_31": "a31",
+  "ACHIEVEMENT_32": "a32",
+  "ACHIEVEMENT_34": "a34",
+  "ACHIEVEMENT_35": "a35",
+  "ACHIEVEMENT_36": "a36",
+  "ACHIEVEMENT_21": "a21",
+  "ACHIEVEMENT_25": "a25",
+  "ACHIEVEMENT_19": "a19",
+  "ACHIEVEMENT_20": "a20",
+  "ACHIEVEMENT_22": "a22",
+  "ACHIEVEMENT_23": "a23",
+  "ACHIEVEMENT_18": "a18",
+  "ACHIEVEMENT_24": "a24",
+  "ACHIEVEMENT_26": "a26",
+  "ACHIEVEMENT_27": "a27",
+  "ACHIEVEMENT_12": "a12",
+  "ACHIEVEMENT_13": "a13",
+  "ACHIEVEMENT_14": "a14",
+  "ACHIEVEMENT_15": "a15",
+  "ACHIEVEMENT_16": "a16",
+  "ACHIEVEMENT_17": "a17"
+ }
+}

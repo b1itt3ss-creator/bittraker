@@ -66,17 +66,19 @@ dialog{background:var(--s1);color:var(--texto);border:0;border-radius:20px;paddi
   <div class="inicio" id="inicio" hidden><h2>⟦Nenhum jogo instalado aqui⟧</h2><p class="vazio" style="padding:0">⟦Escolha na biblioteca quais você quer acompanhar.⟧</p><button class="jogar" data-biblioteca>⟦Abrir a biblioteca⟧</button></div>
   <div id="um" hidden>
     <section class="palco"><div class="palco-dentro"><img class="logo" id="logo" alt="" hidden><h2 id="titulo"></h2><div id="lado"></div>
-      <div class="acao"><button class="jogar" id="jogar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.500 3.64A1 1 0 0 0 7 4.5z"/></svg><span></span></button><label class="chave" id="ov"><input type="checkbox" id="overlay" role="switch">⟦Overlay no jogo⟧</label></div>
+      <div class="acao"><div class="partido" id="partido"><button class="jogar" id="jogar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.500 3.64A1 1 0 0 0 7 4.5z"/></svg><span></span></button><button class="jogar" id="abre-opcoes" popovertarget="opcoes" aria-label="⟦O que ligar no jogo⟧" title="⟦O que ligar no jogo⟧"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button></div></div>
       <p id="estado" aria-live="polite"></p><div class="perfil" id="perfil"><select id="personagem" aria-label="⟦Personagem⟧"></select><span id="info"></span><span id="salvo"></span></div></div>
       <div class="placar"><b class="num" id="feitas"></b><span id="de-quantas"></span></div></section>
     <div id="conteudo"></div>
   </div>
 </div>
+<div id="opcoes" popover role="group" aria-label="⟦O que ligar no jogo⟧"></div>
 <div id="mapa" hidden></div>
 <div id="itens" hidden></div>
 </main>
 <dialog id="item" aria-label="⟦Item⟧"></dialog>
 <dialog id="biblioteca" aria-label="⟦Biblioteca⟧"></dialog>
+<dialog id="nitidez" aria-label="⟦Qualidade do mapa⟧"></dialog>
 <dialog id="relato" aria-label="⟦Reportar um problema⟧"></dialog>
 <dialog id="passo" aria-label="⟦Detalhe⟧"></dialog>
 <dialog id="paleta" aria-label="⟦Buscar em tudo⟧"></dialog>
@@ -86,6 +88,7 @@ dialog{background:var(--s1);color:var(--texto);border:0;border-radius:20px;paddi
 <script src="/mundo.js"></script>
 <script src="/bg3.js"></script>
 <script src="/abf.js"></script>
+<script src="/souls.js"></script>
 <script src="/visual.js"></script>
 <script src="/cores.js"></script>
 <script src="/biblioteca.js"></script>
@@ -100,6 +103,8 @@ const ok=()=>`<span class="ok" aria-hidden="true">${ic(VISTO)}</span>`,dia=t=>ne
 const quando=t=>{const s=(Date.now()-t)/1000;return s<60?'⟦agora há pouco⟧':s<3600?`⟦há ${Math.floor(s/60)} min⟧`:s<86400?`⟦há ${Math.floor(s/3600)} h⟧`:'⟦em ⟧'+dia(t)};
 const leva=p=>p.precisa?` · ⟦leve ${p.precisa.qtd} ${esc(p.precisa.nome)} (você tem⟧ ${v.mochila?.[p.precisa.item]??0})`:'';
 const aten=p=>p.aviso?`<div class="aten">${ic(ALERTA)}<span>${esc(p.aviso)}</span></div>`:'',como=p=>`<ol>${p.como.map((c,i)=>{const e=p.etapas?.[i];return `<li class="${e?.ok?'passou':''}">${esc(c)}${e?lugar(e):''}</li>`}).join('')}</ol>`,
+/// De onde sair para chegar ao passo, quando o mapa sabe dizer.
+saida=p=>{const m=!p.feito&&P.saida&&marcaDe(p),r=m&&P.saida(mundos[v.id],m);return r?`<p class="onde">⟦Fogueira mais perto:⟧ ${lugar({p:r.g.p,n:r.g.n})}${esc(r.t)}</p>`:''},
 /// Botão com o nome de quem ou do que está ali; abre o mapa no lugar.
 lugar=e=>e.p&&mundos[v?.id]?.W?`<button class="lugar" data-ponto="${e.p}" data-nome="${esc(e.n)}" title="⟦Abrir este lugar no mapa⟧">${ic(DES.mapa)}${esc(e.n)}</button>`:'',
 /// Se ainda dá para fazer o passo, pelo que o jogo registra.
@@ -109,7 +114,7 @@ function tom(src){return new Promise(r=>{const i=new Image;i.onload=()=>{const c
  for(let k=0;k<d.length;k+=4){const [a,b,e]=[d[k]/255,d[k+1]/255,d[k+2]/255],M=Math.max(a,b,e),m=Math.min(a,b,e),D=M-m,l=(M+m)/2;if(D<.12)continue;const s=D/(1-Math.abs(2*l-1)),H=(M===a?((b-e)/D+6)%6:M===b?(e-a)/D+2:(a-b)/D+4)*60,w=D*(1-Math.abs(2*l-1));const q=h[Math.floor(H/15)%24];q[0]+=w;q[1]+=w*s}
  let n=0;h.forEach((q,k)=>{if(q[0]>h[n][0])n=k});r(h[n][0]?`hsl(${n*15+7} ${Math.round(Math.min(85,Math.max(50,h[n][1]/h[n][0]*100)))}% 68%)`:null)};i.onerror=()=>r(null);i.src=src})}
 async function pinta(){if(!v)return;const id=v.id;cores[id]??=v.cor??(capa[id]?await tom(capa[id]):null);if(v?.id===id)document.documentElement.style.setProperty('--cor',minhas().destaque??cores[id]??'#8ab4ff')}
-function lateral(){$('#jogos').innerHTML=app.jogos.map(j=>`<button class="item" data-jogo="${esc(j.id)}" aria-current="${j.id===atual}" title="${esc(j.jogo)}" aria-label="${esc(j.jogo)}"><i class="mini" style="${capa[j.id]?`background-image:url(${capa[j.id]})`:''}"></i></button>`).join('')}
+function lateral(){/* Refazer a barra soltaria o jogo da mão. */if(arrasto)return;const foco=document.activeElement?.closest('#jogos .item')?.dataset.jogo;$('#jogos').innerHTML=app.jogos.map(j=>`<button class="item" data-jogo="${esc(j.id)}" aria-current="${j.id===atual}" title="${esc(j.jogo)}" aria-label="${esc(j.jogo)}"><i class="mini" style="${capa[j.id]?`background-image:url(${capa[j.id]})`:''}"></i></button>`).join('');if(foco)$(`#jogos [data-jogo="${foco}"]`)?.focus()}
 const filtroConq=()=>`<div class="filtro"><div class="abas" role="group" aria-label="⟦Filtrar⟧">${[['faltam','⟦Faltam⟧'],['feitas','⟦Feitas⟧'],['todas','⟦Todas⟧']].map(([k,t])=>`<button data-filtro="${k}" aria-selected="${filtro===k}" aria-pressed="${filtro===k}">${t}</button>`).join('')}</div><input type="search" id="busca" placeholder="⟦Buscar conquista⟧" aria-label="⟦Buscar conquista⟧" value="${esc(busca)}"></div>`;
 const filtradas=()=>{const q=busca.trim().toLowerCase();return v.conquistas.filter(c=>(filtro==='todas'||c.done===(filtro==='feitas'))&&(!q||(c.pt+' '+c.dica).toLowerCase().includes(q))).sort((a,b)=>(b.when??0)-(a.when??0))};
 const fotoConq=c=>c.icone?`<img loading="lazy" alt="" src="https://cdn.steamstatic.com/steamcommunity/public/images/apps/${v.appid}/${esc(c.icone)}">`:'';
@@ -122,26 +127,41 @@ function render(){
  $('#feitas').textContent=f;$('#de-quantas').textContent=`⟦de ${n} conquistas⟧`;
  $('#perfil').hidden=!v.automatico;if(v.automatico){$('#personagem').innerHTML=v.personagens.map(c=>`<option value="${esc(c.chave)}" ${c.chave===v.personagem.chave?'selected':''}>${esc(c.nome)}${v.id==='abioticfactor'?`⟦, dia ⟧`:`⟦, nível ⟧`}${c.nivel}</option>`).join('');info()}
  const r=app.rodando,meu=r?.jogo===v.id,ocupado=r&&['abrindo','aberto'].includes(r.estado),direto=v.abrir?.modo==='direto';
- $('#jogar').disabled=!!(ocupado&&direto);$('#jogar span').textContent=meu&&r.estado==='aberto'?'⟦Jogo aberto⟧':meu&&r.estado==='abrindo'?'⟦Abrindo…⟧':direto?(v.abrir.bloqueia?.length?'⟦Jogar offline⟧':'⟦Jogar⟧'):'⟦Jogar pela Steam⟧';
- $('#estado').textContent=meu&&r.texto?r.texto:v.abrir?.nota??'';$('#estado').className=meu&&r.estado==='erro'?'erro':'';$('#ov').hidden=!v.abrir?.overlay;$('#overlay').checked=app.overlay;$('#overlay').disabled=!!ocupado;
+ $('#jogar').disabled=!!(ocupado&&direto);$('#jogar span').textContent=meu&&r.estado==='aberto'?'⟦Jogo aberto⟧':meu&&r.estado==='abrindo'?'⟦Abrindo…⟧':direto?(v.abrir.bloqueia?.length||v.abrir.offline?'⟦Jogar offline⟧':'⟦Jogar⟧'):'⟦Jogar pela Steam⟧';
+ $('#estado').textContent=meu&&r.texto?r.texto:v.abrir?.nota??'';$('#estado').className=meu&&r.estado==='erro'?'erro':'';opcoes(meu&&ocupado);
  troca($('#lado'),agora(proximo()));
  const foco=document.activeElement?.id==='busca';troca($('#conteudo'),l.length?estantes():'');if(foco){const b=$('#busca');b?.focus();b?.setSelectionRange(b.value.length,b.value.length)}
  if($('#passo').open)abreFicha($('#passo').dataset.k);mundoRender();
 }
+/// O menu da seta ao lado de Jogar: o que o Bittraker liga neste jogo. Com ele aberto, mapa e passos mudam na hora.
+function opcoes(aberto){const a=v.abrir??{},proprio=a.teclas?.[0]==='M',mp=app.mundos?.[v.id],falta=semMapa(mp)&&!mp.mapa.nitidez,sem=app.sem?.[v.id]??[],antes=app.semAoAbrir??[],l=[
+  a.overlay&&['mapa','⟦Mapa interativo⟧',falta?'⟦Ainda não foi compilado.⟧':proprio?'⟦Aperte M no jogo para abrir o mapa, com os itens e a rota.⟧':'⟦Itens, chefes e outros pontos no mapa do próprio jogo.⟧'],
+  a.overlay&&['passos','⟦Passos⟧','⟦O próximo passo fica na tela, com uma marca no lugar dele.⟧'],
+  a.bordas&&['bordas','⟦Janela sem bordas⟧',a.bordas==='cheia'?'⟦Põe essa opção nas configurações de vídeo do jogo, em Tela cheia.⟧':'⟦Põe essa opção nos gráficos do jogo, em Modo de tela.⟧']].filter(Boolean);
+ $('#abre-opcoes').hidden=!l.length;const e=$('#opcoes'),html=l.map(([k,n,t])=>`<label class="chave"><span><b id="op-${k}">${n}</b><small id="op-${k}-t">${t}</small></span><input type="checkbox" role="switch" data-recurso="${k}" aria-labelledby="op-${k}" aria-describedby="op-${k}-t"></label>${k==='mapa'&&mp?.mapa?`<button data-nitidez="${v.id}">${ic(ENGRENAGEM)}<span>${mp.mapa.estado==='compilando'?'⟦Compilando o mapa⟧':falta?'⟦Compilar mapa⟧':'⟦Qualidade do mapa⟧'}</span><em class="num">${mp.mapa.nitidez?mp.mapa.nitidez+'x':''}</em></button>`:''}`).join('')+'<p role="status"></p>';
+ if(opcoes.html!==html){e.innerHTML=opcoes.html=html;if(!l.length&&e.matches(':popover-open'))e.hidePopover()}
+ for(const i of e.querySelectorAll('input'))i.checked=!sem.includes(i.dataset.recurso);
+ const tem=(s,k)=>s.includes(k),depois=aberto&&(a.bordas&&tem(sem,'bordas')!==tem(antes,'bordas')||tem(antes,'mapa')&&tem(antes,'passos')&&!(tem(sem,'mapa')&&tem(sem,'passos')));
+ e.lastChild.textContent=depois?'⟦Vale na próxima vez que você abrir o jogo.⟧':''}
 function ir(j){atual=j;usar(j);v=app.jogos.find(x=>x.id===j)??null;secao='geral';busca='';filtro='faltam';render();$('#tela').scrollTop=0;if(v&&!artes[j])pede('arte',{jogo:j})}
+/// Outro jogo escolhido na lista: a página inteira se dissolve na dele, e o conteúdo entra do lado em que ele está na lista.
+function trocaJogo(j){if(!v||j===atual)return ir(j);const l=app.jogos.map(x=>x.id),r=document.documentElement;r.style.setProperty('--vai',l.indexOf(j)<l.indexOf(atual)?-1:1);
+ anima(()=>{ir(j);r.classList.remove('chega');void r.offsetWidth;r.classList.add('chega');clearTimeout(trocaJogo.fim);trocaJogo.fim=setTimeout(()=>r.classList.remove('chega'),400)},'muda')}
+/// As artes vêm antes de serem pedidas: na primeira troca, a do outro jogo já está pronta.
+function adianta(){for(const j of app.jogos)if(!artes[j.id]&&!adianta.pedi?.has(j.id)){(adianta.pedi??=new Set).add(j.id);pede('arte',{jogo:j.id})}}
 function receber(d){/* O que ainda não foi guardado vale mais que o do disco. */if(!guardando)usaVisual({...d.visual});if(visual.claro!==claroAgora(visual.modo))gravaVisual();const antes=new Set(app?.jogos.map(j=>j.id));app=d;v=d.jogos.find(x=>x.id===atual)??null;/* Jogo removido: o mapa dele não vale mais. */for(const k of Object.keys(mundos))if(!d.jogos.some(j=>j.id===k))delete mundos[k];
- const novo=antes.size&&d.jogos.find(j=>!antes.has(j.id));if(novo)ir(novo.id);else if(!v&&d.jogos.length)ir(d.jogos[0].id);else render();mostraBiblioteca();
+ const novo=antes.size&&d.jogos.find(j=>!antes.has(j.id));if(novo)ir(novo.id);else if(!v&&d.jogos.length)ir(d.jogos[0].id);else render();mostraBiblioteca();setTimeout(adianta,800);
  for(const j of d.jogos)for(const n of j.novos??[]){const e=document.createElement('div');e.innerHTML=ic(VISTO);e.append(n);$('#avisos').append(e);setTimeout(()=>e.remove(),9000)}}
 function capas(c){capa=c;if(app)render()}
-function arte(id,fundo,logo){artes[id]={fundo,logo};if(v?.id===id)render()}
+function arte(id,fundo,logo){const prontas=[fundo,logo].filter(Boolean).map(s=>{const i=new Image;i.src=s;i.decode().catch(()=>{});return i});artes[id]={fundo,logo,prontas};if(v?.id===id)render()}
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();return pede('abrir',{url:a.href})}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.jogo)ir(d.jogo);else if(d.filtro){filtro=d.filtro;render()}else if(d.marcar)pede('marcar',{jogo:atual,chave:d.marcar,feito:!!d.v});
+ if(d.jogo)trocaJogo(d.jogo);else if(d.filtro){filtro=d.filtro;render()}else if(d.marcar)pede('marcar',{jogo:atual,chave:d.marcar,feito:!!d.v});
  else if(d.ir==='@')irEstante('colecoes');else if(d.ir)abreFicha('p:'+d.ir)
  else if(b.id==='jogar')pede('jogar',{jogo:atual})});
 document.addEventListener('error',e=>{if(e.target.matches?.('.foto img,.chao img'))e.target.remove()},true);
 document.addEventListener('input',e=>{if(e.target.id==='busca'){busca=e.target.value;$('#grade').innerHTML=grade()}});
-document.addEventListener('change',e=>{if(e.target.id==='personagem')pede('personagem',{jogo:atual,chave:e.target.value});else if(e.target.id==='overlay')pede('overlay',{ligado:e.target.checked})});
+document.addEventListener('change',e=>{if(e.target.id==='personagem')pede('personagem',{jogo:atual,chave:e.target.value});else if(e.target.dataset.recurso)pede('recurso',{jogo:atual,qual:e.target.dataset.recurso,ligado:e.target.checked})});
 setInterval(info,20000);pede('pronto');
 </script>
 </body>

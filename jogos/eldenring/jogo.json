@@ -141,8 +141,8 @@
      ],
      "como": [
       "Comece na graça Salão de Debates.",
-      "Saia para o pátio e suba pela lateral até o segundo andar do prédio.",
-      "O talismã está num baú lá em cima."
+      "Saia para o pátio ao norte e vire duas vezes à direita, colado na parede do prédio. Pule a grade, suba a escada de mão e entre pela janela quebrada.",
+      "O talismã está num baú na parte norte da passarela de cima."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Radagon+Icon",
      "graca": [
@@ -170,7 +170,7 @@
      ],
      "como": [
       "Comece na graça Nível Inferior da Mansão.",
-      "Siga para leste pelos telhados e desça até a plataforma com a escada.",
+      "Siga para leste pelos telhados, vire para o norte no primeiro cruzamento e, logo no seguinte, pule da passarela para o telhado. Dali, desça até a plataforma com a escada de mão.",
       "Desça para a sala fechada: a espada está no baú."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Sword+of+Night+and+Flame",
@@ -450,7 +450,7 @@
       }
      ],
      "como": [
-      "Em Nokron, passe pela Floresta Ancestral e pelos telhados até o Campo Noturno Sagrado.",
+      "Em Nokron, vá até a graça da Floresta Ancestral e desça pulando pelas ruínas e telhados até o Campo Noturno Sagrado.",
       "A lâmina está no baú grande sob o esqueleto gigante no trono."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Fingerslayer+Blade",
@@ -514,7 +514,7 @@
      ],
      "como": [
       "Ponha a estátua no pedestal do Salão de Estudos Cariano: o prédio vira de cabeça para baixo.",
-      "Atravesse descendo pelo teto até a ponte da Torre Divina de Liurnia.",
+      "Suba no elevador e entre pela janela que se abre no poço dele. Desça pelas vigas do teto e, da viga do norte, caia no outro elevador. Ele leva à porta da ponte da Torre Divina de Liurnia.",
       "No topo da torre, pegue a marca no corpo queimado da Ranni."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Cursemark+of+Death",
@@ -641,7 +641,7 @@
       }
      ],
      "como": [
-      "No altiplano o dragão Adula ataca. Dá para passar montado no Torrente.",
+      "Da graça Altar do Luar, siga para nordeste até a catedral. No caminho o dragão Adula ataca: dá para passar montado no Torrente.",
       "Desça pelo buraco dentro da catedral e siga até a Ranni.",
       "Coloque o anel no dedo dela, fale com ela e pegue a espada no lugar."
      ],
@@ -839,7 +839,7 @@
       }
      ],
      "como": [
-      "Atravesse o Castelo Sol e derrote o Comandante Niall.",
+      "O Castelo Sol fica no extremo nordeste da montanha. Da graça Igreja do Eclipse, dentro dele, siga pelos prédios e escadas de mão do lado leste até o andar de cima e derrote o Comandante Niall.",
       "O medalhão está no telhado da torre nordeste."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Haligtree+Secret+Medallion",
@@ -1081,8 +1081,8 @@
      "como": [
       "Da graça Esplanada da Sentinela Arbórea, siga para o norte até a torre, desça no elevador e atravesse a ponte até a graça Sala de Orações.",
       "Siga o muro de fora até as duas balistas e suba pela viga à direita delas. A graça Interior da Muralha de Elphael fica atrás do Avatar da Térvore.",
-      "Desça a escada, atravesse a água com podridão pelas raízes e desça a escada de mão até a graça Canal de Drenagem.",
-      "Da graça Canal de Drenagem, vá pelo telhado e pelas vigas até o prédio a nordeste.",
+      "Desça a escada e atravesse a água com podridão pelas raízes, indo para o sul. A graça Canal de Drenagem fica uns 24 m abaixo desse pátio: se o mapa mostra você em cima dela e ela não aparece, procure a escada de mão que desce, na ponta sul do pátio.",
+      "Descanse na graça e saia dela para o norte, sempre descendo: telhado, depois as vigas de pedra, até o prédio da frente. O baú está 89 m ao norte da graça e 34 m abaixo dela. Se você estiver mais alto que a graça, está no andar errado.",
       "O baú está na sala cheia de Companheiros da Podridão."
      ],
      "fonte": "https://eldenring.wiki.fextralife.com/Dragoncrest+Greatshield+Talisman",
@@ -1118,7 +1118,7 @@
      "como": [
       "Da graça Esplanada da Sentinela Arbórea, siga para o norte até a torre, desça no elevador e atravesse a ponte até a graça Sala de Orações.",
       "Siga o muro de fora até as duas balistas e suba pela viga à direita delas. A graça Interior da Muralha de Elphael fica atrás do Avatar da Térvore.",
-      "Desça a escada, atravesse a água com podridão pelas raízes e desça a escada de mão até a graça Canal de Drenagem.",
+      "Desça a escada e atravesse a água com podridão pelas raízes, indo para o sul. A graça Canal de Drenagem fica uns 24 m abaixo desse pátio: se o mapa mostra você em cima dela e ela não aparece, procure a escada de mão que desce, na ponta sul do pátio.",
       "Vá pelas raízes e vigas até o telhado da igreja, desça até o andar de baixo e pegue o elevador da porta sudoeste até a graça Raízes da Árvore Sacra.",
       "A arena fica depois da graça Raízes da Árvore Sacra.",
       "Ela se cura a cada golpe que acerta, até no escudo. Desviar vale mais que bloquear.",

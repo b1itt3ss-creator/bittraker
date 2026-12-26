@@ -16,13 +16,42 @@ use windows_sys::Win32::System::Threading::GetCurrentProcess;
 
 /// Cabeçalho (64 bytes), os blocos de flags, 125 bytes cada, na mesma ordem do save, e o inventário: quantos e (item, quantidade).
 #[repr(C)]
-struct Cab { magica: u32, vez: u32, blocos: u32, mapa: u32, pos: [f32; 4], nome: [u16; 16] }
+pub struct Cab { pub magica: u32, pub vez: u32, pub blocos: u32, pub mapa: u32, pub pos: [f32; 4], pub nome: [u16; 16] }
 pub const MAGICA: u32 = 0x32_45_4b_54; // "TKE2"
 const MAX: usize = 20000 * 125;
 const MAX_ITENS: usize = 6000;
 
 pub fn copia(de: usize, para: *mut u8, n: usize) -> bool { let mut l = 0; de > 0xffff && unsafe { ReadProcessMemory(GetCurrentProcess(), de as _, para.cast(), n, &mut l) } != 0 && l == n }
 pub fn ler<T: Copy>(de: usize) -> Option<T> { let mut v = MaybeUninit::<T>::uninit(); copia(de, v.as_mut_ptr().cast(), size_of::<T>()).then(|| unsafe { v.assume_init() }) }
+
+/// A memória que o tracker lê.
+pub struct Canal { mem: *mut u8, n: u32 }
+impl Canal {
+    pub fn novo() -> Option<Canal> {
+        let nome: Vec<u16> = "Local\\TrackerEldenRing\0".encode_utf16().collect();
+        let mem = unsafe { let h = CreateFileMappingW(INVALID_HANDLE_VALUE, ptr::null(), PAGE_READWRITE, 0, (size_of::<Cab>() + MAX + 4 + MAX_ITENS * 8) as u32, nome.as_ptr()); MapViewOfFile(h, FILE_MAP_WRITE, 0, 0, 0).Value.cast::<u8>() };
+        (!mem.is_null()).then_some(Canal { mem, n: 0 })
+    }
+    /// Publica o agora. `flags`: onde começam e quantos bytes; vão a cada duas vezes, em blocos de `bloco` bytes. Devolve as flags quando elas foram.
+    pub fn manda(&mut self, c: Cab, flags: Option<(usize, usize)>, bloco: usize, itens: &[[u32; 2]]) -> Option<&[u8]> {
+        unsafe {
+            let cab = &mut *self.mem.cast::<Cab>();
+            (cab.pos, cab.mapa, cab.nome) = (c.pos, c.mapa, c.nome);
+            let mut foram = None;
+            if self.n % 2 == 0 && let Some((de, n)) = flags {
+                let n = n.min(MAX);
+                let ok = copia(de, self.mem.add(size_of::<Cab>()), n);
+                cab.blocos = if ok { (n / bloco) as u32 } else { 0 };
+                if ok { foram = Some(std::slice::from_raw_parts(self.mem.add(size_of::<Cab>()), n)); }
+            }
+            let (onde, l) = (self.mem.add(size_of::<Cab>() + MAX), itens.len().min(MAX_ITENS));
+            ptr::copy_nonoverlapping(itens.as_ptr().cast::<u8>(), onde.add(4), l * 8);
+            ptr::write_volatile(onde.cast::<u32>(), l as u32);
+            self.n = self.n.wrapping_add(1); cab.vez = self.n; cab.magica = MAGICA;
+            foram
+        }
+    }
+}
 
 /// (blocos, onde começam)
 fn flags() -> Option<(usize, usize)> {
@@ -104,30 +133,16 @@ pub fn iniciar(dados: std::path::PathBuf) {
         let _ = fs::write(&d, format!("tentativa {vez}: {}\n", r.err().unwrap_or("controle ligado")));
         if r.is_ok() { break; }
     });
-    thread::spawn(move || unsafe {
-        let nome: Vec<u16> = "Local\\TrackerEldenRing\0".encode_utf16().collect();
-        let h = CreateFileMappingW(INVALID_HANDLE_VALUE, ptr::null(), PAGE_READWRITE, 0, (size_of::<Cab>() + MAX + 4 + MAX_ITENS * 8) as u32, nome.as_ptr());
-        let mem = MapViewOfFile(h, FILE_MAP_WRITE, 0, 0, 0).Value.cast::<u8>();
-        if mem.is_null() { return; }
-        let cab = &mut *mem.cast::<Cab>();
-        let (mut escrita, mut n) = (false, 0u32);
+    thread::spawn(move || {
+        let Some(mut canal) = Canal::novo() else { return };
+        let mut escrita = false;
+        // Posição e inventário quatro vezes por segundo; as flags, duas.
         loop {
-            // Posição e inventário quatro vezes por segundo; as flags, duas.
             let (pos, mapa, nome) = jogador().unwrap_or(([0.; 4], 0, [0; 16]));
-            cab.pos = pos; cab.mapa = mapa; cab.nome = nome;
-            if n % 2 == 0 { if let Some((q, base)) = flags() {
-                cab.blocos = if copia(base, mem.add(size_of::<Cab>()), q * 125) { q as u32 } else { 0 };
-                if !escrita { escrita = tabela(&dados.join("eldenring-blocos.csv")); }
-                if cab.blocos > 0 && let Ok(mut f) = FLAGS.write() && let Some(f) = f.as_mut() {
-                    let b = std::slice::from_raw_parts(mem.add(size_of::<Cab>()), q * 125);
-                    if f.bits != b { f.bits = b.to_vec(); f.vez += 1; }
-                }
-            } }
-            let l = itens().unwrap_or_default();
-            let onde = mem.add(size_of::<Cab>() + MAX);
-            ptr::copy_nonoverlapping(l.as_ptr().cast::<u8>(), onde.add(4), l.len() * 8);
-            ptr::write_volatile(onde.cast::<u32>(), l.len() as u32);
-            n = n.wrapping_add(1); cab.vez = n; cab.magica = MAGICA;
+            let f = flags();
+            let b = canal.manda(Cab { magica: 0, vez: 0, blocos: 0, mapa, pos, nome }, f.map(|(q, base)| (base, q * 125)), 125, &itens().unwrap_or_default());
+            if f.is_some() && !escrita { escrita = tabela(&dados.join("eldenring-blocos.csv")); }
+            if let Some(b) = b && let Ok(mut f) = FLAGS.write() && let Some(f) = f.as_mut() && f.bits != b { f.bits = b.to_vec(); f.vez += 1; }
             thread::sleep(Duration::from_millis(250));
         }
     });

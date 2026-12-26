@@ -15,14 +15,38 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Português</b></p>
 
+Funciona com **Elden Ring**, **Dark Souls Remastered**, **Dark Souls II**, **Dark Souls III**, **Baldur's Gate 3** e **Abiotic Factor**.
+
 O Bittraker lê o seu save, descobre quais conquistas da Steam faltam e mostra o caminho até elas. Quando você aperta **Jogar** nele, o que falta aparece **dentro do jogo**: no mapa, no minimapa e num aviso com o próximo passo.
 
 - **Lê o save sozinho.** Item pego, chefe vencido e missão feita se marcam sem você fazer nada.
-- **Usa o mapa do próprio jogo.** Nada de segunda tela: os pinos ficam em cima do mapa que você já abre.
+- **Usa o mapa do próprio jogo.** Nada de segunda tela: os pinos ficam em cima do mapa que você já abre. Onde o jogo não tem um, como no Dark Souls, o Bittraker desenha.
 - **Não mexe no jogo.** Nada é gravado na pasta dele nem no save. Aberto pela Steam, é o jogo original.
 - **Instala só o que você joga.** Cada jogo é um módulo de cerca de 1 MB.
 - **Se atualiza sozinho.** O programa e os jogos instalados acompanham a última versão daqui.
 - **Fala português e inglês.** Segue o idioma do seu Windows, e dá para trocar quando quiser.
+
+## Um mapa para Dark Souls I, II e III
+
+![Os mapas que o Bittraker desenha: Santuário do Elo de Fogo no Dark Souls Remastered, Majula no Dark Souls II e o Cemitério das Cinzas no Dark Souls III](docs/img/souls.jpg)
+
+Nenhum dos três tem mapa. O Bittraker monta um a partir das próprias fases do jogo, no seu PC: cada área vista de cima, separada por andar, com o chão, as paredes e as escadas de verdade.
+
+| | Dark Souls Remastered | Dark Souls II: Scholar of the First Sin | Dark Souls III |
+|---|---|---|---|
+| Áreas | 17 | 26 | 20 |
+| Pontos | 572 | 1.080 | 929 |
+| No mapa | fogueiras, chefes, itens, lojas e personagens | fogueiras, chefes e itens | fogueiras e itens |
+
+- **Dentro do jogo.** O `M` abre o mapa com o jogo rodando. O marcador azul é você, e o facho mostra para onde a câmera olha.
+- **Um passo para cada conquista.** De que fogueira sair, por onde passar e onde fica a entrada. Uma marca verde fica no lugar, com a distância.
+- **O save marca o que já foi.** Fogueiras acesas e itens pegos saem da lista sozinhos. No Remastered, os chefes também; no Dark Souls II, você marca à mão.
+- **Sempre offline.** O Bittraker fecha a rede do jogo antes de ele começar.
+- **Janela sem bordas** nas opções de vídeo do Dark Souls II e do III, que os jogos não têm.
+
+![A Floresta dos Gigantes Caídos no mapa dentro do jogo, com o menu de categorias](docs/img/souls-mapa.jpg)
+
+O mapa é opcional. Clique em **Compilar mapa** e escolha a qualidade: no Dark Souls III, de 1x (30 MB, cerca de um minuto) a 4x (310 MB, cerca de 4 minutos). É só uma vez.
 
 ## Dentro do jogo
 
@@ -46,21 +70,21 @@ O jogo não tem mapa, então o Bittraker desenha um a partir das próprias fases
 
 ## Jogos com suporte
 
-| | Elden Ring | Baldur's Gate 3 | Abiotic Factor |
-|---|---|---|---|
-| Conquistas | 42 | 54 | 53 |
-| Pontos no mapa | 6.194 | 7.753, em 124 regiões | 16.878, em 35 setores e mundos |
-| Rota | 37 passos, das coletas e missões do fim do jogo | 97 passos, do prólogo ao ato 3 | 115 passos, da chegada ao fim da história e às coleções |
-| Também tem | itens, coleções, ficha de cada ponto | itens, missões, lojas, chefes, companheiros | itens, receitas, compêndio, e-mails, peixes, trocas |
-| Overlay | DirectX 12 | DirectX 11 | DirectX 12 |
-| Progresso | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva | a cada vez que o jogo salva |
-| Como abre | offline, sem o Easy Anti-Cheat | direto, sem o launcher da Larian | direto |
+| | Elden Ring | Baldur's Gate 3 | Abiotic Factor | Dark Souls III | Dark Souls II | Dark Souls Remastered |
+|---|---|---|---|---|---|---|
+| Conquistas | 42 | 54 | 53 | 43 | 38 | 41 |
+| Pontos no mapa | 6.194 | 7.753, em 124 regiões | 16.878, em 35 setores e mundos | 929, em 20 áreas | 1.080, em 26 áreas | 572, em 17 áreas |
+| Rota | 37 passos, das coletas e missões do fim do jogo | 97 passos, do prólogo ao ato 3 | 115 passos, da chegada ao fim da história e às coleções | 42 passos, do primeiro chefe aos três finais e às coleções | 37 passos, da primeira morte às coleções | 40 passos, da primeira fogueira aos dois finais e às coleções |
+| Também tem | itens, coleções, ficha de cada ponto | itens, missões, lojas, chefes, companheiros | itens, receitas, compêndio, e-mails, peixes, trocas | itens, fogueiras, ficha de cada ponto | itens, fogueiras, chefes | itens, fogueiras, chefes, lojas e personagens |
+| Overlay | DirectX 12 | DirectX 11 | DirectX 12 | DirectX 11 | DirectX 11 | DirectX 11 |
+| Progresso | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva | a cada vez que o jogo salva | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva; os chefes você marca | a cada vez que o jogo salva |
+| Como abre | offline, sem o Easy Anti-Cheat | direto, sem o launcher da Larian | direto | offline: o Bittraker fecha a rede do jogo | offline: o Bittraker fecha a rede do jogo | offline: o Bittraker fecha a rede do jogo |
 
 ## A biblioteca
 
 <img src="docs/img/biblioteca.jpg" alt="A biblioteca: Elden Ring instalado, em cores, e Baldur's Gate 3 em cinza, com o botão Instalar" width="760">
 
-Em cores, o que está instalado no Bittraker; em cinza, o que ainda não está. **Instalar** baixa o módulo e monta o mapa e os ícones a partir do jogo que está no seu PC, em menos de um minuto. **Remover** libera o espaço e guarda suas marcações, para o caso de você voltar.
+Em cores, o que está instalado no Bittraker; em cinza, o que ainda não está. **Instalar** baixa o módulo e monta o mapa e os ícones a partir do jogo que está no seu PC, em um ou dois minutos. **Remover** libera o espaço e guarda suas marcações, para o caso de você voltar.
 
 ## Atualizações
 
@@ -88,7 +112,7 @@ São quatro layouts, em claro ou escuro:
 1. Baixe o [`Bittraker.zip`](https://github.com/b1itt3ss-creator/bittraker/releases/latest/download/Bittraker.zip) e extraia numa pasta sua. Evite `Arquivos de Programas`: ele guarda os dados ao lado do programa.
 2. Abra o `Bittraker.exe`. A biblioteca aparece na primeira vez.
 3. Clique em **Instalar** nos jogos que você tem na Steam.
-4. Aperte **Jogar**. O overlay só existe quando o jogo é aberto por aqui.
+4. Aperte **Jogar**. O overlay só existe quando o jogo é aberto por aqui. A seta ao lado do botão liga e desliga o mapa interativo, os passos e, no Dark Souls II e no III, a janela sem bordas.
 
 Você precisa de Windows 10 ou 11 de 64 bits, da Steam com o jogo instalado e do [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), que já vem no Windows 11.
 

@@ -85,10 +85,12 @@ pub fn remover(base: &Path, id: &str) -> Result<(), String> {
     some(fs::remove_dir_all(pasta(base, id)))?;
     let d = base.join("dados");
     some(fs::remove_dir_all(d.join(id)))?;
-    for f in ["json", "ok"] { let _ = fs::remove_file(d.join(format!("overlay-{id}.{f}"))); }
+    let _ = fs::remove_dir_all(d.join(id).with_extension("mapa"));
+    for f in ["json", "ok", "rede"] { let _ = fs::remove_file(d.join(format!("overlay-{id}.{f}"))); }
     Ok(())
 }
-pub fn tamanho(dir: &Path) -> u64 { fs::read_dir(dir).into_iter().flatten().flatten().map(|f| match f.metadata() { Ok(m) if m.is_dir() => tamanho(&f.path()), Ok(m) => m.len(), _ => 0 }).sum() }
+/// O espaço que a pasta ocupa no disco: cada arquivo gasta blocos inteiros de 4 KB, e o mapa são milhares de arquivos pequenos.
+pub fn tamanho(dir: &Path) -> u64 { fs::read_dir(dir).into_iter().flatten().flatten().map(|f| match f.metadata() { Ok(m) if m.is_dir() => tamanho(&f.path()), Ok(m) => m.len().next_multiple_of(4096), _ => 0 }).sum() }
 
 #[cfg(test)]
 mod testes {

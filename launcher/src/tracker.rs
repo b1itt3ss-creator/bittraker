@@ -18,7 +18,7 @@ pub struct Event { nome: String, quando: u64 }
 pub struct CharState { ng: u32, lendarios: Vec<String>, itens: Vec<String>, manual: BTreeMap<String, bool>, historico: Vec<Event> }
 #[derive(Serialize, Deserialize, Default)]
 #[serde(default)]
-pub struct State { selected: Option<String>, chars: BTreeMap<String, CharState> }
+pub struct State { selected: Option<String>, chars: BTreeMap<String, CharState>, /** O que a pessoa desligou no menu ao lado do Jogar: "mapa", "passos", "bordas". */ pub sem: Vec<String> }
 
 pub struct Tracker {
     pub id: String, pub data: Value, pub state: State, pub appid: u32, overlay_file: PathBuf,
@@ -146,7 +146,7 @@ impl Tracker {
                 let mut o = p.clone();
                 o["auto_mapa"] = p["auto"].clone();
                 o["auto"] = auto.into(); o["feito"] = (auto || manual(&chave)).into(); o["chave"] = chave.into();
-                if o["feito"] != true && !flags.0.is_empty() { situacao(&mut o, |f| flags.tem(f)); }
+                if o["feito"] != true && !flags.bits.is_empty() { situacao(&mut o, |f| flags.tem(f)); }
                 o
             }).collect();
             // Passou do ponto: a história não volta, ou a conquista deste passo já não sai.
@@ -244,7 +244,7 @@ impl Tracker {
                  "id": p["id"], "fase": f["nome"], "nome": p["nome"], "local": p["local"], "da": p["da"], "como": p["como"], "aviso": p["aviso"], "graca": p["graca"], "ponto": p["ponto"],
                 "leve": p["precisa"]["nome"].as_str().map(|n| json!([n, p["precisa"]["qtd"], p["precisa"]["item"].as_str().and_then(|i| v["mochila"][i].as_u64()).unwrap_or(0)])) })).collect();
         let texto = json!({
-            "cor": self.data["cor"], "ingles": idioma::ingles(), "claro": self.visual.0, "cores": self.visual.1, "teclas": self.data["abrir"]["teclas"],
+            "cor": self.data["cor"], "ingles": idioma::ingles(), "claro": self.visual.0, "cores": self.visual.1, "teclas": self.data["abrir"]["teclas"], "sem": self.state.sem,
             "feitas": arr(&v["conquistas"]).iter().filter(|c| c["done"] == true).count(), "total": arr(&v["conquistas"]).len(),
             "contadores": arr(&v["lendarios"]).iter().map(|g| json!([g["nome"], g["feitos"], g["total"]])).collect::<Vec<_>>(),
             "manual": self.atual().map(|a| a.1).unwrap_or_default(), "itens": self.atual().map(|a| self.vivo.as_ref().filter(|v| v.0.nome == a.0.nome).map_or(&a.0.itens, |v| &v.1)),
@@ -254,6 +254,14 @@ impl Tracker {
     }
 
     pub fn usa_visual(&mut self, v: (bool, Value)) { self.visual = v; self.write_overlay(); }
+    /// Liga ou desliga um recurso de dentro do jogo. O overlay aberto relê na hora.
+    pub fn recurso(&mut self, qual: &str, ligado: bool) {
+        self.state.sem.retain(|s| s != qual);
+        if !ligado { self.state.sem.push(qual.into()); }
+        self.write_overlay();
+    }
+    /// Há algo para desenhar por cima do jogo?
+    pub fn desenha(&self) -> bool { let a = &self.data["abrir"]["overlay"]; (*a == true || a.is_string()) && ["mapa", "passos"].iter().any(|q| !self.state.sem.iter().any(|s| s == q)) }
     pub fn mark(&mut self, k: &str, on: bool) {
         let valid = arr(&self.view["fases"]).iter().flat_map(|f| arr(&f["passos"])).chain(arr(&self.view["lendarios"]).iter().flat_map(|g| arr(&g["itens"]))).any(|x| x["chave"] == k) || k.starts_with("mapa:");
         let who = self.view["personagem"]["chave"].as_str().unwrap_or("").to_string();

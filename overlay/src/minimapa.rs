@@ -164,7 +164,8 @@ impl Minimapa {
     }
     pub fn lugar(&self, id: &str) -> Option<(&str, Option<&str>)> { self.d.passos.get(id).map(|l| (l.n.as_str(), l.v.as_deref())) }
     /// Desenha por cima do mapa do jogo. `id` é o passo escolhido.
-    pub fn desenha(&mut self, ui: &Ui, fontes: Option<Fontes>, id: Option<&str>) {
+    /// `mapa`: os pontos e o menu de categorias, além do passo.
+    pub fn desenha(&mut self, ui: &Ui, fontes: Option<Fontes>, id: Option<&str>, mapa: bool) {
         self.reler();
         let vistas = self.vistas();
         // O meio do minimapa é o ponto que a câmera segue: a conta de volta dá a posição ao vivo.
@@ -174,7 +175,7 @@ impl Minimapa {
         }
         self.tela = if vistas.iter().any(|v| !v.redondo) { Tela::Grande } else if !vistas.is_empty() { Tela::Minimapa } else if self.tela == Tela::Antes { Tela::Antes } else { Tela::Outra };
         if let Some(v) = vistas.first() { self.conta(&v.nivel); }
-        if self.tela != Tela::Grande { self.menu.solta(); }
+        if self.tela != Tela::Grande || !mapa { self.menu.solta(); }
         let tela = ui.io().display_size;
         let k = (tela[0] / BASE[0]).min(tela[1] / BASE[1]);
         let (tm, escuro) = (tema::agora(), [0.02, 0.02, 0.024, 1.]);
@@ -188,7 +189,7 @@ impl Minimapa {
             // Mapa grande: a área livre entre a legenda, as abas e a lista de pontos de rota.
             let (x0, y0, x1, y1) = (tela[0] / 2. - 1170. * k, 200. * k, tela[0] / 2. + 1190. * k, tela[1] - 20. * k);
             let dentro = |p: [f32; 2]| if v.redondo { p[0].hypot(p[1]) < raio } else { (x0..x1).contains(&(o[0] + p[0])) && (y0..y1).contains(&(o[1] + p[1])) };
-            let pontos = self.d.marcas.get(&v.nivel).into_iter().flatten().filter(|_| self.mostra == 0).filter_map(|m| { let c = self.menu.mostra(&m.3, m.4 != 0)?; let p = ponto(m.0, m.2); dentro(p).then(|| (m, c, [o[0] + p[0], o[1] + p[1]])) });
+            let pontos = self.d.marcas.get(&v.nivel).into_iter().flatten().filter(|_| mapa && self.mostra == 0).filter_map(|m| { let c = self.menu.mostra(&m.3, m.4 != 0)?; let p = ponto(m.0, m.2); dentro(p).then(|| (m, c, [o[0] + p[0], o[1] + p[1]])) });
             if v.redondo { for (m, c, p) in pontos {
                 // Em outro andar ou já feito: apagado.
                 let a = if (m.1 - v.altura).abs() > 6. || m.4 != 0 { 0.4 } else { 1. };
@@ -244,7 +245,7 @@ impl Minimapa {
                 for (g, c) in [(3.5 * e, escuro), (0., tm.cor)] { lista.add_triangle(seta(raio, 4. * e + g * 1.6, 0.), seta(raio, -11. * e - g, 8.5 * e + g), seta(raio, -11. * e - g, -8.5 * e - g), c).filled(true).build(); }
             }
         }
-        if self.tela == Tela::Grande {
+        if self.tela == Tela::Grande && mapa {
             let folha = self.folha.map(|f| (f, self.d.linhas as f32));
             self.menu.desenha(ui, fontes, folha, [tela[0] / 2. - 1846. * k, tela[1] - 1690. * k], 1660. * k, k * 2.);
         }

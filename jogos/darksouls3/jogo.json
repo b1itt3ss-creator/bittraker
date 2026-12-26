@@ -1,0 +1,764 @@
+{
+ "appid": 374320,
+ "nome": "Dark Souls III",
+ "cor": "#f0763c",
+ "mundo": true,
+ "compila": true,
+ "leitor": "darksouls3",
+ "abrir": {
+  "modo": "direto",
+  "exe": "Game/DarkSoulsIII.exe",
+  "bloqueia": [],
+  "offline": true,
+  "overlay": "dx11",
+  "bordas": true,
+  "teclas": [
+   "M",
+   "Insert",
+   "Shift+Delete",
+   "Delete"
+  ],
+  "aberto": "Aberto em modo offline",
+  "nota": "Abre offline, com a rede do jogo fechada",
+  "dica": "Uma marca verde mostra o lugar do passo. M abre o mapa, Delete passa para o próximo passo e Insert muda o tamanho do painel. As opções de vídeo ganham a janela sem bordas"
+ },
+ "fases": [
+  {
+   "id": "chefes",
+   "nome": "Chefes e lugares",
+   "nota": "Na ordem em que a história costuma passar por eles.",
+   "passos": [
+    {
+     "id": "a41",
+     "nome": "Acenda a primeira fogueira",
+     "da": "Conquista: Acendendo",
+     "local": "Cemitério das Cinzas",
+     "como": [
+      "Siga pelo cemitério até a fogueira e toque nela."
+     ],
+     "auto": [
+      {
+       "ach": "ACH41"
+      }
+     ],
+     "alvo": "f:14000001"
+    },
+    {
+     "id": "a27",
+     "nome": "Vença Iudex Gundyr",
+     "da": "Conquista: Iudex Gundyr",
+     "local": "Cemitério das Cinzas",
+     "como": [
+      "Puxe a espada em espiral do peito dele para a luta começar. Na metade da vida ele se transforma: fique perto do lado sem braço e use fogo."
+     ],
+     "auto": [
+      {
+       "ach": "ACH27"
+      }
+     ],
+     "alvo": "f:14000002"
+    },
+    {
+     "id": "a42",
+     "nome": "Ganhe a força das brasas",
+     "da": "Conquista: Abrace a Chama",
+     "local": "Vários lugares",
+     "como": [
+      "Use um Braseiro ou vença um chefe."
+     ],
+     "auto": [
+      {
+       "ach": "ACH42"
+      }
+     ],
+     "alvo": "i:g500"
+    },
+    {
+     "id": "a28",
+     "nome": "Vença Vordt do Vale Boreal",
+     "da": "Conquista: Vordt do Vale Boreal",
+     "local": "Grande Muralha de Lothric",
+     "como": [
+      "Da fogueira da muralha, desça pelos telhados e pelo pátio do cavaleiro de olhos vermelhos até a capela de Emma. Saindo dela, siga até o salão grande: a porta dupla coberta de galhos é a dele.",
+      "Role para baixo dele e ataque por trás; cuidado com a barra de gelo."
+     ],
+     "auto": [
+      {
+       "ach": "ACH28"
+      }
+     ],
+     "alvo": "f:13000002"
+    },
+    {
+     "id": "a29",
+     "nome": "Vença a Grande Madeira Apodrecida",
+     "da": "Conquista: Grande Madeira Apodrecida",
+     "local": "Assentamento de Mortos-vivos",
+     "como": [
+      "Passe pela torre do gigante que atira lanças e pelo prédio com flores nascendo das rachaduras. No pátio seguinte, os mortos-vivos rezam em volta da árvore: chegue perto e ela acorda.",
+      "É opcional. Bata nas bolhas claras do tronco e dos galhos. No meio da luta o chão cede."
+     ],
+     "auto": [
+      {
+       "ach": "ACH29"
+      }
+     ],
+     "alvo": "f:13100001"
+    },
+    {
+     "id": "a30",
+     "nome": "Vença o Sábio de Cristal",
+     "da": "Conquista: Sábio de Cristal",
+     "local": "Estrada dos Sacrifícios",
+     "como": [
+      "Do Acampamento na Floresta, desça para o bosque e atravesse as ruínas no meio dele. Depois da sala dos pilares, suba o caminho até a porta alta.",
+      "Quando ele se divide, o verdadeiro lança cristais roxos e as cópias, azuis. Um golpe no verdadeiro desfaz as outras."
+     ],
+     "auto": [
+      {
+       "ach": "ACH30"
+      }
+     ],
+     "alvo": "f:13300002"
+    },
+    {
+     "id": "a04",
+     "nome": "Vença os Vigilantes do Abismo",
+     "da": "Conquista: Lordes das Cinzas: Vigilantes do Abismo",
+     "local": "Forte de Farron",
+     "como": [
+      "Na Fortaleza de Farron, duas chamas ficam em morros pequenos do lado esquerdo e a terceira, num morro à direita do portão grande, perto das Ruínas de Fortaleza. Apagadas as três, o portão abre. Atravesse a ponte caída até o Perímetro e siga até a porta deles.",
+      "Na primeira parte, os vigilantes também lutam entre si: aproveite."
+     ],
+     "auto": [
+      {
+       "ach": "ACH04"
+      }
+     ],
+     "alvo": "f:13300001"
+    },
+    {
+     "id": "a31",
+     "nome": "Vença os Diáconos das Profundezas",
+     "da": "Conquista: Diáconos das Profundezas",
+     "local": "Catedral das Profundezas",
+     "como": [
+      "Da Capela Purificadora, abra os atalhos do elevador da esquerda e da porta dupla. Dentro da catedral, siga pela capela dos bancos, passe o altar central pela direita e desça a escada até a névoa.",
+      "Ataque sempre o que brilha em vermelho. Depois aparece o arquidiácono: vá direto nele, antes que a maldição encha."
+     ],
+     "auto": [
+      {
+       "ach": "ACH31"
+      }
+     ],
+     "alvo": "f:13500001"
+    },
+    {
+     "id": "a32",
+     "nome": "Vença o Alto Lorde Wolnir",
+     "da": "Conquista: Alto Lorde Wolnir",
+     "local": "Catacumbas de Carthus",
+     "como": [
+      "Das Catacumbas de Carthus, passe pelo corredor da bola de esqueletos e desça até a ponte de cordas grande. Atravesse a ponte e entre na sala das velas.",
+      "Examine o cálice sobre o altar para entrar na luta. Quebre as pulseiras douradas e fique longe da névoa."
+     ],
+     "auto": [
+      {
+       "ach": "ACH32"
+      }
+     ],
+     "alvo": "f:13800000"
+    },
+    {
+     "id": "a36",
+     "nome": "Vença o Antigo Rei Demônio",
+     "da": "Conquista: Antigo Rei Demônio",
+     "local": "Lago Ardente",
+     "como": [
+      "É opcional. Nas catacumbas, corte a ponte de cordas do lado de Wolnir e desça por ela até o lago.",
+      "A fogueira Ruínas do Demônio fica no alto do morro à direita da área do verme de areia. A névoa está no topo da escadaria depois do verme."
+     ],
+     "auto": [
+      {
+       "ach": "ACH36"
+      }
+     ],
+     "alvo": "f:13800004"
+    },
+    {
+     "id": "a33",
+     "nome": "Vença o Pontífice Sulyvahn",
+     "da": "Conquista: Pontífice Sulyvahn",
+     "local": "Irithyll do Vale Boreal",
+     "como": [
+      "O Boneco Pequeno, que os Diáconos deixam, abre a barreira da cidade. Da Igreja de Yorshka, suba a escadaria dos cavaleiros do Pontífice. O portão dourado no alto abre um atalho de volta para o pátio da névoa.",
+      "Na metade da vida ele cria uma cópia: acabe com ela primeiro."
+     ],
+     "auto": [
+      {
+       "ach": "ACH33"
+      }
+     ],
+     "alvo": "f:13700001"
+    },
+    {
+     "id": "a06",
+     "nome": "Vença Aldrich, o Devorador de Deuses",
+     "da": "Conquista: Lorde das Cinzas: Aldrich, o Dev. de Deuses",
+     "local": "Anor Londo",
+     "como": [
+      "Da fogueira de Anor Londo, suba a escadaria dos dois cavaleiros prateados até o salão escuro. A alavanca no canto, guardada por uma criatura rastejante, abre as portas grandes. A névoa fica no fundo do salão principal, depois dos diáconos.",
+      "Ele afunda no chão e volta em outro ponto: corra até ele e bata no corpo. Quando chover flechas, corra em volta da sala."
+     ],
+     "auto": [
+      {
+       "ach": "ACH06"
+      }
+     ],
+     "alvo": "f:13700002"
+    },
+    {
+     "id": "a05",
+     "nome": "Vença Yhorm, o Gigante",
+     "da": "Conquista: Lorde das Cinzas: Yhorm, o Gigante",
+     "local": "Capital Profanada",
+     "como": [
+      "Do Calabouço de Irithyll, atravesse a ponte estreita de pedra até a Capital Profanada. Da fogueira, desça a escada de mão do lado de fora, vire-se e cruze a ponte quebrada. Passe pelas salas dos carcereiros e vire à direita até a névoa.",
+      "Pegue a Governante da tempestade no fundo da sala dele, equipe, carregue a habilidade da arma até o fim e solte. Poucos golpes assim bastam."
+     ],
+     "auto": [
+      {
+       "ach": "ACH05"
+      }
+     ],
+     "alvo": "f:13900001"
+    },
+    {
+     "id": "a34",
+     "nome": "Vença a Dançarina do Vale Boreal",
+     "da": "Conquista: Dançarino do Vale Boreal",
+     "local": "Grande Muralha de Lothric",
+     "como": [
+      "Ela aparece quando você põe a Bacia de juramentos na estátua da capela de Emma. A história leva você até lá depois dos três primeiros Lordes das Cinzas."
+     ],
+     "auto": [
+      {
+       "ach": "ACH34"
+      }
+     ],
+     "alvo": "f:13000004"
+    },
+    {
+     "id": "a37",
+     "nome": "Vença Oceiros, o Rei Decaído",
+     "da": "Conquista: Oceiros, o Rei Decaído",
+     "local": "Jardim do Rei Decaído",
+     "como": [
+      "Depois da Dançarina, suba a escada de mão e vire à esquerda antes de entrar no castelo. Desça no elevador da torre e role para fora na beirada do meio do caminho. Atravesse o jardim, suba a escada da direita e desça até a névoa.",
+      "É opcional. Na segunda parte ele investe muito: fique ao lado dele."
+     ],
+     "auto": [
+      {
+       "ach": "ACH37"
+      }
+     ],
+     "alvo": "f:13000001"
+    },
+    {
+     "id": "a25",
+     "nome": "Chegue aos Túmulos Abandonados",
+     "da": "Conquista: Túmulos Abandonados",
+     "local": "Túmulos Abandonados",
+     "como": [
+      "Depois de Oceiros, bata na parede do fim do corredor, atrás da sala dele: ela é falsa."
+     ],
+     "auto": [
+      {
+       "ach": "ACH25"
+      }
+     ],
+     "alvo": "f:14000003"
+    },
+    {
+     "id": "a38",
+     "nome": "Vença o Campeão Gundyr",
+     "da": "Conquista: Campeão Gundyr",
+     "local": "Túmulos Abandonados",
+     "como": [
+      "É opcional. Mais rápido que o do começo: apare os golpes ou fique colado nele."
+     ],
+     "auto": [
+      {
+       "ach": "ACH38"
+      }
+     ],
+     "alvo": "f:14000004"
+    },
+    {
+     "id": "a35",
+     "nome": "Vença a Armadura do Matador de Dragões",
+     "da": "Conquista: Armadura do Matador de Dragões",
+     "local": "Castelo Lothric",
+     "como": [
+      "Da fogueira Castelo Lothric, a ponte é guardada por dois dragões. Acabe com a massa escura presa neles (fogo tira muito) para liberar o caminho. Depois atravesse a igreja até a ponte de cima.",
+      "Na segunda parte, cuidado com as bolas de fogo que vêm de fora."
+     ],
+     "auto": [
+      {
+       "ach": "ACH35"
+      }
+     ],
+     "alvo": "f:13010001"
+    },
+    {
+     "id": "a26",
+     "nome": "Chegue ao Pico dos Arquidragões",
+     "da": "Conquista: Pico do Arquidragão",
+     "local": "Pico dos Arquidragões",
+     "como": [
+      "Depois de Oceiros, pegue o gesto Caminho do Dragão no corpo que medita. No Calabouço de Irithyll, sente com esse gesto no tapete ao lado do dragonoide, no mirante, e espere."
+     ],
+     "auto": [
+      {
+       "ach": "ACH26"
+      }
+     ],
+     "alvo": "f:13200000"
+    },
+    {
+     "id": "a39",
+     "nome": "Vença o Wyvern Ancião",
+     "da": "Conquista: Wyvern Ancião",
+     "local": "Pico dos Arquidragões",
+     "como": [
+      "Puxe a alavanca à esquerda do prédio grande para abrir o portão. Corra pela arena até o fim, entre no prédio e suba pelas escadas de mão e tábuas até ficar acima dele.",
+      "Não lute no chão: caia de cima na cabeça dele com um ataque."
+     ],
+     "auto": [
+      {
+       "ach": "ACH39"
+      }
+     ],
+     "alvo": "f:13200003"
+    },
+    {
+     "id": "a40",
+     "nome": "Vença o Rei Sem Nome",
+     "da": "Conquista: O Rei Sem Nome",
+     "local": "Pico dos Arquidragões",
+     "como": [
+      "O sino fica logo depois da fogueira Grande Campanário. Puxe a alavanca ao lado dele: o céu fecha e as nuvens viram um caminho até a névoa.",
+      "É opcional. Na primeira parte, mire na cabeça do dragão."
+     ],
+     "auto": [
+      {
+       "ach": "ACH40"
+      }
+     ],
+     "alvo": "f:13200001"
+    },
+    {
+     "id": "a07",
+     "nome": "Vença Lothric, Príncipe Mais Jovem",
+     "da": "Conquista: Lorde das Cinzas: Lothric, Prínc. Mais Jovem",
+     "local": "Grande Biblioteca",
+     "como": [
+      "A Chave da Grande Biblioteca vem depois dos três primeiros Lordes das Cinzas e abre a porta dupla. Suba a biblioteca, saia pelos telhados e ligue o elevador de atalho. A sala dos príncipes fica depois da porta dupla, no alto da escadaria.",
+      "Na segunda parte, Lothric vai nas costas do irmão: ataques por trás acertam os dois."
+     ],
+     "auto": [
+      {
+       "ach": "ACH07"
+      }
+     ],
+     "alvo": "f:13410000"
+    }
+   ]
+  },
+  {
+   "id": "finais",
+   "nome": "Finais",
+   "nota": "Cada um pede vencer o último chefe de novo: três jornadas, contando o NG+.",
+   "passos": [
+    {
+     "id": "a01",
+     "nome": "Final: Acender a Primeira Chama",
+     "da": "Conquista: Acender a Primeira Chama",
+     "local": "Fornalha da Primeira Chama",
+     "como": [
+      "Vença a Alma das Cinzas e toque na fogueira."
+     ],
+     "auto": [
+      {
+       "ach": "ACH01"
+      }
+     ],
+     "alvo": "f:14100002"
+    },
+    {
+     "id": "a02",
+     "nome": "Final: O Fim do Fogo",
+     "da": "Conquista: O Fim do Fogo",
+     "local": "Fornalha da Primeira Chama",
+     "como": [
+      "Entregue os Olhos de Guardiã do Fogo a ela no santuário. Depois do último chefe, chame a Guardiã pelo sinal no chão."
+     ],
+     "auto": [
+      {
+       "ach": "ACH02"
+      }
+     ],
+     "alvo": "i:g2138"
+    },
+    {
+     "id": "a03",
+     "nome": "Final: A Usurpação do Fogo",
+     "da": "Conquista: A Usurpação do Fogo",
+     "local": "Fornalha da Primeira Chama",
+     "como": [
+      "Yoel está entre os peregrinos mortos perto da fogueira Pé da Grande Muralha: chame-o para o santuário. Lá, deixe que ele revele sua força cinco vezes; para a opção voltar, é preciso morrer algumas vezes. Faça isso antes de abrir o caminho para as Catacumbas de Carthus. Yuria aparece no lugar dele.",
+      "Esgote as conversas com Anri no Acampamento na Floresta, no santuário depois dos Diáconos, nas Catacumbas e na igreja de Irithyll. Nas Catacumbas, não conte onde Horace está. Na igreja, não ataque o peregrino disfarçado de estátua.",
+      "Vença o Pontífice Sulyvahn e fale com Yuria até ela citar o casamento. Em Anor Londo, a sala antes da torre giratória tem uma estátua falsa: passe por ela, fale com o peregrino e termine a cerimônia. Depois do último chefe, toque na fogueira sem chamar a Guardiã."
+     ],
+     "auto": [
+      {
+       "ach": "ACH03"
+      }
+     ],
+     "alvo": "f:13100004",
+     "aviso": "É o final mais fácil de perder. Matar o peregrino ou curar o Sinal Negro com a Guardiã do Fogo encerra tudo."
+    }
+   ]
+  },
+  {
+   "id": "pactos",
+   "nome": "Pactos",
+   "nota": "Basta receber o emblema de cada um.",
+   "passos": [
+    {
+     "id": "a18",
+     "nome": "Caminho Azul",
+     "da": "Conquista: Pacto: Caminho Azul",
+     "local": "Grande Muralha de Lothric",
+     "como": [
+      "Fale com Emma, na capela da Grande Muralha."
+     ],
+     "auto": [
+      {
+       "ach": "ACH18"
+      }
+     ],
+     "alvo": "f:13000004"
+    },
+    {
+     "id": "a22",
+     "nome": "Criadores de Montes",
+     "da": "Conquista: Pacto: Criadores de Montes",
+     "local": "Assentamento de Mortos-vivos",
+     "como": [
+      "Antes de vencer a Grande Madeira, entre na gaiola que um morto-vivo carrega nas costas e fale com Hodrick. Com ela já vencida, o emblema fica no altar do fosso."
+     ],
+     "auto": [
+      {
+       "ach": "ACH22"
+      }
+     ],
+     "alvo": "f:13100001"
+    },
+    {
+     "id": "a19",
+     "nome": "Sentinelas Azuis",
+     "da": "Conquista: Pacto: Sentinelas Azuis",
+     "local": "Estrada dos Sacrifícios",
+     "como": [
+      "Fale com Anri e depois com Horace na fogueira do Acampamento na Floresta."
+     ],
+     "auto": [
+      {
+       "ach": "ACH19"
+      }
+     ],
+     "alvo": "f:13300000"
+    },
+    {
+     "id": "a23",
+     "nome": "Vigilantes de Farron",
+     "da": "Conquista: Pacto: Vigilantes de Farron",
+     "local": "Forte de Farron",
+     "como": [
+      "No pântano, procure a construção em ruínas cercada de sanguessugas, com uma escada de mão. Suba: a sala do lobo e a fogueira ficam lá em cima.",
+      "Ajoelhe-se diante do Velho Lobo de Farron."
+     ],
+     "auto": [
+      {
+       "ach": "ACH23"
+      }
+     ],
+     "alvo": "f:13300005"
+    },
+    {
+     "id": "a21",
+     "nome": "Dedos de Rosaria",
+     "da": "Conquista: Pacto: os Dedos de Rosaria",
+     "local": "Catedral das Profundezas",
+     "como": [
+      "Da Capela Purificadora, pegue o elevador depois da porta dupla do atalho e suba. Lá fora, contorne a beirada da esquerda, suba a escada de mão e siga pelos telhados e vigas até a sala dos vermes. O quarto fica depois do portão quebrado.",
+      "Fale com Rosaria e aceite servir."
+     ],
+     "auto": [
+      {
+       "ach": "ACH21"
+      }
+     ],
+     "alvo": "f:13500002"
+    },
+    {
+     "id": "a24",
+     "nome": "Devoto de Aldrich",
+     "da": "Conquista: Pacto: Devoto de Aldrich",
+     "local": "Irithyll do Vale Boreal",
+     "como": [
+      "Depois do pátio do Pontífice, suba a escada, entre no prédio e bata na parede da esquerda: é falsa. A escada de mão desce até a sala alagada da Reserva de Água, com duas feras grandes que não voltam depois de mortas.",
+      "Fale com o arquidiácono McDonnell, num canto da sala."
+     ],
+     "auto": [
+      {
+       "ach": "ACH24"
+      }
+     ],
+     "alvo": "f:13700006"
+    },
+    {
+     "id": "a20",
+     "nome": "Lâmina da Lua Negra",
+     "da": "Conquista: Pacto: Lâmina da Lua Negra",
+     "local": "Irithyll do Vale Boreal",
+     "como": [
+      "Na torre giratória antes de Anor Londo, suba e gire a plataforma no alto. Volte pelos degraus até a beirada que parece não levar a nada, pise na ponte invisível, vá para a direita e deixe-se cair na torre.",
+      "Fale com Yorshka na Torre da Prisão. O gesto que Sirris ensina abre o pacto."
+     ],
+     "auto": [
+      {
+       "ach": "ACH20"
+      }
+     ],
+     "alvo": "f:13700008"
+    },
+    {
+     "id": "a17",
+     "nome": "Guerreiro da Luz Solar",
+     "da": "Conquista: Pacto: Guerreiro da Luz Solar",
+     "local": "Castelo Lothric",
+     "como": [
+      "Da fogueira Castelo Lothric, passe pela igreja, pegue o atalho do elevador e suba a escada de mão da esquerda até o telhado. Volte por ele, entre no prédio, desça a outra escada de mão e atravesse a ponte coberta.",
+      "O emblema fica no altar do sol quebrado, abaixo da fogueira Casernas do Dragão."
+     ],
+     "auto": [
+      {
+       "ach": "ACH17"
+      }
+     ],
+     "alvo": "f:13010002"
+    }
+   ]
+  },
+  {
+   "id": "reforcos",
+   "nome": "Reforços",
+   "passos": [
+    {
+     "id": "a15",
+     "nome": "Fogueira no máximo",
+     "da": "Conquista: Fogueira Definitiva",
+     "local": "Santuário do Elo de Fogo",
+     "como": [
+      "Queime fragmentos de osso de morto-vivo na fogueira do santuário até ela não subir mais."
+     ],
+     "auto": [
+      {
+       "ach": "ACH15"
+      }
+     ],
+     "alvo": "i:g2143"
+    },
+    {
+     "id": "a16",
+     "nome": "Frasco de Estus no máximo",
+     "da": "Conquista: Estus Definitivo",
+     "local": "Santuário do Elo de Fogo",
+     "como": [
+      "Leve os fragmentos de Estus a Andre até chegar a 15 usos."
+     ],
+     "auto": [
+      {
+       "ach": "ACH16"
+      }
+     ],
+     "alvo": "i:g2141"
+    },
+    {
+     "id": "a08",
+     "nome": "Uma arma no reforço máximo",
+     "da": "Conquista: Reforço de Arma Suprema",
+     "local": "Santuário do Elo de Fogo",
+     "como": [
+      "Leve uma arma a +10, ou a +5 as que usam escamas ou titanita cintilante. O último reforço pede uma Placa de titanita."
+     ],
+     "auto": [
+      {
+       "ach": "ACH08"
+      }
+     ],
+     "alvo": "i:g1003"
+    },
+    {
+     "id": "a09",
+     "nome": "Todas as infusões",
+     "da": "Conquista: Mestre da Infusão",
+     "local": "Santuário do Elo de Fogo",
+     "como": [
+      "Entregue a Andre as quatro hulhas e faça cada tipo de infusão ao menos uma vez."
+     ],
+     "auto": [
+      {
+       "ach": "ACH09"
+      }
+     ],
+     "alvo": "g:carvao"
+    }
+   ]
+  },
+  {
+   "id": "colecoes",
+   "nome": "Coleções",
+   "nota": "As que mais pedem atenção: vendedores que morrem ou vão embora levam itens com eles.",
+   "passos": [
+    {
+     "id": "a10",
+     "nome": "Todos os feitiços",
+     "da": "Conquista: Mestre dos Feitiços",
+     "local": "Vários lugares",
+     "como": [
+      "Leve os pergaminhos a Orbeck e o tomo de Karla a ela, e troque as almas de chefe com Ludleth."
+     ],
+     "auto": [
+      {
+       "ach": "ACH10"
+      }
+     ],
+     "alvo": "g:tomo",
+     "aviso": "Compre algo de Orbeck: se você passar por chefes demais sem comprar, ele vai embora."
+    },
+    {
+     "id": "a11",
+     "nome": "Todas as piromancias",
+     "da": "Conquista: Mestre das Piromancias",
+     "local": "Vários lugares",
+     "como": [
+      "Leve os tomos de piromancia a Cornyx e a Karla e troque as almas de chefe com Ludleth."
+     ],
+     "auto": [
+      {
+       "ach": "ACH11"
+      }
+     ],
+     "alvo": "g:tomo"
+    },
+    {
+     "id": "a12",
+     "nome": "Todos os milagres",
+     "da": "Conquista: Mestre dos Milagres",
+     "local": "Vários lugares",
+     "como": [
+      "Leve os tomos divinos a Irina. Outros vêm de pactos e das almas de chefe trocadas com Ludleth."
+     ],
+     "auto": [
+      {
+       "ach": "ACH12"
+      }
+     ],
+     "alvo": "g:tomo",
+     "aviso": "Os tomos sombrios mudam Irina para sempre. Se quiser mantê-la, entregue-os a Karla."
+    },
+    {
+     "id": "a13",
+     "nome": "Todos os anéis",
+     "da": "Conquista: Mestre dos Anéis",
+     "local": "Vários lugares",
+     "como": [
+      "As versões +1, +2 e +3 não contam. Uma parte vem de vendedores, pactos e missões de personagens."
+     ],
+     "auto": [
+      {
+       "ach": "ACH13"
+      }
+     ],
+     "alvo": "g:anel"
+    },
+    {
+     "id": "a14",
+     "nome": "Todos os gestos",
+     "da": "Conquista: Mestre da Expressão",
+     "local": "Vários lugares",
+     "como": [
+      "A maioria vem de conversar com os personagens. Fale com cada um até ele repetir a frase."
+     ],
+     "auto": [
+      {
+       "ach": "ACH14"
+      }
+     ],
+     "aviso": "Vários gestos somem se o personagem morrer ou for embora antes."
+    }
+   ]
+  }
+ ],
+ "lendarios": [],
+ "conquistas": {
+  "ACH00": "Sai sozinha quando as outras 42 estiverem feitas."
+ },
+ "passoDaConquista": {
+  "ACH41": "a41",
+  "ACH27": "a27",
+  "ACH42": "a42",
+  "ACH28": "a28",
+  "ACH29": "a29",
+  "ACH30": "a30",
+  "ACH04": "a04",
+  "ACH31": "a31",
+  "ACH32": "a32",
+  "ACH36": "a36",
+  "ACH33": "a33",
+  "ACH06": "a06",
+  "ACH05": "a05",
+  "ACH34": "a34",
+  "ACH37": "a37",
+  "ACH25": "a25",
+  "ACH38": "a38",
+  "ACH35": "a35",
+  "ACH26": "a26",
+  "ACH39": "a39",
+  "ACH40": "a40",
+  "ACH07": "a07",
+  "ACH01": "a01",
+  "ACH02": "a02",
+  "ACH03": "a03",
+  "ACH18": "a18",
+  "ACH22": "a22",
+  "ACH19": "a19",
+  "ACH23": "a23",
+  "ACH21": "a21",
+  "ACH24": "a24",
+  "ACH20": "a20",
+  "ACH17": "a17",
+  "ACH15": "a15",
+  "ACH16": "a16",
+  "ACH08": "a08",
+  "ACH09": "a09",
+  "ACH10": "a10",
+  "ACH11": "a11",
+  "ACH12": "a12",
+  "ACH13": "a13",
+  "ACH14": "a14"
+ }
+}

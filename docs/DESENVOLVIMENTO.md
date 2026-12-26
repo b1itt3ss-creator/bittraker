@@ -62,6 +62,31 @@ Português e inglês. No automático, segue o Windows: português se ele estiver
 - **No jogo (DirectX 12):** `overlay\src\abiotic.rs`. Ele lê a câmera e a posição da memória, sem endereço fixo; o que achou fica em `dados\abioticfactor-overlay.log`. M abre o mapa (menos no chat e com o cursor do jogo na tela), Delete próximo passo, Shift+Delete anterior, Insert tamanho.
 - Testar o overlay sem abrir o jogo: `FOTO_JOGO=abioticfactor` no teste por foto, com `FOTO_EU=leste,sul,altura,giro` para escolher a posição.
 
+## Dark Souls III
+- `extrator-ds3\` lê a pasta `Game` e gera `app\dados\darksouls3\`: cada área desenhada de cima e cortada em andares pela malha de navegação, mais os tesouros, as fogueiras e os ícones. As chaves públicas dos pacotes ficam em `extrator-ds3\chaves\`.
+- As áreas, na ordem da página, estão em `src\area.rs`. O andar 0 é o que tem mais pontos.
+- Cada tesouro leva a marca que o jogo liga ao pegar, e cada fogueira, a de acesa: um leitor de save só precisa responder a essas marcas.
+- `"compila": true` no `jogo.json` deixa o desenho do mapa para quando a pessoa clicar em Compilar mapa. Os dados (`dados`) entram sozinhos; o desenho (`mapa`) tem a versão dele em `mapa.txt`, que não depende do idioma. A nitidez (1 a 4, último argumento do extrator) fica em `mapa\nitidez.txt`: ela multiplica os azulejos e acrescenta zooms, sem mudar as coordenadas do `mundo.json`. O extrator conta o andamento em linhas `@ <0 a 1> <área>`.
+- `chao`, em cada camada do `mundo.json`, diz em que andar cai uma posição: quadros de 4 m, `[quadro, andar, altura]` em fila.
+- O leitor do save é `launcher\src\leitores\darksouls3.rs`; o save só é lido. `darksouls3-blocos.csv` diz em que bloco do save ficam as marcas de cada grupo (marca / 10000).
+- **No jogo (DirectX 11):** `overlay\src\darksouls3.rs`, com o mapa de `abiotic.rs`. Os endereços são da versão 1.15.2; noutra versão ele não liga e avisa em `dados\darksouls3-overlay.log`.
+- **Offline:** o jogo não tem anti-cheat para desligar, mas pune quem joga online com o save mexido. O tracker cria o processo parado, põe a DLL, que barra as conexões para fora do PC, e só então deixa ele rodar. Sem a confirmação da DLL, o jogo é fechado.
+- **Janela sem bordas:** é a janela comum do jogo sem a moldura. A opção do menu entra por três ponteiros de uma tabela, trocados na memória; a escolha fica em `dados\darksouls3-janela.txt`.
+- `extrator-ds3\rota.mjs` gera o `jogo.json` e o `en.json`. Mudou a rota: rodar com `node`, não editar o JSON.
+- Olhar um arquivo do jogo: `extrator-ds3.exe <pasta Game> <saída> cru|lista|param|textos <caminho ou tabela>`.
+
+## Dark Souls II e Dark Souls Remastered
+- `extrator-ds2\` lê a pasta `Game` do Scholar of the First Sin e `extrator-ds1\`, a pasta do Remastered, que traz os arquivos soltos. Os dois usam a base `souls\`, a mesma do III: desenho das áreas, andares, ícones e `mundo.json`.
+- `cargo run --release -p extrator-ds1 -- <pasta do jogo> <saída> dados|mapa|tudo <porbr|engus> [nitidez]`; o do II é igual.
+- No I, os nomes das fogueiras e das pessoas estão em `src\lugares.rs`: o jogo não guarda esses nomes por lugar. Os baús com lotes 4000 a 4999 ficam fora: são a reserva que devolve um item único perdido.
+- As rotas ficam em `rota.mjs`, na pasta de cada extrator, e gravam com `souls\rota.mjs`.
+- O save do II sai de `launcher\src\leitores\darksouls2.rs`: fogueiras acesas, itens pegos, mochila, nível, tempo e lugar. As marcas são uma lista de números, não um bloco de bits. Falta achar os chefes. Para conferir com um save: `DS2_SAVE=<caminho inteiro> cargo test -p bittraker -- darksouls2 --nocapture`.
+- O II abre offline e tem a janela sem bordas no menu do jogo (`overlay\src\darksouls2.rs` e `launcher\src\bordas.rs`).
+- O save do Remastered sai de `launcher\src\leitores\darksouls1.rs`: flags do jogo, mochila, nível, ciclo, tempo e lugar. No `mundo.json`, fogueiras e chefes levam o número do objeto na fase; o leitor tem a tabela que troca pelo da flag. Para conferir: `DS1_SAVE=<caminho inteiro>`.
+- **No jogo (DirectX 11):** os dois abrem offline como o III e usam o mapa de `abiotic.rs`. `overlay\src\souls.rs` tem o que é comum; `darksouls1.rs` e `darksouls2.rs`, os endereços de posição, mapa, nome e câmera, das versões 1.03.1 e 1.0.3. O overlay só conta onde você está: o progresso continua vindo do save. O que foi lido fica em `dados\<jogo>-overlay.log`.
+- Testado no jogo com os dois: posição, área, câmera, mapa e, no II, a marca verde (o save usado no Remastered já tinha tudo). O Remastered demora no título enquanto a conexão desiste: parece parado, mas segue. Os menus dele aceitam `E`, não Enter.
+- O marcador de quem joga é desenhado duas vezes, por `voce` em `abiotic.rs` e em `mundo.js`: mudou um, mude o outro. A direção vai para a página em radianos, com zero no sul (`souls::direcao`).
+
 ## A pasta do jogo fica limpa
 Nada é gravado nela: overlay e pinos só existem na memória do processo que o Bittraker abriu. Pela Steam o jogo é o original. `abrir.originais` no `jogo.json` lista os programas e DLLs que vêm com o jogo; se aparecer outro na pasta, o Bittraker avisa.
 
@@ -69,6 +94,7 @@ Nada é gravado nela: overlay e pinos só existem na memória do processo que o 
 Botão no canto direito ou **Ctrl+B**. Mostra os jogos com suporte; em cinza, os que não estão instalados no Bittraker.
 
 - Cada jogo é um módulo em `app\jogos\<id>\`: `jogo.json`, `en.json`, `extrator.exe` e `modulo.json`. Código: `launcher\src\modulos.rs` e `biblioteca.js`.
+- A barra dos jogos se reordena arrastando, ou com Ctrl e uma seta. A ordem fica em `ordem` no `estado.json`; jogo novo entra no fim, e o primeiro é o que abre com o programa.
 - **Instalar** abre `app\modulos\<id>.zip`; se não houver, baixa do lançamento `jogos` no GitHub. O endereço vem de `repository`, no `launcher\Cargo.toml`; a variável `BITTRAKER_ORIGEM`, na compilação, troca por outro.
 - **Remover** apaga o módulo, o mapa e os ícones. Ficam as marcações e as anotações.
 - **Cada jogo tem versão própria**, no `jogos\catalogo.json`; o `monta.ps1` passa para o `modulo.json` de cada um:
@@ -107,8 +133,10 @@ Só entra jogo com suporte. Falta de qualquer um destes passos deixa o jogo fora
 
 `cor` (opcional) é a cor de destaque na janela e no overlay; sem ela, a janela tira uma da capa do jogo.
 
-`abrir.modo`: `steam` abre normalmente pela Steam; `direto` abre o `exe` sem passar por ela, para jogar offline. `bloqueia` lista processos que fazem o Bittraker fechar o jogo. `overlay` é `true` (DirectX 12) ou `"dx11"`, só em jogo sem anti-cheat ativo. `teclas` troca as do overlay (mapa, tamanho, anterior, próximo); `aberto` e `dica` são os textos com o jogo aberto.
+`abrir.modo`: `steam` abre normalmente pela Steam; `direto` abre o `exe` sem passar por ela, para jogar offline. `bloqueia` lista processos que fazem o Bittraker fechar o jogo. `overlay` é `true` (DirectX 12) ou `"dx11"`, só em jogo sem anti-cheat ativo. `teclas` troca as do overlay (mapa, tamanho, anterior, próximo); `aberto` e `dica` são os textos com o jogo aberto. `bordas: true` acrescenta ao menu do jogo a opção de janela sem bordas (hoje no Dark Souls II e no III).
+
+A seta ao lado de Jogar desliga mapa, passos e janela sem bordas em cada jogo. O que está desligado fica em `sem` no `estado.json` e no `overlay-<jogo>.json`, que a DLL relê com o jogo aberto; a janela sem bordas só é lida na abertura.
 
 O overlay só é injetado no processo que o Bittraker criou, e a DLL não faz nada sem a variável `TRACKER_OVERLAY`.
 
-`"mundo": true` liga as telas Mapa e Itens; hoje há extrator para Elden Ring, Baldur's Gate 3 e Abiotic Factor. O que muda de um jogo para outro na página fica em `PERFIS` (`mundo.js`, `bg3.js`, `abf.js`).
+`"mundo": true` liga as telas Mapa e Itens; hoje há extrator para Elden Ring, Baldur's Gate 3, Abiotic Factor e os três Dark Souls. O que muda de um jogo para outro na página fica em `PERFIS` (`mundo.js`, `bg3.js`, `abf.js`, `souls.js`).

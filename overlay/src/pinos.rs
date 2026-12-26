@@ -57,7 +57,7 @@ pub struct Pinos {
     p: Option<Pontos>, fixas: usize, folha: Option<TextureId>,
     ligadas: Vec<bool>, fechados: HashSet<usize>, tudo: bool, nao_tenho: bool, mochila: HashSet<String>, antes: Option<Vec<bool>>,
     manual: HashSet<String>, montes: Vec<Monte>, chave: (u32, u32, i32, u8), mudou: u32, conta: Vec<[u32; 2]>, camada_eu: u8, /** O ponto sob a mira que fica numa masmorra. */ sob: Option<usize>, /** A porta mostrada e o ponto de onde se veio. */ guia: Option<(usize, usize)>, cursor: [f32; 2], /** O jogo está na frente. */ na_frente: bool,
-    painel: bool, soltando: bool, /** O mapa vai andar sozinho: o painel sai da frente. */ pub fecha: bool, controle: bool, mexeu: u64, foco: Linha, rolagem: f32, rolar: bool, mouse: [f32; 2],
+    painel: bool, soltando: bool, /** O mapa vai andar sozinho: o painel sai da frente. */ pub fecha: bool, /** O mapa interativo foi desligado no tracker: fica só o caminho do passo. */ pub desligado: bool, controle: bool, mexeu: u64, foco: Linha, rolagem: f32, rolar: bool, mouse: [f32; 2],
     apertadas: [bool; 13], novas: [bool; 13], botoes: u16, novos: u16, repete: Instant, pacote: u32, visto: Option<Instant>, perto: Vec<(f32, usize)>, perto_em: Instant,
 }
 
@@ -86,7 +86,7 @@ impl Pinos {
         let h = Instant::now();
         Pinos { dir: dados.join(jogo), notas: dados.join(format!("{jogo}-notas.json")), salvo: dados.join(format!("{jogo}-no-mapa.json")), tempos: [None; 2], png: vec![], olhou: None, p: None, fixas: 0, folha: None,
             ligadas: vec![], fechados: HashSet::new(), tudo: false, nao_tenho: false, mochila: HashSet::new(), antes: None, manual: HashSet::new(), montes: vec![], chave: (0, 0, 0, 9), mudou: 1, conta: vec![], camada_eu: 0, sob: None, guia: None, cursor: [0.; 2], na_frente: false,
-            painel: false, soltando: false, fecha: false, mexeu: 0, foco: Linha::Faltam, rolagem: 0., rolar: false, mouse: [0.; 2], controle: false, apertadas: [false; 13], novas: [false; 13], botoes: 0, novos: 0, repete: h, pacote: 0, visto: None, perto: vec![], perto_em: h }
+            painel: false, soltando: false, fecha: false, desligado: false, mexeu: 0, foco: Linha::Faltam, rolagem: 0., rolar: false, mouse: [0.; 2], controle: false, apertadas: [false; 13], novas: [false; 13], botoes: 0, novos: 0, repete: h, pacote: 0, visto: None, perto: vec![], perto_em: h }
     }
     /// O que foi marcado à mão e o que está na mochila, segundo o save.
     pub fn progresso(&mut self, m: &[String], i: &[String]) {
@@ -373,7 +373,8 @@ impl Pinos {
         if self.visto.is_none() { self.camada_eu = f.camada; }
         self.visto = Some(Instant::now());
         self.entrada();
-        if self.fecha { self.fecha = false; self.painel = false; self.soltando = false; }
+        if self.desligado { self.guia = None; }
+        if self.fecha || self.desligado && self.painel { self.fecha = false; self.painel = false; self.soltando = false; }
         if f.menu || self.p.is_none() { if self.painel { self.painel = false; } mapa::SEGURA.store(false, Relaxed); mapa::CLICA.store(false, Relaxed); return; }
         if mapa::CLICOU.swap(false, Relaxed) { self.vai_entrada(); }
         self.arruma(&f);
@@ -388,7 +389,7 @@ impl Pinos {
         let mut alvo: Option<(f32, usize)> = None;
         let mut vis: Vec<(usize, [f32; 2])> = vec![];
         let (cima, baixo) = (origem[1] + 92. * e, origem[1] + 985. * e);
-        for (n, m) in self.montes.iter().enumerate() {
+        for (n, m) in self.montes.iter().enumerate().filter(|_| !self.desligado) {
             let q = tela(m.x, m.y);
             let q = [q[0] + m.sai[0] * k, q[1] + m.sai[1] * k];
             if q[0] < -20. * e || q[0] > larg + 20. * e || q[1] < cima || q[1] > baixo + 44. * e { continue; }
@@ -472,7 +473,7 @@ impl Pinos {
         drop(g);
 
         // O painel só larga o mapa quando os botões sobem, para o jogo não ver o mesmo toque.
-        let muda = self.nova(TAB) || self.botao(0x40);
+        let muda = !self.desligado && (self.nova(TAB) || self.botao(0x40));
         if self.painel && (muda || self.nova(ESC) || self.botao(0x2000)) { self.painel = false; self.soltando = true; }
         else if !self.painel && muda { self.painel = true; self.soltando = false; self.rolar = true; }
         else if self.nova(V) && let Some(k) = marcavel { self.marca(k); }
@@ -481,7 +482,7 @@ impl Pinos {
         mapa::CLICA.store(clica && self.na_frente && !self.painel && !self.soltando, Relaxed);
         if self.painel { self.desenha_painel(ui, fontes, [origem[0] + 40. * e, origem[1] + 118. * e], e, destaque, marcavel, &f, alvo.is_none(), larg - origem[0] - 40. * e); }
         else {
-            self.dica(ui, fontes, [origem[0] + 40. * e, baixo - 46. * e], e, marcavel, rota, clica);
+            if !self.desligado || rota.is_some() { self.dica(ui, fontes, [origem[0] + 40. * e, baixo - 46. * e], e, marcavel, rota, clica); }
             if let Some(r) = rota { self.passo(ui, fontes, [origem[0] + 40. * e, origem[1] + 118. * e], e, r, &f); }
         }
     }
@@ -582,7 +583,7 @@ impl Pinos {
     fn dica(&self, ui: &Ui, fontes: Option<Fontes>, p: [f32; 2], e: f32, marcavel: Option<usize>, rota: Option<&Rota>, clica: bool) {
         let _f = fontes.map(|f| ui.push_font(f.normal));
         let tm = tema::agora();
-        let mut l = vec![(if self.controle { "L3" } else { "Tab" }, tr("Categorias").to_string())];
+        let mut l = if self.desligado { vec![] } else { vec![(if self.controle { "L3" } else { "Tab" }, tr("Categorias").to_string())] };
         if let Some(k) = marcavel && !self.controle { l.push(("V", if self.manual.contains(&self.p.as_ref().unwrap().marcas[k].id) || self.montes.iter().any(|m| m.feito && m.ms[0] == k) { tr("Desmarcar") } else { tr("Marcar como feito") }.into())); }
         let (ver, trocar) = if self.controle { ("R3 + ↓", "R3 + ← →") } else { ("F7", "F9  F10") };
         let tecla = if self.controle { "R3 + ↑" } else { "F8" };

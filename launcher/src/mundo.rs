@@ -1,12 +1,14 @@
 //! Mapa e itens de um jogo. Os dados saem do próprio jogo instalado, pelo extrator, e ficam em `dados/<jogo>/`.
 use idioma::{tf, tr};
+use crate::leitores::darksouls3;
 use crate::leitores::eldenring::{mochila, nome_vivo};
-use crate::leitores::{Flags, Personagem};
+use crate::leitores::{Flags, Jogo, Personagem};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::{fs, ptr};
 
 pub struct Mundo { flags: Vec<u32>, /** Nome do sinal de cada flag e o nível dele, nos jogos sem flags numeradas. */ chaves: Vec<(String, String)>, pub ultimo: String }
@@ -14,30 +16,75 @@ pub struct Mundo { flags: Vec<u32>, /** Nome do sinal de cada flag e o nível de
 /// O que identifica a versão do jogo: tamanho e data do arquivo que muda a cada atualização. `formato` é o `dados` do módulo: muda quando o
 /// extrator passa a gravar algo diferente, e o mapa é refeito na próxima abertura.
 fn versao(jogo: &Path, idioma: &str, formato: u64) -> Option<String> {
-    // Elden Ring muda o regulation.bin; os outros, algum dos pacotes de dados.
+    // Os jogos da FromSoftware mudam o arquivo dos parâmetros, que tem um nome em cada um: Elden Ring, Dark Souls III, II e Remastered. Os outros, algum dos pacotes de dados.
+    let parametros = ["regulation.bin", "Data0.bdt", "enc_regulation.bnd.dcx", "param/GameParam/GameParam.parambnd.dcx"].iter().find_map(|a| fs::metadata(jogo.join(a)).ok());
     let pacotes = |d: &str| -> Vec<fs::Metadata> { fs::read_dir(jogo.join(d)).into_iter().flatten().flatten().filter(|f| f.path().extension().is_some_and(|e| e == "pak" || e == "ucas")).filter_map(|f| f.metadata().ok()).collect() };
-    let um = if let Ok(m) = fs::metadata(jogo.join("regulation.bin")) { vec![m] } else if jogo.join("Content/Paks").is_dir() { pacotes("Content/Paks") } else { pacotes("Data") };
+    let um = if let Some(m) = parametros { vec![m] } else if jogo.join("Content/Paks").is_dir() { pacotes("Content/Paks") } else { pacotes("Data") };
     let t = um.iter().filter_map(|m| m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()).max()?.as_secs();
     Some(format!("{formato}:{}:{t}:{idioma}", um.iter().map(|m| m.len()).sum::<u64>()))
 }
 /// O nome que cada jogo dá ao idioma em uso.
 pub fn idioma(jogo: &str) -> &'static str { match (jogo, idioma::ingles()) { ("baldursgate3", true) => "English", ("baldursgate3", _) => "BrazilianPortuguese", ("abioticfactor", true) => "en", ("abioticfactor", _) => "pt-BR", (_, true) => "engus", _ => "porbr" } }
+/// O desenho do mapa não depende do idioma: trocar de idioma não pede para compilar de novo.
+fn versao_mapa(jogo: &Path, formato: u64) -> Option<String> { versao(jogo, "", formato) }
+pub fn mapa_pronto(dir: &Path, jogo: &Path, formato: u64) -> bool { dir.join("mapa").is_dir() && versao_mapa(jogo, formato).is_some_and(|v| fs::read_to_string(dir.join("mapa.txt")).is_ok_and(|t| t == v)) }
+/// Quantas vezes mais fino que o normal é o desenho que está guardado; 0 se não há desenho.
+pub fn nitidez(dir: &Path) -> u8 { if !dir.join("mapa").is_dir() { return 0; } fs::read_to_string(dir.join("mapa/nitidez.txt")).ok().and_then(|t| t.trim().parse().ok()).unwrap_or(1) }
+/// Tira o desenho e libera o espaço. São milhares de arquivos: a pasta sai do lugar na hora, e `limpar` a apaga em segundo plano.
+pub fn apagar_mapa(dir: &Path) -> Result<(), String> {
+    let fora = dir.with_extension("fora");
+    let _ = fs::remove_dir_all(&fora);
+    fs::rename(dir.join("mapa"), &fora).map_err(|e| e.to_string())?;
+    for n in ["andares.json", "mapa.txt"] { let _ = fs::remove_file(dir.join(n)); }
+    Ok(())
+}
+/// Apaga o mapa removido. Se o programa fechou no meio, termina na próxima abertura.
+pub fn limpar(dir: &Path) { let fora = dir.with_extension("fora"); if fora.is_dir() { std::thread::spawn(move || fs::remove_dir_all(fora)); } }
+/// Desenha o mapa de um jogo que não tem um. É a parte demorada, e só acontece quando a pessoa pede. `diz`: quanto já foi, de 0 a 1, e a área em que está.
+/// O desenho antigo só sai quando o novo está pronto. `para`: a pessoa desistiu; o erro volta vazio.
+#[allow(clippy::too_many_arguments)]
+pub fn compilar(extrator: &Path, jogo: &Path, idioma: &str, formato: u64, dir: &Path, nitidez: u8, para: &AtomicBool, diz: impl Fn(f64, &str)) -> Result<(), String> {
+    use std::io::{BufRead, BufReader, Read};
+    let v = versao_mapa(jogo, formato).ok_or(tr("Não achei os arquivos do jogo."))?;
+    let nova = dir.with_extension("mapa");
+    let _ = fs::remove_dir_all(&nova);
+    fs::create_dir_all(&nova).map_err(|e| e.to_string())?;
+    let mut f = Command::new(extrator).arg(jogo).arg(&nova).arg("mapa").arg(idioma).arg(nitidez.to_string()).creation_flags(0x0800_0000).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped()).spawn().map_err(|e| tf!("Não consegui rodar o extrator: {}", e))?;
+    // Os dois canos são lidos juntos: um cheio pararia o extrator.
+    let erros = f.stderr.take().map(|mut e| std::thread::spawn(move || { let mut t = vec![]; let _ = e.read_to_end(&mut t); String::from_utf8_lossy(&t).into_owned() }));
+    for l in f.stdout.take().into_iter().flat_map(|s| BufReader::new(s).lines().map_while(Result::ok)) {
+        if let Some((q, n)) = l.strip_prefix("@ ").and_then(|l| l.split_once(' ')) && let Ok(q) = q.parse() { diz(q, n); }
+        if para.load(Relaxed) { let _ = f.kill(); }
+    }
+    let bem = f.wait().map_err(|e| e.to_string())?.success();
+    let erros = erros.and_then(|e| e.join().ok()).unwrap_or_default();
+    if para.load(Relaxed) { let _ = fs::remove_dir_all(&nova); return Err(String::new()); }
+    if !bem { let _ = fs::remove_dir_all(&nova); return Err(tf!("Não consegui ler os arquivos do jogo. {}", erros.lines().last().unwrap_or(""))); }
+    let _ = fs::remove_file(dir.join("mapa.txt"));
+    let _ = fs::remove_dir_all(dir.join("mapa"));
+    for n in ["mapa", "andares.json"] { fs::rename(nova.join(n), dir.join(n)).map_err(|e| e.to_string())?; }
+    let _ = fs::remove_dir_all(&nova);
+    fs::write(dir.join("mapa.txt"), v).map_err(|e| e.to_string())
+}
 pub fn pronto(dir: &Path, jogo: &Path, idioma: &str, formato: u64) -> bool { versao(jogo, idioma, formato).is_some_and(|v| fs::read_to_string(dir.join("versao.txt")).is_ok_and(|t| t == v)) && Mundo::abrir(dir).is_some() }
 
-/// Roda o extrator numa pasta nova e só troca a antiga se tudo deu certo.
-pub fn preparar(extrator: &Path, jogo: &Path, idioma: &str, formato: u64, dir: &Path) -> Result<(), String> {
+/// Roda o extrator numa pasta nova e só troca a antiga se tudo deu certo. Sem `mapa`, o desenho fica para quando a pessoa pedir.
+pub fn preparar(extrator: &Path, jogo: &Path, idioma: &str, formato: u64, dir: &Path, mapa: bool) -> Result<(), String> {
     let v = versao(jogo, idioma, formato).ok_or(tr("Não achei os arquivos do jogo."))?;
     let nova = dir.with_extension("novo");
     let _ = fs::remove_dir_all(&nova);
     let roda = |parte: &str| Command::new(extrator).arg(jogo).arg(&nova).arg(parte).arg(idioma).creation_flags(0x0800_0000).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::piped()).spawn().map_err(|e| tf!("Não consegui rodar o extrator: {}", e));
     fs::create_dir_all(&nova).map_err(|e| e.to_string())?;
     // As duas partes não dependem uma da outra.
-    for f in [roda("dados")?, roda("mapa")?] {
+    let partes = [Some(roda("dados")?), if mapa { Some(roda("mapa")?) } else { None }];
+    for f in partes.into_iter().flatten() {
         let o = f.wait_with_output().map_err(|e| e.to_string())?;
         if !o.status.success() { return Err(tf!("Não consegui ler os arquivos do jogo. {}", String::from_utf8_lossy(&o.stderr).lines().last().unwrap_or(""))); }
     }
     if Mundo::abrir(&nova).is_none() { return Err(tr("O extrator terminou, mas os dados não abriram.").into()); }
     fs::write(nova.join("versao.txt"), v).map_err(|e| e.to_string())?;
+    // O desenho que ainda serve vai junto.
+    if !mapa && mapa_pronto(dir, jogo, formato) { for n in ["mapa", "andares.json", "mapa.txt"] { let _ = fs::rename(dir.join(n), nova.join(n)); } }
     let velha = dir.with_extension("velho");
     let _ = fs::remove_dir_all(&velha);
     if dir.exists() { fs::rename(dir, &velha).map_err(|e| e.to_string())?; }
@@ -65,6 +112,8 @@ impl Mundo {
     }
     /// Progresso para a janela: um caractere por flag, na ordem crescente das flags citadas no mundo.json.
     pub fn progresso(&self, c: &Personagem, vivo: Option<&Vivo>, manual: &[String]) -> Value {
+        // Há jogos em que o overlay só diz onde você está: o resto é o do save.
+        let vivo = vivo.filter(|v| v.flags.jogo.ao_vivo());
         let f = vivo.map_or(&c.flags, |v| &v.flags);
         let tem = |x: u32| match &c.sinais { Some(s) => self.chaves.get((x as usize).wrapping_sub(1)).is_some_and(|(k, n)| s.tem(k, n)), None => f.tem(x) };
         json!({ "flags": self.flags.iter().map(|x| if tem(*x) { '1' } else { '0' }).collect::<String>(), "itens": vivo.filter(|v| !v.itens.is_empty()).map_or_else(|| c.itens.clone(), |v| v.nomes()), "manual": manual })
@@ -75,8 +124,8 @@ impl Mundo {
 #[derive(Clone, Default, PartialEq)]
 pub struct Vivo { pub mapa: [u8; 4], pub pos: [f32; 4], pub nome: String, pub flags: Flags, /** (item com a categoria no topo, quantidade); vazio se o jogo ainda não montou o inventário. */ pub itens: Vec<[u32; 2]> }
 impl Vivo {
-    pub fn nomes(&self) -> Vec<String> { let mut v: Vec<String> = self.itens.iter().filter_map(|i| nome_vivo(i[0])).collect(); v.sort(); v.dedup(); v }
-    pub fn mochila(&self) -> BTreeMap<&'static str, u32> { mochila(|q| self.itens.iter().filter(|i| i[0] == q | 0x4000_0000).map(|i| i[1]).sum()) }
+    pub fn nomes(&self) -> Vec<String> { let mut v: Vec<String> = self.itens.iter().flat_map(|i| if self.flags.jogo == Jogo::DarkSouls3 { darksouls3::nomes(i[0]) } else { nome_vivo(i[0]).into_iter().collect() }).collect(); v.sort(); v.dedup(); v }
+    pub fn mochila(&self) -> BTreeMap<&'static str, u32> { if self.flags.jogo != Jogo::EldenRing { return BTreeMap::new(); } mochila(|q| self.itens.iter().filter(|i| i[0] == q | 0x4000_0000).map(|i| i[1]).sum()) }
 }
 pub struct Canal(*const u8);
 impl Canal {
@@ -91,7 +140,7 @@ impl Canal {
         }
     }
     /// `None` no menu inicial e nas telas de carregamento. As flags só vêm se pedidas (1,8 MB).
-    pub fn ler(&self, flags: bool) -> Option<Vivo> {
+    pub fn ler(&self, flags: bool, jogo: Jogo) -> Option<Vivo> {
         unsafe {
             let u = |o: usize| ptr::read_volatile(self.0.add(o).cast::<u32>());
             if u(0) != 0x32_45_4b_54 || u(12) == 0 || u(12) == u32::MAX { return None; }
@@ -99,10 +148,11 @@ impl Canal {
             let pos = [0, 1, 2, 3].map(|i| f32::from_bits(u(16 + i * 4)));
             let nome: Vec<u16> = (0..16).map(|i| ptr::read_volatile(self.0.add(32 + i * 2).cast::<u16>())).take_while(|c| *c != 0).collect();
             let n = u(8) as usize;
+            let flags = flags && jogo.ao_vivo();
             if flags && !(1000..=20000).contains(&n) { return None; }
             let l = self.0.add(64 + 20000 * 125);
             let itens = (0..(ptr::read_volatile(l.cast::<u32>()) as usize).min(6000)).map(|i| ptr::read_unaligned(l.add(4 + i * 8).cast::<[u32; 2]>())).collect();
-            Some(Vivo { itens, mapa: m, pos, nome: String::from_utf16_lossy(&nome), flags: Flags(if flags { std::slice::from_raw_parts(self.0.add(64), n * 125).to_vec() } else { vec![] }) })
+            Some(Vivo { itens, mapa: m, pos, nome: String::from_utf16_lossy(&nome), flags: Flags { bits: if flags { std::slice::from_raw_parts(self.0.add(64), n * if jogo == Jogo::DarkSouls3 { 128 } else { 125 }).to_vec() } else { vec![] }, jogo } })
         }
     }
 }
@@ -118,6 +168,7 @@ pub fn servir(dados: &Path, caminho: &str) -> Option<(&'static str, Vec<u8>)> {
         "mundo.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("mundo.js")).into_bytes())),
         "bg3.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("bg3.js")).into_bytes())),
         "abf.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("abf.js")).into_bytes())),
+        "souls.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("souls.js")).into_bytes())),
         "visual.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("visual.js")).into_bytes())),
         "relato.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("relato.js")).into_bytes())),
         "biblioteca.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("biblioteca.js")).into_bytes())),
@@ -139,6 +190,6 @@ pub fn servir(dados: &Path, caminho: &str) -> Option<(&'static str, Vec<u8>)> {
 fn entrega_o_que_a_pagina_pede() {
     let p = String::from_utf8(servir(Path::new("nada"), "/").unwrap().1).unwrap();
     let pedidos: Vec<&str> = ["src=\"", "href=\""].iter().flat_map(|m| p.split(m).skip(1).filter_map(|x| x.split_once('"').map(|x| x.0))).filter(|x| x.ends_with(".js") || x.ends_with(".css")).collect();
-    assert!(pedidos.iter().any(|x| x.ends_with("abf.js")), "{pedidos:?}");
+    assert!(["abf.js", "souls.js"].iter().all(|j| pedidos.iter().any(|x| x.ends_with(j))), "{pedidos:?}");
     for x in pedidos { assert!(servir(Path::new("nada"), x).is_some(), "{x}"); }
 }

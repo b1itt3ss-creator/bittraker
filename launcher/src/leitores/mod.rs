@@ -4,8 +4,20 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 pub mod abioticfactor;
 pub mod baldursgate3;
+pub mod darksouls1;
+pub mod darksouls2;
+pub mod darksouls3;
 pub mod eldenring;
 pub use eldenring::Flags;
+
+/// De que jogo vieram as flags e os itens lidos.
+#[derive(Default, Clone, Copy, PartialEq)]
+pub enum Jogo { #[default] EldenRing, DarkSouls3, DarkSouls2, DarkSouls1 }
+impl Jogo {
+    pub fn de(id: &str) -> Self { match id { "darksouls3" => Self::DarkSouls3, "darksouls2" => Self::DarkSouls2, "darksouls1" => Self::DarkSouls1, _ => Self::EldenRing } }
+    /// O overlay conta também o progresso, sem esperar o save?
+    pub fn ao_vivo(self) -> bool { matches!(self, Self::EldenRing | Self::DarkSouls3) }
+}
 
 /// Diz se o save confirma um sinal como `q:<missão>`. `nivel` é onde o objeto mora, nos jogos que guardam cada nível à parte.
 pub trait Responde: Send + Sync { fn tem(&self, chave: &str, nivel: &str) -> bool; }
@@ -42,6 +54,9 @@ pub struct Leitor { pub achar: fn() -> Result<PathBuf, String>, pub ler: fn(&Pat
 
 pub fn leitor(nome: &str) -> Option<Leitor> {
     match nome { "eldenring" => Some(Leitor { achar: eldenring::achar, ler: eldenring::ler, conta: eldenring::conta, recente: |f| Some(f.into()) }),
+        "darksouls3" => Some(Leitor { achar: darksouls3::achar, ler: darksouls3::ler, conta: darksouls3::conta, recente: |f| Some(f.into()) }),
+        "darksouls1" => Some(Leitor { achar: darksouls1::achar, ler: darksouls1::ler, conta: darksouls1::conta, recente: |f| Some(f.into()) }),
+        "darksouls2" => Some(Leitor { achar: darksouls2::achar, ler: darksouls2::ler, conta: darksouls3::conta, recente: |f| Some(f.into()) }),
         "baldursgate3" => Some(Leitor { achar: baldursgate3::achar, ler: baldursgate3::ler, conta: |_| None, recente: baldursgate3::recente }),
         "abioticfactor" => Some(Leitor { achar: abioticfactor::achar, ler: abioticfactor::ler, conta: abioticfactor::conta, recente: abioticfactor::recente }), _ => None }
 }

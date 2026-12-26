@@ -1,0 +1,13 @@
+[package]
+name = "souls"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "O que os extratores de Dark Souls têm em comum: pacotes, modelos, andares e o desenho do mapa"
+
+[dependencies]
+fromsoft-formats = "0.17"
+serde_json = { version = "1", features = ["preserve_order"] }
+aes = "0.8"
+bcdec_rs = "0.2"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }

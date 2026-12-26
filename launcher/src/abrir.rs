@@ -2,7 +2,7 @@
 use idioma::{tf, tr};
 use crate::steam;
 use serde::Serialize;
-use std::os::windows::{ffi::OsStrExt, io::AsRawHandle};
+use std::os::windows::{ffi::OsStrExt, io::AsRawHandle, process::CommandExt};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command};
 use std::time::{Duration, Instant};
@@ -17,7 +17,7 @@ use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::*};
 pub struct Pedido {
     pub id: String, pub appid: u32, pub exe: PathBuf, pub bloqueia: Vec<String>, pub overlay: Option<PathBuf>, /** "dx11" ou "dx12". */ pub api: String,
     /** O que dizer com o jogo aberto e quando o overlay aparecer. */ pub aberto: String, pub dica: String,
-    pub dados_overlay: PathBuf, pub root: PathBuf,
+    pub dados_overlay: PathBuf, pub root: PathBuf, /** Sem anti-cheat para desligar: o jogo só roda depois de a rede dele ser fechada. */ pub offline: bool,
 }
 #[derive(Clone, Serialize)]
 pub struct Status { pub jogo: String, pub estado: &'static str, pub texto: String }
@@ -83,6 +83,19 @@ fn inject(child: &Child, dll: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Com o jogo ainda parado, põe a DLL que fecha a rede dele. Só se ela confirmar o jogo começa a rodar.
+fn fecha_rede(child: &Child, dll: &Path, aviso: &Path) -> Result<(), String> {
+    inject(child, dll)?;
+    let t = Instant::now();
+    while !aviso.exists() { if t.elapsed() > Duration::from_secs(10) { return Err(tr("o bloqueio da rede não respondeu").into()); } thread::sleep(Duration::from_millis(50)); }
+    unsafe {
+        let f = GetProcAddress(GetModuleHandleW(wide("ntdll.dll").as_ptr()), c"NtResumeProcess".as_ptr().cast()).ok_or(tr("o jogo ficou parado"))?;
+        let segue: unsafe extern "system" fn(*mut core::ffi::c_void) -> i32 = mem::transmute(f);
+        if segue(child.as_raw_handle()) < 0 { return Err(tr("o jogo ficou parado").into()); }
+    }
+    Ok(())
+}
+
 /// Programas, DLLs e configurações na pasta do jogo que não vieram com ele.
 pub fn estranhos(dir: &Path, originais: &[serde_json::Value]) -> Vec<String> {
     let mut v: Vec<_> = fs::read_dir(dir).into_iter().flatten().flatten().map(|f| f.file_name().to_string_lossy().into_owned())
@@ -102,6 +115,8 @@ fn tentar(p: &Pedido, st: &dyn Fn(&'static str, &str)) -> Result<(), String> {
     if !p.exe.exists() { return Err(tr("Não achei o jogo instalado.").into()); }
     let bad = |l: &[String]| l.iter().any(|n| p.bloqueia.iter().any(|b| b.eq_ignore_ascii_case(n)));
     let now = processes();
+    if p.offline && p.overlay.is_none() { return Err(tr("Falta o overlay.dll, que mantém o jogo fora da rede. Baixe o Bittraker de novo.").into()); }
+    if p.offline && now.iter().any(|n| n.starts_with("easyanticheat")) { return Err(tr("Há um anti-cheat de outro jogo rodando. Feche o outro jogo e tente de novo.").into()); }
     if now.contains(&exe) || bad(&now) { return Err(tr("O jogo já está aberto fora do Bittraker. Feche ele e clique em Jogar de novo.").into()); }
 
     st("abrindo", tr("Esperando a Steam"));
@@ -117,14 +132,20 @@ fn tentar(p: &Pedido, st: &dyn Fn(&'static str, &str)) -> Result<(), String> {
     let dir = p.exe.parent().unwrap();
     let id = p.appid.to_string();
     let ready = p.dados_overlay.with_extension("ok");
-    let _ = fs::remove_file(&ready);
+    let rede = p.dados_overlay.with_extension("rede");
+    for f in [&ready, &rede] { let _ = fs::remove_file(f); }
     let mut cmd = Command::new(&p.exe);
     cmd.current_dir(dir).env("SteamAppId", &id).env("SteamGameId", &id);
     if p.overlay.is_some() { cmd.env("TRACKER_OVERLAY", &p.dados_overlay).env("TRACKER_API", &p.api); }
+    if p.offline { cmd.creation_flags(CREATE_SUSPENDED); }
     st("abrindo", tr("Abrindo o jogo"));
     let mut child = cmd.spawn().map_err(|e| tf!("O jogo não abriu: {}", e))?;
 
-    let (mut window, mut injected, mut shown) = (None::<Instant>, false, false);
+    if let (true, Some(dll)) = (p.offline, &p.overlay) && let Err(e) = fecha_rede(&child, dll, &rede) {
+        let _ = child.kill();
+        return Err(tf!("Fechei o jogo antes de ele começar: não consegui deixar ele offline ({}).", e));
+    }
+    let (mut window, mut injected, mut shown) = (None::<Instant>, p.offline, false);
     loop {
         thread::sleep(Duration::from_millis(500));
         if child.try_wait().map_err(|e| e.to_string())?.is_some() { st("parado", ""); return Ok(()); }
@@ -137,6 +158,6 @@ fn tentar(p: &Pedido, st: &dyn Fn(&'static str, &str)) -> Result<(), String> {
             if now.iter().any(|n| n.starts_with("easyanticheat")) { st("aberto", &tf!("{}, sem overlay: há um anti-cheat de outro jogo rodando", p.aberto)); }
             else if let Err(e) = inject(&child, dll) { st("aberto", &tf!("{}, sem overlay: {}", p.aberto, e)); }
         }
-        if !shown && ready.exists() { shown = true; st("aberto", &format!("{}. {}", p.aberto, p.dica)); }
+        if !shown && ready.exists() { shown = true; if !p.dica.is_empty() { st("aberto", &format!("{}. {}", p.aberto, p.dica)); } }
     }
 }
