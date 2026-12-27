@@ -1633,5 +1633,20 @@
  "Janela": "Window",
  "Minimizar": "Minimize",
  "Maximizar": "Maximize",
- "Restaurar": "Restore"
+ "Restaurar": "Restore",
+ "Não deu certo": "It didn’t work",
+ "Baixando…": "Downloading…",
+ "Lendo o jogo…": "Reading the game…",
+ "Versão nova": "New version",
+ "Desinstalar ${esc(j.nome)}?": "Uninstall ${esc(j.nome)}?",
+ "Desinstalar ${esc(j.nome)}": "Uninstall ${esc(j.nome)}",
+ "Libera ": "Frees ",
+ "Sai só o que o Bittraker baixou. O jogo, o save e suas marcações ficam.": "Only removes what Bittraker downloaded. The game, the save and your marks stay.",
+ "Desinstalar": "Uninstall",
+ ", não instalado": ", not installed",
+ "Baixar": "Download",
+ "Versão ${esc(j.versao)}": "Version ${esc(j.versao)}",
+ "Voltar à biblioteca": "Back to the library",
+ "Fechar a biblioteca": "Close the library",
+ "Os jogos que o Bittraker acompanha. Baixe só os que você joga.": "The games Bittraker follows. Download only the ones you play."
 }
