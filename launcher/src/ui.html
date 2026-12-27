@@ -58,6 +58,8 @@ dialog{background:var(--s1);color:var(--texto);border:0;border-radius:20px;paddi
 <link rel="stylesheet" href="/visual.css">
 </head>
 <body>
+<div id="topo"><i data-o="no"></i><i data-o="n"></i><i data-o="ne"></i></div>
+<div id="janela" role="group" aria-label="⟦Janela⟧"><button data-o="minimiza" aria-label="⟦Minimizar⟧" title="⟦Minimizar⟧"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10"/></svg></button><button data-o="maximiza" aria-label="⟦Maximizar⟧" title="⟦Maximizar⟧"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5h9v9h-9z"/></svg></button><button data-o="fecha" aria-label="⟦Fechar⟧" title="⟦Fechar⟧"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5l9 9M9.5.5l-9 9"/></svg></button></div>
 <aside><h1>Bittraker</h1><nav id="jogos" aria-label="⟦Jogos⟧"></nav><button class="bt um" id="nova" hidden></button><button class="novo" id="abre-biblioteca" data-biblioteca aria-label="⟦Biblioteca (Ctrl+B)⟧" title="⟦Biblioteca (Ctrl+B)⟧"><svg viewBox="0 0 24 24"><path d="M5 4v16M10 4v16M14.500 4.600l4.500 15"/></svg></button><button class="novo" data-relata aria-label="⟦Reportar um problema (Ctrl+R)⟧" title="⟦Reportar um problema (Ctrl+R)⟧"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4.500c5-3 9 3 14 0v9.500c-5 3-9-3-14 0"/></svg></button><button class="novo" id="abre-visual" aria-label="⟦Mudar o visual (Ctrl+T)⟧" title="⟦Mudar o visual (Ctrl+T)⟧"><svg viewBox="0 0 24 24"><path d="M4 5h16v6H4zM4 15h7v4H4zM15 15h5v4h-5z"/></svg></button></aside>
 <main>
 <nav id="secoes" aria-label="⟦Seções do jogo⟧" hidden></nav>
@@ -163,6 +165,12 @@ document.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.prev
 document.addEventListener('error',e=>{if(e.target.matches?.('.foto img,.chao img'))e.target.remove()},true);
 document.addEventListener('input',e=>{if(e.target.id==='busca'){busca=e.target.value;$('#grade').innerHTML=grade()}});
 document.addEventListener('change',e=>{if(e.target.id==='personagem')pede('personagem',{jogo:atual,chave:e.target.value});else if(e.target.dataset.recurso)pede('recurso',{jogo:atual,qual:e.target.dataset.recurso,ligado:e.target.checked})});
+/* A barra da janela. Com um diálogo aberto só o que está dentro dele recebe cliques: os botões vão junto. */
+{const j=$('#janela'),poe=()=>{const d=[...document.querySelectorAll('dialog:modal')].at(-1)??document.body;if(j.parentNode!==d)d.append(j)};
+new MutationObserver(poe).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
+j.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b)pede('janela',{o:b.dataset.o})});
+$('#topo').addEventListener('pointerdown',e=>{if(e.button===0&&e.target.dataset.o)pede('janela',{o:e.target.dataset.o})})}
+function cheia(c){document.documentElement.toggleAttribute('data-cheia',c);const b=$('#janela [data-o=maximiza]');b.title=b.ariaLabel=c?'⟦Restaurar⟧':'⟦Maximizar⟧';b.querySelector('path').setAttribute('d',c?'M2.5 2.5v-2h7v7h-2M.5 2.5h7v7h-7z':'M.5.5h9v9h-9z')}
 setInterval(info,20000);pede('pronto');
 </script>
 </body>

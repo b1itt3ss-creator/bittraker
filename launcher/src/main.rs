@@ -22,7 +22,7 @@ use std::time::Duration;
 use std::{fs, ptr, thread};
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
-use tao::{dpi::LogicalSize, platform::windows::{IconExtWindows, WindowBuilderExtWindows}, window::{Icon, Theme, WindowBuilder}};
+use tao::{dpi::LogicalSize, platform::windows::{IconExtWindows, WindowBuilderExtWindows}, window::{Icon, ResizeDirection, Theme, WindowBuilder}};
 use tracker::Tracker;
 use wry::{WebContext, WebViewBuilder, WebViewBuilderExtWindows};
 
@@ -499,7 +499,9 @@ fn main() {
     app.retomar();
     if atualizador::acabou_de_atualizar() { app.atualiza = ("feita", modulos::VERSAO.into(), String::new()); app.procurar_jogos(); } else { app.procurar_versao(); }
     let window = WindowBuilder::new().with_title("Bittraker").with_window_icon(Icon::from_resource(1, None).ok()).with_taskbar_icon(Icon::from_resource(1, None).ok()).with_theme(app.visual.moldura()).with_background_color(app.visual.fundo())
-        .with_inner_size(LogicalSize::new(1240.0, 860.0)).with_min_inner_size(LogicalSize::new(420.0, 480.0)).build(&events).unwrap_or_else(|e| fatal(&e.to_string()));
+        .with_inner_size(LogicalSize::new(1240.0, 860.0)).with_min_inner_size(LogicalSize::new(420.0, 480.0))
+        // A barra de título é a própria página (#janela, em ui.html). A sombra e as bordas de redimensionar continuam do Windows.
+        .with_decorations(false).with_undecorated_shadow(true).build(&events).unwrap_or_else(|e| fatal(&e.to_string()));
     let mut ctx = WebContext::new(Some(app.base.join("dados").join("webview")));
     let dados = app.base.join("dados");
     // Sem os atalhos de navegador: o F5 recarrega, o F7 liga a navegação por cursor.
@@ -513,7 +515,7 @@ fn main() {
         .build(&window).unwrap_or_else(|e| fatal(&tf!("Não consegui abrir a janela (WebView2): {}", e)));
     // Um "fechar" mandado de fora (taskkill, por exemplo) pode destruir a janela interna que entrega os eventos: sem ela o programa ficaria aberto e surdo.
     thread::spawn(move || { while tick.send_event(Msg::Tick).is_ok() { thread::sleep(Duration::from_millis(250)) } std::process::exit(0) });
-    let mut volta = 0u32;
+    let (mut volta, mut cheia_antes) = (0u32, false);
 
     events.run(move |event, _, flow| {
         *flow = ControlFlow::Wait;
@@ -565,6 +567,18 @@ fn main() {
                 app.rodando = Some(s); dirty = true;
             }
             Event::UserEvent(Msg::Ipc(text)) => if let Ok(m) = serde_json::from_str::<Value>(&text) {
+                // Os botões da janela, que ficam na página.
+                if m["c"] == "janela" {
+                    match m["o"].as_str().unwrap_or("") {
+                        "minimiza" => window.set_minimized(true),
+                        "maximiza" => window.set_maximized(!window.is_maximized()),
+                        "fecha" if app.playing() => window.set_minimized(true),
+                        "fecha" => *flow = ControlFlow::Exit,
+                        o => { let _ = window.drag_resize_window(match o { "no" => ResizeDirection::NorthWest, "ne" => ResizeDirection::NorthEast, _ => ResizeDirection::North }); }
+                    }
+                    return;
+                }
+                if m["c"] == "pronto" { roda(&format!("cheia({})", window.is_maximized())); }
                 if m["c"] == "atualizar" && app.atualiza.0 == "pronta" && !app.playing() {
                     match atualizador::trocar(&app.base) { Ok(true) => { *flow = ControlFlow::Exit; return } Ok(false) => app.atualiza.0 = "", Err(e) => app.atualiza = ("erro", String::new(), e) }
                 }
@@ -589,6 +603,7 @@ fn main() {
                 for js in app.progresso(false) { roda(&js); }
                 dirty = true;
             },
+            Event::WindowEvent { event: WindowEvent::Resized(_), .. } => if window.is_maximized() != cheia_antes { cheia_antes = !cheia_antes; roda(&format!("cheia({cheia_antes})")); },
             // Fechar durante o jogo só minimiza: é o tracker que alimenta o overlay.
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => if app.playing() { window.set_minimized(true) } else { *flow = ControlFlow::Exit },
             _ => {}

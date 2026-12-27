@@ -19,7 +19,7 @@
 .chega :is(.palco-dentro,.placar,#conteudo){animation:chega .3s cubic-bezier(.2,.8,.2,1)}@keyframes chega{from{translate:0 calc(var(--vai,1)*22px)}}@keyframes abre{from{clip-path:circle(0 at 50% 100%)}to{clip-path:circle(150% at 50% 100%)}}}
 
 body{grid-template:minmax(0,1fr)/minmax(0,1fr);position:relative}
-body>aside{position:fixed;z-index:5;left:28px;top:20px;right:28px;flex-direction:row;align-items:center;padding:0;background:none;gap:10px;pointer-events:none}body>aside>*{pointer-events:auto}
+body>aside{position:fixed;z-index:5;left:28px;top:20px;right:158px;flex-direction:row;align-items:center;padding:0;background:none;gap:10px;pointer-events:none}body>aside>*{pointer-events:auto}
 body>aside h1{font-size:19px;padding:0 10px 0 0;text-shadow:0 1px 12px #000c}#jogos{display:flex;flex:1;overflow-x:auto;gap:8px;padding:3px;pointer-events:none}#jogos>*{pointer-events:auto}
 .item{width:auto;padding:0;border-radius:14px;opacity:.65}.item span{display:none}.item .mini{width:94px;height:44px;border-radius:12px}.item:hover{background:none;opacity:1}.item[aria-current=true]{background:none;opacity:1;box-shadow:0 0 0 2px var(--forte)}
 .ordenando{cursor:grabbing}.ordenando .item{pointer-events:none;transition:translate .17s cubic-bezier(.2,.8,.2,1)}.ordenando .item.na-mao{position:relative;z-index:1;opacity:1;transition:none;filter:drop-shadow(0 6px 10px #000a)}@media(prefers-reduced-motion:reduce){.ordenando .item{transition:none}}
@@ -120,3 +120,12 @@ dialog{background:var(--papel);border-radius:28px;box-shadow:0 30px 100px var(--
 #relato{width:min(580px,calc(100vw - 32px));max-height:90vh;overflow-y:auto}#relato[open]{display:grid;gap:14px}#relato>header{display:flex;align-items:center;justify-content:space-between}#relato h2{font-size:24px}#relato>p{margin:0;font-size:13.5px}#relato label{font-weight:600}
 #relato .tipos{display:flex;flex-wrap:wrap;gap:8px}#relato .tipos button{padding:8px 14px;border-radius:20px;background:var(--s2);color:var(--claro);font-weight:600;font-size:14px}#relato .tipos button:hover{background:var(--s3)}#relato .tipos [aria-pressed=true]{background:var(--forte);color:var(--sobre)}
 #relato .assunto:not([hidden]){display:grid;gap:8px}#relato textarea{resize:vertical;min-height:120px}#relato :is(textarea,.assunto input){width:100%;font:inherit;color:var(--texto);background:var(--s2);border:1px solid transparent;border-radius:16px;padding:12px 14px}#relato .junto{font-size:13.5px;color:var(--suave)}#relato .junto b{color:var(--claro);font-weight:600}#relato .junto ul{margin-top:4px}#relato .pe{margin:0}
+
+/* A barra da janela: a faixa de cima arrasta, o que se clica nela não. */
+#topo{position:fixed;inset:0 0 auto;height:68px;app-region:drag}#topo i{position:absolute;top:0;height:5px;left:10px;right:10px;cursor:ns-resize;app-region:no-drag;z-index:9}#topo i:first-child{left:0;right:auto;width:10px;cursor:nwse-resize}#topo i:last-child{right:0;left:auto;width:10px;cursor:nesw-resize}[data-cheia] #topo i{display:none}
+:is(body>aside>:not(#jogos,h1),#jogos>*,dialog,#cores,#biblioteca>header :is(button,input,a)){app-region:no-drag}#biblioteca>header{app-region:drag}
+#janela{position:fixed;top:0;right:0;z-index:20;display:flex;app-region:no-drag;background:var(--s1);backdrop-filter:var(--vidro);border-radius:0 0 0 14px;overflow:hidden}
+#janela button{width:46px;height:34px;display:grid;place-items:center;border-radius:0;background:none;color:var(--texto);padding:0}#janela button:hover{background:var(--s3)}#janela button:focus-visible{outline:2px solid var(--tinta);outline-offset:-3px}#janela button[data-o=fecha]:hover{background:#c42b1c;color:#fff}#janela svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1}
+@media(max-width:760px){#topo{height:92px}#biblioteca>header{padding-top:46px}[data-layout=moldura] #um{padding-top:100px}}
+/* Títulos e botões não se selecionam; textos, sim. */
+body{user-select:none}:is(p,li,dd,td,input,textarea,[role=alert]){user-select:text}button :is(p,*){user-select:none}
