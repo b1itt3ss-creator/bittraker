@@ -12,7 +12,7 @@ mod tracker;
 use idioma::{tf, tr};
 use abrir::{Pedido, Status};
 use modulos::Modulo;
-use mundo::{Canal, Mundo, Vivo};
+use mundo::{Canal, Mundo, Quadro, Vivo};
 use serde_json::{json, Map, Value};
 use std::cell::RefCell;
 use std::sync::{Arc, atomic::{AtomicBool, Ordering::Relaxed}};
@@ -65,7 +65,7 @@ impl Visual {
 enum Msg { Tick, Ipc(String), Jogo(Status), Mundo(String, Result<(), String>), /** O desenho do mapa: quanto já foi e a área, ou como terminou. */ Mapa(String, Result<(f64, String), Result<(), String>>), /** Um jogo terminou de ser instalado. */ Modulo(String, Result<(), String>), /** Andamento da versão nova: estado, versão e texto. */ Atualiza(&'static str, String, String), /** A última versão de cada jogo no GitHub. */ Jogos(BTreeMap<String, Modulo>) }
 
 struct App { root: PathBuf, base: PathBuf, /** "auto", "pt" ou "en". */ idioma: String, visual: Visual, /** Os jogos na ordem em que a pessoa os deixou; os que faltam vêm depois, na do catálogo. */ ordem: Vec<String>, conta: u32, jogos: Vec<Tracker>, avisos: Vec<String>, rodando: Option<Status>, /** O que estava desligado quando o jogo abriu. */ sem_ao_abrir: Vec<String>,
-    mundos: BTreeMap<String, Mundo>, preparo: BTreeMap<String, (&'static str, String)>, /** Jogos em que o mapa é desenhado a pedido: estado, quanto já foi e a área ou o erro. */ mapas: BTreeMap<String, (&'static str, f64, String)>, /** Pede para a compilação do mapa de um jogo parar. */ para_mapa: BTreeMap<String, Arc<AtomicBool>>, canal: Option<Canal>, vivo: Option<Vivo>,
+    mundos: BTreeMap<String, Mundo>, preparo: BTreeMap<String, (&'static str, String)>, /** Jogos em que o mapa é desenhado a pedido: estado, quanto já foi e a área ou o erro. */ mapas: BTreeMap<String, (&'static str, f64, String)>, /** Pede para a compilação do mapa de um jogo parar. */ para_mapa: BTreeMap<String, Arc<AtomicBool>>, quadro: Option<Quadro>, canal: Option<Canal>, vivo: Option<Vivo>,
     /** O que está guardado dos jogos que não estão instalados aqui. */ fora: Map<String, Value>, /** Instalação em andamento ou que falhou. */ modulos: BTreeMap<String, (&'static str, String)>, /** Versão nova do programa: estado, número e texto. */ atualiza: (&'static str, String, String), /** A última versão de cada jogo no GitHub. */ novos: BTreeMap<String, Modulo>, /** Para as tarefas em segundo plano avisarem a janela. */ ponte: Option<EventLoopProxy<Msg>>, /** O estado.json como está no disco. */ gravado: RefCell<String> }
 
 /// As marcações guardadas e, se o arquivo estava estragado, o aviso. Faltar luz na hora de gravar não pode virar "nada marcado": vale a cópia da última vez que abriu bem.
@@ -131,7 +131,7 @@ impl App {
         let conta = match steam::active_user() { 0 => saved["conta"].as_u64().unwrap_or(0) as u32, c => c };
         let idioma = saved["idioma"].as_str().filter(|i| ["pt", "en"].contains(i)).unwrap_or("auto").to_string();
         idioma::usa(em_ingles(&idioma, unsafe { windows_sys::Win32::Globalization::GetUserDefaultUILanguage() }));
-        let mut app = App { root, base, idioma, visual: Visual::de(&saved["visual"]), ordem: serde_json::from_value(saved["ordem"].clone()).unwrap_or_default(), conta, jogos: vec![], avisos: aviso.into_iter().collect(), rodando: None, sem_ao_abrir: vec![], mundos: BTreeMap::new(), mapas: BTreeMap::new(), para_mapa: BTreeMap::new(), preparo: BTreeMap::new(), canal: None, vivo: None, modulos: BTreeMap::new(), atualiza: Default::default(), novos: BTreeMap::new(), ponte: None, gravado: RefCell::default(),
+        let mut app = App { root, base, idioma, visual: Visual::de(&saved["visual"]), ordem: serde_json::from_value(saved["ordem"].clone()).unwrap_or_default(), conta, jogos: vec![], avisos: aviso.into_iter().collect(), rodando: None, sem_ao_abrir: vec![], mundos: BTreeMap::new(), mapas: BTreeMap::new(), para_mapa: BTreeMap::new(), preparo: BTreeMap::new(), quadro: None, canal: None, vivo: None, modulos: BTreeMap::new(), atualiza: Default::default(), novos: BTreeMap::new(), ponte: None, gravado: RefCell::default(),
             fora: saved["jogos"].as_object().into_iter().flatten().filter(|(k, _)| modulos::catalogo().iter().any(|m| m["id"] == **k)).map(|(k, v)| (k.clone(), v.clone())).collect() };
         fs::create_dir_all(app.base.join("dados")).map_err(|e| tf!("Sem permissão para gravar na pasta do Bittraker: {}", e))?;
         for m in modulos::catalogo() { app.load(m["id"].as_str().unwrap()); }
@@ -278,8 +278,8 @@ impl App {
     /// De onde saem os dados do mapa: a pasta do jogo, o extrator, a pasta dos dados e o número deles.
     fn fontes(&self, id: &str, appid: u32, exe: &str) -> Option<(PathBuf, PathBuf, PathBuf, u64)> {
         let i = steam::installed(&self.root).into_iter().find(|i| i.appid == appid)?;
-        // O Elden Ring guarda os dados ao lado do executável; o Baldur's Gate 3, na raiz; o Abiotic Factor, na pasta do projeto.
-        let jogo = if id == "baldursgate3" { i.dir.clone() } else if id == "abioticfactor" { i.dir.join("AbioticFactor") } else { i.dir.join(exe).parent().unwrap_or(Path::new("")).to_path_buf() };
+        // O Elden Ring guarda os dados ao lado do executável; o Baldur's Gate 3 e o Cyberpunk 2077, na raiz; o Abiotic Factor, na pasta do projeto.
+        let jogo = if id == "baldursgate3" || id == "cyberpunk2077" { i.dir.clone() } else if id == "abioticfactor" { i.dir.join("AbioticFactor") } else { i.dir.join(exe).parent().unwrap_or(Path::new("")).to_path_buf() };
         Some((jogo, modulos::pasta(&self.base, id).join("extrator.exe"), self.base.join("dados").join(id), Modulo::aqui(&self.base, id).or(Modulo::daqui(id)).map_or(0, |m| m.dados)))
     }
     /// Desenha o mapa de um jogo que não tem um, porque a pessoa pediu.
@@ -352,6 +352,18 @@ impl App {
         }
         (Some(js), mudou)
     }
+    /// Nos jogos de sinais, o progresso que o overlay lê do jogo aberto. Devolve se algo mudou.
+    fn sinais(&mut self) -> bool {
+        let id = self.rodando.as_ref().filter(|s| s.estado == "aberto").map(|s| s.jogo.clone()).filter(|id| leitores::vivo(id).is_some());
+        if id.is_none() { self.quadro = None; } else if self.quadro.is_none() { self.quadro = Quadro::abrir(); }
+        let lido = self.quadro.as_ref().map(|q| q.ler());
+        // O overlay estava escrevendo: fica o de antes até a próxima volta.
+        if lido == Some(None) { return false; }
+        let mut b = lido.flatten();
+        let mut mudou = false;
+        for t in &mut self.jogos { let b = if Some(&t.id) == id.as_ref() { b.take() } else { None }; mudou |= t.sinais(b); }
+        mudou
+    }
     /// Procura e baixa a versão nova em segundo plano. A troca fica para a próxima abertura, ou para quando a pessoa pedir.
     fn procurar_versao(&mut self) {
         self.procurar_jogos();
@@ -366,6 +378,28 @@ impl App {
                 Ok(Some(v)) => { manda("baixando", &v, String::new()); match atualizador::baixar(&base, &v) { Ok(()) => manda("pronta", &v, String::new()), Err(e) => manda("erro", &v, e) } }
             }
         });
+    }
+    /// O que é preciso para abrir este jogo.
+    fn pedido(&self, i: usize) -> Pedido {
+        let t = &self.jogos[i];
+        let a = &t.data["abrir"];
+        let dir = steam::installed(&self.root).into_iter().find(|i| i.appid == t.appid).map(|i| i.dir).unwrap_or_default();
+        Pedido {
+            id: t.id.clone(), appid: t.appid, exe: dir.join(a["exe"].as_str().unwrap_or("").replace('/', "\\")),
+            bloqueia: a["bloqueia"].as_array().into_iter().flatten().filter_map(|b| b.as_str().map(String::from)).collect(),
+            offline: a["offline"] == true, overlay: Some(self.base.join("overlay.dll")).filter(|f| (t.desenha() || a["offline"] == true) && f.exists()),
+            api: a["overlay"].as_str().unwrap_or("dx12").into(), aberto: a["aberto"].as_str().unwrap_or(tr("Aberto")).into(), /* A dica fala de tudo: com algo desligado, ela sobraria. */ dica: a["dica"].as_str().filter(|_| t.state.sem.is_empty()).unwrap_or("").into(), dados_overlay: t.overlay_file().into(), root: self.root.clone(),
+        }
+    }
+    /// O programa foi reaberto no meio de uma partida: volta a acompanhar o jogo.
+    fn retomar(&mut self) {
+        let Some(ponte) = self.ponte.clone() else { return };
+        let achado = (0..self.jogos.len()).filter(|&i| self.jogos[i].data["abrir"]["modo"] == "direto").find_map(|i| { let p = self.pedido(i); abrir::ja_aberto(&p).map(|pid| (i, p, pid)) });
+        let Some((i, p, pid)) = achado else { return };
+        self.sem_ao_abrir = self.jogos[i].state.sem.clone();
+        // Direto, e não por mensagem: antes de a janela existir, ela se perderia.
+        self.rodando = Some(Status { jogo: p.id.clone(), estado: "aberto", texto: p.aberto.clone() });
+        thread::spawn(move || abrir::retomar(p, pid, |s| { let _ = ponte.send_event(Msg::Jogo(s)); }));
     }
     fn playing(&self) -> bool { self.rodando.as_ref().is_some_and(|s| matches!(s.estado, "abrindo" | "aberto")) }
 
@@ -414,13 +448,7 @@ impl App {
                 let t = &self.jogos[i];
                 let a = &t.data["abrir"];
                 if a["modo"] != "direto" { abrir::shell(&format!("steam://rungameid/{}", t.appid)); return None; }
-                let dir = steam::installed(&self.root).into_iter().find(|i| i.appid == t.appid).map(|i| i.dir).unwrap_or_default();
-                let p = Pedido {
-                    id: t.id.clone(), appid: t.appid, exe: dir.join(a["exe"].as_str().unwrap_or("").replace('/', "\\")),
-                    bloqueia: a["bloqueia"].as_array().into_iter().flatten().filter_map(|b| b.as_str().map(String::from)).collect(),
-                    offline: a["offline"] == true, overlay: Some(self.base.join("overlay.dll")).filter(|f| (t.desenha() || a["offline"] == true) && f.exists()),
-                    api: a["overlay"].as_str().unwrap_or("dx12").into(), aberto: a["aberto"].as_str().unwrap_or(tr("Aberto")).into(), /* A dica fala de tudo: com algo desligado, ela sobraria. */ dica: a["dica"].as_str().filter(|_| t.state.sem.is_empty()).unwrap_or("").into(), dados_overlay: t.overlay_file().into(), root: self.root.clone(),
-                };
+                let p = self.pedido(i);
                 self.sem_ao_abrir = t.state.sem.clone();
                 self.rodando = Some(Status { jogo, estado: "abrindo", texto: tr("Preparando").into() });
                 thread::spawn(move || abrir::jogar(p, send));
@@ -467,6 +495,8 @@ fn main() {
     // Os jogos que este programa já não aceita, por terem saído antes dele.
     let mut esperando = app.acompanhar();
     app.preparar_mundos(None);
+    // Só agora: com um jogo aberto, os dados dele não são mexidos.
+    app.retomar();
     if atualizador::acabou_de_atualizar() { app.atualiza = ("feita", modulos::VERSAO.into(), String::new()); app.procurar_jogos(); } else { app.procurar_versao(); }
     let window = WindowBuilder::new().with_title("Bittraker").with_window_icon(Icon::from_resource(1, None).ok()).with_taskbar_icon(Icon::from_resource(1, None).ok()).with_theme(app.visual.moldura()).with_background_color(app.visual.fundo())
         .with_inner_size(LogicalSize::new(1240.0, 860.0)).with_min_inner_size(LogicalSize::new(420.0, 480.0)).build(&events).unwrap_or_else(|e| fatal(&e.to_string()));
@@ -497,6 +527,7 @@ fn main() {
                 if volta % (6 * 3600 * 4) == 0 { app.procurar_versao(); }
                 let (js, mudou) = app.ao_vivo(cheia);
                 if let Some(js) = js { roda(&js); }
+                let mudou = mudou | (cheia && app.sinais());
                 dirty |= mudou;
                 if cheia || mudou {
                     dirty |= app.marcados_no_jogo();

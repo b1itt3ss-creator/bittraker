@@ -88,6 +88,7 @@ dialog{background:var(--s1);color:var(--texto);border:0;border-radius:20px;paddi
 <script src="/mundo.js"></script>
 <script src="/bg3.js"></script>
 <script src="/abf.js"></script>
+<script src="/cp.js"></script>
 <script src="/souls.js"></script>
 <script src="/visual.js"></script>
 <script src="/cores.js"></script>
@@ -150,7 +151,7 @@ function trocaJogo(j){if(!v||j===atual)return ir(j);const l=app.jogos.map(x=>x.i
 /// As artes vêm antes de serem pedidas: na primeira troca, a do outro jogo já está pronta.
 function adianta(){for(const j of app.jogos)if(!artes[j.id]&&!adianta.pedi?.has(j.id)){(adianta.pedi??=new Set).add(j.id);pede('arte',{jogo:j.id})}}
 function receber(d){/* O que ainda não foi guardado vale mais que o do disco. */if(!guardando)usaVisual({...d.visual});if(visual.claro!==claroAgora(visual.modo))gravaVisual();const antes=new Set(app?.jogos.map(j=>j.id));app=d;v=d.jogos.find(x=>x.id===atual)??null;/* Jogo removido, ou com os dados sendo lidos de novo: o mapa que estava aqui não vale mais. */for(const k of Object.keys(mundos))if(!d.jogos.some(j=>j.id===k)||d.mundos[k]?.estado!=='pronto'){delete mundos[k];for(const a of [...azulejos.keys()])if(a.startsWith(`/${k}/`))azulejos.delete(a);for(const e of ['#mapa','#itens'])if($(e).dataset.de===k)$(e).dataset.de=''}
- const novo=antes.size&&d.jogos.find(j=>!antes.has(j.id));if(novo)ir(novo.id);else if(!v&&d.jogos.length)ir(d.jogos[0].id);else render();mostraBiblioteca();setTimeout(adianta,800);
+ const novo=antes.size&&d.jogos.find(j=>!antes.has(j.id));if(novo)ir(novo.id);else if(!v&&d.jogos.length)ir(d.jogos[0].id);else render();confereEntrega();mostraBiblioteca();setTimeout(adianta,800);
  for(const j of d.jogos)for(const n of j.novos??[]){const e=document.createElement('div');e.innerHTML=ic(VISTO);e.append(n);$('#avisos').append(e);setTimeout(()=>e.remove(),9000)}}
 function capas(c){capa=c;if(app)render()}
 function arte(id,fundo,logo){const prontas=[fundo,logo].filter(Boolean).map(s=>{const i=new Image;i.src=s;i.decode().catch(()=>{});return i});artes[id]={fundo,logo,prontas};if(v?.id===id)render()}

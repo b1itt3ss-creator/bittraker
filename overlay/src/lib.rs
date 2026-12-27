@@ -2,13 +2,17 @@
 //! no Baldur's Gate 3, marca o passo e o que falta no minimapa e no mapa grande; no Abiotic Factor e nos Dark Souls, que não têm mapa, traz um.
 //! Só liga se o tracker abriu o jogo: a variável TRACKER_OVERLAY aponta para os dados que ele grava.
 mod abiotic;
+mod alvo;
+mod busca;
 mod bussola;
 mod categorias;
 mod controle;
+mod cyberpunk;
 mod darksouls1;
 mod darksouls2;
 mod darksouls3;
 mod eldenring;
+mod feito;
 mod mapa;
 mod minimapa;
 mod painel;
@@ -59,7 +63,7 @@ fn chave(v: &serde_json::Value) -> String { v.as_str().map_or_else(|| v.to_strin
 /// "Shift+Delete", "M": código da tecla e se pede Shift.
 fn tecla(t: &str) -> (i32, bool) {
     let (com, n) = t.strip_prefix("Shift+").map_or((false, t), |n| (true, n));
-    (match n { "Insert" => 0x2d, "Delete" => 0x2e, "End" => 0x23, "Home" => 0x24, "Pause" => 0x13, _ if n.len() == 1 => n.as_bytes()[0] as i32, _ => n.strip_prefix('F').and_then(|n| n.parse::<i32>().ok()).map_or(0xff, |n| 0x6f + n) }, com)
+    (match n { "Insert" => 0x2d, "Delete" => 0x2e, "End" => 0x23, "Home" => 0x24, "Pause" => 0x13, _ if n.len() == 1 => n.as_bytes()[0] as i32, /* Jogo sem essa tecla. */ "" => 0, _ => n.strip_prefix('F').and_then(|n| n.parse::<i32>().ok()).map_or(0xff, |n| 0x6f + n) }, com)
 }
 
 /// "#rrggbb" do jogo.json; azul claro se o jogo não definir.
@@ -74,7 +78,7 @@ impl Hud {
     fn new(arquivo: PathBuf) -> Self {
         let pinos = (|| eldenring::aqui().then_some(pinos::Pinos::novo(arquivo.parent()?, arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?)))();
         let mini = (|| minimapa::aqui().then_some(minimapa::Minimapa::novo(arquivo.parent()?.join(arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?))))();
-        let guia = (|| (abiotic::aqui() || souls::aqui()).then_some(abiotic::Guia::novo(arquivo.parent()?.join(arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?))))();
+        let guia = (|| (abiotic::aqui() || souls::aqui() || cyberpunk::aqui()).then_some(abiotic::Guia::novo(arquivo.parent()?.join(arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?))))();
         let mut h = Hud { pinos, mini, guia, arquivo, mtime: None, lido: Instant::now(), dados: Dados::default(), modo: Modo::Compacto, passo: 0, teclas: [false; 4], rota: None, pedido: None, de_novo: false, recado: None, destinos: vec![], vistos: None, fontes: None, escala: 1.0, avisou: false };
         h.reler();
         h
@@ -104,13 +108,16 @@ impl Hud {
         let mut quer = if foco { dados } else { 0 };
         let teclas: Option<Vec<_>> = self.dados.teclas.as_ref().map(|t| t.iter().map(|t| tecla(t)).collect());
         // Uma letra também serve para escrever: não vale no chat nem com um menu do jogo aberto.
+        // Na pesquisa do menu, todas as teclas são do campo.
+        let campo = [self.mini.as_mut().map(|m| &mut m.menu), self.guia.as_mut().map(|g| &mut g.menu)].map(|m| m.map(|m| &mut m.busca)).into_iter().chain([self.pinos.as_mut().map(|p| &mut p.busca)]).flatten().map(|m| m.teclado()).fold(hudhook::typing::Wants::default(), |a, b| hudhook::typing::Wants { text: a.text || b.text, esc: a.esc || b.esc });
+        hudhook::typing::set(campo);
         let escreve = self.guia.as_mut().is_some_and(|g| g.escreve(foco));
         for i in 0..4 {
             // Bit alto: apertada agora. Bit baixo: apertada desde a última leitura (toque mais curto que um quadro).
             // Lê mesmo sem foco, para um toque dado em outra janela não valer ao voltar.
             let (tecla, com) = teclas.as_ref().map_or((0x76 + i as i32, false), |t| t[i]);
             // Só diferencia o Shift quando a mesma tecla faz as duas coisas.
-            let vale = (com == shift || !teclas.as_ref().is_some_and(|t| t.contains(&(tecla, !com)))) && !(escreve && (0x30..=0x5a).contains(&tecla));
+            let vale = tecla != 0 && !campo.text && (com == shift || !teclas.as_ref().is_some_and(|t| t.contains(&(tecla, !com)))) && !(escreve && (0x30..=0x5a).contains(&tecla));
             let k = unsafe { GetAsyncKeyState(tecla) } as u16;
             let agora = foco && k & 0x8000 != 0;
             if foco && vale && k & 0x8001 != 0 && !self.teclas[i] {
@@ -121,7 +128,7 @@ impl Hud {
         let (mapa, passos) = (self.liga("mapa"), self.liga("passos"));
         // No mapa grande do BG3, a mesma tecla abre e recolhe o menu de categorias.
         if quer & controle::CIMA != 0 && mapa && let Some(m) = self.mini.as_mut().filter(|m| m.tela == minimapa::Tela::Grande) { m.menu.recolhe(); }
-        else if quer & controle::CIMA != 0 && let Some(g) = self.guia.as_mut().filter(|g| g.aberto) { g.menu.recolhe(); }
+        else if quer & controle::CIMA != 0 && let Some(g) = self.guia.as_mut().filter(|g| g.aberto || g.do_jogo.is_some()) { g.menu.recolhe(); }
         // No mapa, com a mira em algo dentro de uma masmorra, o mesmo comando leva à porta dela.
         else if quer & controle::CIMA != 0 && mapa && self.pinos.as_mut().is_some_and(|p| p.vai_entrada()) {}
         else if quer & controle::CIMA != 0 && passos {
@@ -133,7 +140,7 @@ impl Hud {
             quer &= !controle::BAIXO;
             let id = self.dados.passos.get(self.passo).map(|p| chave(&p.id));
             let id = id.filter(|_| passos);
-            if let Some(g) = self.guia.as_mut().filter(|_| mapa) { if g.pronto() { g.abre(id.as_deref()); } else { self.recado = Some((tr("O mapa ainda não ficou pronto. Deixe o Bittraker aberto.").into(), Instant::now())); } }
+            if let Some(g) = self.guia.as_mut().filter(|_| mapa && abiotic::Guia::abre_mapa()) { if g.pronto() { g.abre(id.as_deref()); } else { self.recado = Some((tr("O mapa ainda não ficou pronto. Deixe o Bittraker aberto.").into(), Instant::now())); } }
         }
         // Com a rota toda feita, no minimapa ainda se escolhe o que aparece.
         if !passos || self.dados.passos.is_empty() && self.mini.is_none() { return; }
@@ -192,7 +199,9 @@ impl ImguiRenderLoop for Hud {
 
     fn before_render<'a>(&'a mut self, _: &mut Context, r: &'a mut dyn RenderContext) { if let Some(p) = &mut self.pinos { p.carrega(r); } if let Some(m) = &mut self.mini { m.carrega(r); } if let Some(g) = &mut self.guia { g.carrega(r); } }
     /// Com o mouse em cima do menu, o clique e a roda são dele, não do mapa do jogo.
-    fn message_filter(&self, _: &Io) -> MessageFilter { if self.guia.as_ref().is_some_and(|g| g.aberto) || self.mini.as_ref().is_some_and(|m| m.menu.segura()) { MessageFilter::InputMouse | MessageFilter::InputRaw } else { MessageFilter::empty() } }
+    fn message_filter(&self, _: &Io) -> MessageFilter { if self.guia.as_ref().is_some_and(|g| g.aberto) || self.mini.as_ref().is_some_and(|m| m.menu.segura()) { MessageFilter::InputMouse | MessageFilter::InputRaw }
+        // No mapa do próprio jogo o teclado continua dele, mesmo com o mouse no menu: Esc fecha o mapa.
+        else if self.guia.as_ref().is_some_and(|g| g.do_jogo.is_some() && g.menu.segura()) { MessageFilter::InputMouse | MessageFilter::InputRawMouse } else { MessageFilter::empty() } }
 
     fn render(&mut self, ui: &mut Ui) {
         if !self.avisou { self.avisou = true; let _ = fs::write(self.arquivo.with_extension("ok"), "ok"); }
@@ -213,9 +222,9 @@ impl ImguiRenderLoop for Hud {
             if g.tecla.is_empty() { g.tecla = self.dados.teclas.as_ref().map_or("F7".into(), |t| t[0].clone()); }
             // Desligado no tracker com o mapa aberto: fecha.
             if !mapa && g.aberto { g.abre(None); }
-            g.desenha(ui, fontes, id.as_deref(), passos && self.modo != Modo::Oculto, e);
-            // O mapa ocupa a tela toda.
-            if g.aberto { return; }
+            g.desenha(ui, fontes, id.as_deref(), passos && self.modo != Modo::Oculto, mapa, e);
+            // O mapa ocupa a tela toda. Num menu do jogo ou carregando, nada por cima.
+            if g.aberto || g.do_jogo.is_some() || !g.jogando { return; }
         }
         // O minimapa do Baldur's Gate 3 mora no canto: o painel fica embaixo dele.
         let mut y = if self.mini.is_some() { 742. * (larg / 3840.).min(ui.io().display_size[1] / 2160.) } else if self.guia.is_some() && self.aberto() { 236. * e } else { 18. * e };
@@ -320,7 +329,7 @@ pub unsafe extern "system" fn DllMain(module: HINSTANCE, reason: u32, _: *mut st
             }
             let sem = fs::read_to_string(&arquivo).ok().and_then(|t| serde_json::from_str::<Dados>(&t).ok()).map(|d| { idioma::usa(d.ingles); d.sem }).unwrap_or_default();
             let tem = |q: &str| !sem.iter().any(|s| s == q);
-            if let Some(d) = std::path::Path::new(&arquivo).parent() { if souls == Some(souls::Qual::Dois) && tem("bordas") { darksouls2::iniciar(d.into()); } souls::iniciar(d.into()); darksouls3::iniciar(d.into(), tem("bordas")); eldenring::iniciar(d.into()); minimapa::iniciar(d.into()); abiotic::iniciar(d.into()); }
+            if let Some(d) = std::path::Path::new(&arquivo).parent() { if souls == Some(souls::Qual::Dois) && tem("bordas") { darksouls2::iniciar(d.into()); } souls::iniciar(d.into()); darksouls3::iniciar(d.into(), tem("bordas")); eldenring::iniciar(d.into()); minimapa::iniciar(d.into()); abiotic::iniciar(d.into()); cyberpunk::iniciar(d.into()); }
             // Mapa e passos desligados no tracker: aqui dentro fica só o que não aparece.
             if !tem("mapa") && !tem("passos") { let _ = std::fs::write(PathBuf::from(&arquivo).with_extension("ok"), ""); return; }
             let (b, h) = (Hudhook::builder(), Hud::new(arquivo.into()));

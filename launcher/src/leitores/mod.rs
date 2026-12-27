@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 pub mod abioticfactor;
 pub mod baldursgate3;
+pub mod cyberpunk2077;
 pub mod darksouls1;
 pub mod darksouls2;
 pub mod darksouls3;
@@ -19,7 +20,9 @@ pub enum Jogo { #[default] EldenRing, DarkSouls3, DarkSouls2, DarkSouls1 }
 impl Jogo {
     pub fn de(id: &str) -> Self { match id { "darksouls3" => Self::DarkSouls3, "darksouls2" => Self::DarkSouls2, "darksouls1" => Self::DarkSouls1, _ => Self::EldenRing } }
     /// O overlay conta também o progresso, sem esperar o save?
-    pub fn ao_vivo(self) -> bool { matches!(self, Self::EldenRing | Self::DarkSouls3) }
+    pub fn ao_vivo(self) -> bool { self.bloco() != 0 }
+    /// Quantos bytes tem cada bloco de marcas que o overlay manda. No Remastered e no II, nenhum: vale o save.
+    pub fn bloco(self) -> usize { match self { Self::EldenRing => 125, Self::DarkSouls3 => 128, Self::DarkSouls1 | Self::DarkSouls2 => 0 } }
 }
 
 /// Diz se o save confirma um sinal como `q:<missão>`. `nivel` é onde o objeto mora, nos jogos que guardam cada nível à parte.
@@ -54,6 +57,8 @@ pub struct Personagem {
     pub perdidas: Vec<String>,
 }
 pub struct Leitor { pub achar: fn() -> Result<PathBuf, String>, pub ler: fn(&Path) -> Result<Vec<Personagem>, String>, pub conta: fn(&Path) -> Option<u32>, /** Arquivo que muda quando o jogo salva. */ pub recente: fn(&Path) -> Option<PathBuf> }
+/// Nos jogos de sinais, o que o overlay leu da memória, junto do save da mesma campanha. O jogo aberto manda no que ele diz; o resto é do save.
+pub fn vivo(nome: &str) -> Option<fn(&[u8]) -> Option<Personagem>> { match nome { "cyberpunk2077" => Some(cyberpunk2077::vivo), _ => None } }
 
 pub fn leitor(nome: &str) -> Option<Leitor> {
     match nome { "eldenring" => Some(Leitor { achar: eldenring::achar, ler: eldenring::ler, conta: eldenring::conta, recente: |f| Some(f.into()) }),
@@ -61,5 +66,6 @@ pub fn leitor(nome: &str) -> Option<Leitor> {
         "darksouls1" => Some(Leitor { achar: darksouls1::achar, ler: darksouls1::ler, conta: darksouls1::conta, recente: |f| Some(f.into()) }),
         "darksouls2" => Some(Leitor { achar: darksouls2::achar, ler: darksouls2::ler, conta: darksouls3::conta, recente: |f| Some(f.into()) }),
         "baldursgate3" => Some(Leitor { achar: baldursgate3::achar, ler: baldursgate3::ler, conta: |_| None, recente: baldursgate3::recente }),
-        "abioticfactor" => Some(Leitor { achar: abioticfactor::achar, ler: abioticfactor::ler, conta: abioticfactor::conta, recente: abioticfactor::recente }), _ => None }
+        "abioticfactor" => Some(Leitor { achar: abioticfactor::achar, ler: abioticfactor::ler, conta: abioticfactor::conta, recente: abioticfactor::recente }),
+        "cyberpunk2077" => Some(Leitor { achar: cyberpunk2077::achar, ler: cyberpunk2077::ler, conta: |_| None, recente: cyberpunk2077::recente }), _ => None }
 }

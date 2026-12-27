@@ -42,6 +42,8 @@ bitflags! {
         const InputMouse = 1u32 << 1;
         /// Blocks raw input event messages.
         const InputRaw = 1u32 << 2;
+        /// Blocks raw input event messages that come from a mouse, and lets the keyboard through.
+        const InputRawMouse = 1u32 << 3;
 
         /// Blocks window gain/lose focus event messages.
         const WindowFocus = 1u32 << 8;

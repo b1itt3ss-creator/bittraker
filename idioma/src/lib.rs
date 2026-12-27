@@ -53,7 +53,7 @@ mod testes {
         // Tudo que está marcado na página e nos programas tem tradução, com os mesmos valores.
         let raiz = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let mut faltam = vec![];
-        for d in ["launcher/src", "launcher/src/leitores", "overlay/src", "extrator-bg3/src", "extrator-abf/src", "extrator-ds3/src", "extrator-ds2/src", "extrator-ds1/src"] {
+        for d in ["launcher/src", "launcher/src/leitores", "overlay/src", "extrator-bg3/src", "extrator-abf/src", "extrator-cp/src", "extrator-cp/src", "extrator-ds3/src", "extrator-ds2/src", "extrator-ds1/src"] {
             for f in std::fs::read_dir(raiz.join(d)).unwrap().flatten().filter(|f| f.path().is_file()) {
                 let t = std::fs::read_to_string(f.path()).unwrap();
                 let rs = f.path().extension().is_some_and(|e| e == "rs");

@@ -142,6 +142,8 @@ pub(crate) mod renderer;
 
 pub use renderer::msg_filter::MessageFilter;
 
+/// Bittraker: keeps the keyboard for a text field of the overlay.
+pub mod typing;
 pub mod util;
 
 // Global state objects.

@@ -29,6 +29,8 @@ pub struct Tracker {
     firme: Value,
     /// O jogo aberto e os itens dele, no formato do jogo.json.
     vivo: Option<(Vivo, Vec<String>)>,
+    /// Nos jogos de sinais: o que o overlay leu e o personagem que resulta dele com o save.
+    aberto: Option<(Vec<u8>, Personagem)>,
     /// Feito no jogo aberto e ainda não salvo: se o jogo fechar sem salvar, some.
     pendentes: BTreeMap<String, Event>,
     escrito: RefCell<String>,
@@ -57,7 +59,7 @@ impl Tracker {
         let appid = data["appid"].as_u64().ok_or(tr("jogo.json sem appid"))? as u32;
         let leitor = data["leitor"].as_str().map(|n| leitor(n).ok_or(tf!("Leitor de save desconhecido: {}", n))).transpose()?;
         let mut t = Tracker { overlay_file: dados.join(format!("overlay-{id}.json")), id, data, state, appid, leitor, save_file: None,
-            stats_file: steam::stats_file(root, account, appid), root: root.into(), seen: vec![], faltou: 0, conta_do_save: false, chars: vec![], ach: vec![], error: None, view: Value::Null, firme: Value::Null, vivo: None, pendentes: BTreeMap::new(), escrito: RefCell::default(), visual: (false, json!({})) };
+            stats_file: steam::stats_file(root, account, appid), root: root.into(), seen: vec![], faltou: 0, conta_do_save: false, chars: vec![], ach: vec![], error: None, view: Value::Null, firme: Value::Null, vivo: None, aberto: None, pendentes: BTreeMap::new(), escrito: RefCell::default(), visual: (false, json!({})) };
         t.locate();
         t.refresh(false);
         Ok(t)
@@ -112,16 +114,20 @@ impl Tracker {
         }
     }
 
-    fn build(&self, vivo: Option<&(Vivo, Vec<String>)>) -> Value {
+    /// O personagem como o jogo aberto o vê agora, se for este.
+    fn agora<'a>(&'a self, c: &'a Personagem) -> &'a Personagem { self.aberto.as_ref().map(|a| &a.1).filter(|a| a.chave == c.chave).unwrap_or(c) }
+    /// `aberto`: conta também o que o jogo aberto já diz e o save ainda não.
+    fn build(&self, vivo: Option<&(Vivo, Vec<String>)>, aberto: bool) -> Value {
         let c = self.chars.iter().find(|c| Some(c.chave.clone()) == self.state.selected)
             .or_else(|| self.chars.iter().max_by_key(|c| (c.recente, c.segundos))).unwrap();
         let s = &self.state.chars[&c.chave];
+        let c = if aberto { self.agora(c) } else { c };
         let ach = |id: &Value| self.ach.iter().any(|a| Some(a.id.as_str()) == id.as_str() && a.done);
         let manual = |k: &str| s.manual.get(k).copied().unwrap_or(false);
         let lend = self.legendary();
         let vivo = vivo.filter(|v| v.0.nome == c.nome);
         let flags = vivo.map_or(&c.flags, |v| &v.0.flags);
-        let mut owned: HashSet<String> = s.lendarios.iter().chain(&s.itens).chain(vivo.iter().flat_map(|v| &v.1)).cloned().collect();
+        let mut owned: HashSet<String> = s.lendarios.iter().chain(&s.itens).chain(vivo.iter().flat_map(|v| &v.1)).chain(aberto.then_some(&c.itens).into_iter().flatten()).cloned().collect();
 
         let sinal = |v: &Value| v["sinal"].as_str().is_some_and(|s| c.sinais.as_ref().is_some_and(|x| x.tem(s, v["nivel"].as_str().unwrap_or(""))));
         let lendarios: Vec<Value> = arr(&self.data["lendarios"]).iter().map(|g| {
@@ -203,7 +209,9 @@ impl Tracker {
             Ok((c, a)) => { self.chars = c; self.ach = a; self.error = None; self.absorb(); }
             Err(e) => { self.error = Some(e); if self.chars.is_empty() { self.view = json!({ "id": self.id, "appid": self.appid, "cor": self.data["cor"], "jogo": self.data["nome"], "abrir": self.data["abrir"], "erro": self.error }); return; } }
         }
-        let next = self.build(None);
+        // O save mudou por baixo do que o jogo aberto diz: junta de novo.
+        if let Some((b, _)) = self.aberto.take() { self.aberto = self.junta(b); }
+        let next = self.build(None, false);
         if log && self.firme["personagem"]["chave"] == next["personagem"]["chave"] {
             let old = done(&self.firme);
             let novos: Vec<Event> = done(&next).into_iter().filter(|(k, _)| !old.contains_key(k)).filter_map(|(k, n)| Some(self.pendentes.remove(&k).unwrap_or(Event { nome: n.as_str()?.into(), quando: now() }))).collect();
@@ -226,9 +234,23 @@ impl Tracker {
         self.vivo = v.map(|v| (v.clone(), v.nomes()));
         (!self.firme.is_null() && self.mostra(true)) || salvou
     }
+    fn junta(&self, b: Vec<u8>) -> Option<(Vec<u8>, Personagem)> { let p = crate::leitores::vivo(self.data["leitor"].as_str()?)?(&b)?; self.chars.iter().any(|c| c.chave == p.chave).then_some((b, p)) }
+    /// O mesmo, nos jogos de sinais: os bytes que o overlay publicou. Vazio ou `None`, vale só o save.
+    pub fn sinais(&mut self, b: Option<Vec<u8>>) -> bool {
+        let b = b.filter(|b| !b.is_empty());
+        if b.as_ref() == self.aberto.as_ref().map(|a| &a.0) { return false; }
+        let salvou = b.is_none() && self.poll();
+        let novo = b.and_then(|b| self.junta(b));
+        if novo.is_none() && self.aberto.is_none() { return salvou; }
+        // Entrou numa partida de outra campanha: passa a mostrar essa.
+        let chave = novo.as_ref().map(|n| n.1.chave.clone()).filter(|k| self.aberto.as_ref().is_none_or(|a| a.1.chave != *k) && self.view["personagem"]["chave"] != k.as_str());
+        self.aberto = novo;
+        if let Some(k) = chave { self.select(&k); return true; }
+        (!self.firme.is_null() && self.mostra(true)) || salvou
+    }
     /// Junta o que o save confirma com o que o jogo aberto diz.
     fn mostra(&mut self, log: bool) -> bool {
-        let mut next = if self.vivo.is_some() { self.build(self.vivo.as_ref()) } else { self.firme.clone() };
+        let mut next = if self.vivo.is_some() || self.aberto.is_some() { self.build(self.vivo.as_ref(), true) } else { self.firme.clone() };
         let (firme, feitos) = (done(&self.firme), done(&next));
         self.pendentes.retain(|k, _| feitos.contains_key(k) && !firme.contains_key(k));
         for (k, n) in &feitos { if !firme.contains_key(k) { self.pendentes.entry(k.clone()).or_insert_with(|| Event { nome: n.as_str().unwrap_or("").into(), quando: now() }); } }
@@ -288,7 +310,7 @@ impl Tracker {
     /// Personagem em uso e o que foi marcado à mão no mapa.
     pub fn atual(&self) -> Option<(&Personagem, Vec<String>)> {
         let k = self.view["personagem"]["chave"].as_str()?;
-        Some((self.chars.iter().find(|c| c.chave == k)?, self.state.chars.get(k)?.manual.keys().filter_map(|k| k.strip_prefix("mapa:")).map(String::from).collect()))
+        Some((self.agora(self.chars.iter().find(|c| c.chave == k)?), self.state.chars.get(k)?.manual.keys().filter_map(|k| k.strip_prefix("mapa:")).map(String::from).collect()))
     }
     /// Dois personagens podem ter o mesmo nome: se o de agora já serve, fica ele.
     pub fn select_nome(&mut self, n: &str) { if self.view["personagem"]["nome"] == n { return; } if let Some(k) = self.chars.iter().find(|c| c.nome == n).map(|c| c.chave.clone()) { self.select(&k); } }

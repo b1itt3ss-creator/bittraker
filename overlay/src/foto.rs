@@ -53,6 +53,9 @@ fn pinta(tela: &mut [u8], (larg, alt): (usize, usize), dd: &DrawData, folhas: &[
 
 pub fn eu() -> Option<Vec<f32>> { std::env::var("FOTO_EU").ok().map(|t| t.split(',').map(|n| n.parse().unwrap()).collect()) }
 
+/// `FOTO_MAPA=leste,sul,altura,giro,sobe,abre`: a câmera do mapa do próprio jogo, no Cyberpunk 2077.
+pub fn mapa() -> Option<crate::abiotic::Olho> { let v: Vec<f32> = std::env::var("FOTO_MAPA").ok()?.split(',').map(|n| n.parse().unwrap()).collect(); Some(crate::abiotic::Olho { p: [v[0], v[1], v[2]], eu: [v[0], v[1], v[2]], mapa: None, giro: v[3], sobe: v[4], abre: v[5] }) }
+
 #[test]
 fn foto() {
     let Some((dados, saida)) = std::env::var_os("FOTO_DADOS").zip(std::env::var_os("FOTO_SAIDA")).map(|(a, b)| (PathBuf::from(a), PathBuf::from(b))) else { return };
@@ -62,7 +65,7 @@ fn foto() {
     let er = jogo == "eldenring";
     let mut h = Hud::new(dados.join(format!("overlay-{jogo}.json")));
     h.mini = (jogo == "baldursgate3").then(|| { let mut m = crate::minimapa::Minimapa::novo(dados.join(&jogo)); m.amostra = 1; m.menu.mouse = [868., 114.]; m });
-    h.guia = ["abioticfactor", "darksouls3", "darksouls2", "darksouls1"].contains(&jogo.as_str()).then(|| crate::abiotic::Guia::novo(dados.join(&jogo)));
+    h.guia = ["abioticfactor", "darksouls3", "darksouls2", "darksouls1", "cyberpunk2077"].contains(&jogo.as_str()).then(|| crate::abiotic::Guia::novo(dados.join(&jogo)));
     h.passo = std::env::var("FOTO_PASSO").ok().and_then(|p| p.parse().ok()).unwrap_or(0);
     h.pinos = er.then(|| pinos::Pinos::novo(&dados, "eldenring"));
     let mut ctx = Context::create();
@@ -86,7 +89,8 @@ fn foto() {
             h.modo = modo;
             if let Some((p, passo)) = pinos.as_ref().zip(h.dados.passos.get(h.passo)) { h.destinos = p.destinos(passo.graca.as_deref().unwrap_or(&[]), passo.ponto, &passo.etapas); }
             if let Some(m) = &mut h.mini { m.amostra = if nome == "mapa" || nome == "aviso" { 2 } else { 1 }; }
-            if let Some(g) = &mut h.guia && g.aberto != (nome == "mapa") { let id = h.dados.passos.get(h.passo).map(|p| crate::chave(&p.id)); g.abre(id.as_deref()); if std::env::var_os("FOTO_NO_PASSO").is_some() && g.aberto { g.vai_passo(id.as_deref()); } }
+            if let Some(g) = &mut h.guia && g.aberto != (nome == "mapa" && jogo != "cyberpunk2077") { let id = h.dados.passos.get(h.passo).map(|p| crate::chave(&p.id)); g.abre(id.as_deref()); if std::env::var_os("FOTO_NO_PASSO").is_some() && g.aberto { g.vai_passo(id.as_deref()); } }
+            if let Ok(t) = std::env::var("FOTO_BUSCA") { if let Some(g) = &mut h.guia { g.menu.amostra(&t); } if let Some(m) = &mut h.mini { m.menu.amostra(&t); } }
             h.recado = (nome == "aviso").then(|| (tr("O mapa não abriu agora. Abra quando der: ele vai direto para o lugar.").into(), Instant::now()));
             if nome == "aviso" { let agora = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64; h.dados.eventos = vec![crate::Evento { nome: "Ícone de Radagon".into(), quando: agora }]; } else { h.dados.eventos.clear(); }
             let mut tela = fundo.clone();
@@ -96,7 +100,7 @@ fn foto() {
                 (h.vistos, h.lido) = (Some((Instant::now(), h.passo)), Instant::now());
                 ctx.io_mut().delta_time = 1. / 60.;
                 let ui = ctx.new_frame();
-                if er && nome == "mapa" { let _f = h.fontes.map(|f| ui.push_font(f.normal)); let mut p = pinos::Pinos::novo(&dados, "eldenring"); p.carrega(&mut placa);
+                if er && nome == "mapa" { let _f = h.fontes.map(|f| ui.push_font(f.normal)); let mut p = pinos::Pinos::novo(&dados, "eldenring"); p.carrega(&mut placa); if let Ok(t) = std::env::var("FOTO_BUSCA") { p.busca.escreve(&t); }
                     let rota = std::env::var("FOTO_ROTA").ok().map(|em| { let s = &h.dados.passos[h.passo]; if let Ok(f) = std::env::var("FOTO_FEITO") { p.progresso(&f.split(',').map(String::from).collect::<Vec<_>>(), &[]); } let d = p.destinos(s.graca.as_deref().unwrap_or(&[]), s.ponto, &s.etapas); for x in &d { println!("{} | {} | {:?} {} | graça {}", x.num, x.nome, x.p, x.camada, x.graca); } pinos::Rota { titulo: idioma::tf!("Passo {} de {}", h.passo + 1, h.dados.passos.len()), nome: s.nome.clone(), destinos: d, em: em.parse().unwrap() } });
                     match &perto { Some(l) => p.amostra_perto(ui, h.fontes, crate::mapa::Foto::em([l[0], l[1]], l[2], l.get(3).map_or(0, |c| *c as u8)), rota.as_ref()), None => p.amostra(ui, h.fontes) } } else { h.render(ui); }
                 let dd = ctx.render();

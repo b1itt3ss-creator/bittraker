@@ -1,5 +1,6 @@
 //! Menu do mapa (Baldur's Gate 3 e Abiotic Factor): liga e desliga cada categoria, como num mapa interativo.
 use idioma::{tf, tr};
+use crate::busca::{cabe, simples, Busca, BARRA};
 use crate::{cor, tema, Fontes, BRANCO, FUNDO};
 use hudhook::imgui::{FontId, MouseButton, TextureId, Ui};
 use hudhook::windows::Win32::Foundation::POINT;
@@ -27,12 +28,14 @@ pub struct Menu {
     salvo: PathBuf, cats: Vec<Cat>, grupos: Vec<Grupo>, pub cores: Vec<[f32; 4]>,
     pub ligadas: Vec<bool>, fechados: HashSet<usize>, /** Mostra também o que já foi pego. */ pub tudo: bool, recolhido: bool, antes: Option<Vec<bool>>,
     /** Feitos e total de cada categoria no nível de agora. */ pub conta: Vec<[u32; 2]>, total: [u32; 2],
-    rolagem: f32, pub mouse: [f32; 2], sobre: bool, /** Clique novo fora do menu, neste quadro. */ pub fora: bool, /** O botão foi apertado em cima do menu. */ meu: bool, botao: [bool; 2], /** Quando foi o último clique: as duas leituras podem ver o mesmo. */ ultimo: [Option<Instant>; 2],
+    rolagem: f32, pub mouse: [f32; 2], sobre: bool, /** Clique novo fora do menu, neste quadro. */ pub fora: bool, /** O botão foi apertado em cima do menu. */ meu: bool, botao: [bool; 2],
+    /** A pesquisa. */ pub busca: Busca, /** Categoria, nome para comparar e nome de cada ponto do nível, sem repetir. */ nomes: Vec<(usize, String, String)>,
+    /** Quando foi o último clique: as duas leituras podem ver o mesmo. */ ultimo: [Option<Instant>; 2],
 }
 fn com(c: [f32; 4], a: f32) -> [f32; 4] { [c[0], c[1], c[2], c[3] * a] }
 
 impl Menu {
-    pub fn novo(salvo: PathBuf) -> Self { Menu { salvo, cats: vec![], grupos: vec![], cores: vec![], ligadas: vec![], fechados: HashSet::new(), tudo: false, recolhido: false, antes: None, conta: vec![], total: [0; 2], rolagem: 0., mouse: [-1.; 2], sobre: false, fora: false, meu: false, botao: [false; 2], ultimo: [None; 2] } }
+    pub fn novo(salvo: PathBuf) -> Self { Menu { salvo, cats: vec![], grupos: vec![], cores: vec![], ligadas: vec![], fechados: HashSet::new(), tudo: false, recolhido: false, antes: None, conta: vec![], total: [0; 2], rolagem: 0., mouse: [-1.; 2], sobre: false, fora: false, meu: false, botao: [false; 2], busca: Busca::default(), nomes: vec![], ultimo: [None; 2] } }
     /// Categorias que o tracker mandou. A escolha de antes continua valendo.
     pub fn recebe(&mut self, cats: Vec<Cat>, grupos: Vec<Grupo>) {
         let e: Escolha = fs::read(&self.salvo).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_else(|| Escolha { ligadas: cats.iter().filter(|c| !c.off).map(|c| c.id.clone()).collect(), fechados: vec![tr("Consumo").into()], ..Default::default() });
@@ -44,26 +47,41 @@ impl Menu {
         (self.cats, self.grupos) = (cats, grupos);
     }
     /// Conta os pontos do nível: categorias de cada um e se já foi feito.
-    pub fn soma<'a>(&mut self, pontos: impl Iterator<Item = (&'a [usize], bool)>) {
+    pub fn soma<'a>(&mut self, pontos: impl Iterator<Item = (&'a [usize], bool, &'a str)>) {
+        let mut nomes = HashSet::new();
         self.conta.fill([0; 2]); self.total = [0; 2];
-        for (gs, feito) in pontos {
+        for (gs, feito, nome) in pontos {
+            nomes.extend(gs.iter().map(|g| (*g, nome)));
             for g in gs { if let Some(c) = self.conta.get_mut(*g) { c[0] += feito as u32; c[1] += 1; } }
             // Um ponto em duas categorias conta uma vez só no total.
             if gs.iter().any(|g| self.cats.get(*g).is_some_and(|c| c.mede)) { self.total[0] += feito as u32; self.total[1] += 1; }
         }
+        self.nomes = nomes.into_iter().map(|(g, n)| (g, simples(n), n.to_string())).collect();
+        self.acha();
     }
+    fn acha(&mut self) {
+        let (cats, conta) = (&self.cats, &self.conta);
+        self.busca.acha(self.grupos.iter().flat_map(|g| g.2.iter().filter(|c| conta.get(**c).is_some_and(|n| n[1] > 0)).map(|c| (*c, cats[*c].n.as_str(), g.0.as_str()))), &self.nomes);
+    }
+    #[cfg(test)]
+    pub fn amostra(&mut self, t: &str) { self.busca.escreve(t); self.acha(); }
+    /// O mapa fechou: a pesquisa acaba e o teclado volta ao jogo.
+    pub fn fecha(&mut self) { self.solta(); self.busca.fecha(); }
     fn grava(&self) {
         let e = Escolha { ligadas: self.cats.iter().zip(&self.ligadas).filter(|c| *c.1).map(|c| c.0.id.clone()).collect(), fechados: self.fechados.iter().map(|g| self.grupos[*g].0.clone()).collect(), tudo: self.tudo, recolhido: self.recolhido };
         let _ = fs::write(&self.salvo, serde_json::to_string(&e).unwrap_or_default());
     }
-    pub fn recolhe(&mut self) { self.recolhido = !self.recolhido; self.grava(); }
+    pub fn recolhe(&mut self) { self.recolhido = !self.recolhido; self.busca.fecha(); self.rolagem = 0.; self.grava(); }
     /// O mouse está no menu: o jogo não deve receber o clique. Um arrasto que começou no mapa continua sendo dele.
     pub fn segura(&self) -> bool { if self.botao[0] || self.botao[1] { self.meu } else { self.sobre } }
+    /// O botão esquerdo está apertado.
+    pub fn apertado(&self) -> bool { self.botao[0] }
     pub fn solta(&mut self) { (self.sobre, self.meu) = (false, false); }
     /// O primeiro ligado entre as categorias de um ponto.
     pub fn mostra(&self, g: &[usize], feito: bool) -> Option<usize> { if feito && !self.tudo { return None; } g.iter().copied().find(|c| self.ligadas.get(*c) == Some(&true)) }
 
     fn linhas(&self) -> Vec<Linha> {
+        if self.busca.ligada() { return self.busca.achadas().map(Linha::Cat).collect(); }
         let mut l = vec![Linha::Faltam, Linha::Mostrar, Linha::Esconder];
         for (g, x) in self.grupos.iter().enumerate() {
             let cs: Vec<usize> = x.2.iter().copied().filter(|c| self.conta.get(*c).is_some_and(|n| n[1] > 0)).collect();
@@ -99,7 +117,7 @@ impl Menu {
         let (mut pid, mut c) = (0, POINT::default());
         let dono = unsafe { GetForegroundWindow() };
         unsafe { GetWindowThreadProcessId(dono, Some(&mut pid)); }
-        if cfg!(test) || pid != unsafe { GetCurrentProcessId() } { self.solta(); self.botao = [false; 2]; return [false; 2]; }
+        if cfg!(test) || pid != unsafe { GetCurrentProcessId() } { self.solta(); if !cfg!(test) { self.busca.foco = false; } self.botao = [false; 2]; return [false; 2]; }
         if unsafe { GetCursorPos(&mut c) && ScreenToClient(dono, &mut c).as_bool() } { self.mouse = [c.x as f32, c.y as f32]; }
         self.sobre = dentro(self.mouse);
         let mut novos = [false; 2];
@@ -139,18 +157,25 @@ impl Menu {
             let [fe, to] = self.total;
             texto(o[0] + larg - 46. * e, y, tm.cinza, &tf!("{} de {} aqui", fe, to), pequena, true);
             let passo = 32. * e;
-            let (topo, area) = (o[1] + cabeca, alt - cabeca - 40. * e);
+            let barra = BARRA * e;
+            if self.busca.campo(ui, &d, fontes, [o[0] + 14. * e, o[1] + cabeca - 2. * e], [larg - 28. * e, 34. * e], self.sobre.then_some(m), clique || self.fora, e) { self.rolagem = 0.; self.acha(); }
+            let (topo, area) = (o[1] + cabeca + barra, alt - cabeca - barra - 40. * e);
+            // Achada pelo grupo ou por um ponto: uma linha a mais diz qual.
+            let alturas = |s: &Self, l: &[Linha]| { let mut y = 0.; l.iter().map(|l| { let a = y; y += if matches!(l, Linha::Cat(c) if s.busca.motivo(*c).is_some()) { 48. * e } else { passo }; (a, y) }).collect::<Vec<_>>() };
             let mut linhas = self.linhas();
             if self.sobre { self.rolagem -= ui.io().mouse_wheel * passo * 3.; }
-            let max = (linhas.len() as f32 * passo - area).max(0.);
+            let mut lugar = alturas(self, &linhas);
+            let max = (lugar.last().map_or(0., |l| l.1) - area).max(0.);
             self.rolagem = self.rolagem.clamp(0., max);
-            let em = (self.sobre && m[1] >= topo && m[1] < topo + area).then(|| ((m[1] - topo + self.rolagem) / passo) as usize).filter(|n| *n < linhas.len());
+            let em = (self.sobre && m[1] >= topo && m[1] < topo + area).then(|| m[1] - topo + self.rolagem).and_then(|y| lugar.iter().position(|l| y >= l.0 && y < l.1));
             if let Some(n) = em && (clique || direito) {
                 self.aciona(linhas[n], direito || matches!(linhas[n], Linha::Grupo(_)) && m[0] > o[0] + larg - 84. * e);
                 linhas = self.linhas();
+                lugar = alturas(self, &linhas);
             }
+            if linhas.is_empty() { texto(o[0] + 20. * e, topo + 18. * e, tm.cinza, tr("Nada encontrado aqui"), normal, false); }
             d.with_clip_rect([o[0], topo], [o[0] + larg, topo + area], || for (n, l) in linhas.iter().enumerate() {
-                let y = topo + n as f32 * passo - self.rolagem;
+                let (y, passo) = (topo + lugar[n].0 - self.rolagem, lugar[n].1 - lugar[n].0);
                 if y + passo < topo || y > topo + area { continue; }
                 let meio = y + passo / 2.;
                 if em == Some(n) { d.add_rect([o[0] + 8. * e, y + 1.], [o[0] + larg - 8. * e, y + passo - 1.], tm.veu(0.12)).filled(true).rounding(tm.raio.min(8.) * e).build(); }
@@ -180,7 +205,9 @@ impl Menu {
                             let (u, v, a) = ((c % 16) as f32 * 64., linhas * 96. + (c / 16) as f32 * 64., linhas * 160.);
                             d.add_image(folha, [o[0] + 22. * e, meio - l / 2.], [o[0] + 22. * e + l, meio + l / 2.]).uv_min([u / 1024., v / a]).uv_max([(u + 64.) / 1024., (v + 64.) / a]).col([1., 1., 1., if on { 1. } else { 0.4 }]).build();
                         } else { d.add_circle([o[0] + 34. * e, meio], 5. * e, com(self.cores[c], if on { 1. } else { 0.4 })).filled(true).build(); }
-                        texto(o[0] + 56. * e, meio, if on { tm.texto } else { com(tm.cinza, 0.75) }, &self.cats[c].n, normal, false);
+                        let motivo = self.busca.motivo(c);
+                        texto(o[0] + 56. * e, if motivo.is_some() { meio - 9. * e } else { meio }, if on { tm.texto } else { com(tm.cinza, 0.75) }, &self.cats[c].n, normal, false);
+                        if let Some(t) = motivo { let t = { let _f = pequena.map(|f| ui.push_font(f)); cabe(ui, t, larg - 146. * e) }; texto(o[0] + 56. * e, meio + 10. * e, tm.cinza, &t, pequena, false); }
                         texto(o[0] + larg - 58. * e, meio, com(tm.cinza, if on { 1. } else { 0.75 }), &if self.cats[c].mede { format!("{f}/{t}") } else { t.to_string() }, pequena, true);
                         chave(on);
                     }
@@ -202,3 +229,33 @@ impl Menu {
 }
 #[allow(non_snake_case)]
 unsafe fn GetCursorPos(p: &mut POINT) -> bool { unsafe { hudhook::windows::Win32::UI::WindowsAndMessaging::GetCursorPos(p) }.is_ok() }
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+    fn menu() -> Menu {
+        let mut m = Menu::novo(std::env::temp_dir().join("bittraker-teste-que-nao-existe").join("x.json"));
+        let cat = |id: &str, n: &str| Cat { id: id.into(), n: n.into(), off: false, mede: true, cor: "#ffffff".into() };
+        m.recebe(vec![cat("armas", "Caixas de armas"), cat("cofre", "Cofres"), cat("med", "Remédios"), cat("vazia", "Armas de outro lugar"), cat("viagem", "Viagem")],
+            vec![Grupo("Recipientes".into(), "#ffffff".into(), vec![0, 1, 2, 3]), Grupo("Viagem".into(), "#ffffff".into(), vec![4])]);
+        m.soma([(&[0usize][..], false, "Caixa de armas"), (&[0], true, "Arma solta"), (&[0], false, "Arma solta"), (&[1], false, "Cofre"), (&[2], false, "Kit médico"), (&[4], false, "Praça da Armação")].into_iter());
+        m
+    }
+    #[test]
+    fn pesquisar_nao_liga_nem_desliga() {
+        let mut m = menu();
+        let busca = |m: &mut Menu, t: &str| { m.busca.escreve(t); m.acha(); m.linhas() };
+        let antes = m.ligadas.clone();
+        // A que não tem nada aqui não aparece.
+        assert!(busca(&mut m, "arma") == [Linha::Cat(0), Linha::Cat(4)] && busca(&mut m, "arma solta") == [Linha::Cat(0)] && busca(&mut m, "xyz").is_empty());
+        busca(&mut m, "arma solta");
+        assert_eq!(m.ligadas, antes);
+        m.aciona(Linha::Cat(0), false); assert!(!m.ligadas[0] && m.ligadas[1]);
+        m.aciona(Linha::Cat(0), true); assert_eq!(m.ligadas, [true, false, false, false, false]);
+        // De novo: volta o que havia.
+        m.aciona(Linha::Cat(0), true); assert_eq!(m.ligadas, [false, true, true, true, true]);
+        // Só espaços, ou o mapa fechou: o menu de sempre.
+        assert_eq!(busca(&mut m, "  ").len(), 9);
+        busca(&mut m, "cofre"); m.fecha(); assert!(m.linhas().len() == 9 && !m.busca.foco);
+    }
+}

@@ -8,13 +8,30 @@ use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 use windows::Win32::UI::Input::{
     GetRawInputData, HRAWINPUT, MOUSE_MOVE_ABSOLUTE, RAWINPUT, RAWINPUTHEADER, RAWKEYBOARD,
-    RAWMOUSE, RID_DEVICE_INFO_TYPE, RID_INPUT, RIM_TYPEKEYBOARD, RIM_TYPEMOUSE,
+    RAWMOUSE, RID_DEVICE_INFO_TYPE, RID_HEADER, RID_INPUT, RIM_TYPEKEYBOARD, RIM_TYPEMOUSE,
 };
 use windows::Win32::UI::WindowsAndMessaging::*;
 
 use super::keys::vk_to_imgui;
 use crate::renderer::{Pipeline, RenderEngine};
 use crate::BeforeWndProc;
+
+// Bittraker: whether a `WM_INPUT` message comes from a mouse. Must run inside the window procedure: Windows drops the
+// data once the message is handled.
+pub(crate) fn raw_mouse(LPARAM(lparam): LPARAM) -> bool {
+    let mut header = RAWINPUTHEADER::default();
+    let mut size = size_of::<RAWINPUTHEADER>() as u32;
+    let r = unsafe {
+        GetRawInputData(
+            HRAWINPUT(lparam as *mut c_void),
+            RID_HEADER,
+            Some(&mut header as *mut _ as *mut c_void),
+            &mut size,
+            size_of::<RAWINPUTHEADER>() as u32,
+        )
+    };
+    r != u32::MAX && RID_DEVICE_INFO_TYPE(header.dwType) == RIM_TYPEMOUSE
+}
 
 pub type WndProcType =
     unsafe extern "system" fn(hwnd: HWND, umsg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT;
@@ -220,6 +237,29 @@ fn is_vk_down(vk: VIRTUAL_KEY) -> bool {
     unsafe { GetKeyState(vk.0 as i32) < 0 }
 }
 
+// Bittraker: the key of a keyboard `WM_INPUT` message (scan code, plus 128 for the extended ones) and whether it went down.
+// Must run inside the window procedure, like `raw_mouse`.
+pub(crate) fn raw_key(LPARAM(lparam): LPARAM) -> Option<(usize, bool)> {
+    let mut raw = RAWINPUT::default();
+    let mut size = size_of::<RAWINPUT>() as u32;
+    let r = unsafe {
+        GetRawInputData(
+            HRAWINPUT(lparam as *mut c_void),
+            RID_INPUT,
+            Some(&mut raw as *mut _ as *mut c_void),
+            &mut size,
+            size_of::<RAWINPUTHEADER>() as u32,
+        )
+    };
+    if r == u32::MAX || RID_DEVICE_INFO_TYPE(raw.header.dwType) != RIM_TYPEKEYBOARD {
+        return None;
+    }
+    let k = unsafe { raw.data.keyboard };
+    // Bit 0 of the flags: released. Bit 1: extended.
+    let scan = k.MakeCode as usize & 0x7f | (k.Flags as usize >> 1 & 1) << 7;
+    Some((if scan == 0 { 256 + (k.VKey as usize & 255) } else { scan }, k.Flags & 1 == 0))
+}
+
 // Handle WM_(SYS)KEYDOWN/WM_(SYS)KEYUP events.
 fn handle_input(io: &mut Io, state: u32, WPARAM(wparam): WPARAM, LPARAM(lparam): LPARAM) {
     let is_key_down = (state == WM_KEYDOWN) || (state == WM_SYSKEYDOWN);
@@ -336,7 +376,12 @@ pub fn imgui_wnd_proc_impl<T: RenderEngine>(
             let y = hiwordi(lparam as u32) as f32;
             io.add_mouse_pos_event([x, y]);
         },
-        WM_CHAR => io.add_input_character(char::from_u32(wparam as u32).unwrap()),
+        WM_CHAR => {
+            // Bittraker: half of an emoji is not a character.
+            if let Some(c) = char::from_u32(wparam as u32) {
+                io.add_input_character(c)
+            }
+        },
         WM_SIZE => {
             pipeline.resize(loword(lparam as u32) as u32, hiword(lparam as u32) as u32);
         },

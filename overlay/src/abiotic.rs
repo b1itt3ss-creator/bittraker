@@ -1,6 +1,7 @@
 //! Abiotic Factor: o jogo não tem mapa, então o mapa é daqui, desenhado a partir dos níveis do jogo. Com ele fechado, um losango
 //! no mundo mostra onde está o passo, ou o portal que leva até lá.
 //! Do jogo só se lê onde está a câmera e para onde ela olha. Nada dele é mudado.
+use crate::alvo::{self, Alvo, Alvos, Icone, Toque, Virou};
 use crate::categorias::{Cat, Grupo, Menu};
 use crate::eldenring::ler;
 use crate::{bussola::VERDE, pinos, tema, Fontes, BRANCO, FUNDO};
@@ -30,7 +31,7 @@ struct Ponto(f32, f32, f32, Vec<usize>, u8, String, String, #[serde(default)] Op
 #[derive(Deserialize)]
 struct Via { c: usize, p: [f32; 3], vai: usize, n: String }
 #[derive(Deserialize, Default)]
-struct Mundo { passos: HashMap<String, Lugar>, cats: Vec<Cat>, grupos: Vec<Grupo>, #[serde(default)] linhas: u32, marcas: HashMap<usize, Vec<Ponto>>, camadas: Vec<Camada>, vias: Vec<Via>, /** Nomes escritos no mapa. */ rotulos: Vec<(String, f32, f32, usize)> }
+struct Mundo { /** De quem é este progresso, nos jogos em que dá para marcar um item. */ #[serde(default)] quem: String, passos: HashMap<String, Lugar>, cats: Vec<Cat>, grupos: Vec<Grupo>, #[serde(default)] linhas: u32, marcas: HashMap<usize, Vec<Ponto>>, camadas: Vec<Camada>, vias: Vec<Via>, /** Nomes escritos no mapa. */ rotulos: Vec<(String, f32, f32, usize)> }
 
 // ---- onde a câmera está
 #[derive(Clone, Copy)]
@@ -74,13 +75,13 @@ fn camera(mundo: usize, c: &Campos, instancia: usize) -> Option<usize> {
     (ler::<usize>(cam.checked_add(c.dono)?)? == controle).then_some(cam)
 }
 /// As partes do executável na memória: começo, tamanho e nome.
-fn partes() -> Vec<(String, usize, usize)> {
+pub fn partes() -> Vec<(String, usize, usize)> {
     let base = unsafe { GetModuleHandleW(ptr::null()) } as usize;
     let pe = base + ler::<u32>(base + 0x3c).unwrap_or(0) as usize;
     let (n, opt) = (ler::<u16>(pe + 6).unwrap_or(0) as usize, ler::<u16>(pe + 20).unwrap_or(0) as usize);
     (0..n).filter_map(|i| { let o = pe + 24 + opt + i * 40; let nome: [u8; 8] = ler(o)?; let [t, v]: [u32; 2] = ler(o + 8)?; Some((String::from_utf8_lossy(&nome).trim_end_matches('\0').into(), base + v as usize, t as usize)) }).collect()
 }
-fn copia(de: usize, n: usize) -> Vec<u8> { let mut b = vec![0u8; n]; if crate::eldenring::copia(de, b.as_mut_ptr(), n) { b } else { vec![] } }
+pub fn copia(de: usize, n: usize) -> Vec<u8> { let mut b = vec![0u8; n]; if crate::eldenring::copia(de, b.as_mut_ptr(), n) { b } else { vec![] } }
 /// Procura o mundo em uso entre os valores globais do jogo.
 fn procura(c: &Campos) -> Option<(usize, usize)> {
     let p = partes();
@@ -115,6 +116,7 @@ fn olho() -> Option<Olho> {
     #[cfg(test)]
     if let Some(v) = crate::foto::eu() { return Some(Olho { p: [v[0], v[1], v[2]], eu: [v[0], v[1], v[2] - 0.8], mapa: v.get(5).map(|m| *m as u32), giro: v[3], sobe: v.get(4).copied().unwrap_or(0.), abre: 90. }); }
     if crate::souls::aqui() { return crate::souls::olho(); }
+    if crate::cyberpunk::aqui() { return crate::cyberpunk::olho(); }
     let m = MUNDO.load(Relaxed);
     if m == 0 { return None; }
     let a = ACHADO.lock().ok()?;
@@ -212,7 +214,8 @@ pub struct Guia {
     /** O chão de cada mapa, nos jogos em que o andar não sai só da altura. */ chao: Vec<Chao>, chega_chao: Receiver<Vec<Chao>>,
     /** O mapa está na tela. */ pub aberto: bool, nitidez: u8, camada: usize, andar: i32, /** Ponto do desenho no meio da tela. */ meio: [f32; 2], /** Pontos da tela por ponto do desenho. */ zoom: f32,
     conversa: Conversa, arrasta: Option<[f32; 2]>, moveu: f32, /** Onde o mouse estava quando o mapa abriu: até ele mexer, o cursor não cobre você. */ parado: Option<[f32; 2]>, cursor: bool,
-    olho: Option<Olho>, /** Setor e andar em que você está. */ eu: Option<(usize, i32)>, achou: Option<Instant>, rumo: Option<(String, Rumo)>, /** O passo da última busca, tendo achado um lugar ou não. */ pedido: Option<String>, inicio: Instant,
+    olho: Option<Olho>, /** A câmera do mapa do próprio jogo, com ele aberto. */ pub do_jogo: Option<Olho>, /** Fora de menus e carregamentos, nos jogos em que dá para saber. */ pub jogando: bool, /** Setor e andar em que você está. */ eu: Option<(usize, i32)>, achou: Option<Instant>, rumo: Option<(String, Rumo)>, /** O passo da última busca, tendo achado um lugar ou não. */ pedido: Option<String>, inicio: Instant,
+    /** O item marcado no mapa do jogo, à parte do passo. */ alvos: Alvos, toque: Option<Toque>,
 }
 fn com(c: [f32; 4], a: f32) -> [f32; 4] { [c[0], c[1], c[2], c[3] * a] }
 /// Se a pessoa está escrevendo no chat. O jogo não mostra o cursor nele, então vale o Enter que abre e o que envia.
@@ -259,7 +262,8 @@ impl Guia {
         };
         if cfg!(test) { le(); } else { std::thread::spawn(move || while le() { std::thread::sleep(Duration::from_secs(1)); }); }
         let menu = Menu::novo(dir.with_file_name(format!("{}-no-mapa.json", dir.file_name().unwrap_or_default().to_string_lossy())));
-        Guia { sem_mapa: false, nitidez: nitidez(&dir), chao: vec![], chega_chao: Chao::ler(dir.join("mundo.json")), azulejos: Azulejos::novo(dir.clone()), dir, chega, d: Mundo::default(), folha: None, olhou: None, menu, tecla: String::new(), contado: None, aberto: false, camada: 0, andar: 0, meio: [0.; 2], zoom: 0.6, conversa: Conversa::default(), arrasta: None, moveu: 0., parado: None, cursor: false, olho: None, eu: None, achou: None, rumo: None, pedido: None, inicio: Instant::now() }
+        let alvos = Alvos::novo(dir.with_file_name(format!("{}-alvo.json", dir.file_name().unwrap_or_default().to_string_lossy())));
+        Guia { alvos, toque: None, sem_mapa: false, nitidez: nitidez(&dir), chao: vec![], chega_chao: Chao::ler(dir.join("mundo.json")), azulejos: Azulejos::novo(dir.clone()), dir, chega, d: Mundo::default(), folha: None, olhou: None, menu, tecla: String::new(), contado: None, aberto: false, camada: 0, andar: 0, meio: [0.; 2], zoom: 0.6, conversa: Conversa::default(), arrasta: None, moveu: 0., parado: None, cursor: false, olho: None, do_jogo: None, jogando: true, eu: None, achou: None, rumo: None, pedido: None, inicio: Instant::now() }
     }
     pub fn carrega(&mut self, r: &mut dyn RenderContext) {
         self.azulejos.carrega(r);
@@ -273,6 +277,9 @@ impl Guia {
             self.menu.recebe(std::mem::take(&mut d.cats), std::mem::take(&mut d.grupos));
             (self.d, self.contado, self.achou, self.eu) = (d, None, None, None);
             self.camada = self.camada.min(self.d.camadas.len().saturating_sub(1));
+            let d = &self.d;
+            // Vários no mesmo lugar e com o mesmo nome: só está feito quando não resta nenhum.
+            self.alvos.progresso(&d.quem, |a| d.marcas.get(&0)?.iter().filter(|m| a.e([m.0, m.1, m.2], &m.5)).map(|m| m.4 != 0).reduce(|a, b| a && b));
         }
     }
     fn andar_de(&self, c: usize, p: [f32; 3]) -> i32 { if let Some(a) = self.chao.get(c).and_then(|h| h.andar(&self.d.camadas[c], p)) { return a; } let (z, l) = (p[2], &self.d.camadas[c].andares); l.iter().take_while(|a| z * 100. >= a.1 - 60.).last().or(l.first()).map_or(0, |a| a.0) }
@@ -330,6 +337,8 @@ impl Guia {
     }
 
     // ---- o mapa
+    /// No Cyberpunk 2077 os pontos vão no mapa do próprio jogo: não há outro para abrir.
+    pub fn abre_mapa() -> bool { !crate::cyberpunk::aqui() }
     /// Abre onde você está, ou fecha.
     pub fn abre(&mut self, id: Option<&str>) {
         self.aberto = !self.aberto;
@@ -340,7 +349,7 @@ impl Guia {
         let n = nitidez(&self.dir);
         if n != self.nitidez { self.nitidez = n; self.azulejos.esvazia(); }
         self.sem_mapa = falta;
-        if !self.aberto { self.menu.solta(); self.arrasta = None; return; }
+        if !self.aberto { self.menu.fecha(); self.arrasta = None; return; }
         self.zoom = 0.;
         (self.parado, self.cursor) = (None, false);
         if !self.vai_eu() { self.vai_passo(id); }
@@ -362,19 +371,134 @@ impl Guia {
         self.centra(l.c, l.p, a); true
     }
 
-    /// Todo quadro. `id` é o passo escolhido; `marca`: desenha o losango no mundo.
-    pub fn desenha(&mut self, ui: &Ui, fontes: Option<Fontes>, id: Option<&str>, marca: bool, e: f32) {
+    /// Todo quadro. `id` é o passo escolhido; `marca`: desenha o losango no mundo; `mapa`: o mapa interativo está ligado no tracker.
+    pub fn desenha(&mut self, ui: &Ui, fontes: Option<Fontes>, id: Option<&str>, marca: bool, mapa: bool, e: f32) {
+        if crate::cyberpunk::aqui() { self.jogando = crate::cyberpunk::jogando(); self.do_jogo = crate::cyberpunk::mapa().filter(|_| mapa && self.pronto()); if self.do_jogo.is_none() { self.menu.fecha(); self.toque = None; } }
+        #[cfg(test)]
+        { self.do_jogo = crate::foto::mapa(); }
         { let [l, a] = ui.io().display_size; if a > 0. { crate::souls::PROPORCAO.store((l / a).to_bits(), Relaxed); } }
         self.atualiza(id);
         if self.aberto { self.mapa(ui, fontes, id, e); }
+        else if let Some(o) = self.do_jogo { self.no_jogo(ui, fontes, id.filter(|_| marca), &o, e); }
         // Com o cursor na tela, o jogo está num menu: nada por cima.
-        else if marca && (cfg!(test) || !cursor()) && let Some((o, r)) = self.olho.zip(self.rumo.as_ref()) { losango(ui, fontes, &o, r.1.p, r.1.portal.then_some(r.1.n.as_str()), self.inicio, e); }
+        else if self.jogando && (cfg!(test) || !cursor()) && let Some(o) = self.olho {
+            if marca && let Some((_, r)) = &self.rumo { losango(ui, fontes, &o, r.p, r.portal.then_some(r.n.as_str()), self.inicio, e); }
+            if mapa && let Some((a, i)) = self.alvos.atual.as_ref().zip(self.icone_do_alvo()) {
+                let tela = ui.io().display_size;
+                alvo::no_mundo(ui, fontes, alvo::lugar(projeta(&o, [a.p[0], a.p[1], a.p[2] + 0.3], tela[0] / tela[1]), tela, 110. * e), longe(a.p, o.eu), i, e);
+            }
+        }
+    }
+    fn icone(&self, cat: usize) -> Icone { Icone { folha: self.folha, cat, linhas: self.d.linhas as f32, cor: self.menu.cores.get(cat).copied().unwrap_or(BRANCO) } }
+    fn do_alvo(&self) -> Option<&Ponto> { let a = self.alvos.atual.as_ref()?; self.d.marcas.get(&0)?.iter().find(|m| a.e([m.0, m.1, m.2], &m.5)) }
+    fn icone_do_alvo(&self) -> Option<Icone> { Some(self.icone(*self.do_alvo()?.3.first()?)) }
+
+    /// Os pontos em cima do mapa do próprio jogo, vistos pela câmera dele, e o menu de categorias.
+    fn no_jogo(&mut self, ui: &Ui, fontes: Option<Fontes>, id: Option<&str>, o: &Olho, e: f32) {
+        self.camada = 0;
+        if self.contado != Some(0) { self.contado = Some(0); self.menu.soma(self.d.marcas.get(&0).into_iter().flatten().map(|p| (&p.3[..], p.4 != 0, p.5.as_str()))); }
+        let tela = ui.io().display_size;
+        let lente = Lente::nova(o, tela[0] / tela[1]);
+        let na = |p: [f32; 3]| { let ([x, y], f) = lente.ve(p); (f > 1.).then_some([tela[0] / 2. * (1. + x), tela[1] / 2. * (1. + y)]) };
+        // Em cima e embaixo ficam as abas e as teclas do jogo.
+        let (topo, fundo) = (84. * e, tela[1] - 64. * e);
+        // O filtro do jogo, no canto, também fica livre.
+        let dentro = |p: &[f32; 2]| p[0] > -20. && p[1] > topo && p[0] < tela[0] + 20. && p[1] < fundo + 30. * e && !(p[0] < 500. * e && p[1] < 200. * e);
+        let mouse = self.menu.mouse;
+        let livre = !self.menu.segura() && mouse[1] > topo && mouse[1] < fundo;
+        // Quantos metros cabem num ponto da tela, no meio dela. Em degraus: os montes não mudam a cada passo da roda.
+        let metro = o.p[2].max(1.) / (-o.sobe.to_radians().sin()).max(0.2) * (o.abre / 2.).to_radians().tan() * 2. / tela[0];
+        let lado = 26. * e * 2f32.powf((metro.log2() * 2.).round() / 2.);
+        let mut montes: HashMap<(i32, i32), (usize, [f32; 2], Vec<&Ponto>)> = HashMap::new();
+        // O item marcado aparece sozinho, mesmo com a categoria dele desligada.
+        let veio = self.toque.take();
+        let marcado = self.do_alvo();
+        for m in self.d.marcas.get(&0).into_iter().flatten() {
+            if marcado.is_some_and(|a| ptr::eq(a, m)) { continue; }
+            let Some(cat) = self.menu.mostra(&m.3, m.4 != 0) else { continue };
+            let Some(p) = na([m.0, m.1, m.2]).filter(dentro) else { continue };
+            montes.entry(((m.0 / lado).floor() as i32, (m.1 / lado).floor() as i32)).or_insert_with(|| (cat, p, vec![])).2.push(m);
+        }
+        let mut montes: Vec<_> = montes.into_values().collect();
+        montes.sort_by(|a, b| a.1[1].total_cmp(&b.1[1]).then(a.1[0].total_cmp(&b.1[0])));
+        let marcado = marcado.and_then(|m| Some((*m.3.first()?, na([m.0, m.1, m.2]).filter(dentro)?, vec![m])));
+        let tem_marcado = marcado.is_some();
+        montes.extend(marcado);
+        let lista = ui.get_background_draw_list();
+        // Com outros pinos por cima, o marcado tem a vez: clicar no mesmo lugar tira a marca.
+        let aponta = |q: [f32; 2]| montes.len().checked_sub(1).filter(|i| tem_marcado && { let p = montes[*i].1; (q[0] - p[0]).hypot(q[1] - p[1] + 28. * e) < 26. * e }).or_else(|| self.mirado(&montes, q, e));
+        let mira = if livre { aponta(mouse) } else { None };
+        // Num monte, o clique vale para o que falta mais perto de quem joga.
+        let escolhe = |i: usize| { let eu = self.olho.map_or(o.p, |o| o.eu); montes[i].2.iter().min_by(|a, b| a.4.cmp(&b.4).then(longe([a.0, a.1, a.2], eu).total_cmp(&longe([b.0, b.1, b.2], eu)))).copied() };
+        let mut clicado = None;
+        let toque = veio.and_then(|mut t| {
+            if t.ponto.is_none() { t.ponto = aponta(t.em).filter(|_| t.em[1] > topo && t.em[1] < fundo).and_then(escolhe).and_then(|m| { let p = [m.0, m.1, m.2]; Some((p, m.5.clone(), na(p)?)) }); }
+            let v = t.passo(mouse, t.ponto.as_ref().and_then(|p| na(p.0)), self.menu.apertado(), Instant::now(), e);
+            if v == Virou::Clique && let Some((p, n, _)) = &t.ponto { clicado = Some((*p, n.clone())); }
+            (v == Virou::Espera).then_some(t)
+        });
+        lista.with_clip_rect([0., topo], [tela[0], fundo], || {
+            self.pinos(ui, &lista, fontes, &montes, mira, e);
+            if let Some((cat, p, ms)) = montes.last().filter(|_| tem_marcado) {
+                // Um anel em volta e o pino por cima de todos.
+                let (t, onda, cor) = (1.5 * e, self.inicio.elapsed().as_secs_f32() % 1.6 / 1.6, tema::agora().cor);
+                let c = [p[0], p[1] - 19. * t];
+                lista.add_circle(c, (17. + 12. * onda) * t, com(cor, 1. - onda)).thickness(2.5 * e).num_segments(40).build();
+                lista.add_circle(c, 17. * t, [0.02, 0.02, 0.024, 0.85]).filled(true).num_segments(40).build();
+                lista.add_circle(c, 17. * t, cor).thickness(3. * e).num_segments(40).build();
+                self.icone(*cat).desenha(&lista, *p, t, if ms[0].4 != 0 { 0.6 } else { 1. });
+            }
+            if let Some(q) = id.and_then(|i| self.d.passos.get(i)).and_then(|l| na(l.p)) { self.pulso(&lista, q, 1., e); }
+        });
+        if let Some(i) = mira {
+            let dica = if tem_marcado && i + 1 == montes.len() { tr("Clique: tira a marca") } else if montes[i].2.len() > 1 { tr("Clique: marca no jogo o mais perto de você") } else { tr("Clique: marca no jogo") };
+            crate::minimapa::ficha(ui, fontes, &montes[i].2.iter().map(|m| (m.5.as_str(), m.6.as_str())).collect::<Vec<_>>(), montes[i].1, tela, e * 1.12, Some(dica));
+        }
+        drop(montes);
+        drop(lista);
+        self.toque = toque;
+        if let Some((p, n)) = clicado {
+            let ja = self.d.marcas.get(&0).into_iter().flatten().filter(|m| (m.0, m.1, m.2) == (p[0], p[1], p[2]) && m.5 == n).all(|m| m.4 != 0);
+            self.alvos.clica(Alvo { p, n, ja });
+        }
+        let folha = self.folha.map(|f| (f, self.d.linhas as f32));
+        // Embaixo do filtro do jogo.
+        self.menu.desenha(ui, fontes, folha, [22. * e, 200. * e], tela[1] - 200. * e - 76. * e, e);
+        if std::mem::take(&mut self.menu.fora) { self.toque = Some(Toque { em: self.menu.mouse, quando: Instant::now(), ponto: None }); }
+    }
+    /// O monte embaixo do mouse.
+    fn mirado(&self, montes: &[(usize, [f32; 2], Vec<&Ponto>)], mouse: [f32; 2], e: f32) -> Option<usize> { montes.iter().enumerate().map(|(i, m)| (i, (mouse[0] - m.1[0]).hypot(mouse[1] - m.1[1] + 17. * e))).filter(|m| m.1 < 16. * e).min_by(|a, b| a.1.total_cmp(&b.1)).map(|m| m.0) }
+    fn pinos(&self, ui: &Ui, lista: &hudhook::imgui::DrawListMut, fontes: Option<Fontes>, montes: &[(usize, [f32; 2], Vec<&Ponto>)], mira: Option<usize>, e: f32) {
+        for i in (0..montes.len()).filter(|i| Some(*i) != mira).chain(mira) {
+            let (cat, p, ms) = &montes[i];
+            let (t, a) = (if Some(i) == mira { 1.4 } else { 1.12 } * e, if ms.iter().all(|m| m.4 != 0) { 0.45 } else { 1. });
+            if let Some(f) = self.folha {
+                let (u, w, h) = ((cat % 16) as f32 * 64., (cat / 16) as f32 * 96., self.d.linhas as f32 * 160.);
+                lista.add_image(f, [p[0] - 12. * t, p[1] - 33. * t], [p[0] + 12. * t, p[1] + 3. * t]).uv_min([u / 1024., w / h]).uv_max([(u + 64.) / 1024., (w + 96.) / h]).col([1., 1., 1., a]).build();
+            } else { lista.add_circle(*p, 6. * t, self.menu.cores[*cat]).filled(true).build(); }
+            if ms.len() > 1 {
+                let _f = fontes.map(|f| ui.push_font(f.pequena));
+                let (n, q) = (ms.len().to_string(), [p[0] + 11. * t, p[1] - 29. * t]);
+                let z = ui.calc_text_size(&n);
+                lista.add_circle(q, (z[0] / 2. + 4. * e).max(8. * e), [0.02, 0.02, 0.024, 0.95]).filled(true).build();
+                lista.add_text([q[0] - z[0] / 2., q[1] - z[1] / 2.], [1.; 4], &n);
+            }
+        }
+    }
+    /// O lugar do passo, com uma onda em volta.
+    fn pulso(&self, lista: &hudhook::imgui::DrawListMut, q: [f32; 2], a: f32, e: f32) {
+        let escuro = [0.02, 0.02, 0.024, 1.];
+        let onda = self.inicio.elapsed().as_secs_f32() % 1.6 / 1.6;
+        lista.add_circle(q, (10. + 20. * onda) * e, com(VERDE, (1. - onda) * a)).thickness(2.5 * e).build();
+        lista.add_circle(q, 9.5 * e, com(escuro, a)).filled(true).build();
+        lista.add_circle(q, 7.5 * e, com(VERDE, a)).filled(true).build();
+        lista.add_circle(q, 2.8 * e, com(escuro, a)).filled(true).build();
     }
 
     fn mapa(&mut self, ui: &Ui, fontes: Option<Fontes>, id: Option<&str>, e: f32) {
         let tela = ui.io().display_size;
         if self.d.camadas.is_empty() { self.aberto = false; return; }
-        if self.contado != Some(self.camada) { self.contado = Some(self.camada); self.menu.soma(self.d.marcas.get(&self.camada).into_iter().flatten().map(|p| (&p.3[..], p.4 != 0))); }
+        if self.contado != Some(self.camada) { self.contado = Some(self.camada); self.menu.soma(self.d.marcas.get(&self.camada).into_iter().flatten().map(|p| (&p.3[..], p.4 != 0, p.5.as_str()))); }
         let lista = ui.get_background_draw_list();
         lista.add_rect([0.; 2], tela, [0.043, 0.047, 0.067, 1.]).filled(true).build();
         if self.sem_mapa { let _f = fontes.map(|f| ui.push_font(f.normal)); let t = tr("O mapa ainda não foi compilado. Clique em Compilar mapa no Bittraker."); let l = ui.calc_text_size(t)[0]; lista.add_text([(tela[0] - l) / 2., tela[1] * 0.42], BRANCO, t); }
@@ -440,42 +564,23 @@ impl Guia {
         }
         let mut montes: Vec<_> = montes.into_values().collect();
         montes.sort_by(|a, b| a.1[1].total_cmp(&b.1[1]).then(a.1[0].total_cmp(&b.1[0])));
-        let mira = if !livre || barra || self.arrasta.is_some() && self.moveu > 4. { None } else { montes.iter().enumerate().map(|(i, m)| (i, (mouse[0] - m.1[0]).hypot(mouse[1] - m.1[1] + 17. * e))).filter(|m| m.1 < 16. * e).min_by(|a, b| a.1.total_cmp(&b.1)).map(|m| m.0) };
-        for i in (0..montes.len()).filter(|i| Some(*i) != mira).chain(mira) {
-            let (cat, p, ms) = &montes[i];
-            let (t, a) = (if Some(i) == mira { 1.4 } else { 1.12 } * e, if ms.iter().all(|m| m.4 != 0) { 0.45 } else { 1. });
-            if let Some(f) = self.folha {
-                let (u, w, h) = ((cat % 16) as f32 * 64., (cat / 16) as f32 * 96., self.d.linhas as f32 * 160.);
-                lista.add_image(f, [p[0] - 12. * t, p[1] - 33. * t], [p[0] + 12. * t, p[1] + 3. * t]).uv_min([u / 1024., w / h]).uv_max([(u + 64.) / 1024., (w + 96.) / h]).col([1., 1., 1., a]).build();
-            } else { lista.add_circle(*p, 6. * t, self.menu.cores[*cat]).filled(true).build(); }
-            if ms.len() > 1 {
-                let _f = fontes.map(|f| ui.push_font(f.pequena));
-                let (n, q) = (ms.len().to_string(), [p[0] + 11. * t, p[1] - 29. * t]);
-                let z = ui.calc_text_size(&n);
-                lista.add_circle(q, (z[0] / 2. + 4. * e).max(8. * e), [0.02, 0.02, 0.024, 0.95]).filled(true).build();
-                lista.add_text([q[0] - z[0] / 2., q[1] - z[1] / 2.], [1.; 4], &n);
-            }
-        }
+        let mira = if !livre || barra || self.arrasta.is_some() && self.moveu > 4. { None } else { self.mirado(&montes, mouse, e) };
+        self.pinos(ui, &lista, fontes, &montes, mira, e);
 
         // O passo e você, por cima dos pontos.
-        let escuro = [0.02, 0.02, 0.024, 1.];
         let mut alvos: Vec<([f32; 3], usize, Option<i32>)> = id.and_then(|i| self.d.passos.get(i)).map(|l| (l.p, l.c, l.a)).into_iter().collect();
         if let Some((_, r)) = self.rumo.as_ref().filter(|r| r.1.portal) { alvos.push((r.p, r.c, None)); }
         for (p, k, a) in alvos.into_iter().filter(|a| a.1 == self.camada) {
             let q = ponto(p[0], p[1]);
             if !dentro(q) { continue; }
             let a = if a.unwrap_or_else(|| self.andar_de(k, p)) == self.andar { 1. } else { 0.5 };
-            let onda = self.inicio.elapsed().as_secs_f32() % 1.6 / 1.6;
-            lista.add_circle(q, (10. + 20. * onda) * e, com(VERDE, (1. - onda) * a)).thickness(2.5 * e).build();
-            lista.add_circle(q, 9.5 * e, com(escuro, a)).filled(true).build();
-            lista.add_circle(q, 7.5 * e, com(VERDE, a)).filled(true).build();
-            lista.add_circle(q, 2.8 * e, com(escuro, a)).filled(true).build();
+            self.pulso(&lista, q, a, e);
         }
         if let Some((o, (k, a))) = self.olho.zip(self.eu) && k == self.camada {
             let (q, g, v) = (ponto(o.eu[0], o.eu[1]), o.giro.to_radians(), if a == self.andar { 1. } else { 0.5 });
             voce(&lista, q, g, v, e);
         }
-        if let Some(i) = mira { crate::minimapa::ficha(ui, fontes, &montes[i].2.iter().map(|m| (m.5.as_str(), m.6.as_str())).collect::<Vec<_>>(), montes[i].1, tela, e * 1.12); }
+        if let Some(i) = mira { crate::minimapa::ficha(ui, fontes, &montes[i].2.iter().map(|m| (m.5.as_str(), m.6.as_str())).collect::<Vec<_>>(), montes[i].1, tela, e * 1.12, None); }
         drop(montes);
         drop(lista);
 
@@ -542,13 +647,19 @@ fn barra_em(m: [f32; 2], tela: [f32; 2], e: f32) -> bool { m[1] < 72. * e && m[0
 fn longe(a: [f32; 3], b: [f32; 3]) -> f32 { (a[0] - b[0]).hypot(a[1] - b[1]).hypot(a[2] - b[2]) }
 
 /// Onde um lugar do mundo cai na tela, de -1 a 1 a partir do meio em cada eixo, e quanto está à frente (negativo: atrás).
-fn projeta(o: &Olho, p: [f32; 3], aspecto: f32) -> ([f32; 2], f32) {
-    let ((sg, cg), (ss, cs)) = (o.giro.to_radians().sin_cos(), o.sobe.to_radians().sin_cos());
-    let d = [p[0] - o.p[0], p[1] - o.p[1], p[2] - o.p[2]];
-    let plano = d[0] * cg + d[1] * sg;
-    let (frente, lado, cima) = (plano * cs + d[2] * ss, -d[0] * sg + d[1] * cg, -plano * ss + d[2] * cs);
-    let t = (o.abre / 2.).to_radians().tan() * frente.abs().max(0.01);
-    ([lado / t, -cima / t * aspecto], frente)
+fn projeta(o: &Olho, p: [f32; 3], aspecto: f32) -> ([f32; 2], f32) { Lente::nova(o, aspecto).ve(p) }
+/// As contas da câmera feitas uma vez só, para muitos pontos.
+struct Lente { p: [f32; 3], giro: (f32, f32), sobe: (f32, f32), t: f32, aspecto: f32 }
+impl Lente {
+    fn nova(o: &Olho, aspecto: f32) -> Lente { Lente { p: o.p, giro: o.giro.to_radians().sin_cos(), sobe: o.sobe.to_radians().sin_cos(), t: (o.abre / 2.).to_radians().tan(), aspecto } }
+    fn ve(&self, p: [f32; 3]) -> ([f32; 2], f32) {
+        let ((sg, cg), (ss, cs)) = (self.giro, self.sobe);
+        let d = [p[0] - self.p[0], p[1] - self.p[1], p[2] - self.p[2]];
+        let plano = d[0] * cg + d[1] * sg;
+        let (frente, lado, cima) = (plano * cs + d[2] * ss, -d[0] * sg + d[1] * cg, -plano * ss + d[2] * cs);
+        let t = self.t * frente.abs().max(0.01);
+        ([lado / t, -cima / t * self.aspecto], frente)
+    }
 }
 /// Você no mapa: uma gota virada para onde a câmera olha (`g`, em radianos) e o facho do que ela vê. A página desenha igual em `mundo.js`.
 fn voce(lista: &hudhook::imgui::DrawListMut, q: [f32; 2], g: f32, v: f32, e: f32) {
@@ -580,37 +691,61 @@ fn losango(ui: &Ui, fontes: Option<Fontes>, o: &Olho, p: [f32; 3], nome: Option<
     let [larg, alt] = ui.io().display_size;
     let m = longe(p, o.eu);
     if m < 1.5 { return; }
-    let ([x, y], frente) = projeta(o, [p[0], p[1], p[2] + 0.4], larg / alt);
+    let onde = alvo::lugar(projeta(o, [p[0], p[1], p[2] + 0.4], larg / alt), [larg, alt], 0.);
     let d = ui.get_background_draw_list();
     let preto = |a: f32| [0., 0., 0., a];
-    let q = [larg / 2. * (1. + x), alt / 2. * (1. + y)];
-    let vista = frente > 0. && (0.05 * larg..0.95 * larg).contains(&q[0]) && (0.08 * alt..0.9 * alt).contains(&q[1]);
     let texto = |c: [f32; 2], t: &str, cor: [f32; 4]| { let _f = fontes.map(|f| ui.push_font(f.pequena)); let c = [c[0] - ui.calc_text_size(t)[0] / 2., c[1]]; for (a, b) in [(-1., 0.), (1., 0.), (0., -1.), (0., 1.), (1., 1.)] { d.add_text([c[0] + a * e, c[1] + b * e], preto(0.7), t); } d.add_text(c, cor, t); };
-    if vista {
+    match onde { alvo::Lugar::Vista(q) => {
         let onda = inicio.elapsed().as_secs_f32() % 2. / 2.;
         let l = |r: f32, c: [f32; 4]| { let r = r * e; d.add_triangle([q[0], q[1] - r], [q[0] + r * 0.8, q[1]], [q[0] - r * 0.8, q[1]], c).filled(true).build(); d.add_triangle([q[0], q[1] + r], [q[0] - r * 0.8, q[1]], [q[0] + r * 0.8, q[1]], c).filled(true).build(); };
         l(10. + 10. * onda, com(VERDE, 0.28 * (1. - onda)));
         l(11.5, preto(0.8)); l(9., VERDE); l(3.2, preto(0.75));
         texto([q[0], q[1] + 13. * e], &pinos::metros(m), [0.78, 1., 0.84, 1.]);
         if let Some(n) = nome { texto([q[0], q[1] - 32. * e], n, BRANCO); }
-    } else {
-        // Atrás de você a conta inverte os lados; a seta vai pelo lado mais curto.
-        let (mut dx, dy) = (x * larg, y * alt);
-        if frente <= 0. && dx.abs() < 1. { dx = 1.; }
-        let (dx, dy) = if frente > 0. { (dx, dy) } else { (dx.signum() * larg, 0.) };
-        let n = dx.hypot(dy).max(1e-3);
-        let (dx, dy) = (dx / n, dy / n);
-        let r = (larg * 0.44 / dx.abs().max(1e-3)).min(alt * 0.38 / dy.abs().max(1e-3));
-        let c = [larg / 2. + dx * r, alt / 2. + dy * r];
+    } alvo::Lugar::Borda(c, [dx, dy]) => {
         let s = |a: f32, b: f32| [c[0] + (dx * a - dy * b) * e, c[1] + (dy * a + dx * b) * e];
         for (g, cor) in [(3., preto(0.75)), (0., VERDE)] { d.add_triangle(s(13. + g * 1.6, 0.), s(-6. - g, 10. + g), s(-6. - g, -10. - g), cor).filled(true).build(); }
         texto([c[0] - dx * 34. * e, c[1] - dy * 26. * e - 8. * e], &pinos::metros(m), [0.78, 1., 0.84, 1.]);
-    }
+    } }
 }
 
 #[cfg(test)]
 mod testes {
     use super::*;
+    /// O que o programa entrega como feito some do mapa, conta na categoria e volta com "Só o que falta" desligado.
+    #[test]
+    fn feito_do_programa() {
+        let d = std::env::temp_dir().join(format!("bittraker-feito-{}", std::process::id()));
+        fs::create_dir_all(&d).unwrap();
+        fs::write(d.join("passos.json"), r##"{"passos":{},"cats":[{"id":"a","n":"A","mede":true,"cor":"#ffffff"}],"grupos":[["G","#ffffff",[0]]],"marcas":{"0":[[1,2,3,[0],1,"x",""],[4,5,6,[0],0,"y",""]]},"camadas":[],"vias":[],"rotulos":[]}"##).unwrap();
+        let mut g = Guia::novo(d.clone());
+        g.reler();
+        let m = &g.d.marcas[&0];
+        g.menu.soma(m.iter().map(|p| (&p.3[..], p.4 != 0, p.5.as_str())));
+        assert_eq!(g.menu.conta, [[1, 2]]);
+        assert_eq!(m.iter().map(|p| g.menu.mostra(&p.3, p.4 != 0)).collect::<Vec<_>>(), [None, Some(0)]);
+        g.menu.tudo = true;
+        assert_eq!(g.menu.mostra(&m[0].3, true), Some(0));
+        let _ = fs::remove_dir_all(d);
+    }
+    /// O item marcado fica com a categoria desligada, tem o ícone dela e some quando o programa diz que foi pego.
+    #[test]
+    fn marcado_ate_ser_pego() {
+        let d = std::env::temp_dir().join(format!("bittraker-marcado-{}", std::process::id())).join("jogo");
+        fs::create_dir_all(&d).unwrap();
+        let poe = |a: u8, b: u8| fs::write(d.join("passos.json"), format!(r##"{{"quem":"v1","passos":{{}},"cats":[{{"id":"a","n":"A","cor":"#ffffff"}},{{"id":"c","n":"Cofres","off":true,"cor":"#ffffff"}}],"grupos":[["G","#ffffff",[0,1]]],"marcas":{{"0":[[1,2,3,[0],0,"Caixa",""],[4,5,6,[1],{a},"Cofre",""],[4,5,6,[1],{b},"Cofre",""]]}},"camadas":[],"vias":[],"rotulos":[]}}"##)).unwrap();
+        let abre = || { let mut g = Guia::novo(d.clone()); g.reler(); g };
+        poe(0, 0);
+        let mut g = abre();
+        assert!(g.icone_do_alvo().is_none());
+        g.alvos.clica(Alvo { p: [4., 5., 6.], n: "Cofre".into(), ja: false });
+        assert_eq!((g.icone_do_alvo().unwrap().cat, g.menu.mostra(&[1], false)), (1, None));
+        // Dois iguais no mesmo lugar: um pego ainda deixa o outro.
+        poe(1, 0); assert!(abre().icone_do_alvo().is_some());
+        poe(1, 1); assert!(abre().icone_do_alvo().is_none());
+        poe(0, 0); assert!(abre().icone_do_alvo().is_none());
+        let _ = fs::remove_dir_all(d.parent().unwrap());
+    }
     #[test]
     fn na_tela() {
         let o = Olho { p: [0.; 3], eu: [0.; 3], mapa: None, giro: 0., sobe: 0., abre: 90. };

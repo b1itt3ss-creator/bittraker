@@ -32,7 +32,7 @@ PERFIS.baldursgate3={escala:10,noMapa:true,missoes:true,viagem:'viagem',nomeViag
    // Regiões se sobrepõem na vertical: conta também a altura dos pontos em volta.
    let e=1e9;for(const m of M.W.marcas)if(m.p?.[2]===i&&m.p[3]!=null){const q=Math.hypot(m.p[0]-x,m.p[1]-y)/10+Math.abs(m.p[3]-p[1])*3;if(q<e)e=q}if(e<d){d=e;r={x,y,c:i}}});return r},
  /// Entrega ao overlay o lugar de cada passo, as categorias e todos os pontos: ele marca no mapa do próprio jogo.
- passos(M){if(v?.id!==M.id||!M.W)return;const W=M.W,out={},marcas={},mundo=m=>{const c=W.camadas[m.p[2]];return [+(c.x+m.p[0]/10).toFixed(1),m.p[3]??0,+(c.z-m.p[1]/10).toFixed(1)]};
+ passos(M){const W=M.W,out={},marcas={},mundo=m=>{const c=W.camadas[m.p[2]];return [+(c.x+m.p[0]/10).toFixed(1),m.p[3]??0,+(c.z-m.p[1]/10).toFixed(1)]};
   for(const p of passosTodos()){if(p.feito||p.perdido)continue;const m=marcaDe(p);if(!m)continue;const c=m.p[2],d=q=>Math.hypot(q.p[0]-m.p[0],q.p[1]-m.p[1]),vi=W.marcas.filter(q=>q.w&&q.p?.[2]===c&&q!==m).sort((a,b)=>d(a)-d(b)),w=vi.find(q=>feita(M,q))??vi[0];
    out[p.id]={nv:W.camadas[c].nivel,p:mundo(m),n:[m.l,m.r].filter(Boolean).join(', '),v:w?`${w.n}, ⟦a ${mil(Math.round(d(w)/10))} m do objetivo⟧${feita(M,w)?'':'⟦ (ainda não liberado)⟧'}`:null}}
   const {n,L,grupos,cats}=paraJogo(),curto=t=>t.length>220?t.slice(0,220).replace(/\s\S*$/,'')+'…':t;
@@ -56,7 +56,7 @@ function verMissao(k){const M=mundos[v?.id],W=M?.W,q=W?.missoes[k],d=$('#item');
   ${P.extraMissao?.(M,q)??''}${pai?`<p>⟦Parte de⟧ <button class="ir" data-missao="${pai.k}">${esc(pai.n)}</button></p>`:''}
   ${q.subs.length?`<h3>⟦Partes⟧</h3><ul>${q.subs.map(s=>linhaMissao(M,W.missoes[s])).join('')}</ul>`:''}
   ${ps.length?`<h3>⟦Onde⟧</h3><ul>${ps.map(m=>`<li class="linha"><span class="nome"><b>${esc([m.l,m.r].filter(Boolean).join(', '))}</b><small>${esc(m.i||!P.inteiro?m.d??'':m.n)}</small></span><button class="ir" data-foca="${m.k}">⟦Ver no mapa⟧</button></li>`).join('')}</ul>`:''}
-  ${q.premios.length?`<h3>⟦Recompensas⟧</h3><ul>${q.premios.map(([i,c])=>{const x=W.itens[i];return `<li><button class="res ${pego(M,x)?'pego':''}" data-item="${esc(i)}"><img alt="" src="/${M.id}/icones/item/${x.i}.png"><span><b>${esc(x.n)}</b><small>${pego(M,x)?'⟦Você já tem⟧':c?'⟦Garantida⟧':'⟦Depende da escolha ou do sorteio⟧'}</small></span></button></li>`}).join('')}</ul>`:''}
+  ${q.premios.length?`<h3>⟦Recompensas⟧</h3><ul>${q.premios.map(([i,c])=>{const x=W.itens[i];return `<li><button class="res ${pego(M,x)?'pego':''}" data-item="${esc(i)}"><img alt="" src="${figItem(M,x)}"><span><b>${esc(x.n)}</b><small>${pego(M,x)?'⟦Você já tem⟧':c?'⟦Garantida⟧':'⟦Depende da escolha ou do sorteio⟧'}</small></span></button></li>`}).join('')}</ul>`:''}
   ${q.passos.length?`<details class="historia"><summary>⟦Diário completo (conta a história)⟧</summary>${q.passos.map(p=>`<p>${esc(p[1])}</p>`).join('')}</details>`:''}`;
  if(!d.open)d.showModal();d.scrollTop=topo}
 document.addEventListener('click',e=>{const b=e.target.closest('button'),M=mundos[v?.id];if(!b||!M?.W)return;const d=b.dataset;if(d.missao)verMissao(+d.missao);else if(d.andar!==undefined){M.andar=d.andar===''?null:+d.andar;M.vis=null;painel();suja()}});

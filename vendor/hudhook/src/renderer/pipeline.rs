@@ -12,7 +12,7 @@ use tracing::{error, warn};
 use windows::core::{Error, Result};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CallWindowProcW, DefWindowProcW, SetWindowLongPtrW, GWLP_WNDPROC,
+    CallWindowProcW, DefWindowProcW, SetWindowLongPtrW, GWLP_WNDPROC, WM_INPUT,
 };
 
 use crate::renderer::input::{imgui_wnd_proc_impl, WndProcType};
@@ -222,7 +222,15 @@ unsafe extern "system" fn pipeline_wnd_proc(
     let message_filter =
         MessageFilter::from_bits_retain(shared_state.message_filter.load(Ordering::SeqCst));
 
-    if message_filter.is_blocking(msg) {
+    let raw_mouse = msg == WM_INPUT && super::input::raw_mouse(lparam);
+
+    // Always called, so that it knows which keys the game saw go down.
+    let typing = crate::typing::blocks(msg, wparam, lparam, (msg == WM_INPUT && !raw_mouse).then(|| super::input::raw_key(lparam)).flatten());
+
+    if typing
+        || message_filter.is_blocking(msg)
+        || raw_mouse && message_filter.contains(MessageFilter::InputRawMouse)
+    {
         LRESULT(1)
     } else {
         CallWindowProcW(Some(shared_state.wnd_proc), hwnd, msg, wparam, lparam)

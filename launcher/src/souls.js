@@ -23,7 +23,7 @@ const souls=mais=>({peso:[[30,1],[95,2],[190,3],[310,4]],noMapa:true,inteiro:tru
  /// Do mapa e da posição que o jogo usa (leste, altura, norte) para o desenho.
  onde(M,m,p){const k=`m${m[0]}_${String(m[1]).padStart(2,'0')}`,c=M.W.camadas.findIndex(c=>c.id===k);if(c<0)return null;const C=M.W.camadas[c],x=(p[0]-C.x)/C.passo,y=(-p[2]-C.z)/C.passo;return{x,y,c,alt:p[1],andar:this.andarDe(C,x,y,p[1])}},
  /// Entrega ao overlay o lugar de cada passo e os pontos de cada categoria, em metros do mundo.
- passos(M){if(v?.id!==M.id||!M.W)return;const W=M.W,passos={},marcas={},mundo=m=>{const c=W.camadas[m.p[2]];return [+(c.x+m.p[0]*c.passo).toFixed(1),+(c.z+m.p[1]*c.passo).toFixed(1),m.p[3]]};
+ passos(M){const W=M.W,passos={},marcas={},mundo=m=>{const c=W.camadas[m.p[2]];return [+(c.x+m.p[0]*c.passo).toFixed(1),+(c.z+m.p[1]*c.passo).toFixed(1),m.p[3]]};
   for(const p of passosTodos()){if(p.feito||p.perdido)continue;const m=marcaDe(p);if(m)passos[p.id]={c:m.p[2],p:mundo(m),n:[m.l,m.t==='fogueira'?m.n:m.q].filter(Boolean).join(', '),a:m.p[4]}}
   const {n,L,grupos,cats}=paraJogo();
   for(const m of W.marcas){if(!m.p||!existe(M,m))continue;(marcas[m.p[2]]??=[]).push([...mundo(m),m.g.map(g=>n.get(g)).filter(g=>g!==undefined),feita(M,m)?1:0,m.n??W.itens[m.i?.[0][0]]?.n??'',[m.d,textoPonto(m,feita(M,m)),m.i?.length>1||m.i?.[0][1]>1?m.i.map(i=>W.itens[i[0]].n+(i[1]>1?` ×${i[1]}`:'')).join(', '):''].filter(Boolean).join('\n'),m.p[4]])}

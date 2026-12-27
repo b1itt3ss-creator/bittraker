@@ -1,6 +1,7 @@
 //! O mapa interativo desenhado em cima do mapa do próprio jogo: pinos, ficha do ponto sob a mira e painel de categorias.
 //! Os pontos e a imagem dos pinos vêm prontos do tracker (`no-mapa.json` e `no-mapa.png`); o progresso vem das flags do jogo.
 use idioma::{tf, tr};
+use crate::busca::{cabe, simples, Busca, BARRA};
 use crate::controle;
 use crate::eldenring::{jogador, Flags, FLAGS};
 use crate::mapa::{self, Foto};
@@ -58,6 +59,7 @@ pub struct Pinos {
     ligadas: Vec<bool>, fechados: HashSet<usize>, tudo: bool, nao_tenho: bool, mochila: HashSet<String>, antes: Option<Vec<bool>>,
     manual: HashSet<String>, montes: Vec<Monte>, chave: (u32, u32, i32, u8), mudou: u32, conta: Vec<[u32; 2]>, camada_eu: u8, /** O ponto sob a mira que fica numa masmorra. */ sob: Option<usize>, /** A porta mostrada e o ponto de onde se veio. */ guia: Option<(usize, usize)>, cursor: [f32; 2], /** O jogo está na frente. */ na_frente: bool,
     painel: bool, soltando: bool, /** O mapa vai andar sozinho: o painel sai da frente. */ pub fecha: bool, /** O mapa interativo foi desligado no tracker: fica só o caminho do passo. */ pub desligado: bool, controle: bool, mexeu: u64, foco: Linha, rolagem: f32, rolar: bool, mouse: [f32; 2],
+    /** A pesquisa. */ pub busca: Busca, /** Escreveu algo com o painel aberto. */ digitou: bool,
     apertadas: [bool; 13], novas: [bool; 13], botoes: u16, novos: u16, repete: Instant, pacote: u32, visto: Option<Instant>, perto: Vec<(f32, usize)>, perto_em: Instant,
 }
 
@@ -86,7 +88,7 @@ impl Pinos {
         let h = Instant::now();
         Pinos { dir: dados.join(jogo), notas: dados.join(format!("{jogo}-notas.json")), salvo: dados.join(format!("{jogo}-no-mapa.json")), tempos: [None; 2], png: vec![], olhou: None, p: None, fixas: 0, folha: None,
             ligadas: vec![], fechados: HashSet::new(), tudo: false, nao_tenho: false, mochila: HashSet::new(), antes: None, manual: HashSet::new(), montes: vec![], chave: (0, 0, 0, 9), mudou: 1, conta: vec![], camada_eu: 0, sob: None, guia: None, cursor: [0.; 2], na_frente: false,
-            painel: false, soltando: false, fecha: false, desligado: false, mexeu: 0, foco: Linha::Faltam, rolagem: 0., rolar: false, mouse: [0.; 2], controle: false, apertadas: [false; 13], novas: [false; 13], botoes: 0, novos: 0, repete: h, pacote: 0, visto: None, perto: vec![], perto_em: h }
+            painel: false, soltando: false, fecha: false, desligado: false, mexeu: 0, foco: Linha::Faltam, rolagem: 0., rolar: false, mouse: [0.; 2], busca: Busca::default(), digitou: false, controle: false, apertadas: [false; 13], novas: [false; 13], botoes: 0, novos: 0, repete: h, pacote: 0, visto: None, perto: vec![], perto_em: h }
     }
     /// O que foi marcado à mão e o que está na mochila, segundo o save.
     pub fn progresso(&mut self, m: &[String], i: &[String]) {
@@ -282,6 +284,20 @@ impl Pinos {
         }
         r.sort_by(|a, b| a.y.total_cmp(&b.y).then(a.sai[1].total_cmp(&b.sai[1])));
         (self.montes, self.conta, self.chave) = (r, conta, chave);
+        if self.busca.ligada() { self.acha(f.camada); }
+    }
+
+    /// Refaz a pesquisa com o que há nesta camada do mapa.
+    fn acha(&mut self, camada: u8) {
+        let Some(p) = &self.p else { return };
+        let mut nomes = HashSet::new();
+        for m in p.marcas.iter().filter(|m| m.c == camada) {
+            if m.i.is_empty() { nomes.extend(m.g.iter().map(|g| (*g, m.n.as_str()))); }
+            nomes.extend(m.i.iter().filter_map(|i| Some((i.0?, i.1.as_str()))));
+        }
+        let nomes: Vec<_> = nomes.into_iter().map(|(g, n)| (g, simples(n), n.to_string())).collect();
+        let conta = &self.conta;
+        self.busca.acha(p.grupos.iter().flat_map(|g| g.2.iter().filter(|c| conta.get(**c).is_some_and(|n| n[1] > 0)).map(|c| (*c, p.cats[*c].n.as_str(), g.0.as_str()))), &nomes);
     }
 
     // ---- teclado, mouse e controle
@@ -298,6 +314,8 @@ impl Pinos {
             self.apertadas[i] = agora;
             if self.novas[i] { self.controle = false; }
         }
+        // Com o campo em uso as teclas são texto; o Esc apaga a pesquisa antes de fechar o painel. O mouse e o Esc do campo vazio seguem.
+        if self.busca.foco || self.busca.ligada() { for (i, t) in TECLAS.iter().enumerate() { if if *t == ESC { self.busca.ligada() } else { self.busca.foco && !matches!(t, 1 | 2) } { self.novas[i] = false; } } }
         if controle::ultimo() > self.mexeu { self.mexeu = controle::ultimo(); self.controle = true; }
         let mut s: XINPUT_STATE = unsafe { std::mem::zeroed() };
         // Controle desligado: consultar todo quadro custa caro, então só de vez em quando.
@@ -318,7 +336,8 @@ impl Pinos {
     fn botao(&self, b: u16) -> bool { self.novos & b != 0 }
     /// Seta ou direcional, repetindo enquanto está apertado.
     fn anda(&mut self) -> i32 {
-        let segura = |t: i32| TECLAS.iter().position(|x| *x == t).is_some_and(|i| self.apertadas[i]);
+        let foco = self.busca.foco;
+        let segura = |t: i32| !foco && TECLAS.iter().position(|x| *x == t).is_some_and(|i| self.apertadas[i]);
         let d = (segura(0x28) || self.botoes & 2 != 0) as i32 - (segura(0x26) || self.botoes & 1 != 0) as i32;
         let nova = self.nova(0x28) || self.nova(0x26) || self.botao(3);
         if d == 0 { return 0; }
@@ -329,6 +348,7 @@ impl Pinos {
 
     fn linhas(&self) -> Vec<Linha> {
         let Some(p) = &self.p else { return vec![] };
+        if self.busca.ligada() { return self.busca.achadas().map(Linha::Cat).collect(); }
         let mut l = vec![Linha::Marcar, Linha::Faltam, Linha::NaoTenho, Linha::Mostrar, Linha::Esconder];
         for (g, x) in p.grupos.iter().enumerate() {
             let cs: Vec<usize> = x.2.iter().copied().filter(|c| self.conta.get(*c).is_some_and(|n| n[1] > 0)).collect();
@@ -479,7 +499,10 @@ impl Pinos {
         if self.painel && (muda || self.nova(ESC) || self.botao(0x2000)) { self.painel = false; self.soltando = true; }
         else if !self.painel && muda { self.painel = true; self.soltando = false; self.rolar = true; }
         else if self.nova(V) && let Some(k) = marcavel { self.marca(k); }
-        if self.soltando && !self.apertadas.iter().any(|a| *a) && self.botoes == 0 { self.soltando = false; }
+        // Depois de escrever, qualquer tecla ainda apertada segura o mapa.
+        let tecla = || self.digitou && (8..=0xfe).any(|t| unsafe { GetAsyncKeyState(t) } < 0);
+        if self.soltando && !self.apertadas.iter().any(|a| *a) && self.botoes == 0 && !tecla() { self.soltando = false; self.digitou = false; }
+        if !self.painel { self.busca.fecha(); }
         mapa::SEGURA.store(self.painel || self.soltando, Relaxed);
         mapa::CLICA.store(clica && self.na_frente && !self.painel && !self.soltando, Relaxed);
         if self.painel { self.desenha_painel(ui, fontes, [origem[0] + 40. * e, origem[1] + 118. * e], e, destaque, marcavel, &f, alvo.is_none(), larg - origem[0] - 40. * e); }
@@ -610,26 +633,40 @@ impl Pinos {
 
     #[allow(clippy::too_many_arguments)]
     fn desenha_painel(&mut self, ui: &Ui, fontes: Option<Fontes>, o: [f32; 2], e: f32, destaque: [f32; 4], alvo: Option<usize>, f: &Foto, mostra_perto: bool, direita: f32) {
-        let (tm, linhas) = (tema::agora(), self.linhas());
+        let tm = tema::agora();
         let (larg, alt, passo) = (372. * e, 812. * e, 34. * e);
+        let (m, d) = (self.mouse, ui.get_foreground_draw_list());
+        d.add_rect(o, [o[0] + larg, o[1] + alt], com(tm.fundo, 0.96)).filled(true).rounding(tm.raio.min(20.) * e).build();
+        let clicou = self.nova(1);
+        let foco = self.busca.foco;
+        if self.busca.campo(ui, &d, fontes, [o[0] + 14. * e, o[1] + 56. * e], [larg - 28. * e, 34. * e], (!self.controle).then_some(m), clicou, e) {
+            // O Esc que apagou a pesquisa ainda está apertado: não fecha o painel.
+            if let Some(i) = TECLAS.iter().position(|t| *t == ESC) { self.apertadas[i] = true; }
+            self.acha(f.camada); self.rolagem = 0.;
+            if let Some(l) = self.linhas().first() { self.foco = *l; }
+        }
+        self.digitou |= foco || self.busca.foco;
+        let linhas = self.linhas();
+        // Achada pelo grupo ou por um ponto: uma linha a mais diz qual.
+        let mut fim = 0.;
+        let lugar: Vec<(f32, f32)> = linhas.iter().map(|l| { let a = fim; fim += if matches!(l, Linha::Cat(c) if self.busca.motivo(*c).is_some()) { 50. * e } else { passo }; (a, fim) }).collect();
         let mut em = linhas.iter().position(|l| *l == self.foco).unwrap_or(0);
         let ande = self.anda();
-        if ande != 0 { em = (em as i32 + ande).rem_euclid(linhas.len() as i32) as usize; self.rolar = true; }
+        if ande != 0 && !linhas.is_empty() { em = (em as i32 + ande).rem_euclid(linhas.len() as i32) as usize; self.rolar = true; }
         // Mouse: passar por cima escolhe a linha, clicar aciona.
-        let (topo, area) = (o[1] + 58. * e, alt - 58. * e - 74. * e);
-        let max = (linhas.len() as f32 * passo - area).max(0.);
+        let (topo, area) = (o[1] + (58. + BARRA) * e, alt - (58. + BARRA) * e - 74. * e);
+        let max = (fim - area).max(0.);
         let roda = ui.io().mouse_wheel;
         if roda != 0. { self.rolagem -= roda * passo * 3.; }
-        if self.rolar { self.rolar = false; self.rolagem = self.rolagem.clamp((em as f32 + 2.) * passo - area, (em as f32 - 1.) * passo); }
+        if self.rolar && let Some(l) = lugar.get(em) { self.rolar = false; self.rolagem = self.rolagem.clamp(l.1 + passo - area, l.0 - passo); }
         self.rolagem = self.rolagem.clamp(0., max);
-        let m = self.mouse;
-        let sobre = (!self.controle && m[0] >= o[0] && m[0] < o[0] + larg && m[1] >= topo && m[1] < topo + area).then(|| ((m[1] - topo + self.rolagem) / passo) as usize).filter(|n| *n < linhas.len());
+        let sobre = (!self.controle && m[0] >= o[0] && m[0] < o[0] + larg && m[1] >= topo && m[1] < topo + area).then(|| m[1] - topo + self.rolagem).and_then(|y| lugar.iter().position(|l| y >= l.0 && y < l.1));
         let clique = self.nova(1) || self.nova(2);
         if let Some(n) = sobre && (clique || roda != 0. || ui.io().mouse_delta != [0., 0.]) { em = n; }
-        self.foco = linhas[em];
+        if let Some(l) = linhas.get(em) { self.foco = *l; }
         let confirma = self.nova(ENTER) || self.nova(0x20) || self.botao(0x1000) || (sobre.is_some() && self.nova(1));
         let outra = self.nova(0x27) || self.botao(0x4000) || (sobre.is_some() && self.nova(2)) || (sobre.is_some() && self.nova(1) && matches!(self.foco, Linha::Grupo(_)) && m[0] > o[0] + larg - 92. * e);
-        if confirma || outra { self.aciona(self.foco, outra, alvo); self.arruma(f); }
+        if (confirma || outra) && !linhas.is_empty() { self.aciona(self.foco, outra, alvo); self.arruma(f); }
         if mostra_perto && self.perto_em.elapsed() > Duration::from_millis(500) || confirma || outra {
             self.perto_em = Instant::now();
             let mut l: Vec<(f32, usize)> = if f.camada == self.camada_eu { self.montes.iter().filter(|m| !m.feito).map(|m| ((m.x - f.eu[0]).hypot(m.y - f.eu[1]), m.ms[0])).collect() } else { vec![] };
@@ -637,16 +674,15 @@ impl Pinos {
         }
 
         let p = self.p.as_ref().unwrap();
-        let d = ui.get_foreground_draw_list();
-        d.add_rect(o, [o[0] + larg, o[1] + alt], com(tm.fundo, 0.96)).filled(true).rounding(tm.raio.min(20.) * e).build();
         let texto = |x: f32, y: f32, c: [f32; 4], t: &str, f: Option<hudhook::imgui::FontId>, fim: bool| { let _f = f.map(|f| ui.push_font(f)); let s = ui.calc_text_size(t); d.add_text([if fim { x - s[0] } else { x }, y - s[1] / 2.], c, t); s[0] };
         let (titulo, normal, pequena) = (fontes.map(|f| f.titulo), fontes.map(|f| f.normal), fontes.map(|f| f.pequena));
         texto(o[0] + 20. * e, o[1] + 32. * e, tm.texto, tr("No mapa"), titulo, false);
         let (fe, to) = p.cats.iter().zip(&self.conta).filter(|c| c.0.mede).fold((0, 0), |a, c| (a.0 + c.1[0], a.1 + c.1[1]));
         texto(o[0] + larg - 20. * e, o[1] + 32. * e, tm.cinza, &tf!("{} de {} aqui", fe, to), normal, true);
         let altura = p.linhas as f32 * 160.;
+        if linhas.is_empty() { texto(o[0] + 20. * e, topo + 18. * e, tm.cinza, tr("Nada encontrado aqui"), normal, false); }
         d.with_clip_rect([o[0], topo], [o[0] + larg, topo + area], || for (n, l) in linhas.iter().enumerate() {
-            let y = topo + n as f32 * passo - self.rolagem;
+            let (y, passo) = (topo + lugar[n].0 - self.rolagem, lugar[n].1 - lugar[n].0);
             if y + passo < topo || y > topo + area { continue; }
             let meio = y + passo / 2.;
             if n == em { d.add_rect([o[0] + 8. * e, y + 1.], [o[0] + larg - 8. * e, y + passo - 1.], tm.veu(0.12)).filled(true).rounding(tm.raio.min(8.) * e).build(); }
@@ -677,7 +713,9 @@ impl Pinos {
                     // Os ícones são claros: no papel branco cada um ganha um fundo escuro.
                     if tm.claro { d.add_rect([o[0] + 21. * e, meio - 14. * e], [o[0] + 49. * e, meio + 14. * e], com(tm.texto, if on { 0.9 } else { 0.4 })).filled(true).rounding(tm.raio.min(9.) * e).build(); }
                     d.add_image(self.folha.unwrap(), [o[0] + 22. * e, meio - l / 2.], [o[0] + 22. * e + l, meio + l / 2.]).uv_min([x / 1024., y0 / altura]).uv_max([(x + 64.) / 1024., (y0 + 64.) / altura]).col([1., 1., 1., if on { 1. } else { 0.4 }]).build();
-                    texto(o[0] + 58. * e, meio, if on { tm.texto } else { com(tm.cinza, 0.75) }, &p.cats[c].n, normal, false);
+                    let motivo = self.busca.motivo(c);
+                    texto(o[0] + 58. * e, if motivo.is_some() { meio - 9. * e } else { meio }, if on { tm.texto } else { com(tm.cinza, 0.75) }, &p.cats[c].n, normal, false);
+                    if let Some(t) = motivo { let t = { let _f = pequena.map(|f| ui.push_font(f)); cabe(ui, t, larg - 158. * e) }; texto(o[0] + 58. * e, meio + 10. * e, tm.cinza, &t, pequena, false); }
                     texto(o[0] + larg - 62. * e, meio, com(tm.cinza, if on { 1. } else { 0.75 }), &if p.cats[c].mede { format!("{f}/{t}") } else { t.to_string() }, normal, true);
                     chave(on);
                 }
@@ -740,5 +778,31 @@ impl Pinos {
         let r = Rota { titulo: "Passo 1 de 28".into(), nome: "Ícone de Radagon".into(), em: 0, destinos: vec![Destino { num: String::new(), t: vec![], via: None, p: [0., 0.], camada: 0, nome: "Sala de Aula".into(), graca: true, achada: false }] };
         self.passo(ui, fontes, [460., 118.], e, &r, &f);
         self.dica(ui, fontes, [460., 939.], e, None, Some(&r), false);
+    }
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+    /// Elden Ring: a marcação à mão vale nos dois sentidos, do programa para o mapa e do mapa para o programa.
+    #[test]
+    fn marcado_a_mao() {
+        let d = std::env::temp_dir().join(format!("bittraker-mao-{}", std::process::id()));
+        fs::create_dir_all(&d).unwrap();
+        let mut p = Pinos::novo(&d, "eldenring");
+        let m = |f: Vec<i64>, id: &str| Marca { x: 0., y: 0., c: 0, h: None, g: vec![], n: String::new(), s: String::new(), falta: String::new(), feito: String::new(), d: String::new(), f, so: None, e: None, id: id.into(), i: vec![], v: vec![], p: None };
+        p.p = Some(Pontos { linhas: 1, lugares: HashMap::new(), grupos: vec![], cats: vec![], marcas: vec![m(vec![71000], "71000"), m(vec![], "npc1_2")] });
+        let feitas = |p: &Pinos| p.p.as_ref().unwrap().marcas.iter().map(|m| p.feita(&Flags::default(), m)).collect::<Vec<_>>();
+        assert_eq!(feitas(&p), [false, false]);
+        p.progresso(&["71000".into(), "npc1_2".into()], &[]);
+        assert_eq!(feitas(&p), [true, true]);
+        p.progresso(&[], &[]);
+        p.marca(0);
+        assert_eq!(feitas(&p), [true, false]);
+        let l: Vec<_> = fs::read_dir(&d).unwrap().flatten().map(|a| a.path()).filter(|a| a.extension().is_some_and(|e| e == "marca")).collect();
+        assert_eq!(l.len(), 1);
+        assert!(l[0].file_name().unwrap().to_string_lossy().starts_with("eldenring-"));
+        assert_eq!(serde_json::from_slice::<serde_json::Value>(&fs::read(&l[0]).unwrap()).unwrap(), serde_json::json!({ "chave": "mapa:71000", "feito": true }));
+        let _ = fs::remove_dir_all(d);
     }
 }

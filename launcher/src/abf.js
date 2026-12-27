@@ -55,7 +55,7 @@ PERFIS.abioticfactor={noMapa:true,missoes:true,nomeMissoes:'⟦Diário⟧',intei
   else l=W.marcas.filter(m=>(!cam||id(m)===cam)&&(t==='q'?m.quest===k:t==='x'?m.cq===k:t==='n'?m.cv===k:t==='b'?m.bi?.includes(k):t==='g'?m.g.includes(k):t==='s'?m.n===k:t==='p'?m.vai&&W.camadas[m.vai[2]].id===k&&id(m)!==k:0));
   const longe=m=>eu&&eu.c===m.p[2]?Math.hypot(m.p[0]-eu.x,m.p[1]-eu.y):1e9;return l.sort((a,b)=>feita(M,a)-feita(M,b)||longe(a)-longe(b))[0]??null},
  /// Entrega ao overlay o lugar de cada passo e os pontos de cada categoria, em metros do mundo.
- passos(M){if(v?.id!==M.id||!M.W)return;const W=M.W,passos={},marcas={},curto=t=>t.length>220?t.slice(0,220).replace(/\s\S*$/,'')+'…':t,mundo=m=>{const c=W.camadas[m.p[2]];return [+((c.x+m.p[0]*c.passo)/100).toFixed(1),+((c.z+m.p[1]*c.passo)/100).toFixed(1),m.p[3]]};
+ passos(M){const W=M.W,passos={},marcas={},curto=t=>t.length>220?t.slice(0,220).replace(/\s\S*$/,'')+'…':t,mundo=m=>{const c=W.camadas[m.p[2]];return [+((c.x+m.p[0]*c.passo)/100).toFixed(1),+((c.z+m.p[1]*c.passo)/100).toFixed(1),m.p[3]]};
   for(const p of passosTodos()){if(p.feito||p.perdido)continue;const m=marcaDe(p);if(m)passos[p.id]={c:m.p[2],p:mundo(m),n:[m.l,m.r].filter(Boolean).join(', ')}}
   const {n,L,grupos,cats}=paraJogo();
   for(const m of W.marcas){if(!m.p||!existe(M,m))continue;const g=m.g.map(g=>n.get(g)).filter(g=>g!==undefined);(marcas[m.p[2]]??=[]).push([...mundo(m),g,feita(M,m)?1:0,m.n,[curto(m.d??''),textoPonto(m,feita(M,m)),m.i?.length?`${m.i.map(i=>W.itens[i[0]].n+(i[1]>1?` ×${i[1]}`:'')).slice(0,6).join(', ')}`:'',m.pr?.length?`⟦Precisa de:⟧ ${m.pr.map(k=>W.itens[k]?.n??k).join(', ')}`:''].filter(Boolean).join('\n')])}
@@ -63,7 +63,7 @@ PERFIS.abioticfactor={noMapa:true,missoes:true,nomeMissoes:'⟦Diário⟧',intei
    vias:W.marcas.filter(m=>m.vai&&m.vai[2]!==m.p[2]).map(m=>({c:m.p[2],p:mundo(m),vai:m.vai[2],n:m.n})),rotulos:this.rotulos(M).map(([n,x,y,c])=>[n,...mundo({p:[x,y,c]}).slice(0,2),c])},s=JSON.stringify(j);if(s!==M.passosJa){M.passosJa=s;pede('passos',{jogo:M.id,dados:j})}}};
 
 // ---- o que só este jogo tem nas fichas
-const itemLinha=(M,k,txt,cl='')=>{const x=M.W.itens[k];return x?`<li><button class="res ${cl}" data-item="${esc(k)}"><img alt="" loading="lazy" src="/${M.id}/icones/item/${x.i}.png"><span><b>${esc(x.n)}</b>${txt?`<small>${esc(txt)}</small>`:''}</span></button></li>`:`<li class="linha"><span class="nome"><b>${esc(M.W.tanto_faz[k]?.n??k)}</b>${txt?`<small>${esc(txt)}</small>`:''}</span></li>`};
+const itemLinha=(M,k,txt,cl='')=>{const x=M.W.itens[k];return x?`<li><button class="res ${cl}" data-item="${esc(k)}"><img alt="" loading="lazy" src="${figItem(M,x)}"><span><b>${esc(x.n)}</b>${txt?`<small>${esc(txt)}</small>`:''}</span></button></li>`:`<li class="linha"><span class="nome"><b>${esc(M.W.tanto_faz[k]?.n??k)}</b>${txt?`<small>${esc(txt)}</small>`:''}</span></li>`};
 const faixa=(a,b)=>a===b?(a>1?`×${a}`:''):`×${a}⟦ a ⟧${b}`,chance=c=>c>=100?'':`${c.toLocaleString('⟦pt-BR⟧')}%`,junta=(...l)=>l.filter(Boolean).join(', ');
 const saqueLista=(M,s)=>[...M.W.saques[s]??[]].sort((a,b)=>b[3]-a[3]).slice(0,14).map(([i,a,b,c])=>itemLinha(M,i,junta(chance(c),faixa(a,b)))).join('');
 /// Onde uma receita se aprende.

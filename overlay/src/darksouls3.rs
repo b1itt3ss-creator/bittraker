@@ -170,7 +170,8 @@ static POE_CURSOR: AtomicUsize = AtomicUsize::new(0);
 pub static MAPA: AtomicBool = AtomicBool::new(false);
 unsafe extern "system" fn le_mouse(d: usize, n: u32, b: *mut u8) -> i32 {
     let r = unsafe { transmute::<usize, unsafe extern "system" fn(usize, u32, *mut u8) -> i32>(LE_MOUSE.load(Relaxed))(d, n, b) };
-    // 16 ou 20 bytes é o mouse; 256, o teclado.
+    // 16 ou 20 bytes é o mouse; 256, o teclado: as teclas da pesquisa do menu não chegam ao jogo.
+    if r >= 0 && n == 256 && !b.is_null() { hudhook::typing::mask(unsafe { std::slice::from_raw_parts_mut(b, 256) }); }
     if r >= 0 && n <= 20 && !b.is_null() && MAPA.load(Relaxed) { unsafe { ptr::write_bytes(b, 0, n as usize); } }
     r
 }

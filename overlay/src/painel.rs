@@ -146,7 +146,8 @@ impl Hud {
     pub(crate) fn aberto(&self) -> bool { self.modo == crate::Modo::Completo && !self.mini.as_ref().is_some_and(|m| m.tela == minimapa::Tela::Grande) && !self.dados.passos.is_empty() }
     /// As teclas, por um instante depois de mudar o tamanho.
     pub(crate) fn teclas(&self) -> String {
-        if let Some(t) = &self.dados.teclas { tf!("{} mapa   {} tamanho   {} e {} passo", t[0], t[1], t[2], t[3]) }
+        if let Some(t) = self.dados.teclas.as_ref().filter(|t| t[0].is_empty()) { tf!("{} tamanho   {} e {} passo", t[1], t[2], t[3]) }
+        else if let Some(t) = &self.dados.teclas { tf!("{} mapa   {} tamanho   {} e {} passo", t[0], t[1], t[2], t[3]) }
         else if self.pinos.is_none() && self.guia.is_none() { tr("F8 tamanho   F9 F10 passo").into() }
         else if controle::em_uso() { tr("R3 com   ↓ mapa   ← → passo   ↑ tamanho").into() } else { tr("F7 mapa   F8 tamanho   F9 F10 passo").into() }
     }

@@ -18,13 +18,13 @@ pub struct Mundo { flags: Vec<u32>, /** Nome do sinal de cada flag e o nível de
 fn versao(jogo: &Path, idioma: &str, formato: u64) -> Option<String> {
     // Os jogos da FromSoftware mudam o arquivo dos parâmetros, que tem um nome em cada um: Elden Ring, Dark Souls III, II e Remastered. Os outros, algum dos pacotes de dados.
     let parametros = ["regulation.bin", "Data0.bdt", "enc_regulation.bnd.dcx", "param/GameParam/GameParam.parambnd.dcx"].iter().find_map(|a| fs::metadata(jogo.join(a)).ok());
-    let pacotes = |d: &str| -> Vec<fs::Metadata> { fs::read_dir(jogo.join(d)).into_iter().flatten().flatten().filter(|f| f.path().extension().is_some_and(|e| e == "pak" || e == "ucas")).filter_map(|f| f.metadata().ok()).collect() };
-    let um = if let Some(m) = parametros { vec![m] } else if jogo.join("Content/Paks").is_dir() { pacotes("Content/Paks") } else { pacotes("Data") };
+    let pacotes = |d: &str| -> Vec<fs::Metadata> { fs::read_dir(jogo.join(d)).into_iter().flatten().flatten().filter(|f| f.path().extension().is_some_and(|e| e == "pak" || e == "ucas" || e == "archive")).filter_map(|f| f.metadata().ok()).collect() };
+    let um = if let Some(m) = parametros { vec![m] } else if jogo.join("Content/Paks").is_dir() { pacotes("Content/Paks") } else if jogo.join("archive/pc/content").is_dir() { pacotes("archive/pc/content") } else { pacotes("Data") };
     let t = um.iter().filter_map(|m| m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()).max()?.as_secs();
     Some(format!("{formato}:{}:{t}:{idioma}", um.iter().map(|m| m.len()).sum::<u64>()))
 }
 /// O nome que cada jogo dá ao idioma em uso.
-pub fn idioma(jogo: &str) -> &'static str { match (jogo, idioma::ingles()) { ("baldursgate3", true) => "English", ("baldursgate3", _) => "BrazilianPortuguese", ("abioticfactor", true) => "en", ("abioticfactor", _) => "pt-BR", (_, true) => "engus", _ => "porbr" } }
+pub fn idioma(jogo: &str) -> &'static str { match (jogo, idioma::ingles()) { ("baldursgate3", true) => "English", ("baldursgate3", _) => "BrazilianPortuguese", ("abioticfactor", true) => "en", ("abioticfactor", _) => "pt-BR", ("cyberpunk2077", true) => "en", ("cyberpunk2077", _) => "pt", (_, true) => "engus", _ => "porbr" } }
 /// O desenho do mapa não depende do idioma: trocar de idioma não pede para compilar de novo.
 fn versao_mapa(jogo: &Path, formato: u64) -> Option<String> { versao(jogo, "", formato) }
 pub fn mapa_pronto(dir: &Path, jogo: &Path, formato: u64) -> bool { dir.join("mapa").is_dir() && versao_mapa(jogo, formato).is_some_and(|v| fs::read_to_string(dir.join("mapa.txt")).is_ok_and(|t| t == v)) }
@@ -156,7 +156,7 @@ impl Mundo {
     /// Progresso para a janela: um caractere por flag, na ordem crescente das flags citadas no mundo.json.
     pub fn progresso(&self, c: &Personagem, vivo: Option<&Vivo>, manual: &[String]) -> Value {
         // Há jogos em que o overlay só diz onde você está: o resto é o do save.
-        let vivo = vivo.filter(|v| v.flags.jogo.ao_vivo());
+        let vivo = vivo.filter(|v| v.flags.jogo.ao_vivo() && !v.flags.bits.is_empty());
         let f = vivo.map_or(&c.flags, |v| &v.flags);
         let tem = |x: u32| match &c.sinais { Some(s) => self.chaves.get((x as usize).wrapping_sub(1)).is_some_and(|(k, n)| s.tem(k, n)), None => f.tem(x) };
         json!({ "flags": self.flags.iter().map(|x| if tem(*x) { '1' } else { '0' }).collect::<String>(), "itens": vivo.filter(|v| !v.itens.is_empty()).map_or_else(|| c.itens.clone(), |v| v.nomes()), "manual": manual })
@@ -170,18 +170,39 @@ impl Vivo {
     pub fn nomes(&self) -> Vec<String> { let mut v: Vec<String> = self.itens.iter().flat_map(|i| if self.flags.jogo == Jogo::DarkSouls3 { darksouls3::nomes(i[0]) } else { nome_vivo(i[0]).into_iter().collect() }).collect(); v.sort(); v.dedup(); v }
     pub fn mochila(&self) -> BTreeMap<&'static str, u32> { if self.flags.jogo != Jogo::EldenRing { return BTreeMap::new(); } mochila(|q| self.itens.iter().filter(|i| i[0] == q | 0x4000_0000).map(|i| i[1]).sum()) }
 }
-pub struct Canal(*const u8);
-impl Canal {
-    pub fn abrir() -> Option<Self> {
-        use windows_sys::Win32::System::Memory::{MapViewOfFile, OpenFileMappingW, FILE_MAP_READ};
+/// O progresso que o overlay leu da memória, nos jogos de sinais (ver `Quadro` em `overlay/src/feito.rs`).
+pub struct Quadro(*const u8);
+impl Quadro {
+    pub fn abrir() -> Option<Self> { mapeia("Local\\BittrakerSinais").map(Quadro) }
+    /// `None` se o overlay está escrevendo agora: na próxima volta dá.
+    pub fn ler(&self) -> Option<Vec<u8>> {
+        use std::sync::atomic::{fence, Ordering::SeqCst};
         unsafe {
-            let h = OpenFileMappingW(FILE_MAP_READ, 0, crate::abrir::wide("Local\\TrackerEldenRing").as_ptr());
-            if h.is_null() { return None; }
-            let p = MapViewOfFile(h, FILE_MAP_READ, 0, 0, 0).Value;
-            windows_sys::Win32::Foundation::CloseHandle(h);
-            (!p.is_null()).then_some(Canal(p.cast()))
+            let u = |o: usize| ptr::read_volatile(self.0.add(o).cast::<u32>());
+            let (vez, n) = (u(4), u(8) as usize);
+            if u(0) != 0x4b_54_4b_42 || vez % 2 == 1 || n > 4 << 20 { return None; }
+            fence(SeqCst);
+            let v = std::slice::from_raw_parts(self.0.add(12), n).to_vec();
+            fence(SeqCst);
+            (u(4) == vez).then_some(v)
         }
     }
+}
+impl Drop for Quadro { fn drop(&mut self) { solta(self.0); } }
+fn mapeia(nome: &str) -> Option<*const u8> {
+    use windows_sys::Win32::System::Memory::{MapViewOfFile, OpenFileMappingW, FILE_MAP_READ};
+    unsafe {
+        let h = OpenFileMappingW(FILE_MAP_READ, 0, crate::abrir::wide(nome).as_ptr());
+        if h.is_null() { return None; }
+        let p = MapViewOfFile(h, FILE_MAP_READ, 0, 0, 0).Value;
+        windows_sys::Win32::Foundation::CloseHandle(h);
+        (!p.is_null()).then_some(p.cast_const().cast())
+    }
+}
+fn solta(p: *const u8) { unsafe { windows_sys::Win32::System::Memory::UnmapViewOfFile(windows_sys::Win32::System::Memory::MEMORY_MAPPED_VIEW_ADDRESS { Value: p as _ }); } }
+pub struct Canal(*const u8);
+impl Canal {
+    pub fn abrir() -> Option<Self> { mapeia("Local\\TrackerEldenRing").map(Canal) }
     /// `None` no menu inicial e nas telas de carregamento. As flags só vêm se pedidas (1,8 MB).
     pub fn ler(&self, flags: bool, jogo: Jogo) -> Option<Vivo> {
         unsafe {
@@ -195,13 +216,11 @@ impl Canal {
             if flags && !(1000..=20000).contains(&n) { return None; }
             let l = self.0.add(64 + 20000 * 125);
             let itens = (0..(ptr::read_volatile(l.cast::<u32>()) as usize).min(6000)).map(|i| ptr::read_unaligned(l.add(4 + i * 8).cast::<[u32; 2]>())).collect();
-            Some(Vivo { itens, mapa: m, pos, nome: String::from_utf16_lossy(&nome), flags: Flags { bits: if flags { std::slice::from_raw_parts(self.0.add(64), n * if jogo == Jogo::DarkSouls3 { 128 } else { 125 }).to_vec() } else { vec![] }, jogo } })
+            Some(Vivo { itens, mapa: m, pos, nome: String::from_utf16_lossy(&nome), flags: Flags { bits: if flags { std::slice::from_raw_parts(self.0.add(64), n * jogo.bloco()).to_vec() } else { vec![] }, jogo } })
         }
     }
 }
-impl Drop for Canal {
-    fn drop(&mut self) { unsafe { windows_sys::Win32::System::Memory::UnmapViewOfFile(windows_sys::Win32::System::Memory::MEMORY_MAPPED_VIEW_ADDRESS { Value: self.0 as _ }); } }
-}
+impl Drop for Canal { fn drop(&mut self) { solta(self.0); } }
 
 /// Arquivos pedidos pela janela em http://tracker.localhost/: só a página e o que está em `dados/<jogo>/`.
 pub fn servir(dados: &Path, caminho: &str) -> Option<(&'static str, Vec<u8>)> {
@@ -211,6 +230,7 @@ pub fn servir(dados: &Path, caminho: &str) -> Option<(&'static str, Vec<u8>)> {
         "mundo.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("mundo.js")).into_bytes())),
         "bg3.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("bg3.js")).into_bytes())),
         "abf.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("abf.js")).into_bytes())),
+        "cp.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("cp.js")).into_bytes())),
         "souls.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("souls.js")).into_bytes())),
         "visual.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("visual.js")).into_bytes())),
         "relato.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("relato.js")).into_bytes())),
@@ -255,6 +275,6 @@ fn troca_sem_perder_o_desenho() {
 fn entrega_o_que_a_pagina_pede() {
     let p = String::from_utf8(servir(Path::new("nada"), "/").unwrap().1).unwrap();
     let pedidos: Vec<&str> = ["src=\"", "href=\""].iter().flat_map(|m| p.split(m).skip(1).filter_map(|x| x.split_once('"').map(|x| x.0))).filter(|x| x.ends_with(".js") || x.ends_with(".css")).collect();
-    assert!(["abf.js", "souls.js"].iter().all(|j| pedidos.iter().any(|x| x.ends_with(j))), "{pedidos:?}");
+    assert!(["abf.js", "cp.js", "souls.js"].iter().all(|j| pedidos.iter().any(|x| x.ends_with(j))), "{pedidos:?}");
     for x in pedidos { assert!(servir(Path::new("nada"), x).is_some(), "{x}"); }
 }

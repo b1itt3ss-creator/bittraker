@@ -128,7 +128,7 @@ impl Minimapa {
     fn conta(&mut self, nivel: &str) {
         if self.contado == nivel { return; }
         self.contado = nivel.into();
-        self.menu.soma(self.d.marcas.get(nivel).into_iter().flatten().map(|p| (&p.3[..], p.4 != 0)));
+        self.menu.soma(self.d.marcas.get(nivel).into_iter().flatten().map(|p| (&p.3[..], p.4 != 0, p.5.as_str())));
     }
     /// As telas de mapa visíveis neste quadro.
     fn vistas(&self) -> Vec<Vista> {
@@ -175,7 +175,7 @@ impl Minimapa {
         }
         self.tela = if vistas.iter().any(|v| !v.redondo) { Tela::Grande } else if !vistas.is_empty() { Tela::Minimapa } else if self.tela == Tela::Antes { Tela::Antes } else { Tela::Outra };
         if let Some(v) = vistas.first() { self.conta(&v.nivel); }
-        if self.tela != Tela::Grande || !mapa { self.menu.solta(); }
+        if self.tela != Tela::Grande || !mapa { self.menu.fecha(); }
         let tela = ui.io().display_size;
         let k = (tela[0] / BASE[0]).min(tela[1] / BASE[1]);
         let (tm, escuro) = (tema::agora(), [0.02, 0.02, 0.024, 1.]);
@@ -223,7 +223,7 @@ impl Minimapa {
                         lista.add_text([q[0] - s[0] / 2., q[1] - s[1] / 2.], [1.; 4], &n);
                     }
                 }
-                if let Some(i) = mira { ficha(ui, fontes, &montes[i].2.iter().map(|m| (m.5.as_str(), m.6.as_str())).collect::<Vec<_>>(), montes[i].1, tela, e); }
+                if let Some(i) = mira { ficha(ui, fontes, &montes[i].2.iter().map(|m| (m.5.as_str(), m.6.as_str())).collect::<Vec<_>>(), montes[i].1, tela, e, None); }
             }
             let Some(l) = id.and_then(|i| self.d.passos.get(i)).filter(|l| l.nv == v.nivel && self.mostra < 2) else { continue };
             let p = ponto(l.p[0], l.p[2]);
@@ -252,8 +252,8 @@ impl Minimapa {
     }
 }
 
-/// O que há no pino embaixo do mouse: nome e o que se sabe de cada um.
-pub fn ficha(ui: &Ui, fontes: Option<Fontes>, ms: &[(&str, &str)], p: [f32; 2], tela: [f32; 2], e: f32) {
+/// O que há no pino embaixo do mouse: nome e o que se sabe de cada um. `dica`: o que o clique faz.
+pub fn ficha(ui: &Ui, fontes: Option<Fontes>, ms: &[(&str, &str)], p: [f32; 2], tela: [f32; 2], e: f32, dica: Option<&str>) {
     let tm = tema::agora();
     let _s = (ui.push_style_var(StyleVar::WindowPadding([14. * e, 11. * e])), ui.push_style_var(StyleVar::WindowRounding(tm.raio.min(14.) * e)));
     let (direita, baixo) = (p[0] > tela[0] * 0.6, p[1] > tela[1] * 0.6);
@@ -265,6 +265,7 @@ pub fn ficha(ui: &Ui, fontes: Option<Fontes>, ms: &[(&str, &str)], p: [f32; 2], 
                 if !m.1.is_empty() { let _f = fontes.map(|f| ui.push_font(f.pequena)); let _c = ui.push_style_color(StyleColor::Text, tm.cinza); ui.text_wrapped(m.1); }
             }
             if ms.len() > 6 { let _c = ui.push_style_color(StyleColor::Text, tm.cinza); ui.text(tf!("e mais {}", ms.len() - 6)); }
+            if let Some(t) = dica { let _f = fontes.map(|f| ui.push_font(f.pequena)); ui.text_colored(tm.tinta, t); }
         });
 }
 

@@ -25,7 +25,8 @@ pub struct Status { pub jogo: String, pub estado: &'static str, pub texto: Strin
 pub fn wide(s: impl AsRef<std::ffi::OsStr>) -> Vec<u16> { s.as_ref().encode_wide().chain(iter::once(0)).collect() }
 pub fn shell(target: &str) { unsafe { ShellExecuteW(ptr::null_mut(), wide("open").as_ptr(), wide(target).as_ptr(), ptr::null(), ptr::null(), SW_SHOWNORMAL); } }
 
-fn processes() -> Vec<String> {
+fn processes() -> Vec<String> { todos().into_iter().map(|p| p.1).collect() }
+fn todos() -> Vec<(u32, String)> {
     let mut out = vec![];
     unsafe {
         let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -35,7 +36,7 @@ fn processes() -> Vec<String> {
         let mut ok = Process32FirstW(snap, &mut e);
         while ok != 0 {
             let n = e.szExeFile.iter().position(|&c| c == 0).unwrap_or(e.szExeFile.len());
-            out.push(String::from_utf16_lossy(&e.szExeFile[..n]).to_lowercase());
+            out.push((e.th32ProcessID, String::from_utf16_lossy(&e.szExeFile[..n]).to_lowercase()));
             ok = Process32NextW(snap, &mut e);
         }
         CloseHandle(snap);
@@ -105,6 +106,44 @@ pub fn estranhos(dir: &Path, originais: &[serde_json::Value]) -> Vec<String> {
     v
 }
 
+fn mesmo(a: &Path, b: &Path) -> bool { let f = |p: &Path| p.to_string_lossy().replace('/', "\\").to_lowercase(); f(a) == f(b) }
+fn com_modulo(pid: u32, dll: &Path) -> bool {
+    unsafe {
+        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, pid);
+        if snap == INVALID_HANDLE_VALUE { return false; }
+        let mut e: MODULEENTRY32W = mem::zeroed();
+        e.dwSize = mem::size_of::<MODULEENTRY32W>() as u32;
+        let (mut ok, mut achou) = (Module32FirstW(snap, &mut e), false);
+        while ok != 0 && !achou {
+            let n = e.szExePath.iter().position(|&c| c == 0).unwrap_or(e.szExePath.len());
+            achou = mesmo(Path::new(&String::from_utf16_lossy(&e.szExePath[..n])), dll);
+            ok = Module32NextW(snap, &mut e);
+        }
+        CloseHandle(snap);
+        achou
+    }
+}
+/// O jogo que o Bittraker abriu e que continuou rodando depois que o programa fechou: só vale se o overlay daqui está dentro dele.
+pub fn ja_aberto(p: &Pedido) -> Option<u32> {
+    let (exe, dll) = (p.exe.file_name()?.to_string_lossy().to_lowercase(), p.overlay.as_ref()?);
+    todos().into_iter().filter(|x| x.1 == exe).map(|x| x.0).find(|&pid| com_modulo(pid, dll))
+}
+/// Volta a acompanhar esse jogo até ele fechar. Nada é escrito nele.
+pub fn retomar(p: Pedido, pid: u32, diz: impl Fn(Status)) {
+    let st = |estado, texto: &str| diz(Status { jogo: p.id.clone(), estado, texto: texto.into() });
+    let h = unsafe { OpenProcess(PROCESS_SYNCHRONIZE | PROCESS_TERMINATE, 0, pid) };
+    if h.is_null() { st("parado", ""); return; }
+    let fim = loop {
+        if unsafe { WaitForSingleObject(h, 500) } == 0 { break None; }
+        if !p.bloqueia.is_empty() && processes().iter().any(|n| p.bloqueia.iter().any(|b| b.eq_ignore_ascii_case(n))) {
+            unsafe { TerminateProcess(h, 1); }
+            break Some(tr("O anti-cheat (modo online) apareceu, então fechei o jogo."));
+        }
+    };
+    unsafe { CloseHandle(h); }
+    match fim { None => st("parado", ""), Some(e) => st("erro", e) }
+}
+
 pub fn jogar(p: Pedido, diz: impl Fn(Status)) {
     let st = |estado, texto: &str| diz(Status { jogo: p.id.clone(), estado, texto: texto.into() });
     if let Err(e) = tentar(&p, &st) { st("erro", &e); }
@@ -159,5 +198,18 @@ fn tentar(p: &Pedido, st: &dyn Fn(&'static str, &str)) -> Result<(), String> {
             else if let Err(e) = inject(&child, dll) { st("aberto", &tf!("{}, sem overlay: {}", p.aberto, e)); }
         }
         if !shown && ready.exists() { shown = true; if !p.dica.is_empty() { st("aberto", &format!("{}. {}", p.aberto, p.dica)); } }
+    }
+}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+    #[test]
+    fn so_retoma_com_o_overlay_dentro() {
+        let eu = std::env::current_exe().unwrap();
+        let p = |overlay: &str| Pedido { id: "x".into(), appid: 0, exe: eu.clone(), bloqueia: vec![], overlay: Some(overlay.into()), api: String::new(), aberto: String::new(), dica: String::new(), dados_overlay: PathBuf::new(), root: PathBuf::new(), offline: false };
+        let dll = PathBuf::from(std::env::var("SystemRoot").unwrap()).join("System32/KERNEL32.dll");
+        assert_eq!(ja_aberto(&p(&dll.to_string_lossy())), Some(std::process::id()), "aberto e com a DLL dentro");
+        assert_eq!(ja_aberto(&p("C:/nenhuma/overlay.dll")), None, "aberto por fora: não é nosso");
     }
 }
