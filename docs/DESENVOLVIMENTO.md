@@ -62,6 +62,30 @@ Português e inglês. No automático, segue o Windows: português se ele estiver
 - **No jogo (DirectX 12):** `overlay\src\abiotic.rs`. Ele lê a câmera e a posição da memória, sem endereço fixo; o que achou fica em `dados\abioticfactor-overlay.log`. M abre o mapa (menos no chat e com o cursor do jogo na tela), Delete próximo passo, Shift+Delete anterior, Insert tamanho.
 - Testar o overlay sem abrir o jogo: `FOTO_JOGO=abioticfactor` no teste por foto, com `FOTO_EU=leste,sul,altura,giro` para escolher a posição.
 
+## Barra de título
+- A janela não tem a barra do Windows (`with_decorations(false)`): os três botões ficam em `#janela`, no `ui.html`, e entram no diálogo aberto, que cobre o resto. Arrastar, clicar duas vezes e o menu do Windows vêm do `app-region: drag` do CSS; as bordas de cima são os três `<i>` de `#topo`.
+
+## O que é marcado como feito
+- No Elden Ring o overlay lê as marcas na memória do jogo, e as feitas à mão em `overlay-eldenring.json`. Nos outros, a página do programa monta `passos.json` (`entrega`, em `mundo.js`) e o overlay o relê a cada segundo.
+- No Cyberpunk o overlay lê o progresso da memória uma vez por segundo (`overlay\src\feito.rs`) e o passa ao programa pela memória `Local\BittrakerSinais`; `vivo`, no leitor do save, junta os dois. Só o que vem do save é guardado: o que se fez e não se salvou some ao carregar um save antigo. Parte que não bate com o formato fica como no save.
+- Recipiente pego, no Cyberpunk, é o que tem os dois bytes depois do id em zero (um bit por lugar de item). A contagem de itens não serve: fica em zero só por chegar perto. Item solto pego tem 0x11.
+- A entrega vale para todo jogo com os dados abertos, não só o da tela: os perfis leem o jogo de `v`, que `entrega` troca e devolve.
+- Teste: `node launcher/testes/entrega.mjs <cópia de app>`. Usa os dados e os saves de verdade, só lendo. A cópia precisa de `Bittraker.exe`, `estado.json`, `jogos\` e os `.json` e `.txt` de `dados\<jogo>\`.
+
+## Cyberpunk 2077
+- `red\` lê os formatos da REDengine 4: arquivos `.archive`, recursos CR2W e pacotes, malhas, texturas, setores do mundo, diário, TweakDB e saves. Os arquivos são achados pelo caminho (FNV-1a de 64 bits); o jogo não traz a lista de nomes.
+- `extrator-cp\` gera `app\dados\cyberpunk2077\`. O jogo não tem imagem do mapa: guarda um modelo 3D da cidade, e o extrator o desenha de cima (`desenho.rs`). O resto sai de `dados.rs`; a ordem dos objetivos segue as ligações dos roteiros (`ordem.rs`); de onde vem cada arma icônica está escrito em `iconicas.rs`, porque os arquivos não dizem. As folhas de ícones são guardadas de baixo para cima.
+- `extrator-cp\rota.mjs` gera `jogo.json`, `en.json` e `launcher\src\leitores\cyberpunk2077.txt` (o que conta para cada conquista de quantidade). Mudou a rota: rodar com `node`, não editar os arquivos. Ele precisa dos dados nos dois idiomas: `extrator-cp.exe <jogo> <pasta> dados pt` e `dados en`.
+- O leitor do save é `launcher\src\leitores\cyberpunk2077.rs`; os saves só são lidos. O save não registra os terminais do Relic já usados: esses se marcam à mão.
+- **No jogo (DirectX 12):** `overlay\src\cyberpunk.rs`. Do motor ele chega ao sistema da câmera pelo nome do tipo e lê posição, direção e abertura; o que achou fica em `dados\cyberpunk2077-overlay.log`. Não há outro mapa dentro do jogo nem tecla para ele: o primeiro nome de `teclas` fica vazio.
+- O mapa do próprio jogo (M) recebe os pontos e o menu de categorias por cima. A câmera dele é um componente apontado em +0x5e0 do sistema da câmera, nulo com o mapa fechado: posição +0xE0, direção +0xF0, abertura vertical +0x128.
+- O painel e a marca só aparecem jogando: precisa de save carregado (+0xd1 do jogador) e do relógio do jogo andando (`gameTimeSystem` +0x78). No menu principal, no carregamento e na pausa nada é desenhado.
+- Com o mouse sobre o menu de categorias, só o mouse é retido (`InputRawMouse`, em `vendor\hudhook`): o teclado passa, senão o Esc não fecha o mapa do jogo.
+- **Pesquisa nas categorias:** `overlay\src\busca.rs` é uma peça só, usada pelo menu de seis jogos (`categorias.rs`) e pelo painel do Elden Ring (`pinos.rs`); `catsDaBusca`, em `mundo.js`, segue a mesma regra no programa. Com o campo em uso, `vendor\hudhook\src\typing.rs` retém as teclas na entrada das mensagens da janela (`WM_KEY*`, `WM_CHAR` e `WM_INPUT`): a tecla apertada no campo é dele até ser solta, e a que o jogo viu descer sempre sobe para o jogo. Nos Dark Souls, que leem o teclado pelo DirectInput, o desvio que já segurava o mouse apaga também essas teclas do estado lido. Se o menu deixa de ser desenhado, o teclado volta ao jogo.
+- Pesquisa por foto: `FOTO_BUSCA=texto`.
+- **Item marcado pelo mapa:** `overlay\src\alvo.rs`. Um clique curto num ponto marca o item no mundo com o ícone dele, um por personagem (`dados\cyberpunk2077-alvo.json`), até ser pego. O clique não é tirado do jogo: no mapa dele, só arrastar ou segurar o botão esquerdo faz algo.
+- Testar o overlay sem abrir o jogo: `FOTO_JOGO=cyberpunk2077` no teste por foto, com `FOTO_EU=leste,sul,altura,giro` e, para o mapa do jogo, `FOTO_MAPA=leste,sul,altura,giro,sobe,abre`.
+
 ## Dark Souls III
 - `extrator-ds3\` lê a pasta `Game` e gera `app\dados\darksouls3\`: cada área desenhada de cima e cortada em andares pela malha de navegação, mais os tesouros, as fogueiras e os ícones. As chaves públicas dos pacotes ficam em `extrator-ds3\chaves\`.
 - As áreas, na ordem da página, estão em `src\area.rs`. O andar 0 é o que tem mais pontos.
@@ -139,4 +163,4 @@ A seta ao lado de Jogar desliga mapa, passos e janela sem bordas em cada jogo. O
 
 O overlay só é injetado no processo que o Bittraker criou, e a DLL não faz nada sem a variável `TRACKER_OVERLAY`.
 
-`"mundo": true` liga as telas Mapa e Itens; hoje há extrator para Elden Ring, Baldur's Gate 3, Abiotic Factor e os três Dark Souls. O que muda de um jogo para outro na página fica em `PERFIS` (`mundo.js`, `bg3.js`, `abf.js`, `souls.js`).
+`"mundo": true` liga as telas Mapa e Itens; hoje há extrator para Elden Ring, Baldur's Gate 3, Cyberpunk 2077, Abiotic Factor e os três Dark Souls. O que muda de um jogo para outro na página fica em `PERFIS` (`mundo.js`, `bg3.js`, `abf.js`, `souls.js`).

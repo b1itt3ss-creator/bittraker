@@ -15,7 +15,7 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Português</b></p>
 
-Funciona com **Elden Ring**, **Dark Souls Remastered**, **Dark Souls II**, **Dark Souls III**, **Baldur's Gate 3** e **Abiotic Factor**.
+Funciona com **Elden Ring**, **Dark Souls Remastered**, **Dark Souls II**, **Dark Souls III**, **Baldur's Gate 3**, **Cyberpunk 2077** e **Abiotic Factor**.
 
 O Bittraker lê o seu save, descobre quais conquistas da Steam faltam e mostra o caminho até elas. Quando você aperta **Jogar** nele, o que falta aparece **dentro do jogo**: no mapa, no minimapa e num aviso com o próximo passo.
 
@@ -32,7 +32,7 @@ O Bittraker lê o seu save, descobre quais conquistas da Steam faltam e mostra o
 
 - **Elden Ring** abre offline, sem o Easy Anti-Cheat. Se o anti-cheat aparecer, o Bittraker fecha o jogo.
 - **Dark Souls I, II e III** abrem com a rede do jogo fechada.
-- **Baldur's Gate 3 e Abiotic Factor** abrem normalmente. A instalação deles não traz anti-cheat.
+- **Baldur's Gate 3, Cyberpunk 2077 e Abiotic Factor** abrem normalmente. A instalação deles não traz anti-cheat.
 - **Para jogar online**, feche o jogo e abra pela Steam. Nada é gravado na pasta dele, então é o jogo original. Se houver um mod esquecido ali, o Bittraker avisa.
 
 **É vírus?** Não, e você não precisa acreditar só na minha palavra: o código está todo aqui, e dá para [compilar você mesmo](docs/DESENVOLVIMENTO.md). O Windows pode avisar que o editor é desconhecido porque o programa não tem assinatura digital. Alguns antivírus também desconfiam, porque o overlay é uma DLL carregada no jogo aberto. Baixe só por esta página.
@@ -81,17 +81,21 @@ Os pontos aparecem no mapa grande e no minimapa. Se o próximo passo estiver for
 
 O jogo não tem mapa, então o Bittraker desenha um a partir das próprias fases, visto de cima e separado por andar. `M` abre e fecha. Fora dele, uma marca verde aparece no lugar do passo, com a distância; se o passo está em outro setor, ela leva ao portal certo.
 
+### Cyberpunk 2077
+
+O mapa é a própria Night City, fotografada de cima a partir do modelo 3D que o jogo usa no mapa dele. Dentro do jogo, os pontos e o menu de categorias aparecem no mapa do próprio jogo (`M`). Fora dele, uma marca verde aparece no lugar do passo, com a distância.
+
 ## Jogos com suporte
 
-| | Elden Ring | Baldur's Gate 3 | Abiotic Factor | Dark Souls III | Dark Souls II | Dark Souls Remastered |
-|---|---|---|---|---|---|---|
-| Conquistas | 42 | 54 | 53 | 43 | 38 | 41 |
-| Pontos no mapa | 6.194 | 7.753, em 124 regiões | 16.878, em 35 setores e mundos | 929, em 20 áreas | 1.080, em 26 áreas | 572, em 17 áreas |
-| Rota | 68 passos, do Castelo Morne aos três finais | 97 passos, do prólogo ao ato 3 | 115 passos, da chegada ao fim da história e às coleções | 42 passos, do primeiro chefe aos três finais e às coleções | 37 passos, da primeira morte às coleções | 40 passos, da primeira fogueira aos dois finais e às coleções |
-| Também tem | itens, coleções, ficha de cada ponto | itens, missões, lojas, chefes, companheiros | itens, receitas, compêndio, e-mails, peixes, trocas | itens, fogueiras, ficha de cada ponto | itens, fogueiras, chefes | itens, fogueiras, chefes, lojas e personagens |
-| Overlay | DirectX 12 | DirectX 11 | DirectX 12 | DirectX 11 | DirectX 11 | DirectX 11 |
-| Progresso | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva | a cada vez que o jogo salva | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva; os chefes você marca | a cada vez que o jogo salva |
-| Como abre | offline, sem o Easy Anti-Cheat | direto, sem o launcher da Larian | direto | offline: o Bittraker fecha a rede do jogo | offline: o Bittraker fecha a rede do jogo | offline: o Bittraker fecha a rede do jogo |
+| | Elden Ring | Baldur's Gate 3 | Cyberpunk 2077 | Abiotic Factor | Dark Souls III | Dark Souls II | Dark Souls Remastered |
+|---|---|---|---|---|---|---|---|
+| Conquistas | 42 | 54 | 57 | 53 | 43 | 38 | 41 |
+| Pontos no mapa | 6.194 | 7.753, em 124 regiões | quase 19 mil, em Night City e Dogtown | 16.878, em 35 setores e mundos | 929, em 20 áreas | 1.080, em 26 áreas | 572, em 17 áreas |
+| Rota | 68 passos, do Castelo Morne aos três finais | 97 passos, do prólogo ao ato 3 | 124 passos, do assalto a todos os finais, com Phantom Liberty | 115 passos, da chegada ao fim da história e às coleções | 42 passos, do primeiro chefe aos três finais e às coleções | 37 passos, da primeira morte às coleções | 40 passos, da primeira fogueira aos dois finais e às coleções |
+| Também tem | itens, coleções, ficha de cada ponto | itens, missões, lojas, chefes, companheiros | armas icônicas, veículos, roupas, cacos, diário | itens, receitas, compêndio, e-mails, peixes, trocas | itens, fogueiras, ficha de cada ponto | itens, fogueiras, chefes | itens, fogueiras, chefes, lojas e personagens |
+| Overlay | DirectX 12 | DirectX 11 | DirectX 12 | DirectX 12 | DirectX 11 | DirectX 11 | DirectX 11 |
+| Progresso | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva; os chefes você marca | a cada vez que o jogo salva |
+| Como abre | offline, sem o Easy Anti-Cheat | direto, sem o launcher da Larian | direto, sem o launcher da CD Projekt | direto | offline: o Bittraker fecha a rede do jogo | offline: o Bittraker fecha a rede do jogo | offline: o Bittraker fecha a rede do jogo |
 
 ## A biblioteca
 
@@ -159,6 +163,12 @@ Num Windows em português, o Bittraker abre em português; em qualquer outro, em
 | `Delete` e `Shift+Delete` | Próximo passo e anterior |
 | `Insert` | Tamanho do overlay; no mapa grande, recolhe o menu |
 
+| No Cyberpunk 2077 | |
+|---|---|
+| `M` | Abre o mapa do jogo, com os pontos e o menu de categorias |
+| `Delete` e `Shift+Delete` | Próximo passo e passo anterior |
+| `Insert` | Tamanho do overlay; no mapa, recolhe o menu |
+
 | No Abiotic Factor | |
 |---|---|
 | `M` | Abre e fecha o mapa |
@@ -176,7 +186,7 @@ Não. Ele mostra o que falta e onde está. Quem libera a conquista é o jogo, qu
 <details>
 <summary><b>Funciona com controle?</b></summary>
 
-No Elden Ring, sim. No Baldur's Gate 3 e no Abiotic Factor os atalhos do overlay são só no teclado e no mouse.
+No Elden Ring, sim. No Baldur's Gate 3, no Cyberpunk 2077 e no Abiotic Factor os atalhos do overlay são só no teclado e no mouse.
 </details>
 
 <details>

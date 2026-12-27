@@ -15,7 +15,7 @@
 
 <p align="center"><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
 
-Works with **Elden Ring**, **Dark Souls Remastered**, **Dark Souls II**, **Dark Souls III**, **Baldur's Gate 3** and **Abiotic Factor**.
+Works with **Elden Ring**, **Dark Souls Remastered**, **Dark Souls II**, **Dark Souls III**, **Baldur's Gate 3**, **Cyberpunk 2077** and **Abiotic Factor**.
 
 Bittraker reads your save, works out which Steam achievements you're missing and shows the way to them. When you press **Play** in it, what's missing appears **inside the game**: on the map, on the minimap and in a note with your next step.
 
@@ -32,7 +32,7 @@ Bittraker reads your save, works out which Steam achievements you're missing and
 
 - **Elden Ring** starts offline, without Easy Anti-Cheat. If the anti-cheat shows up, Bittraker closes the game.
 - **Dark Souls I, II and III** start with the game's network access closed.
-- **Baldur's Gate 3 and Abiotic Factor** start as usual. Their installs don't include an anti-cheat.
+- **Baldur's Gate 3, Cyberpunk 2077 and Abiotic Factor** start as usual. Their installs don't include an anti-cheat.
 - **To play online**, close the game and start it from Steam. Nothing is written to the game's folder, so it's the original game. If there's a forgotten mod in there, Bittraker warns you.
 
 **Is it a virus?** No, and you don't have to take my word for it: all the code is here, and you can [build it yourself](docs/DESENVOLVIMENTO.md) (guide in Portuguese). Windows may warn that the publisher is unknown because the program isn't digitally signed. Some antivirus programs are also wary of it because the overlay is a DLL loaded into the running game. Download it only from this page.
@@ -83,17 +83,21 @@ The points show up on the big map and on the minimap. If your next step is out o
 
 The game has no map, so Bittraker draws one from the levels themselves, seen from above and split by floor. `M` opens and closes it. Off the map, a green marker sits where your step is, with the distance; if the step is in another sector, it leads to the right portal.
 
+### Cyberpunk 2077
+
+The map is Night City itself, photographed from above from the 3D model the game uses for its own map. In the game, the points and the category menu show on the game’s own map (`M`). Off the map, a green marker sits where your step is, with the distance.
+
 ## Supported games
 
-| | Elden Ring | Baldur's Gate 3 | Abiotic Factor | Dark Souls III | Dark Souls II | Dark Souls Remastered |
-|---|---|---|---|---|---|---|
-| Achievements | 42 | 54 | 53 | 43 | 38 | 41 |
-| Points on the map | 6,194 | 7,753, across 124 regions | 16,878, across 35 sectors and worlds | 929, across 20 areas | 1,080, across 26 areas | 572, across 17 areas |
-| Route | 68 steps, from Castle Morne to the three endings | 97 steps, from the prologue to act 3 | 115 steps, from arrival to the end of the story and the collections | 42 steps, from the first boss to the three endings and the collections | 37 steps, from the first death to the collections | 40 steps, from the first bonfire to both endings and the collections |
-| Also has | items, collections, a card for every point | items, quests, shops, bosses, companions | items, recipes, compendium, emails, fish, trades | items, bonfires, a card for every point | items, bonfires, bosses | items, bonfires, bosses, shops and characters |
-| Overlay | DirectX 12 | DirectX 11 | DirectX 12 | DirectX 11 | DirectX 11 | DirectX 11 |
-| Progress | live, when started from Bittraker | every time the game saves | every time the game saves | live, when started from Bittraker | every time the game saves; you tick the bosses | every time the game saves |
-| How it starts | offline, without Easy Anti-Cheat | directly, without the Larian launcher | directly | offline: Bittraker closes the game's network access | offline: Bittraker closes the game's network access | offline: Bittraker closes the game's network access |
+| | Elden Ring | Baldur's Gate 3 | Cyberpunk 2077 | Abiotic Factor | Dark Souls III | Dark Souls II | Dark Souls Remastered |
+|---|---|---|---|---|---|---|---|
+| Achievements | 42 | 54 | 57 | 53 | 43 | 38 | 41 |
+| Points on the map | 6,194 | 7,753, across 124 regions | nearly 19,000, across Night City and Dogtown | 16,878, across 35 sectors and worlds | 929, across 20 areas | 1,080, across 26 areas | 572, across 17 areas |
+| Route | 68 steps, from Castle Morne to the three endings | 97 steps, from the prologue to act 3 | 124 steps, from the heist to every ending, with Phantom Liberty | 115 steps, from arrival to the end of the story and the collections | 42 steps, from the first boss to the three endings and the collections | 37 steps, from the first death to the collections | 40 steps, from the first bonfire to both endings and the collections |
+| Also has | items, collections, a card for every point | items, quests, shops, bosses, companions | iconic weapons, vehicles, clothes, shards, journal | items, recipes, compendium, emails, fish, trades | items, bonfires, a card for every point | items, bonfires, bosses | items, bonfires, bosses, shops and characters |
+| Overlay | DirectX 12 | DirectX 11 | DirectX 12 | DirectX 12 | DirectX 11 | DirectX 11 | DirectX 11 |
+| Progress | live, when started from Bittraker | every time the game saves | live, when started from Bittraker | every time the game saves | live, when started from Bittraker | every time the game saves; you tick the bosses | every time the game saves |
+| How it starts | offline, without Easy Anti-Cheat | directly, without the Larian launcher | directly, without the CD Projekt launcher | directly | offline: Bittraker closes the game's network access | offline: Bittraker closes the game's network access | offline: Bittraker closes the game's network access |
 
 ## The library
 
@@ -161,6 +165,12 @@ On a Windows set to Portuguese, Bittraker opens in Portuguese; on any other, in 
 | `Delete` and `Shift+Delete` | Next step and previous step |
 | `Insert` | Overlay size; on the big map, collapses the menu |
 
+| In Cyberpunk 2077 | |
+|---|---|
+| `M` | Opens the game’s own map, with the points and the category menu |
+| `Delete` and `Shift+Delete` | Next step and previous step |
+| `Insert` | Overlay size; on the map, collapses the menu |
+
 | In Abiotic Factor | |
 |---|---|
 | `M` | Opens and closes the map |
@@ -178,7 +188,7 @@ No. It shows what's missing and where it is. The game unlocks the achievement, o
 <details>
 <summary><b>Does it work with a controller?</b></summary>
 
-In Elden Ring, yes. In Baldur's Gate 3 and Abiotic Factor the overlay shortcuts are keyboard and mouse only.
+In Elden Ring, yes. In Baldur's Gate 3, Cyberpunk 2077 and Abiotic Factor the overlay shortcuts are keyboard and mouse only.
 </details>
 
 <details>
