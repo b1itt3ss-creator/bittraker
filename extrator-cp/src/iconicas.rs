@@ -1,0 +1,42 @@
+//! Como conseguir as armas icônicas que vêm da história. O nome em inglês identifica; a missão, quando há, dá o lugar no mapa.
+//! O resto sai dos próprios dados: quem carrega a arma, em que recipiente ela está e qual loja a vende.
+pub const LISTA: &[(&str, &str, &str, &str)] = &[
+    ("Amnesty", "Ganhe o tiro às garrafas contra o Cassidy, na festa do acampamento dos Aldecaldos.", "Win the bottle shooting contest against Cassidy at the Aldecaldo camp party.", "sq027_01_basilisk_convoy"),
+    ("Archangel", "Presente do Kerry, na missão do barco e das vans.", "A gift from Kerry during his quest line.", ""),
+    ("Ba Xing Chong", "Volte ao navio Ebunike depois de seguir o Grayson: o cofre do Smasher fica num contêiner, e a chave sai do próprio Grayson.", "Return to the Ebunike after dealing with Grayson: Smasher's vault is in a container, and Grayson carries the key.", "sq031_rogue"),
+    ("Black Unicorn", "Recompensa de quem liga a conta da CD Projekt ao jogo. Aparece no esconderijo da V.", "Reward for linking a CD Projekt account to the game. It shows up in V's stash.", ""),
+    ("Cocktail Stick", "Na sala de maquiagem do Clouds, no andar de cima.", "In the makeup room at Clouds, upstairs.", ""),
+    ("Cottonmouth", "No quarto da clínica do Fingers.", "In the bedroom at Fingers' clinic.", ""),
+    ("Crash", "O River entrega na caixa-d'água, depois do jantar com a família.", "River hands it over on the water tower after dinner with his family.", "sq029_sobchak_romance"),
+    ("Divided We Stand", "Vença a disputa de tiro da 6th Street ou tire do líder deles.", "Win the 6th Street shooting contest or take it from their leader.", "mq008_party"),
+    ("Doom Doom", "Cai do Dum Dum no Totentanz, se ele sobreviveu à compra do Flathead.", "Dropped by Dum Dum at Totentanz, if he survived the Flathead deal.", "sq011_concert"),
+    ("Dying Night", "O Wilson entrega a sua no começo do jogo; outra é o prêmio da disputa de tiro dele.", "Wilson hands you yours at the start of the game; another is the prize of his shooting contest.", ""),
+    ("Fenrir", "Na mesa ao lado do monge que você resgata dos Maelstrom.", "On the table next to the monk you rescue from Maelstrom.", "mq032_sacrum"),
+    ("Genjiroh", "Atrás de uma porta trancada, no caminho até o segundo atirador do desfile.", "Behind a locked door on the way to the second sniper at the parade.", "q112_02_industrial_park"),
+    ("Gold-plated baseball bat", "Na piscina da mansão da Denny, depois da briga dela com o Henry.", "In the pool at Denny's villa, after her argument with Henry.", "sq011_kerry"),
+    ("Guts", "Escondida nas plantas perto do memorial da praça central, em Corpo Plaza.", "Hidden in the bushes near the memorial at the center of Corpo Plaza.", ""),
+    ("Jinchu-maru", "Vença o Oda no desfile e pegue dele.", "Beat Oda during the parade and take it from him.", ""),
+    ("Kongou", "No criado-mudo do quarto do Yorinobu, no assalto ao Konpeki. Depois da fuga não dá para voltar.", "On the nightstand in Yorinobu's bedroom during the Konpeki heist. You can't go back after the escape.", "q005_heist"),
+    ("La Chingona Dorada", "No memorial do Jackie. Se ele foi para a família, a oferenda abre a pistola depois.", "At Jackie's ofrenda. You get his pistols after the memorial.", "sq018_jackie"),
+    ("Lizzie", "No porão do Lizzie's Bar, depois de falar com a Judy.", "In the basement of Lizzie's Bar, after talking to Judy.", ""),
+    ("Malorian Arms 3516", "A pistola do Johnny está com o Grayson. Não importa se você o poupa.", "Johnny's pistol is on Grayson. It doesn't matter if you spare him.", "sq031_rogue"),
+    ("O'Five", "Derrote o Buck na luta de Arroyo. O fuzil fica com ele.", "Beat Buck in the Arroyo fight. He has the rifle.", ""),
+    ("Overwatch", "A Panam entrega depois que vocês resgatam o Saul.", "Panam gives it to you after you rescue Saul.", "sq004_riders_on_the_storm"),
+    ("Plan B", "No corpo do Dexter DeShawn, no lixão onde você acorda. Ainda está lá depois.", "On Dexter DeShawn's body, in the landfill where you wake up. It stays there.", ""),
+    ("Prejudice", "Atrás do balcão do Afterlife, na missão final com a Rogue.", "Behind the Afterlife bar, during the final mission with Rogue.", ""),
+    ("Problem Solver", "Cai do grandalhão que guarda a entrada do acampamento dos Wraiths, no resgate do Saul.", "Dropped by the big guard at the front of the Wraith camp, during Saul's rescue.", "sq004_riders_on_the_storm"),
+    ("Prototype: Shingen Mark V", "Num contêiner do parque industrial, enquanto você ajuda o Takemura.", "Inside a container at the industrial park, while helping Takemura.", "q112_01_old_friend"),
+    ("Sasquatch's Hammer", "Cai da Sasquatch, no shopping da Pacifica.", "Dropped by Sasquatch at the Pacifica mall.", "q110_01_voodooboys"),
+    ("Satori", "No heliponto do Konpeki, no AV do Saburo, logo depois da morte dele. Depois da fuga não dá para voltar.", "On the Konpeki landing pad, in Saburo's AV, right after his death. You can't go back after the escape.", "q005_heist"),
+    ("Scalpel", "Recompensa do Dennis por salvar o Haruyoshi.", "Dennis' reward for saving Haruyoshi.", "sq023_bd_passion"),
+    ("Sir John Phallustiff", "Fica no motel depois do encontro com a Meredith Stout. Só aparece para quem usou o dinheiro dela com os Maelstrom.", "Left at the motel after the date with Meredith Stout. Only if you used her money with Maelstrom.", ""),
+    ("Skippy", "Num beco de Vista del Rey, ao lado de um corpo.", "In an alley in Vista del Rey, next to a corpse.", "mq007_smartgun"),
+    ("Tinker Bell", "Embaixo da árvore da fazenda, no caso do River.", "Under the tree at the farm, during River's case.", "sq021_sick_dreams"),
+    ("Tsumetogi", "Na sala da reunião com a Maiko, no Clouds.", "In the room of the meeting with Maiko, at Clouds.", "sq026_04_hiromi"),
+    ("Mox", "Presente da Judy, no fim das missões dela.", "A gift from Judy at the end of her quests.", ""),
+    ("Erebus", "Monte com o projeto que sai do bunker Cynosure, no fim de uma das rotas de Phantom Liberty.", "Craft it with the blueprint from the Cynosure bunker, at the end of one of the Phantom Liberty paths.", ""),
+    ("Errata", "Na fábrica de neurodanças proibidas, no andar de baixo, perto de onde a Evelyn está.", "In the illegal braindance factory, downstairs, near where Evelyn is held.", ""),
+];
+/// Nome em inglês de cada texto, lido uma vez.
+pub static INGLES: std::sync::OnceLock<std::collections::HashMap<u64, String>> = std::sync::OnceLock::new();
+pub fn ingles(n: u64) -> Option<&'static str> { INGLES.get()?.get(&n).map(|s| s.as_str()) }

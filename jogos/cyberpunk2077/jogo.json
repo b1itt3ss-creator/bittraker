@@ -1,0 +1,2061 @@
+{
+ "appid": 1091500,
+ "nome": "Cyberpunk 2077",
+ "cor": "#fcee0a",
+ "leitor": "cyberpunk2077",
+ "mundo": true,
+ "abrir": {
+  "modo": "direto",
+  "exe": "bin/x64/Cyberpunk2077.exe",
+  "bloqueia": [],
+  "overlay": "dx12",
+  "teclas": [
+   "",
+   "Insert",
+   "Shift+Delete",
+   "Delete"
+  ],
+  "aberto": "Aberto",
+  "nota": "Abre direto, sem o launcher da CD Projekt",
+  "dica": "Uma marca verde mostra o lugar do passo. Os pontos aparecem no mapa do próprio jogo (M). Delete passa para o próximo passo e Insert muda o tamanho do painel"
+ },
+ "lugares": {},
+ "fases": [
+  {
+   "id": "prologo",
+   "nome": "Prólogo",
+   "nota": "A primeira parte, até o assalto ao Konpeki. Jogue a sua origem até a montagem com o Jackie: a primeira conquista sai aí. Watson fica fechado para o resto da cidade até o fim do assalto.",
+   "cadeia": true,
+   "acaba": "j:quests/main_quest/prologue/q005_heist",
+   "passos": [
+    {
+     "id": "q001_intro",
+     "nome": "Chega dessa porra de vida e morte",
+     "da": "História",
+     "local": "Japantown, Westbrook",
+     "como": [
+      "Entre no apartamento com o Jackie e abra caminho até a mulher na banheira de gelo.",
+      "Carregue a paciente até a varanda e entregue à Trauma Team."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/prologue/q001_intro"
+      }
+     ],
+     "alvo": "q:quests/main_quest/prologue/q001_intro"
+    },
+    {
+     "id": "q001_01_victor",
+     "nome": "Cidade dos sonhos",
+     "da": "História",
+     "local": "Little China, Watson",
+     "como": [
+      "Desça do apartamento, encontre o Jackie na rua e vá até a clínica do Viktor, atrás da loja da Misty.",
+      "Aceite os olhos e a mão novos. A dívida com ele pode esperar."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/prologue/q001_01_victor"
+      }
+     ],
+     "alvo": "q:quests/main_quest/prologue/q001_01_victor"
+    },
+    {
+     "id": "q001_02_dex",
+     "nome": "Primeira regra da Afterlife",
+     "da": "História",
+     "local": "Little China, Watson",
+     "como": [
+      "Entre no carro do Dexter DeShawn, na porta da Misty, e ouça a proposta."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/prologue/q001_02_dex"
+      }
+     ],
+     "alvo": "q:quests/main_quest/prologue/q001_02_dex"
+    },
+    {
+     "id": "q004_braindance",
+     "nome": "Cherchez la femme",
+     "da": "História",
+     "local": "Kabuki, Watson",
+     "como": [
+      "Encontre a Evelyn no Lizzie’s Bar depois das 18h. Dá para avançar o relógio pelo menu.",
+      "Na neurodança, analise o alarme, o Relic no cofre e a temperatura da caixa."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/prologue/q004_braindance"
+      }
+     ],
+     "alvo": "q:quests/main_quest/prologue/q004_braindance"
+    },
+    {
+     "id": "q003_stout",
+     "nome": "Menina veneno",
+     "da": "História",
+     "local": "Kabuki, Watson",
+     "como": [
+      "Opcional: ligue para a Meredith Stout antes de ir ao Maelstrom. Ela dá um caco com dinheiro para a compra.",
+      "O que você fizer com o caco decide se ela ou o Gilchrist sai por cima."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/prologue/q003_stout"
+      }
+     ],
+     "alvo": "q:quests/main_quest/prologue/q003_stout",
+     "solto": true
+    },
+    {
+     "id": "q003_maelstrom",
+     "nome": "Una chamba pro Dex",
+     "da": "História",
+     "local": "Zona Norte, Watson",
+     "como": [
+      "Vá com o Jackie à fábrica All Foods e consiga o Cabeça-chata: pagando, usando o caco da Meredith ou no tiro.",
+      "Soltar o Brick (código 9691, no computador ao lado) facilita uma missão do Kerry mais tarde."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/prologue/q003_maelstrom"
+      }
+     ],
+     "alvo": "q:quests/main_quest/prologue/q003_maelstrom"
+    },
+    {
+     "id": "q005_heist",
+     "nome": "O roubo",
+     "da": "História",
+     "local": "Little China, Watson",
+     "como": [
+      "Fale com o Dex na Afterlife e entre no Konpeki com o Jackie.",
+      "Na cobertura do Yorinobu, pegue a pistola Kongou no criado-mudo. No heliponto, a katana Satori fica no AV do Saburo. Depois da fuga não dá para voltar.",
+      "Mandar o corpo do Jackie para a família libera a missão da oferenda e a moto dele."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/prologue/q005_heist"
+      }
+     ],
+     "alvo": "q:quests/main_quest/prologue/q005_heist"
+    }
+   ]
+  },
+  {
+   "id": "ato2",
+   "nome": "Ato 2: as pistas do Relic",
+   "nota": "Duas trilhas ao mesmo tempo: a da Evelyn leva às Voodoo Boys, e a do Hellman, à Panam. As duas juntas abrem o plano do Takemura.",
+   "cadeia": true,
+   "passos": [
+    {
+     "id": "q101_resurrection",
+     "nome": "Da lama ao caos",
+     "da": "História",
+     "local": "Little China, Watson",
+     "como": [
+      "Fuja com o Takemura, acorde no Viktor e encontre o Takemura na lanchonete do Tom."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q101_resurrection"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q101_resurrection"
+    },
+    {
+     "id": "q105_dollhouse",
+     "nome": "Boneca cibernética",
+     "da": "História",
+     "local": "Japantown, Westbrook",
+     "como": [
+      "Fale com a Judy no Lizzie’s e vá ao Clouds, na torre de Japantown. Peça a Skye ou o Angel e pergunte pela Evelyn.",
+      "Procure o quarto 11, a sala de maquiagem e o escritório do Woodman. Conversar com ele evita a briga."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q105_dollhouse"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q105_dollhouse"
+    },
+    {
+     "id": "q105_02_jigjig",
+     "nome": "Garota de aluguel",
+     "da": "História",
+     "local": "Japantown, Westbrook",
+     "como": [
+      "Ache a clínica do Fingers na Jig-Jig Street. Bater nele fecha a clínica para sempre, e ele vende implantes únicos."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q105_02_jigjig"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q105_02_jigjig"
+    },
+    {
+     "id": "q105_03_braindance_studio",
+     "nome": "Quem quer criar desordem?",
+     "da": "História",
+     "local": "Arroyo, Santo Domingo",
+     "como": [
+      "Pergunte pelas neurodanças ilegais, analise a gravação com a Judy e invada a usina abandonada para tirar a Evelyn de lá."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q105_03_braindance_studio"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q105_03_braindance_studio"
+    },
+    {
+     "id": "q105_04_judys",
+     "nome": "Vida bandida",
+     "da": "História",
+     "local": "Kabuki, Watson",
+     "como": [
+      "Veja a neurodança da Evelyn na casa da Judy e descubra quem encomendou o roubo."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q105_04_judys"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q105_04_judys"
+    },
+    {
+     "id": "q103_warhead",
+     "nome": "Encruzilhada",
+     "da": "História",
+     "local": "Little China, Watson",
+     "como": [
+      "Pague a Rogue na Afterlife e encontre a Panam na garagem. Ajude a recuperar o caminhão dela em Rocky Ridge.",
+      "Ligue a energia antes da emboscada: as luzes ajudam muito."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q103_warhead"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q103_warhead"
+    },
+    {
+     "id": "q104_01_sabotage",
+     "nome": "Apague a luz",
+     "da": "História",
+     "local": "Terras Baldias",
+     "como": [
+      "Desligue a usina com a Panam e atire com a torreta no caminho."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q104_01_sabotage"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q104_01_sabotage"
+    },
+    {
+     "id": "q104_02_av_chase",
+     "nome": "Peguem o pombo!",
+     "da": "História",
+     "local": "Terras Baldias",
+     "como": [
+      "Siga o AV da Kang Tao até o posto de gasolina, enfrente os soldados e interrogue o Hellman no motel."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q104_02_av_chase"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q104_02_av_chase"
+    },
+    {
+     "id": "q110_01_voodooboys",
+     "nome": "Welcome to terreiro",
+     "da": "História",
+     "local": "Coastview, Pacifica",
+     "como": [
+      "Encontre o Placide na capela da Pacifica e aceite o trabalho."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q110_01_voodooboys"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q110_01_voodooboys"
+    },
+    {
+     "id": "q110_voodoo",
+     "nome": "Chópis cêntis",
+     "da": "História",
+     "local": "Coastview, Pacifica",
+     "como": [
+      "Entre no Grand Imperial Mall e chegue ao cinema dos Animals. Fale com o agente da NetWatch antes de escolher de que lado ficar.",
+      "A Sasquatch é opcional: ataque o tanque nas costas dela. O martelo dela é uma arma icônica."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q110_voodoo"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q110_voodoo"
+    },
+    {
+     "id": "q110_03_cyberspace",
+     "nome": "Horizonte distante",
+     "da": "História",
+     "local": "Coastview, Pacifica",
+     "como": [
+      "Entre na banheira de gelo com a Brigitte e fale com a Alt. É aqui que Phantom Liberty se abre: a Songbird liga pouco depois."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q110_03_cyberspace"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q110_03_cyberspace"
+    },
+    {
+     "id": "q112_01_old_friend",
+     "nome": "Rua dos bobos",
+     "da": "História",
+     "local": "Japantown, Westbrook",
+     "como": [
+      "Encontre o Takemura e fale com o Oda no cais. Depois, visite a Wakako na Jig-Jig Street."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q112_01_old_friend"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q112_01_old_friend"
+    },
+    {
+     "id": "q112_02_industrial_park",
+     "nome": "Bichos escrotos",
+     "da": "História",
+     "local": "Arroyo, Santo Domingo",
+     "como": [
+      "Vigie o parque industrial com o Takemura e invada para sabotar o carro alegórico.",
+      "O protótipo Shingen Mark V está num contêiner lá dentro, e não dá para voltar depois."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q112_02_industrial_park"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q112_02_industrial_park"
+    },
+    {
+     "id": "q112_03_dashi_parade",
+     "nome": "Eu quero é botar meu bloco na rua",
+     "da": "História",
+     "local": "Japantown, Westbrook",
+     "como": [
+      "Neutralize os três atiradores do desfile e desligue o trilha-rede. No fim, o Oda: use hacks e ataque quando ele parar de se esconder.",
+      "Atrás de uma porta trancada, no caminho do segundo atirador, fica a pistola Genjiroh."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q112_03_dashi_parade"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q112_03_dashi_parade"
+    },
+    {
+     "id": "q112_04_hideout",
+     "nome": "Tropa de elite",
+     "da": "História",
+     "local": "Vista del Rey, Heywood",
+     "como": [
+      "Fale com a Hanako no esconderijo.",
+      "Quando a Arasaka atacar, volte para dentro e salve o Takemura no andar de cima, mesmo com o Johnny dizendo para fugir. Ele só aparece no final do Diabo se estiver vivo."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/main_quest/act_01/q112_04_hideout"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q112_04_hideout"
+    }
+   ]
+  },
+  {
+   "id": "gente",
+   "nome": "Amigos e romances",
+   "nota": "Cada pessoa liga quando a parte dela na história termina, às vezes um dia depois. Panam e Rogue abrem dois dos finais.",
+   "cadeia": false,
+   "passos": [
+    {
+     "id": "sq018_jackie",
+     "nome": "Amigo é coisa pra se guardar",
+     "da": "Secundária: Jackie",
+     "local": "Vista del Rey, Heywood",
+     "como": [
+      "Atenda à ligação da Mama Welles, escolha uma lembrança na garagem do Jackie e fale na oferenda, no El Coyote Cojo. A moto dele vira sua."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq018_jackie"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq018_jackie"
+    },
+    {
+     "id": "sq026_01_suicide",
+     "nome": "Flores horizontais",
+     "da": "Secundária: Judy",
+     "local": "Kabuki, Watson",
+     "como": [
+      "A Judy liga depois da história da Evelyn. Vá ao apartamento dela."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq026_01_suicide"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq026_01_suicide"
+    },
+    {
+     "id": "sq026_02_maiko",
+     "nome": "Mulher de fases",
+     "da": "Secundária: Judy",
+     "local": "Japantown, Westbrook",
+     "como": [
+      "Encontre a Judy e fale com a Maiko no Clouds."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq026_02_maiko"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq026_02_maiko"
+    },
+    {
+     "id": "sq026_03_pizza",
+     "nome": "Tá pra nascer um homem que vai mandar em mim",
+     "da": "Secundária: Judy",
+     "local": "Kabuki, Watson",
+     "como": [
+      "Vá ao apartamento da Judy e ouça o plano para o Clouds."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq026_03_pizza"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq026_03_pizza"
+    },
+    {
+     "id": "sq026_04_hiromi",
+     "nome": "Teto de vidro",
+     "da": "Secundária: Judy",
+     "local": "Japantown, Westbrook",
+     "como": [
+      "Vá com a Maiko à cobertura do Hiromi.",
+      "Aceitar a proposta da Maiko irrita a Judy e pode encerrar a história dela. Recuse o dinheiro para continuar."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq026_04_hiromi"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq026_04_hiromi"
+    },
+    {
+     "id": "sq030_judy_romance",
+     "nome": "Pyramid Song",
+     "da": "Secundária: Judy",
+     "local": "Terras Baldias do Norte",
+     "como": [
+      "Mergulhe com a Judy no lago e ligue o gerador do chalé depois. Romance só com V mulher de corpo e voz."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq030_judy_romance"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq030_judy_romance"
+    },
+    {
+     "id": "sq004_riders_on_the_storm",
+     "nome": "Colhendo tempestades",
+     "da": "Secundária: Panam",
+     "local": "Terras Baldias do Norte",
+     "como": [
+      "A Panam liga depois da captura do Hellman. Vá logo: demorar muito para encontrá-la pode custar a vida do Saul.",
+      "Tire o Saul do acampamento dos Wraiths e espere a tempestade na fazenda."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq004_riders_on_the_storm"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq004_riders_on_the_storm"
+    },
+    {
+     "id": "sq027_01_basilisk_convoy",
+     "nome": "Amigo estou aqui",
+     "da": "Secundária: Panam",
+     "local": "Terras Baldias",
+     "como": [
+      "Ajude os Aldecaldos a roubar o Basilisk do trem da Militech. Fique do lado da Panam nas conversas."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq027_01_basilisk_convoy"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq027_01_basilisk_convoy"
+    },
+    {
+     "id": "sq027_02_raffen_shiv_attack",
+     "nome": "Fuscão preto",
+     "da": "Secundária: Panam",
+     "local": "Terras Baldias",
+     "como": [
+      "Pilote o Basilisk com a Panam e defenda o acampamento. Isto abre o final dos nômades."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq027_02_raffen_shiv_attack"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq027_02_raffen_shiv_attack"
+    },
+    {
+     "id": "sq012_lost_girl",
+     "nome": "Polícia para quem precisa",
+     "da": "Secundária: River",
+     "local": "Charter Hill, Westbrook",
+     "como": [
+      "A Elizabeth Peralez liga depois do assalto. Investigue a morte do prefeito com o River."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq012_lost_girl"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq012_lost_girl"
+    },
+    {
+     "id": "sq021_sick_dreams",
+     "nome": "The Hunt",
+     "da": "Secundária: River",
+     "local": "Terras Baldias do Norte",
+     "como": [
+      "O River liga cerca de um dia depois. Junte pistas no laboratório e na neurodança antes de escolher a fazenda: é a Edgewood.",
+      "Lá dentro, desligue as máquinas com cuidado para salvar o Randy."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq021_sick_dreams"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq021_sick_dreams"
+    },
+    {
+     "id": "sq029_sobchak_romance",
+     "nome": "Um certo alguém",
+     "da": "Secundária: River",
+     "local": "Terras Baldias",
+     "como": [
+      "Jante com a família do River e suba na caixa-d’água com ele. Romance só com V de corpo feminino."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq029_sobchak_romance"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq029_sobchak_romance"
+    },
+    {
+     "id": "sq032_tapeworm",
+     "nome": "Parasita",
+     "da": "Secundária: Johnny",
+     "local": "West Wind Estate, Pacifica",
+     "como": [
+      "Avança sozinha com a história. A última conversa vem depois do Takemura: aceite ajudar o Johnny para abrir as missões dele."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq032_tapeworm"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq032_tapeworm"
+    },
+    {
+     "id": "sq031_rogue",
+     "nome": "Chippin' In",
+     "da": "Secundária: Johnny e Rogue",
+     "local": "Little China, Watson",
+     "como": [
+      "Deixe o Johnny assumir por uma noite e depois embarque no Ebunike com a Rogue.",
+      "Do Grayson saem a Malorian do Johnny, o Porsche e a chave da Ba Xing Chong. Procure antes de sair do porto.",
+      "No túmulo do Johnny, as respostas pesam no final secreto: diga que ele salvaria a V, que ele estragou tudo e que ainda dá uma segunda chance."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq031_rogue"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq031_rogue"
+    },
+    {
+     "id": "sq031_cinema",
+     "nome": "Blistering Love",
+     "da": "Secundária: Johnny e Rogue",
+     "local": "North Oak, Westbrook",
+     "como": [
+      "Chame a Rogue para o cinema do Johnny e assista ao filme até o fim."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq031_cinema"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq031_cinema"
+    },
+    {
+     "id": "sq011_kerry",
+     "nome": "Holdin' On",
+     "da": "Secundária: Kerry",
+     "local": "Westbrook",
+     "como": [
+      "Depois do Ebunike, o Johnny quer juntar a banda. Entre na mansão do Kerry, em North Oak."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq011_kerry"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq011_kerry"
+    },
+    {
+     "id": "sq011_johnny",
+     "nome": "Second Conflict",
+     "da": "Secundária: Kerry",
+     "local": "Zona Norte, Watson",
+     "como": [
+      "Tire a Nancy do Totentanz e resolva a briga entre a Denny e o Henry. Quem você apoiar toca no show."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq011_johnny"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq011_johnny"
+    },
+    {
+     "id": "sq011_concert",
+     "nome": "A Like Supreme",
+     "da": "Secundária: Kerry",
+     "local": "Arroyo, Santo Domingo",
+     "como": [
+      "Toque com a Samurai no Red Dirt."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq011_concert"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq011_concert"
+    },
+    {
+     "id": "sq017_kerry",
+     "nome": "Rebelde sem causa",
+     "da": "Secundária: Kerry",
+     "local": "Rancho Coronado, Santo Domingo",
+     "como": [
+      "O Kerry liga uns dias depois do show. Ajude a parar a van das Us Cracks."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq017_kerry"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq017_kerry"
+    },
+    {
+     "id": "sq017_01_riot_club",
+     "nome": "Festa estranha com gente esquisita",
+     "da": "Secundária: Kerry",
+     "local": "Little China, Watson",
+     "como": [
+      "Encontre o Kerry no clube Riot e fale com as Us Cracks e o empresário."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq017_01_riot_club"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq017_01_riot_club"
+    },
+    {
+     "id": "sq017_02_lounge",
+     "nome": "Off the Leash",
+     "da": "Secundária: Kerry",
+     "local": "Japantown, Westbrook",
+     "como": [
+      "Vá ao Dark Matter e converse com o Kerry na varanda."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq017_02_lounge"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq017_02_lounge"
+    },
+    {
+     "id": "sq028_kerry_romance",
+     "nome": "Rebelde sem calça",
+     "da": "Secundária: Kerry",
+     "local": "Wellsprings, Heywood",
+     "como": [
+      "Saia de barco com o Kerry. Romance só com V homem de corpo e voz."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq028_kerry_romance"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq028_kerry_romance"
+    }
+   ]
+  },
+  {
+   "id": "outras",
+   "nome": "Outras histórias da cidade",
+   "nota": "As melhores missões fora da história. O diário do Bittraker tem todas.",
+   "cadeia": false,
+   "passos": [
+    {
+     "id": "sq006_dream_on",
+     "nome": "Paranoia",
+     "da": "Secundária",
+     "local": "Charter Hill, Westbrook",
+     "como": [
+      "Os Peralez ligam depois do caso do prefeito. Investigue o apartamento e siga o cabo até a van."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq006_dream_on"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq006_dream_on"
+    },
+    {
+     "id": "sq023_hit_order",
+     "nome": "Cara estranho",
+     "da": "Secundária",
+     "local": "Arroyo, Santo Domingo",
+     "como": [
+      "Ajude o Bill Jablonsky a perseguir a viatura e não mate o Joshua: ele abre as duas próximas partes."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq023_hit_order"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq023_hit_order"
+    },
+    {
+     "id": "sq023_bd_passion",
+     "nome": "De onde vem a calma",
+     "da": "Secundária",
+     "local": "Rancho Coronado, Santo Domingo",
+     "como": [
+      "Vá com o Joshua visitar a família da vítima."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq023_bd_passion"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq023_bd_passion"
+    },
+    {
+     "id": "sq023_real_passion",
+     "nome": "Perdoa",
+     "da": "Secundária",
+     "local": "Japantown, Westbrook",
+     "como": [
+      "Encontre o Joshua no estúdio e decida até onde ajudar."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq023_real_passion"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq023_real_passion"
+    },
+    {
+     "id": "sq025_0_pickup",
+     "nome": "Natureza humana",
+     "da": "Secundária: Delamain",
+     "local": "Little China, Watson",
+     "como": [
+      "Pegue seu carro na garagem depois do assalto. O acidente leva à sede do Delamain."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq025_0_pickup"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq025_0_pickup"
+    },
+    {
+     "id": "sq025_delamain",
+     "nome": "Vou de táxi: readmissão",
+     "da": "Secundária: Delamain",
+     "local": "Corpe Plaza, Centro da cidade",
+     "como": [
+      "Aceite trazer de volta os sete táxis perdidos, um por distrito. Cada um tem um humor e uma regra: ouça antes de acelerar."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq025_delamain"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq025_delamain"
+    },
+    {
+     "id": "sq025b_delamain_insurgence",
+     "nome": "Vou de táxi: reanimação",
+     "da": "Secundária: Delamain",
+     "local": "Corpe Plaza, Centro da cidade",
+     "como": [
+      "Volte à sede e escolha: reiniciar, libertar os carros ou fundir todos (pede 20 de Inteligência). Em qualquer caso, um táxi fica com você."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq025b_delamain_insurgence"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq025b_delamain_insurgence"
+    },
+    {
+     "id": "sq024_the_big_race",
+     "nome": "Velozes e furiosos: Grande Corrida",
+     "da": "Secundária: Claire",
+     "local": "Arroyo, Santo Domingo",
+     "como": [
+      "Corra as três primeiras com a Claire e vá à final. Seguir o Sampson em vez de vencer é o que ela pede.",
+      "Convencer a Claire a poupar o Sampson dá também o carro dele."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/side_quest/sq024_the_big_race"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq024_the_big_race"
+    },
+    {
+     "id": "mq025_psycho_brawl",
+     "nome": "Pé na porta, soco na cara",
+     "da": "Trabalho menor",
+     "local": "Little China, Watson",
+     "como": [
+      "Fale com o Coach Fred no seu prédio e vença as lutas da cidade. A final é na Pacifica, contra o Razor.",
+      "Braços de gorila e implantes de vida ajudam muito."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/minor_quest/mq025_psycho_brawl"
+      }
+     ],
+     "alvo": "q:quests/minor_quest/mq025_psycho_brawl"
+    },
+    {
+     "id": "mq033_tarot",
+     "nome": "Balada do louco",
+     "da": "Trabalho menor",
+     "local": "Little China, Watson",
+     "como": [
+      "Escaneie os murais de tarô e volte para a Misty. O mapa mostra os que faltam."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/minor_quest/mq033_tarot"
+      }
+     ],
+     "alvo": "g:taro"
+    },
+    {
+     "id": "mq010_barry",
+     "nome": "Amigo velho",
+     "da": "Trabalho menor",
+     "local": "Little China, Watson",
+     "como": [
+      "No seu prédio, ajude os policiais com o Barry. Converse com ele, visite o nicho do Andrew no Columbário e conte aos policiais o que descobriu.",
+      "Dá para perder: se demorar ou parar no meio, ele morre."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/minor_quest/mq010_barry"
+      }
+     ],
+     "alvo": "q:quests/minor_quest/mq010_barry"
+    },
+    {
+     "id": "mq036_overload",
+     "nome": "Boa noite, Cinderela",
+     "da": "Trabalho menor",
+     "local": "Japantown, Westbrook",
+     "como": [
+      "Compre a neurodança do Stefan e não use. Ou use, e recupere suas coisas do porão."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/minor_quest/mq036_overload"
+      }
+     ],
+     "alvo": "q:quests/minor_quest/mq036_overload"
+    },
+    {
+     "id": "mq037_brendan",
+     "nome": "Androide sem par",
+     "da": "Trabalho menor",
+     "local": "Japantown, Westbrook",
+     "como": [
+      "Faça amizade com a máquina de bebidas do centro de Japantown: tire a lixeira, limpe a pichação e volte outro dia."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/minor_quest/mq037_brendan"
+      }
+     ],
+     "alvo": "q:quests/minor_quest/mq037_brendan"
+    },
+    {
+     "id": "mq030_melisa",
+     "nome": "Que tiro foi esse?",
+     "da": "Trabalho menor",
+     "local": "Centro, Centro da cidade",
+     "como": [
+      "Fale com a Skippy, a pistola inteligente largada num beco. Depois de 50 mortes ela muda de modo e, mais tarde, a Regina a pede de volta."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/minor_quest/mq030_melisa"
+      }
+     ],
+     "alvo": "q:quests/minor_quest/mq030_melisa"
+    },
+    {
+     "id": "mq024_sandra",
+     "nome": "Segredos",
+     "da": "Trabalho menor",
+     "local": "Japantown, Westbrook",
+     "como": [
+      "A Sandra Dorsett liga depois do ato 2. Recupere o caco dela com os Carniceiros e decida se lê antes de devolver."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/minor_quest/mq024_sandra"
+      }
+     ],
+     "alvo": "q:quests/minor_quest/mq024_sandra"
+    },
+    {
+     "id": "mq049_edgerunners",
+     "nome": "Um pouco de malandragem",
+     "da": "Trabalho menor",
+     "local": "Arroyo, Santo Domingo",
+     "como": [
+      "Leia a mensagem do Falco e siga as pistas em Arroyo. A recompensa é a jaqueta do David."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/minor_quest/mq049_edgerunners"
+      }
+     ],
+     "alvo": "q:quests/minor_quest/mq049_edgerunners"
+    },
+    {
+     "id": "mq055_romance_apartment",
+     "nome": "Mania de você",
+     "da": "Trabalho menor",
+     "local": "Centro, Centro da cidade",
+     "como": [
+      "Depois de um romance completo, espere a mensagem da pessoa e convide para um dos seus apartamentos."
+     ],
+     "auto": [
+      {
+       "sinal": "j:quests/minor_quest/mq055_romance_apartment"
+      }
+     ],
+     "alvo": "q:quests/minor_quest/mq055_romance_apartment"
+    }
+   ]
+  },
+  {
+   "id": "dogtown",
+   "nome": "Phantom Liberty",
+   "nota": "Precisa da expansão. A escolha no fim do estádio separa quatro conquistas: guarde um save antes dela.",
+   "cadeia": true,
+   "passos": [
+    {
+     "id": "q301_crash",
+     "nome": "Mundo Cão",
+     "da": "Phantom Liberty",
+     "local": "Dogtown",
+     "como": [
+      "Siga a voz da Songbird pelo estacionamento da Pacifica, entre em Dogtown pelos fundos e chegue perto do avião."
+     ],
+     "auto": [
+      {
+       "sinal": "j:ep1/quests/main_quest/q301_crash"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q301_crash"
+    },
+    {
+     "id": "q301_finding_myers",
+     "nome": "Chaos A.D",
+     "da": "Phantom Liberty",
+     "local": "Dogtown",
+     "como": [
+      "Alcance o avião caído, ache a presidente Myers e fuja com ela dos soldados do Barghest."
+     ],
+     "auto": [
+      {
+       "sinal": "j:ep1/quests/main_quest/q301_finding_myers"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q301_finding_myers"
+    },
+    {
+     "id": "q301_q302_rescue_myers",
+     "nome": "Salve-se Quem Puder",
+     "da": "Phantom Liberty",
+     "local": "Dogtown",
+     "como": [
+      "Desça com a Myers até a Quimera. Atire nos pontos fracos quando abrirem, destrua os drones e use as colunas contra o laser.",
+      "Depois, leve a Myers ao prédio abandonado."
+     ],
+     "auto": [
+      {
+       "sinal": "j:ep1/quests/main_quest/q301_q302_rescue_myers"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q301_q302_rescue_myers"
+    },
+    {
+     "id": "q302_reed",
+     "nome": "Estado violência",
+     "da": "Phantom Liberty",
+     "local": "Dogtown",
+     "como": [
+      "Use o telefone para chamar o Reed, encontre com ele na quadra de basquete e tire a presidente do prédio."
+     ],
+     "auto": [
+      {
+       "sinal": "j:ep1/quests/main_quest/q302_reed"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q302_reed"
+    },
+    {
+     "id": "q303_baron",
+     "nome": "Lanterna dos afogados",
+     "da": "Phantom Liberty",
+     "local": "Dogtown",
+     "como": [
+      "Encontre a Alex com o Reed e fale com o Slider, o trilha-rede que restou das Voodoo Boys em Dogtown."
+     ],
+     "auto": [
+      {
+       "sinal": "j:ep1/quests/main_quest/q303_baron"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q303_baron"
+    },
+    {
+     "id": "q303_hands",
+     "nome": "Agora só falta você",
+     "da": "Phantom Liberty",
+     "local": "Dogtown",
+     "como": [
+      "Fale com o Sr. Mãos no clube Heavy Hearts e consiga a entrada para a festa do Hansen."
+     ],
+     "auto": [
+      {
+       "sinal": "j:ep1/quests/main_quest/q303_hands"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q303_hands"
+    },
+    {
+     "id": "q303_songbird",
+     "nome": "Pense e Dance",
+     "da": "Phantom Liberty",
+     "local": "Dogtown",
+     "como": [
+      "Entre no Black Sapphire por baixo, com o fuzil, e abra caminho para o Reed.",
+      "Na festa, jogue roleta com os gêmeos Cassel e escaneie os dois. Não saia da mesa cedo."
+     ],
+     "auto": [
+      {
+       "sinal": "j:ep1/quests/main_quest/q303_songbird"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q303_songbird"
+    },
+    {
+     "id": "q304_stadium",
+     "nome": "Apostas & Certezas",
+     "da": "Phantom Liberty",
+     "local": "Dogtown",
+     "como": [
+      "Passeie pelo estádio com a Alex e prepare a troca com os gêmeos."
+     ],
+     "auto": [
+      {
+       "sinal": "j:ep1/quests/main_quest/q304_stadium"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q304_stadium"
+    },
+    {
+     "id": "q304_netrunners",
+     "nome": "Máscara",
+     "da": "Phantom Liberty",
+     "local": "Dogtown",
+     "como": [
+      "Atraia os gêmeos Cassel e copie o comportamento deles. Dá para resolver sem matar ninguém."
+     ],
+     "auto": [
+      {
+       "sinal": "j:ep1/quests/main_quest/q304_netrunners"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q304_netrunners"
+    },
+    {
+     "id": "q304_deal",
+     "nome": "Vai dar merda",
+     "da": "Phantom Liberty",
+     "local": "Dogtown",
+     "como": [
+      "Vá à reunião com o Hansen no lugar do gêmeo.",
+      "Guarde um save aqui. No fim, ajude a Songbird a fugir (leva aos Reis de paus e de espadas) ou siga o plano do Reed (copas e ouros)."
+     ],
+     "auto": [
+      {
+       "sinal": "j:ep1/quests/main_quest/q304_deal"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q304_deal"
+    },
+    {
+     "id": "paus",
+     "nome": "Leve a Songbird à Lua",
+     "da": "Lado da Songbird",
+     "como": [
+      "No estádio, ajude a Songbird. No espaçoporto, carregue ela até a plataforma e não a entregue ao Reed.",
+      "Guarde um save na conversa do trem: dali saem os dois Reis deste lado."
+     ],
+     "auto": [
+      {
+       "ach": "KingOfTheWands"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q306_devils_bargain",
+     "solto": true
+    },
+    {
+     "id": "espadas",
+     "nome": "Entregue a Songbird ao Reed no espaçoporto",
+     "da": "Lado da Songbird",
+     "como": [
+      "No mesmo trecho, aceite entregar a Songbird quando o Reed pedir."
+     ],
+     "auto": [
+      {
+       "ach": "KingOfTheSwords"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q306_devils_bargain",
+     "solto": true
+    },
+    {
+     "id": "copas",
+     "nome": "Atenda ao pedido da Songbird",
+     "da": "Lado do Reed",
+     "como": [
+      "No estádio, siga o plano do Reed e depois ataque o comboio com ele e a Alex.",
+      "No bunker Cynosure, fuja do robô: use armários, distrações e só corra quando ele estiver longe. No núcleo, faça o que ela pede.",
+      "Guarde um save antes de falar com ela."
+     ],
+     "auto": [
+      {
+       "ach": "KingOfTheCups"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q305_bunker",
+     "solto": true
+    },
+    {
+     "id": "ouros",
+     "nome": "Recuse o pedido da Songbird",
+     "da": "Lado do Reed",
+     "como": [
+      "No mesmo save do bunker, recuse e leve a Songbird até o Reed."
+     ],
+     "auto": [
+      {
+       "ach": "KingOfThePentacles"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q305_bunker",
+     "solto": true
+    },
+    {
+     "id": "torre",
+     "nome": "Aceite a cura do Reed",
+     "da": "Final",
+     "como": [
+      "Termine Phantom Liberty sem mandar a Songbird à Lua, espere a ligação do Reed e aceite o tratamento.",
+      "Isto encerra a campanha: guarde um save antes."
+     ],
+     "auto": [
+      {
+       "ach": "TheTower"
+      }
+     ],
+     "alvo": "q:ep1/quests/main_quest/q307_before_tomorrow",
+     "solto": true
+    }
+   ]
+  },
+  {
+   "id": "dogtown_ruas",
+   "nome": "Dogtown além da história",
+   "nota": "Serviços do Sr. Mãos, chefes de rua, carros roubados e os terminais do Relic.",
+   "cadeia": false,
+   "passos": [
+    {
+     "id": "mq304_succession",
+     "nome": "O último julgamento",
+     "da": "Phantom Liberty",
+     "local": "Dogtown",
+     "como": [
+      "Aparece depois do fim da expansão: o Sr. Mãos liga. Decida quem fica no comando do Barghest."
+     ],
+     "auto": [
+      {
+       "sinal": "j:ep1/quests/minor_quest/mq304_succession"
+      }
+     ],
+     "alvo": "q:ep1/quests/minor_quest/mq304_succession"
+    },
+    {
+     "id": "c_dirty",
+     "nome": "Faça todos os serviços de Dogtown",
+     "da": "Conquista",
+     "local": "Dogtown",
+     "como": [
+      "Quem pede é o Sr. Mãos. Novos aparecem conforme você termina os anteriores e avança na expansão."
+     ],
+     "auto": [
+      {
+       "ach": "DirtyWork"
+      }
+     ],
+     "alvo": "t:sts_ep1",
+     "solto": true
+    },
+    {
+     "id": "c_hydra",
+     "nome": "Vença três chefes de rua",
+     "da": "Conquista",
+     "local": "Dogtown",
+     "como": [
+      "Procure “Atividade criminosa intensificada” no mapa de Dogtown. São grupos grandes com um chefe: limpe os guardas primeiro."
+     ],
+     "auto": [
+      {
+       "ach": "HydraIsDead"
+      }
+     ],
+     "alvo": "g:criminosa",
+     "solto": true
+    },
+    {
+     "id": "courier_intro_journal",
+     "nome": "Eu sou 157",
+     "da": "Phantom Liberty",
+     "local": "Dogtown",
+     "como": [
+      "Aceite o contrato do El Capitán para abrir as entregas de veículos."
+     ],
+     "auto": [
+      {
+       "sinal": "j:ep1/quests/sandbox_activities/courier_intro_journal"
+      }
+     ],
+     "alvo": "q:ep1/quests/sandbox_activities/courier_intro_journal"
+    },
+    {
+     "id": "c_easy",
+     "nome": "Entregue dez veículos ao El Capitán",
+     "da": "Conquista",
+     "local": "Dogtown",
+     "como": [
+      "Roube os carros marcados no mapa e leve ao ponto de entrega. Roubar o caminhão médico da Arasaka vale na hora."
+     ],
+     "auto": [
+      {
+       "ach": "EasyComeEasyGo"
+      }
+     ],
+     "alvo": "g:entrega",
+     "solto": true
+    },
+    {
+     "id": "c_relic",
+     "nome": "Abra toda a árvore do Relic",
+     "da": "Conquista",
+     "local": "Dogtown",
+     "como": [
+      "Conecte-se aos nove terminais da Militech em Dogtown e gaste os pontos nas vantagens do Relic.",
+      "O save não diz quais você já usou: marque no mapa ao passar por cada um."
+     ],
+     "auto": [
+      {
+       "ach": "RelicMaster"
+      }
+     ],
+     "alvo": "g:relic",
+     "solto": true
+    },
+    {
+     "id": "c_law",
+     "nome": "Seja a pessoa mais procurada de Dogtown",
+     "da": "Conquista",
+     "local": "Dogtown",
+     "como": [
+      "Ataque os soldados do Barghest até o nível de procurado chegar ao máximo e aguente vivo. Um beco com uma entrada só ajuda."
+     ],
+     "auto": [
+      {
+       "ach": "DogtownLaw"
+      }
+     ],
+     "solto": true
+    }
+   ]
+  },
+  {
+   "id": "ruas",
+   "nome": "Limpar a cidade",
+   "nota": "Serviços dos canais e delitos da polícia. A contagem de cada distrito vem do save, e “Ver no mapa” leva ao mais perto que falta.",
+   "cadeia": false,
+   "passos": [
+    {
+     "id": "c_max",
+     "nome": "Resolva os 17 ciberpsicopatas",
+     "da": "Conquista",
+     "como": [
+      "Derrote cada um, leia o caco do lugar e mande para a Regina. Poupar rende mais dinheiro: use armas não letais no fim.",
+      "Alguns só aparecem depois do prólogo ou à noite."
+     ],
+     "auto": [
+      {
+       "ach": "IAmMaxTac"
+      }
+     ],
+     "alvo": "g:psicopata",
+     "solto": true
+    },
+    {
+     "id": "c_wat",
+     "nome": "Termine os serviços e delitos: Watson",
+     "da": "Conquista",
+     "como": [
+      "A Regina Jones é o canal daqui. É o único distrito aberto no prólogo.",
+      "Para o delito fechar, pegue também o que está no baú ou no corpo marcado."
+     ],
+     "auto": [
+      {
+       "ach": "YipMan"
+      }
+     ],
+     "alvo": "t:_wat_",
+     "solto": true
+    },
+    {
+     "id": "c_wbr",
+     "nome": "Termine os serviços e delitos: Westbrook",
+     "da": "Conquista",
+     "como": [
+      "A Wakako Okada é o canal daqui.",
+      "Para o delito fechar, pegue também o que está no baú ou no corpo marcado."
+     ],
+     "auto": [
+      {
+       "ach": "LittleTokyo"
+      }
+     ],
+     "alvo": "t:_wbr_",
+     "solto": true
+    },
+    {
+     "id": "c_hey",
+     "nome": "Termine os serviços e delitos: Heywood",
+     "da": "Conquista",
+     "como": [
+      "O Padre Ibarra é o canal daqui.",
+      "Para o delito fechar, pegue também o que está no baú ou no corpo marcado."
+     ],
+     "auto": [
+      {
+       "ach": "LikeFatherLikeSon"
+      }
+     ],
+     "alvo": "t:_hey_",
+     "solto": true
+    },
+    {
+     "id": "c_std",
+     "nome": "Termine os serviços e delitos: Santo Domingo",
+     "da": "Conquista",
+     "como": [
+      "O El Capitán é o canal daqui.",
+      "Para o delito fechar, pegue também o que está no baú ou no corpo marcado."
+     ],
+     "auto": [
+      {
+       "ach": "TradeUnion"
+      }
+     ],
+     "alvo": "t:_std_",
+     "solto": true
+    },
+    {
+     "id": "c_cct",
+     "nome": "Termine os serviços e delitos: centro da cidade",
+     "da": "Conquista",
+     "como": [
+      "O Dino Dinovic é o canal daqui.",
+      "Para o delito fechar, pegue também o que está no baú ou no corpo marcado."
+     ],
+     "auto": [
+      {
+       "ach": "Bladerunner"
+      }
+     ],
+     "alvo": "t:_cct_",
+     "solto": true
+    },
+    {
+     "id": "c_pac",
+     "nome": "Termine os serviços e delitos: Pacifica",
+     "da": "Conquista",
+     "como": [
+      "O Sr. Mãos é o canal daqui. Dogtown não conta.",
+      "Para o delito fechar, pegue também o que está no baú ou no corpo marcado."
+     ],
+     "auto": [
+      {
+       "ach": "ThisIsPacifica"
+      }
+     ],
+     "alvo": "t:_pac_",
+     "solto": true
+    },
+    {
+     "id": "c_bls",
+     "nome": "Termine os serviços e delitos: Terras Baldias",
+     "da": "Conquista",
+     "como": [
+      "A Dakota Smith é o canal daqui. As distâncias são grandes: use a viagem rápida entre os grupos.",
+      "Para o delito fechar, pegue também o que está no baú ou no corpo marcado."
+     ],
+     "auto": [
+      {
+       "ach": "NoMansLand"
+      }
+     ],
+     "alvo": "t:_bls_",
+     "solto": true
+    },
+    {
+     "id": "c_scottie",
+     "nome": "Encontre todos os terminais de viagem rápida",
+     "da": "Conquista",
+     "como": [
+      "Basta chegar perto de cada um. O mapa mostra os que faltam."
+     ],
+     "auto": [
+      {
+       "ach": "GetMeThereScottie"
+      }
+     ],
+     "alvo": "g:viagem",
+     "solto": true
+    }
+   ]
+  },
+  {
+   "id": "johnny",
+   "nome": "Coisas do Johnny e garagem",
+   "nota": "Seis itens do Johnny valem uma conquista: roupas e pistola. Não venda nem desmonte nenhum antes de juntar todos.",
+   "cadeia": false,
+   "passos": [
+    {
+     "id": "j_jaqueta",
+     "nome": "Jaqueta da Samurai",
+     "da": "Coisas do Johnny",
+     "como": [
+      "Vem na missão em que o Johnny assume por uma noite, antes do Ebunike."
+     ],
+     "auto": [
+      {
+       "sinal": "a:112185654454|a:135486220265|a:158569246281"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq031_rogue",
+     "solto": true
+    },
+    {
+     "id": "j_oculos",
+     "nome": "Óculos aviador",
+     "da": "Coisas do Johnny",
+     "como": [
+      "Também vem nas missões do Johnny com a Rogue."
+     ],
+     "auto": [
+      {
+       "sinal": "a:110973718614|a:132363900134|a:151406759845"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq031_rogue",
+     "solto": true
+    },
+    {
+     "id": "j_malorian",
+     "nome": "Malorian Arms 3516",
+     "da": "Coisas do Johnny",
+     "como": [
+      "Está com o Grayson, no Ebunike. Se você saiu sem ela, volte ao navio e procure onde ele caiu."
+     ],
+     "auto": [
+      {
+       "sinal": "a:124491260803|a:134890700581"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq031_rogue",
+     "solto": true
+    },
+    {
+     "id": "j_porsche",
+     "nome": "Porsche 911 do Johnny",
+     "da": "Coisas do Johnny",
+     "como": [
+      "Fica num contêiner do porto do Ebunike. Fale com o Grayson, use o guindaste para baixar o contêiner e entre no carro."
+     ],
+     "auto": [
+      {
+       "sinal": "c:172815128611"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq031_rogue",
+     "solto": true
+    },
+    {
+     "id": "j_regata",
+     "nome": "Regata do Johnny",
+     "da": "Coisas do Johnny",
+     "como": [
+      "Vem sozinha no fim da missão em que você e o Johnny fazem as pazes, depois do Takemura."
+     ],
+     "auto": [
+      {
+       "sinal": "a:102021003707|a:120588669430|a:144530634708"
+      }
+     ],
+     "alvo": "q:quests/side_quest/sq032_tapeworm",
+     "solto": true
+    },
+    {
+     "id": "j_calca",
+     "nome": "Calça do Johnny",
+     "da": "Coisas do Johnny",
+     "como": [
+      "No apartamento do fã, no serviço da guitarra do Kerry, em Heywood. A sala do santuário abre com o código 2065.",
+      "Dá para perder: depois do serviço, a porta não abre mais."
+     ],
+     "auto": [
+      {
+       "sinal": "a:120798122037|a:144467317974|a:99710527553"
+      }
+     ],
+     "alvo": "q:quests/street_stories/heywood/glen/sts_hey_gle_03",
+     "solto": true
+    },
+    {
+     "id": "j_sapato",
+     "nome": "Sapatos do Johnny",
+     "da": "Coisas do Johnny",
+     "como": [
+      "No serviço da gravação pirata da Samurai, em Charter Hill. Procure no carro antes de entregar."
+     ],
+     "auto": [
+      {
+       "sinal": "a:100386903100|a:122049432201|a:143209052665"
+      }
+     ],
+     "alvo": "q:quests/street_stories/wesbrook/charter_hill/sts_wbr_hil_06",
+     "solto": true
+    },
+    {
+     "id": "c_never",
+     "nome": "Junte os seis itens do Johnny",
+     "da": "Conquista",
+     "como": [
+      "Com os seis em mãos, a conquista sai sozinha. O Porsche não conta."
+     ],
+     "auto": [
+      {
+       "ach": "NeverFadeAway"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_gear",
+     "nome": "Compre todos os veículos",
+     "da": "Conquista",
+     "como": [
+      "Compre no terminal AUTOFIXER ou no site dele, em qualquer computador. Roubar carros marcados dá desconto.",
+      "A lista da garagem mostra os que faltam e o preço de cada um. Alguns só entram à venda com mais credibilidade."
+     ],
+     "auto": [
+      {
+       "ach": "Gearhead"
+      }
+     ],
+     "alvo": "g:autofixer",
+     "solto": true
+    }
+   ]
+  },
+  {
+   "id": "combate",
+   "nome": "Combate e ofício",
+   "nota": "Dá para fazer a qualquer hora. Guarde um save antes das que pedem um inimigo certo.",
+   "cadeia": false,
+   "passos": [
+    {
+     "id": "c_cred",
+     "nome": "Chegue a 50 de credibilidade",
+     "da": "Conquista",
+     "como": [
+      "Serviços e delitos dão mais. Vem naturalmente ao limpar os distritos."
+     ],
+     "auto": [
+      {
+       "ach": "YouKnowWhoIAm"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_spec",
+     "nome": "Leve uma habilidade ao nível 60",
+     "da": "Conquista",
+     "como": [
+      "Escolha a que você mais usa. Frila sobe com armas pesadas e briga, Trilha-rede com hacks, Shinobi com lâminas e movimento.",
+      "Cacos de habilidade encontrados pela cidade adiantam muito."
+     ],
+     "auto": [
+      {
+       "ach": "Specialist"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_warrior",
+     "nome": "Derrote 100 inimigos corpo a corpo",
+     "da": "Conquista",
+     "como": [
+      "Vale qualquer arma de mão ou os punhos. A contagem vem do save."
+     ],
+     "auto": [
+      {
+       "ach": "TrueWarrior"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_soldier",
+     "nome": "Derrote 300 inimigos à distância",
+     "da": "Conquista",
+     "como": [
+      "Vem jogando. A contagem vem do save."
+     ],
+     "auto": [
+      {
+       "ach": "TrueSoldier"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_pain",
+     "nome": "Derrote 50 inimigos com o tempo desacelerado",
+     "da": "Conquista",
+     "como": [
+      "Use o Sandevistan ou o Kerenzikov e encadeie os inimigos."
+     ],
+     "auto": [
+      {
+       "ach": "MaxPain"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_kata",
+     "nome": "Derrote 3 seguidos à queima-roupa",
+     "da": "Conquista",
+     "como": [
+      "Com pistola ou revólver, encoste e atire em três inimigos em sequência. O tempo desacelerado ajuda."
+     ],
+     "auto": [
+      {
+       "ach": "GunKata"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_gun",
+     "nome": "Acerte uma granada no ar com um revólver",
+     "da": "Conquista",
+     "como": [
+      "Fique atrás de cobertura a uma distância média até alguém jogar uma granada. Desacelere o tempo e atire nela.",
+      "Só conta com revólver, e a granada precisa ser do inimigo."
+     ],
+     "auto": [
+      {
+       "ach": "Gunslinger"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_two",
+     "nome": "Dois inimigos com um tiro de fuzil de precisão",
+     "da": "Conquista",
+     "como": [
+      "Espere dois alinhados e mire no primeiro. Um fuzil técnico carregado, como o Nekomata, atravessa até paredes."
+     ],
+     "auto": [
+      {
+       "ach": "TwoHeadsOneBullet"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_knees",
+     "nome": "Aterrisse em dois inimigos com Frenesi",
+     "da": "Conquista",
+     "como": [
+      "Instale o implante Frenesi, ative no alto de um prédio baixo e pule no meio de um grupo.",
+      "Pernas de salto facilitam. Inimigos fracos, como os dos assaltos em Watson, morrem com um golpe."
+     ],
+     "auto": [
+      {
+       "ach": "ThatIsSoHardForTheKnees"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_mobile",
+     "nome": "Três inimigos com um “Detonar granada”",
+     "da": "Conquista",
+     "como": [
+      "Use o hack em alguém com granada no meio do grupo. Sem alerta, eles ficam mais juntos: os acampamentos das Terras Baldias servem bem."
+     ],
+     "auto": [
+      {
+       "ach": "NotTheMobile"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_rats",
+     "nome": "Distraia inimigos 30 vezes sem alerta",
+     "da": "Conquista",
+     "como": [
+      "Fique longe e use “Distrair inimigos” em máquinas e telas perto dos guardas, um por vez, enquanto a memória recarrega."
+     ],
+     "auto": [
+      {
+       "ach": "MustBeTheRats"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_vend",
+     "nome": "Vingue-se em 5 segundos",
+     "da": "Conquista",
+     "como": [
+      "Instale o implante “Segundo fôlego” e deixe só um inimigo vivo. Morra para ele com uma arma forte na mão e atire assim que levantar."
+     ],
+     "auto": [
+      {
+       "ach": "VForVendetta"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_denied",
+     "nome": "Derrote quem jogou uma granada em você",
+     "da": "Conquista",
+     "como": [
+      "Repare em quem jogou, saia de perto da granada e derrube essa pessoa."
+     ],
+     "auto": [
+      {
+       "ach": "Denied"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_runner",
+     "nome": "Envie três daemons num protocolo de invasão",
+     "da": "Conquista",
+     "como": [
+      "Num ponto de acesso, ache a sequência que resolve os três de uma vez. Implantes com mais memória intermediária ajudam."
+     ],
+     "auto": [
+      {
+       "ach": "MasterRunner"
+      }
+     ],
+     "alvo": "g:acesso",
+     "solto": true
+    },
+    {
+     "id": "c_cyber",
+     "nome": "Instale um implante em cada parte do corpo",
+     "da": "Conquista",
+     "como": [
+      "Vá a um medicânico e preencha cada sistema com ao menos um implante. Os baratos servem."
+     ],
+     "auto": [
+      {
+       "ach": "Cyberjunkie"
+      }
+     ],
+     "alvo": "g:medicanico",
+     "solto": true
+    },
+    {
+     "id": "c_handy",
+     "nome": "Crie três itens lendários",
+     "da": "Conquista",
+     "como": [
+      "Precisa de projetos e componentes lendários. Hacks rápidos lendários também contam como itens."
+     ],
+     "auto": [
+      {
+       "ach": "HandyMan"
+      }
+     ],
+     "solto": true
+    },
+    {
+     "id": "c_role",
+     "nome": "Use dez falas da sua origem",
+     "da": "Conquista",
+     "como": [
+      "Escolha as opções com o símbolo da sua origem sempre que aparecerem."
+     ],
+     "auto": [
+      {
+       "ach": "Roleplayer"
+      }
+     ],
+     "solto": true
+    }
+   ]
+  },
+  {
+   "id": "finais",
+   "nome": "Finais",
+   "nota": "O encontro com a Hanako no Embers é o ponto sem volta. Guarde um save antes: depois de cada final o jogo volta para ele, e dá para ver todos.",
+   "cadeia": false,
+   "passos": [
+    {
+     "id": "f_mundo",
+     "nome": "Termine a história",
+     "da": "Final",
+     "como": [
+      "Qualquer final serve."
+     ],
+     "auto": [
+      {
+       "ach": "TheWorld"
+      }
+     ],
+     "alvo": "q:quests/meta/02_sickness",
+     "solto": true
+    },
+    {
+     "id": "f_diabo",
+     "nome": "Final do Diabo: confie na Arasaka",
+     "da": "Final",
+     "como": [
+      "No terraço da Misty, tome os remédios da V e ligue para a Hanako.",
+      "Ajude ela na mansão e na torre, e jogue até o fim do epílogo na estação."
+     ],
+     "auto": [
+      {
+       "ach": "TheDevil"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q113_corpo",
+     "solto": true
+    },
+    {
+     "id": "f_estrela",
+     "nome": "Final da Estrela: chame a Panam",
+     "da": "Final",
+     "como": [
+      "Precisa ter terminado as missões da Panam. No terraço, ligue para ela.",
+      "Em Mikoshi, volte para o corpo da V."
+     ],
+     "auto": [
+      {
+       "ach": "TheStar"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q114_01_nomad_initiation",
+     "solto": true
+    },
+    {
+     "id": "f_sol",
+     "nome": "Final do Sol: deixe com o Johnny e a Rogue",
+     "da": "Final",
+     "como": [
+      "Precisa ter terminado as missões do Johnny com a Rogue. No terraço, tome os remédios do Johnny e deixe ele agir.",
+      "Em Mikoshi, volte para o corpo da V.",
+      "Final secreto: se a amizade com o Johnny for alta, fique parado na escolha do terraço por uns cinco minutos e ele propõe invadir a torre sozinho."
+     ],
+     "auto": [
+      {
+       "ach": "TheSun"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q115_rogues_last_flight",
+     "solto": true
+    },
+    {
+     "id": "f_temperanca",
+     "nome": "Final da Temperança: entregue o corpo ao Johnny",
+     "da": "Final",
+     "como": [
+      "Faça o caminho da Panam ou da Rogue de novo e, em Mikoshi, deixe o Johnny atravessar no lugar da V.",
+      "Um save dentro de Mikoshi poupa repetir a torre."
+     ],
+     "auto": [
+      {
+       "ach": "Temperance"
+      }
+     ],
+     "alvo": "q:quests/main_quest/act_01/q116_cyberspace",
+     "solto": true
+    },
+    {
+     "id": "origem",
+     "nome": "Jogue uma origem até a montagem com o Jackie",
+     "da": "Conquista",
+     "como": [
+      "Numa campanha nova, a conquista sai sozinha no fim da origem: nômade, rato de rua ou corporativo.",
+      "Se ficou para trás, comece outra campanha só para isso: leva menos de uma hora e não mexe na atual."
+     ],
+     "auto": [
+      {
+       "ach": "TheFool"
+      }
+     ],
+     "solto": true
+    }
+   ]
+  }
+ ],
+ "conquistas": {
+  "TheLovers": "q005_heist",
+  "TheWheelOfFortune": "q104_02_av_chase",
+  "TheHermit": "q110_03_cyberspace",
+  "TheHightPriestess": "q112_04_hideout",
+  "UnderPressure": "sq030_judy_romance",
+  "QueenOfTheHighway": "sq027_02_raffen_shiv_attack",
+  "FollowingTheRiver": "sq029_sobchak_romance",
+  "BushidoAndChill": "sq031_cinema",
+  "BornToBeWild": "sq028_kerry_romance",
+  "Fortuneteller": "mq033_tarot",
+  "IHateSpider": "q301_q302_rescue_myers",
+  "AllThePresidentsMen": "q302_reed",
+  "KingOfTheWands": "paus",
+  "KingOfTheSwords": "espadas",
+  "KingOfTheCups": "copas",
+  "KingOfThePentacles": "ouros",
+  "TheTower": "torre",
+  "Kingmaker": "mq304_succession",
+  "DirtyWork": "c_dirty",
+  "HydraIsDead": "c_hydra",
+  "EasyComeEasyGo": "c_easy",
+  "RelicMaster": "c_relic",
+  "DogtownLaw": "c_law",
+  "IAmMaxTac": "c_max",
+  "YipMan": "c_wat",
+  "LittleTokyo": "c_wbr",
+  "LikeFatherLikeSon": "c_hey",
+  "TradeUnion": "c_std",
+  "Bladerunner": "c_cct",
+  "ThisIsPacifica": "c_pac",
+  "NoMansLand": "c_bls",
+  "GetMeThereScottie": "c_scottie",
+  "NeverFadeAway": "c_never",
+  "Gearhead": "c_gear",
+  "YouKnowWhoIAm": "c_cred",
+  "Specialist": "c_spec",
+  "TrueWarrior": "c_warrior",
+  "TrueSoldier": "c_soldier",
+  "MaxPain": "c_pain",
+  "GunKata": "c_kata",
+  "Gunslinger": "c_gun",
+  "TwoHeadsOneBullet": "c_two",
+  "ThatIsSoHardForTheKnees": "c_knees",
+  "NotTheMobile": "c_mobile",
+  "MustBeTheRats": "c_rats",
+  "VForVendetta": "c_vend",
+  "Denied": "c_denied",
+  "MasterRunner": "c_runner",
+  "Cyberjunkie": "c_cyber",
+  "HandyMan": "c_handy",
+  "Roleplayer": "c_role",
+  "TheWorld": "f_mundo",
+  "TheDevil": "f_diabo",
+  "TheStar": "f_estrela",
+  "TheSun": "f_sol",
+  "Temperance": "f_temperanca",
+  "TheFool": "origem"
+ }
+}

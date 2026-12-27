@@ -1,0 +1,9 @@
+[package]
+name = "red"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Lê os arquivos de jogos da REDengine 4: pacotes .archive, recursos CR2W, TweakDB e saves"
+[dependencies]
+memmap2 = "0.9"
+bcdec_rs = "0.2"

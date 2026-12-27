@@ -1,0 +1,12 @@
+[package]
+name = "extrator-cp"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Tira do Cyberpunk 2077 instalado o mapa, as missões e os textos que o Bittraker mostra"
+
+[dependencies]
+idioma = { path = "../idioma" }
+red = { path = "../red" }
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
