@@ -27,12 +27,22 @@ pub fn preenche(pt: &str, valores: &[&dyn Display]) -> String {
 }
 #[macro_export]
 macro_rules! tf { ($t:expr $(, $v:expr)* $(,)?) => { $crate::preenche($t, &[$(&$v),*]) } }
+/// O apóstrofo do inglês (game's) fecharia o texto no meio do código da página: vira ’. Dentro de ${…} é código e fica como está.
+fn curvo(t: &str) -> String {
+    let (mut r, mut fundo, mut antes) = (String::with_capacity(t.len()), 0u32, ' ');
+    for c in t.chars() {
+        match c { '{' if fundo > 0 || antes == '$' => fundo += 1, '}' if fundo > 0 => fundo -= 1, _ => {} }
+        r.push(if c == '\'' && fundo == 0 { '’' } else { c });
+        antes = c;
+    }
+    r
+}
 /// Um arquivo da página, com cada ⟦texto⟧ no idioma em uso.
 pub fn pagina(t: &str) -> String {
     let (mut r, mut resto) = (String::with_capacity(t.len()), t);
     while let Some((a, b)) = resto.split_once('⟦') {
         let Some((k, b)) = b.split_once('⟧') else { break };
-        r += a; r += tr(k);
+        r += a; r += &curvo(tr(k));
         resto = b;
     }
     r + resto
@@ -50,6 +60,7 @@ mod testes {
         assert_eq!(tr("Mapa"), "Map");
         assert_eq!(tf!("Passo {} de {}", 1, 9), "Step 1 of 9");
         assert_eq!(pagina("<b>⟦Mapa⟧</b> ⟦não existe⟧"), "<b>Map</b> não existe");
+        assert_eq!(curvo("the game's ${a?'in '+b:''} it's"), "the game’s ${a?'in '+b:''} it’s");
         // Tudo que está marcado na página e nos programas tem tradução, com os mesmos valores.
         let raiz = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let mut faltam = vec![];
