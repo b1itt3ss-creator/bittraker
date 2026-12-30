@@ -3,7 +3,7 @@ use crate::extras::{Bloco, Linha, Vai, linha};
 use crate::frases::{self, junta, mil, numero};
 use crate::mapa::Mapa;
 use crate::pecas::*;
-use crate::tema::{Tema, h, tema};
+use crate::tema::{Tema, tema};
 use gpui::{prelude::*, *};
 use idioma::{tf, tr};
 
@@ -126,6 +126,6 @@ impl Mapa {
     pub fn ficha_aberta(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let t = tema(cx);
         let d = match self.aberta? { Aberta::Item(i) => self.ficha_item(i, &t, cx), Aberta::Missao(q) => self.ficha_missao(q, &t, cx) };
-        Some(deferred(div().id("item-fundo").absolute().inset_0().occlude().flex().items_center().justify_center().bg(h(0x06070aa6)).on_click(cx.listener(|s, _, _, cx| { s.aberta = None; cx.notify() })).child(d.on_click(|_, _, cx| cx.stop_propagation()))).with_priority(4).into_any_element())
+        Some(deferred(div().id("item-fundo").absolute().inset_0().occlude().flex().items_center().justify_center().bg(t.atras).on_click(cx.listener(|s, _, _, cx| { s.aberta = None; cx.notify() })).child(d.on_click(|_, _, cx| cx.stop_propagation()))).with_priority(4).into_any_element())
     }
 }

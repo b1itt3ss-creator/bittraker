@@ -27,7 +27,7 @@ fn cores(v: &Value) -> Value {
 /// Aparência da janela. `claro` é o modo já resolvido: no automático, quem sabe a cor do Windows é a página.
 #[derive(Clone, PartialEq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Visual { pub modo: String, pub layout: String, pub claro: bool, /** O que foi personalizado em cada modo. */ cores: Value, paletas: Vec<Value>, /** As cores valem também no overlay. */ no_jogo: bool }
+pub struct Visual { pub modo: String, pub layout: String, pub claro: bool, /** O que foi personalizado em cada modo. */ pub cores: Value, pub paletas: Vec<Value>, /** As cores valem também no overlay. */ pub no_jogo: bool }
 impl Visual {
     fn de(v: &Value) -> Visual {
         let um = |c: &str, l: &[&str]| v[c].as_str().filter(|x| l.contains(x)).unwrap_or(l[0]).to_string();
@@ -71,7 +71,7 @@ impl Ponte {
     pub fn manda(&self, m: Msg) -> bool { (self.0)(m) }
 }
 
-pub struct App { root: PathBuf, pub base: PathBuf, /** "auto", "pt" ou "en". */ idioma: String, pub visual: Visual, /** Os jogos na ordem em que a pessoa os deixou; os que faltam vêm depois, na do catálogo. */ ordem: Vec<String>, conta: u32, pub jogos: Vec<Tracker>, pub avisos: Vec<String>, pub rodando: Option<Status>, /** Há uma conferência dos saves em andamento. */ conferindo: bool, /** Algo mudou desde o último progresso contado aos mapas. */ mexeu: bool, /** O que estava desligado quando o jogo abriu. */ sem_ao_abrir: Vec<String>,
+pub struct App { root: PathBuf, pub base: PathBuf, /** "auto", "pt" ou "en". */ pub idioma: String, pub visual: Visual, /** Os jogos na ordem em que a pessoa os deixou; os que faltam vêm depois, na do catálogo. */ ordem: Vec<String>, conta: u32, pub jogos: Vec<Tracker>, pub avisos: Vec<String>, pub rodando: Option<Status>, /** Há uma conferência dos saves em andamento. */ conferindo: bool, /** Algo mudou desde o último progresso contado aos mapas. */ mexeu: bool, /** O que estava desligado quando o jogo abriu. */ sem_ao_abrir: Vec<String>,
     mundos: BTreeMap<String, Mundo>, pub preparo: BTreeMap<String, (&'static str, String)>, /** Jogos em que o mapa é desenhado a pedido: estado, quanto já foi e a área ou o erro. */ pub mapas: BTreeMap<String, (&'static str, f64, String)>, /** Pede para a compilação do mapa de um jogo parar. */ para_mapa: BTreeMap<String, Arc<AtomicBool>>, quadro: Option<Quadro>, canal: Option<Canal>, vivo: Option<Vivo>,
     /** O que está guardado dos jogos que não estão instalados aqui. */ fora: Map<String, Value>, /** Instalação em andamento ou que falhou. */ modulos: BTreeMap<String, (&'static str, String)>, /** Versão nova do programa: estado, número e texto. */ pub atualiza: (&'static str, String, String), /** A última versão de cada jogo no GitHub. */ novos: BTreeMap<String, Modulo>, /** Para as tarefas em segundo plano avisarem a janela. */ ponte: Option<Ponte>, /** O estado.json como está no disco. */ gravado: RefCell<String>,
     /** Voltas do relógio, de 250 ms. */ volta: u32, /** Há jogo esperando para atualizar. */ esperando: bool }

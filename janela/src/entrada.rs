@@ -10,12 +10,12 @@ pub fn teclas(cx: &mut App) {
         KeyBinding::new("ctrl-a", SelTudo, c), KeyBinding::new("ctrl-v", Cola, c), KeyBinding::new("ctrl-c", Copia, c), KeyBinding::new("ctrl-x", Recorta, c), KeyBinding::new("escape", Limpa, c), KeyBinding::new("enter", Aceita, c)]);
 }
 pub enum Mudou { Texto, Enter }
-pub struct Entrada { foco: FocusHandle, pub texto: String, pub dica: SharedString, icone: Option<&'static str>, maximo: usize, sel: Range<usize>, avesso: bool, marca: Option<Range<usize>>, linha: Option<ShapedLine>, lugar: Option<Bounds<Pixels>>, puxa: bool }
+pub struct Entrada { foco: FocusHandle, pub texto: String, pub dica: SharedString, icone: Option<&'static str>, maximo: usize, sel: Range<usize>, avesso: bool, marca: Option<Range<usize>>, linha: Option<ShapedLine>, lugar: Option<Bounds<Pixels>>, puxa: bool, pub alto: f32, /** O que está escrito não vale. */ pub ruim: bool }
 impl EventEmitter<Mudou> for Entrada {}
 impl Focusable for Entrada { fn focus_handle(&self, _: &App) -> FocusHandle { self.foco.clone() } }
 
 impl Entrada {
-    pub fn nova(dica: impl Into<SharedString>, icone: Option<&'static str>, maximo: usize, cx: &mut Context<Self>) -> Self { Entrada { foco: cx.focus_handle(), texto: String::new(), dica: dica.into(), icone, maximo, sel: 0..0, avesso: false, marca: None, linha: None, lugar: None, puxa: false } }
+    pub fn nova(dica: impl Into<SharedString>, icone: Option<&'static str>, maximo: usize, cx: &mut Context<Self>) -> Self { Entrada { foco: cx.focus_handle(), texto: String::new(), dica: dica.into(), icone, maximo, sel: 0..0, avesso: false, marca: None, linha: None, lugar: None, puxa: false, alto: 40., ruim: false } }
     pub fn poe(&mut self, t: &str, cx: &mut Context<Self>) { self.texto = t.into(); self.sel = t.len()..t.len(); self.marca = None; cx.notify(); }
     fn cursor(&self) -> usize { if self.avesso { self.sel.start } else { self.sel.end } }
     fn vai(&mut self, i: usize, cx: &mut Context<Self>) { self.sel = i..i; self.avesso = false; cx.notify(); }
@@ -82,7 +82,7 @@ impl Render for Entrada {
             .on_mouse_down(MouseButton::Left, cx.listener(|s, e: &MouseDownEvent, w, cx| { w.focus(&s.foco, cx); s.puxa = true; let i = s.no_ponto(e.position); if e.click_count > 1 { s.vai(0, cx); s.ate(s.texto.len(), cx) } else if e.modifiers.shift { s.ate(i, cx) } else { s.vai(i, cx) } }))
             .on_mouse_up(MouseButton::Left, cx.listener(|s, _, _, _| s.puxa = false)).on_mouse_up_out(MouseButton::Left, cx.listener(|s, _, _, _| s.puxa = false))
             .on_mouse_move(cx.listener(|s, e: &MouseMoveEvent, _, cx| if s.puxa { let i = s.no_ponto(e.position); s.ate(i, cx) }))
-            .flex().items_center().gap_2().w_full().h(px(40.)).px(px(14.)).rounded(px(14.)).bg(t.s2).border_1().border_color(if com { t.cor } else { t.risco })
+            .flex().items_center().gap_2().w_full().h(px(self.alto)).px(px(if self.alto < 40. { 10. } else { 14. })).rounded(px(14.)).bg(t.s2).border_1().border_color(if self.ruim { crate::tema::h(0xe5604dff) } else if com { t.cor } else { t.risco })
             .children(self.icone.map(|d| crate::pecas::ic(d, 17., t.suave)))
             .child(canvas(move |b, w, _| {
                 let e = w.text_style();

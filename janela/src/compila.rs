@@ -67,7 +67,7 @@ impl Janela {
                 .when(pronto, |x| x.child(trava(botao("apaga-mapa", tr(if certeza { "Remover mesmo" } else { "Remover o mapa" }), false, t)).when(!preso, |b| b.on_click(cx.listener(move |e, _, _, cx| if e.compila.certeza { e.compila = Compila::default(); e.pede(&json!({ "c": "apaga-mapa", "jogo": j }), cx) } else { e.compila.certeza = true; cx.notify() }))))))
                 .child(if preso { div().text_size(px(14.)).text_color(t.suave).child(tr("Feche o jogo para refazer ou remover o mapa.")) } else { uma_vez(t) });
         }
-        Some(deferred(div().id("nitidez-fundo").absolute().inset_0().occlude().flex().items_center().justify_center().bg(h(0x06070aa6)).on_click(cx.listener(|e, _, _, cx| { e.compila = Compila::default(); cx.notify() })).child(d.on_click(|_, _, cx| cx.stop_propagation()))).with_priority(4).into_any_element())
+        Some(deferred(div().id("nitidez-fundo").absolute().inset_0().occlude().flex().items_center().justify_center().bg(t.atras).on_click(cx.listener(|e, _, _, cx| { e.compila = Compila::default(); cx.notify() })).child(d.on_click(|_, _, cx| cx.stop_propagation()))).with_priority(4).into_any_element())
     }
     /// A linha do menu do jogo que abre este diálogo.
     pub fn abre_nitidez(&self, t: &Tema, cx: &mut Context<Self>) -> Option<AnyElement> {

@@ -85,6 +85,6 @@ impl Janela {
         let item = if k.starts_with('i') { self.mapa_de(&self.jogo).and_then(|m| match m.read(cx).m.alvo(&o) { Some(Alvo::Item(i)) => Some(i), _ => None }) } else { None };
         if let Some(i) = item { pe = pe.child(botao("sobre-item", tr("Tudo sobre o item"), false, t).on_click(cx.listener(move |e, _, _, cx| { e.inicio.ficha = None; if let Some(m) = e.mapa_de(&e.jogo).cloned() { m.update(cx, |m, cx| m.abre(Aberta::Item(i), cx)); } cx.notify() }))); }
         d = d.child(pe);
-        Some(deferred(div().id("passo-fundo").absolute().inset_0().occlude().flex().items_center().justify_center().bg(h(0x06070aa6)).on_click(cx.listener(|e, _, _, cx| { e.inicio.ficha = None; cx.notify() })).child(d.on_click(|_, _, cx| cx.stop_propagation()))).with_priority(3))
+        Some(deferred(div().id("passo-fundo").absolute().inset_0().occlude().flex().items_center().justify_center().bg(t.atras).on_click(cx.listener(|e, _, _, cx| { e.inicio.ficha = None; cx.notify() })).child(d.on_click(|_, _, cx| cx.stop_propagation()))).with_priority(3))
     }
 }
