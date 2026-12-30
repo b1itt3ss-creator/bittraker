@@ -28,7 +28,7 @@ pub struct Medidas { layout: Layout, /** Folga de dentro das estantes. */ lado: 
 pub struct Trilho { pub rola: ScrollHandle, vai: Option<f32> }
 /// O que a página inicial lembra enquanto está aberta.
 #[derive(Default)]
-pub struct Inicio { pub menu: Option<Menu>, pub filtro: u8, pub ficha: Option<String>, pub trilhos: [Trilho; 3], pub rola: ScrollHandle, /** A estante até onde rolar. */ pub rumo: Option<usize>, /** Onde cada grade do mural começa, e quanto a página tinha rolado então. */ grades: std::rc::Rc<std::cell::Cell<[(f32, f32); 3]>> }
+pub struct Inicio { pub menu: Option<Menu>, solto: Solto<Menu>, pub filtro: u8, pub ficha: Option<String>, pub trilhos: [Trilho; 3], pub rola: ScrollHandle, /** A estante até onde rolar. */ pub rumo: Option<usize>, /** Onde cada grade do mural começa, e quanto a página tinha rolado então. */ grades: std::rc::Rc<std::cell::Cell<[(f32, f32); 3]>> }
 
 pub fn lista(v: &Value) -> &[Value] { v.as_array().map_or(&[], Vec::as_slice) }
 fn t_de<'a>(v: &'a Value, k: &str) -> &'a str { v[k].as_str().unwrap_or("") }
@@ -204,7 +204,7 @@ impl Janela {
     }
     /// Uma lista que abre junto do botão dela.
     fn suspenso(&self, l: Vec<AnyElement>, largo: f32, t: &Tema, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        deferred(anchored().snap_to_window_with_margin(px(12.)).child(div().id("suspenso").occlude().mt_2().w(px(largo)).max_h(px(420.)).overflow_y_scroll().p_2().rounded(px(22.)).bg(t.papel).text_color(t.texto).border_1().border_color(t.risco).shadow(sombra(t)).children(l).on_mouse_down_out(cx.listener(|e, _, _, cx| { e.inicio.menu = None; cx.notify() })))).with_priority(2)
+        deferred(anchored().snap_to_window_with_margin(px(12.)).child(div().id("suspenso").occlude().mt_2().w(px(largo)).max_h(px(420.)).overflow_y_scroll().p_2().rounded(px(22.)).bg(t.papel).text_color(t.texto).border_1().border_color(t.risco).shadow(sombra(t)).children(l).on_mouse_down_out(cx.listener(|e, _, _, cx| { e.inicio.solto.fecha(&mut e.inicio.menu); cx.notify() })))).with_priority(2)
     }
     /// O texto do botão de jogar, e se dá para apertar.
     pub fn rotulo_jogar(&self) -> (&'static str, bool) {
@@ -219,7 +219,7 @@ impl Janela {
         let (v, escala, appid) = (j.view.clone(), w.scale_factor(), j.appid);
         let (largo, alto) = (w.viewport_size().width.as_f32(), w.viewport_size().height.as_f32());
         let fundo = self.app.arte(appid, nucleo::steam::FUNDO).or_else(|| self.app.arte(appid, nucleo::steam::CAPA));
-        let arte = fundo.as_ref().and_then(|p| Imagens::pega(cx, p, (largo.min(1920.) * escala) as u32, Trato::Normal));
+        let arte = fundo.as_ref().and_then(|p| Imagens::pega(cx, p, (1920. * escala) as u32, Trato::Normal));
         let logo = self.app.arte(appid, nucleo::steam::LOGO).and_then(|p| Imagens::pega(cx, &p, (440. * escala) as u32, Trato::Normal));
                 // Em cima da arte as cores são sempre as do escuro.
         let te = self.tema_da_arte();
@@ -237,7 +237,7 @@ impl Janela {
         let tem_ops = ops.is_some();
         let partido = div().flex().child(div().id("jogar").flex().items_center().gap(px(10.)).pl(px(26.)).pr(px(if tem_ops { 24. } else { 32. })).h(px(54.)).rounded_l(px(30.)).when(!tem_ops, |d| d.rounded_r(px(30.))).bg(bg).text_color(fg).text_size(px(17.)).font_weight(FontWeight::BOLD).when(pode, |d| d.cursor_pointer().hover(|x| x.opacity(0.92)).on_click(cx.listener(move |e, _, _, cx| e.pede(&json!({ "c": "jogar", "jogo": jogo }), cx))))
                 .child(svg().data(br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M7 4.500v15a1 1 0 0 0 1.500.86l12.500-7.500a1 1 0 0 0 0-1.720L8.500 3.640A1 1 0 0 0 7 4.500z"/></svg>"##).size(px(20.)).text_color(fg)).child(tr(rotulo)))
-            .when(tem_ops, |d| d.child(div().id("abre-opcoes").relative().h(px(54.)).pl(px(15.)).pr(px(18.)).flex().items_center().rounded_r(px(30.)).bg(bg).cursor_pointer().hover(move |x| x.opacity(0.92)).child(div().absolute().left_0().top(px(14.)).bottom(px(14.)).w(px(1.5)).bg(fg.opacity(0.28))).child(ic(BAIXO, 20., fg)).on_click(cx.listener(|e, _, _, cx| { e.inicio.menu = Some(Menu::Opcoes); cx.notify() }))));
+            .when(tem_ops, |d| d.child(div().id("abre-opcoes").relative().h(px(54.)).pl(px(15.)).pr(px(18.)).flex().items_center().rounded_r(px(30.)).bg(bg).cursor_pointer().hover(move |x| x.opacity(0.92)).child(div().absolute().left_0().top(px(14.)).bottom(px(14.)).w(px(1.5)).bg(fg.opacity(0.28))).child(ic(BAIXO, 20., fg)).on_click(cx.listener(|e, _, _, cx| { e.inicio.solto.abre(&mut e.inicio.menu, Menu::Opcoes); cx.notify() }))));
         let opcoes = ops.filter(|_| self.inicio.menu == Some(Menu::Opcoes)).map(|l| self.suspenso(l, 440., t, cx));
         let p = &v["personagem"];
         let unidade = if self.jogo == "abioticfactor" { "{}, dia {}" } else { "{}, nível {}" };
@@ -247,7 +247,7 @@ impl Janela {
             let s2 = t.s2;
             let l = (self.inicio.menu == Some(Menu::Personagem)).then(|| { let l = lista(&v["personagens"]).iter().enumerate().map(|(k, c)| { let (jogo, chave, on) = (self.jogo.clone(), t_de(c, "chave").to_string(), c["chave"] == p["chave"]); div().id(("pers", k)).px_3().py_2().rounded(px(14.)).cursor_pointer().when(on, |d| d.bg(s2)).hover(move |x| x.bg(s2)).child(nome(c)).on_click(cx.listener(move |e, _, _, cx| { e.inicio.menu = None; e.pede(&json!({ "c": "personagem", "jogo": jogo, "chave": chave }), cx) })).into_any_element() }).collect(); self.suspenso(l, 300., t, cx) });
             div().flex().flex_wrap().items_center().gap_x(px(18.)).gap_y_2().text_color(claro)
-                .child(div().child(div().id("personagem").flex().items_center().gap_2().h(px(40.)).pl(px(17.)).pr_3().rounded(px(20.)).bg(te.s1).text_color(branco).font_weight(FontWeight::SEMIBOLD).cursor_pointer().hover(move |x| x.bg(te.toque)).child(nome(p)).child(ic(BAIXO, 15., branco)).on_click(cx.listener(|e, _, _, cx| { e.inicio.menu = Some(Menu::Personagem); cx.notify() }))).children(l))
+                .child(div().child(div().id("personagem").flex().items_center().gap_2().h(px(40.)).pl(px(17.)).pr_3().rounded(px(20.)).bg(te.s1).text_color(branco).font_weight(FontWeight::SEMIBOLD).cursor_pointer().hover(move |x| x.bg(te.toque)).child(nome(p)).child(ic(BAIXO, 15., branco)).on_click(cx.listener(|e, _, _, cx| { e.inicio.solto.abre(&mut e.inicio.menu, Menu::Personagem); cx.notify() }))).children(l))
                 .child(info).children(v["salvoEm"].as_i64().map(|s| format!("{}{}", tr("Salvo "), frases::quando(s))))
         });
         let passos: Vec<&Value> = lista(&v["fases"]).iter().flat_map(|f| lista(&f["passos"])).collect();

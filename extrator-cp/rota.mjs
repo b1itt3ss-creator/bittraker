@@ -180,7 +180,7 @@ for (const f of fases) for (const p of f.passos) for (const a of p.auto) if (a.s
 const jogo = {
   appid: 1091500, nome: 'Cyberpunk 2077', cor: '#fcee0a', leitor: 'cyberpunk2077', mundo: true,
   abrir: { modo: 'direto', exe: 'bin/x64/Cyberpunk2077.exe', bloqueia: [], overlay: 'dx12', teclas: ['', 'Insert', 'Shift+Delete', 'Delete'], aberto: diz('Aberto', 'Running'), nota: diz('Abre direto, sem o launcher da CD Projekt', 'Starts directly, without the CD Projekt launcher'), dica: diz('Uma marca verde mostra o lugar do passo. Os pontos aparecem no mapa do próprio jogo (M). Delete passa para o próximo passo e Insert muda o tamanho do painel', 'A green marker shows where the step is. The points show on the game’s own map (M). Delete moves to the next step and Insert resizes the panel') },
-  lugares: {}, fases, conquistas,
+  lugares: {}, fases, passoDaConquista: conquistas,
 };
 fs.mkdirSync('jogos/cyberpunk2077', { recursive: true });
 fs.writeFileSync('jogos/cyberpunk2077/jogo.json', JSON.stringify(jogo, null, 1) + '\n');
@@ -194,5 +194,5 @@ for (const x of pt.marcas) {
 }
 for (const i of Object.values(pt.itens)) if (i.pr) linhas.add('Gearhead\t' + pt.chaves[i.k - 1]);
 for (const k in S) if (k !== 'PORSCHE') linhas.add('NeverFadeAway\t' + S[k]);
-fs.writeFileSync('launcher/src/leitores/cyberpunk2077.txt', [...linhas].sort().join('\n') + '\n');
+fs.writeFileSync('nucleo/src/leitores/cyberpunk2077.txt', [...linhas].sort().join('\n') + '\n');
 console.log(fases.map(f => `${f.id} ${f.passos.length}`).join(', '), '| conquistas', Object.keys(conquistas).length, '| textos', Object.keys(dic).length);

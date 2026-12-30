@@ -55,5 +55,12 @@ pub fn folha(id: impl Into<ElementId>, texto: impl Into<SharedString>, on: bool,
 }
 /// A bolinha de uma linha: cheia, com o visto, no que já foi feito.
 pub fn bola(feito: bool, t: &Tema) -> Div { div().flex().flex_none().items_center().justify_center().size(px(24.)).rounded_full().border_2().map(|d| if feito { d.bg(t.cor).border_color(t.cor).child(ic(VISTO, 14., t.escuro)) } else { d.border_color(t.apagado) }) }
+/// O que um clique fora acabou de fechar: o do botão que abriu aquilo não pode abrir de novo.
+pub struct Solto<T>(Option<(T, std::time::Instant)>);
+impl<T> Default for Solto<T> { fn default() -> Self { Solto(None) } }
+impl<T: PartialEq> Solto<T> {
+    pub fn fecha(&mut self, m: &mut Option<T>) { self.0 = m.take().map(|x| (x, std::time::Instant::now())); }
+    pub fn abre(&mut self, m: &mut Option<T>, x: T) { *m = if self.0.take().is_some_and(|(y, t)| y == x && t.elapsed().as_millis() < 500) || m.as_ref() == Some(&x) { None } else { Some(x) }; }
+}
 pub fn sombra(t: &Tema) -> Vec<BoxShadow> { vec![BoxShadow { color: t.sombra, offset: point(px(0.), px(4.)), blur_radius: px(20.), spread_radius: px(0.), inset: false }] }
 pub fn aviso(texto: impl Into<SharedString>, t: &Tema) -> Div { div().flex().gap_2().p_3().rounded(px(12.)).bg(h(0xffb4002e)).child(ic(ALERTA, 18., t.texto)).child(div().flex_1().min_w_0().child(texto.into())) }

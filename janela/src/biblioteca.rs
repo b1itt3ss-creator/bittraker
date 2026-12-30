@@ -73,7 +73,7 @@ impl Janela {
         div().flex().flex_wrap().items_center().gap(px(56.)).px(px(56.)).py_5().children(foto.map(|i| img(i).flex_none().w(px(320.)).h(px(480.)).rounded(px(24.)).object_fit(ObjectFit::Cover).grayscale(!aqui))).child(d)
     }
     /// Um passo para trás: a confirmação, os detalhes e, por fim, a biblioteca.
-    pub fn volta_biblioteca(&mut self, cx: &mut Context<Self>) { if self.apagando.take().is_none() && self.livro.take().is_none() { self.biblioteca = false; } cx.notify(); }
+    pub fn volta_biblioteca(&mut self, cx: &mut Context<Self>) { if self.apagando.take().is_none() && self.livro.take().is_none() { self.biblioteca = self.jogo.is_empty(); } cx.notify(); }
     pub fn tela_biblioteca(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let t = tema(cx);
         let mut l: Vec<Value> = self.livros.as_array().cloned().unwrap_or_default();
@@ -81,6 +81,7 @@ impl Janela {
         let largo = (w.viewport_size().width.as_f32() - 112.).max(200.);
         let n = ((largo + 20.) / 230.).floor().max(1.);
         let cada = (largo - 20. * (n - 1.)) / n;
+        let primeiro = self.jogo.is_empty();
         let aberto = self.livro.as_ref().and_then(|id| l.iter().find(|j| j["id"] == id.as_str())).cloned();
         let corpo = match &aberto { Some(j) => self.detalhes(j, &t, w, cx).into_any_element(), None => div().flex().flex_wrap().gap_x(px(20.)).gap_y(px(26.)).px(px(56.)).pt_3().pb(px(40.)).children(l.iter().map(|j| self.livro(j, cada.min(300.), &t, w, cx).into_any_element()).collect::<Vec<_>>()).into_any_element() };
         let (estado, versao, texto) = &self.app.atualiza;
@@ -90,10 +91,10 @@ impl Janela {
             .when(*estado == "pronta" && !jogando, |d| d.child(botao("atualizar", tr("Atualizar agora"), false, &t).on_click(cx.listener(|e, _, _, cx| if e.app.atualizar() { cx.quit() }))))
             .when(!["procurando", "baixando", "pronta"].contains(estado), |d| d.child(botao("procurar", tr("Procurar atualização"), false, &t).on_click(cx.listener(|e, _, _, cx| e.pede(&json!({ "c": "procurar" }), cx)))));
         div().id("biblioteca").occlude().absolute().inset_0().flex().flex_col().bg(t.fundo)
-            .child(div().flex().flex_none().items_start().gap_3().pt(px(36.)).pb_4().pl(px(46.)).pr(px(170.)).window_control_area(WindowControlArea::Drag).child(redondo("volta", VOLTA, 40., &t).on_click(cx.listener(|e, _, _, cx| e.volta_biblioteca(cx)))).child(div().flex_1().child(div().text_size(px(34.)).line_height(relative(1.2)).font_weight(FontWeight::BOLD).child(tr("Biblioteca"))).when(aberto.is_none(), |d| d.child(div().text_color(t.suave).child(tr("Os jogos que o Bittraker acompanha. Baixe só os que você joga."))))))
+            .child(div().flex().flex_none().items_start().gap_3().pt(px(36.)).pb_4().pl(px(46.)).pr(px(170.)).window_control_area(WindowControlArea::Drag).when(primeiro && aberto.is_none(), |d| d.pl(px(56.))).when(!primeiro || aberto.is_some(), |d| d.child(redondo("volta", VOLTA, 40., &t).on_click(cx.listener(|e, _, _, cx| e.volta_biblioteca(cx))))).child(div().flex_1().child(div().text_size(px(34.)).line_height(relative(1.2)).font_weight(FontWeight::BOLD).child(tr(if primeiro { "Escolha seu primeiro jogo" } else { "Biblioteca" }))).when(aberto.is_none(), |d| d.child(div().text_color(t.suave).child(tr("Os jogos que o Bittraker acompanha. Baixe só os que você joga."))))))
             .child(div().id("rola").flex().flex_col().flex_1().min_h_0().overflow_y_scroll().child(div().flex_1().child(corpo)).child(pe))
     }
-    pub fn abre_biblioteca(&mut self, cx: &mut Context<Self>) { self.biblioteca ^= true; self.livro = None; self.apagando = None; self.pesa(cx); cx.notify(); }
+    pub fn abre_biblioteca(&mut self, cx: &mut Context<Self>) { self.biblioteca = !self.biblioteca || self.jogo.is_empty(); self.livro = None; self.apagando = None; self.pesa(cx); cx.notify(); }
     /// Quanto cada jogo ocupa: lê milhares de arquivos, então vai fora da linha da janela.
     pub fn pesa(&mut self, cx: &mut Context<Self>) {
         let (base, ids): (_, Vec<String>) = (self.app.base.clone(), self.app.jogos.iter().map(|j| j.id.clone()).collect());

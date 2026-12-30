@@ -5,7 +5,7 @@
     "traz": ["Mapa interativo dentro do jogo", "Itens e coleções", "Overlay com o próximo passo", "Abre direto, sem o launcher da Larian"] },
   { "id": "abioticfactor", "versao": "1.0.1", "programa": "0.1.2", "dados": 1, "nome": "Abiotic Factor", "appid": 427410, "cor": "#5feedb", "espaco": 330, "resumo": "As 53 conquistas, com a rota do que falta e o save lido sozinho.",
     "traz": ["Mapa interativo dentro do jogo", "Itens e coleções", "Overlay com o próximo passo", "Abre direto no jogo"] },
-  { "id": "cyberpunk2077", "versao": "1.0.0", "programa": "0.1.6", "dados": 1, "nome": "Cyberpunk 2077", "appid": 1091500, "cor": "#fcee0a", "espaco": 80, "resumo": "As 57 conquistas, o save lido sozinho e o mapa de Night City visto de cima.",
+  { "id": "cyberpunk2077", "versao": "1.0.1", "programa": "0.1.6", "dados": 1, "nome": "Cyberpunk 2077", "appid": 1091500, "cor": "#fcee0a", "espaco": 80, "resumo": "As 57 conquistas, o save lido sozinho e o mapa de Night City visto de cima.",
     "traz": ["Mapa interativo dentro do jogo", "Armas icônicas, veículos e cacos", "Overlay com o próximo passo", "Abre direto, sem o launcher da CD Projekt"] },
   { "id": "darksouls3", "versao": "1.0.1", "programa": "0.1.3", "dados": 2, "nome": "Dark Souls III", "appid": 374320, "cor": "#f0763c", "espaco": 45, "resumo": "As 43 conquistas, o save lido sozinho e o mapa que o jogo não tem.",
     "traz": ["Mapa interativo dentro do jogo", "Itens e fogueiras", "Overlay com o próximo passo", "Abre offline, com janela sem bordas"] },

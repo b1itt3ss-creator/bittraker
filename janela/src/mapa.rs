@@ -23,7 +23,7 @@ pub enum Pede { Programa(Value), NoMapa, Relata(String), /** A qualidade do dese
 pub struct Mapa {
     pub jogo: String, pub pasta: PathBuf, pub m: Mundo, /** Quantas vezes mais fino que o comum é o desenho. */ pub fino: f32, /** Em que ciclo o personagem está. */ pub jornada: i64, /** O desenho dele é compilado aqui, então dá para escolher a qualidade. */ pub desenhado: bool, pub seguir: bool, /** Há escolhas para guardar. */ pub mudou: bool,
     pub cam: Option<Cam>, voo: Option<Voo>, area: Bounds<Pixels>, pub sel: Vec<usize>, alvos: Vec<(f32, f32, f32, Vec<usize>)>, puxa: Option<(Point<Pixels>, f32)>, dica: Option<(Point<Pixels>, Vec<usize>)>,
-    /** A ficha aberta por cima de tudo. */ pub aberta: Option<Aberta>, pub rola_ficha: ScrollHandle, /** Partes fechadas que a pessoa abriu na ficha. */ pub aberto: bool, /** As listas de itens e de missões. */ pub lista: Lista, destaque: Option<(String, Vec<(f32, f32, usize)>)>, sem_lado: bool, /** A lista de regiões ou a de folhas, aberta. */ menu: Option<Lugares>, busca: Entity<Entrada>, foco: FocusHandle, /** O ponto da pessoa que está sendo escrito. */ edita: Option<Edita>, rola: ScrollHandle,
+    /** A ficha aberta por cima de tudo. */ pub aberta: Option<Aberta>, pub rola_ficha: ScrollHandle, /** Partes fechadas que a pessoa abriu na ficha. */ pub aberto: bool, /** As listas de itens e de missões. */ pub lista: Lista, destaque: Option<(String, Vec<(f32, f32, usize)>)>, sem_lado: bool, /** A lista de regiões ou a de folhas, aberta. */ menu: Option<Lugares>, solto: Solto<Lugares>, busca: Entity<Entrada>, foco: FocusHandle, /** O ponto da pessoa que está sendo escrito. */ edita: Option<Edita>, rola: ScrollHandle,
 }
 #[derive(Clone, Copy, PartialEq)]
 enum Lugares { Regiao, Folha }
@@ -73,7 +73,7 @@ impl Mapa {
     pub fn novo(jogo: &str, pasta: PathBuf, m: Mundo, cx: &mut Context<Self>) -> Self {
         let busca = cx.new(|cx| Entrada::nova(tr("Buscar categoria, item ou lugar"), Some(LUPA), 60, cx));
         cx.subscribe(&busca, |_: &mut Self, _, _: &Mudou, cx| cx.notify()).detach();
-        Mapa { jogo: jogo.into(), pasta, m, fino: 1., jornada: 0, desenhado: false, seguir: false, mudou: false, cam: None, voo: None, area: Bounds::default(), sel: vec![], alvos: vec![], puxa: None, dica: None, aberta: None, rola_ficha: ScrollHandle::new(), aberto: false, lista: Lista::nova(cx), destaque: None, sem_lado: false, menu: None, busca, foco: cx.focus_handle(), edita: None, rola: ScrollHandle::new() }
+        Mapa { jogo: jogo.into(), pasta, m, fino: 1., jornada: 0, desenhado: false, seguir: false, mudou: false, cam: None, voo: None, area: Bounds::default(), sel: vec![], alvos: vec![], puxa: None, dica: None, aberta: None, rola_ficha: ScrollHandle::new(), aberto: false, lista: Lista::nova(cx), destaque: None, sem_lado: false, menu: None, solto: Solto::default(), busca, foco: cx.focus_handle(), edita: None, rola: ScrollHandle::new() }
     }
     pub fn escolhas(&self) -> Value { let mut v = self.m.escolhas(); v["lado"] = self.sem_lado.into(); if let Some(c) = self.cam { v["cam"] = json!({ "x": c.x, "y": c.y, "s": c.s }); } v }
     pub fn lembra(&mut self, v: &Value) {
@@ -440,13 +440,13 @@ impl Mapa {
     /// Um botão que abre uma lista de lugares junto dele. `l`: títulos sem número e escolhas com ele.
     fn escolhe(&mut self, qual: Lugares, nome: String, largo: f32, l: impl FnOnce(&Self) -> Vec<(Option<usize>, String, bool)>, t: &Tema, cx: &mut Context<Self>) -> Div {
         let (s3, papel, k) = (t.s3, t.papel, qual as usize);
-        let b = div().id(("lugares", k)).flex().items_center().gap_2().h(px(40.)).px(px(14.)).rounded(px(14.)).bg(t.s2).cursor_pointer().hover(move |x| x.bg(s3)).child(div().flex_1().min_w_0().truncate().child(nome)).child(ic(BAIXO, 16., t.suave)).on_click(cx.listener(move |s, _, _, cx| { s.menu = if s.menu == Some(qual) { None } else { Some(qual) }; cx.notify() }));
+        let b = div().id(("lugares", k)).flex().items_center().gap_2().h(px(40.)).px(px(14.)).rounded(px(14.)).bg(t.s2).cursor_pointer().hover(move |x| x.bg(s3)).child(div().flex_1().min_w_0().truncate().child(nome)).child(ic(BAIXO, 16., t.suave)).on_click(cx.listener(move |s, _, _, cx| { s.solto.abre(&mut s.menu, qual); cx.notify() }));
         let lista = (self.menu == Some(qual)).then(|| {
             let l = l(self).into_iter().enumerate().map(|(n, (k, nome, on))| match k {
                 None => div().px_3().pt_2().pb_1().text_size(px(13.)).font_weight(FontWeight::BOLD).text_color(t.suave).child(nome).into_any_element(),
                 Some(k) => div().id(("lugar-da-lista", n)).px_3().py(px(6.)).rounded(px(8.)).cursor_pointer().when(on, |x| x.bg(s3)).hover(move |x| x.bg(s3)).child(nome).on_click(cx.listener(move |s, _, _, cx| { s.menu = None; match qual { Lugares::Regiao => s.usa_regiao(k, cx), Lugares::Folha => s.usa_folha(k, cx) } })).into_any_element(),
             }).collect::<Vec<_>>();
-            deferred(anchored().snap_to_window_with_margin(px(12.)).child(div().id("lista-de-lugares").occlude().mt_1().w(px(largo)).max_h(px(420.)).overflow_y_scroll().p_2().rounded(px(14.)).bg(papel).border_1().border_color(t.risco).shadow(sombra(t)).text_color(t.texto).children(l).on_mouse_down_out(cx.listener(|s, _, _, cx| { s.menu = None; cx.notify() })))).with_priority(2)
+            deferred(anchored().snap_to_window_with_margin(px(12.)).child(div().id("lista-de-lugares").occlude().mt_1().w(px(largo)).max_h(px(420.)).overflow_y_scroll().p_2().rounded(px(14.)).bg(papel).border_1().border_color(t.risco).shadow(sombra(t)).text_color(t.texto).children(l).on_mouse_down_out(cx.listener(|s, _, _, cx| { s.solto.fecha(&mut s.menu); cx.notify() })))).with_priority(2)
         });
         div().child(b).children(lista)
     }
