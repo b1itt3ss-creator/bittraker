@@ -3,31 +3,29 @@ use idioma::tr;
 use serde_json::{Map, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
-use winreg::{enums::HKEY_CURRENT_USER, RegKey};
 
 pub type R<T> = Result<T, String>;
 pub struct Achievement { pub id: String, pub nome: String, pub desc: String, pub icone: String, pub done: bool, pub when: Option<u64> }
 pub struct Installed { pub appid: u32, pub nome: String, pub dir: PathBuf }
 
-pub fn root() -> R<PathBuf> {
-    RegKey::predef(HKEY_CURRENT_USER).open_subkey("Software\\Valve\\Steam").and_then(|k| k.get_value::<String, _>("SteamPath"))
-        .map(|p| PathBuf::from(p.replace('/', "\\"))).map_err(|_| tr("Não achei a Steam neste computador.").into())
-}
+pub fn root() -> R<PathBuf> { crate::sistema::steam().ok_or_else(|| tr("Não achei a Steam neste computador.").into()) }
 /// Conta logada agora (0 = ninguém).
-pub fn active_user() -> u32 {
-    RegKey::predef(HKEY_CURRENT_USER).open_subkey("Software\\Valve\\Steam\\ActiveProcess").and_then(|k| k.get_value("ActiveUser")).unwrap_or(0)
-}
+pub fn active_user() -> u32 { crate::sistema::conta_da_steam() }
 
 fn quoted(line: &str) -> Vec<String> { line.split('"').skip(1).step_by(2).map(|s| s.replace("\\\\", "\\")).collect() }
 
-pub fn installed(root: &Path) -> Vec<Installed> {
+/// As pastas em que a Steam instala jogos.
+pub fn bibliotecas(root: &Path) -> Vec<PathBuf> {
     let mut libs = vec![root.to_path_buf()];
     for l in fs::read_to_string(root.join("steamapps/libraryfolders.vdf")).unwrap_or_default().lines() {
         let q = quoted(l);
         if q.len() == 2 && q[0] == "path" && !libs.iter().any(|x| x.as_os_str().eq_ignore_ascii_case(&q[1])) { libs.push(q[1].clone().into()); }
     }
+    libs
+}
+pub fn installed(root: &Path) -> Vec<Installed> {
     let mut out = vec![];
-    for lib in libs {
+    for lib in bibliotecas(root) {
         for f in fs::read_dir(lib.join("steamapps")).into_iter().flatten().flatten() {
             let name = f.file_name().to_string_lossy().into_owned();
             if !(name.starts_with("appmanifest_") && name.ends_with(".acf")) { continue; }

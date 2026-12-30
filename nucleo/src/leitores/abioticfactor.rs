@@ -1,4 +1,5 @@
 //! Saves do Abiotic Factor. Cada mundo vira um "personagem": o progresso da história é do mundo; receitas, e-mails e compêndio são de quem joga.
+use crate::sistema::Pasta;
 use super::{Personagem, Responde};
 use idioma::tr;
 use serde_json::{Map, Value, json};
@@ -30,7 +31,7 @@ type Guardado = HashMap<PathBuf, (SystemTime, Arc<Lido>)>;
 static MEMORIA: Mutex<Option<Guardado>> = Mutex::new(None);
 
 pub fn achar() -> R<PathBuf> {
-    let d = PathBuf::from(std::env::var("LOCALAPPDATA").map_err(|e| e.to_string())?).join("AbioticFactor/Saved/SaveGames");
+    let d = crate::sistema::pasta(427410, Pasta::Local)?.join("AbioticFactor/Saved/SaveGames");
     let d: PathBuf = d.components().collect();
     if mundos(&d).is_empty() { Err(tr("Não achei saves do Abiotic Factor neste usuário.").into()) } else { Ok(d) }
 }

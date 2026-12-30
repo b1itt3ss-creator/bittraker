@@ -1,9 +1,9 @@
 //! Abre o jogo e, só no processo que este launcher criou, injeta o overlay.
 use idioma::{tf, tr};
 use crate::steam;
-use serde::Serialize;
+use super::{Pedido, Status};
 use std::os::windows::{ffi::OsStrExt, io::AsRawHandle, process::CommandExt};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::{Child, Command};
 use std::time::{Duration, Instant};
 use std::{fs, iter, mem, ptr, thread};
@@ -13,14 +13,6 @@ use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress
 use windows_sys::Win32::System::Memory::*;
 use windows_sys::Win32::System::Threading::*;
 use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::*};
-
-pub struct Pedido {
-    pub id: String, pub appid: u32, pub exe: PathBuf, pub bloqueia: Vec<String>, pub overlay: Option<PathBuf>, /** "dx11" ou "dx12". */ pub api: String,
-    /** O que dizer com o jogo aberto e quando o overlay aparecer. */ pub aberto: String, pub dica: String,
-    pub dados_overlay: PathBuf, pub root: PathBuf, /** Sem anti-cheat para desligar: o jogo só roda depois de a rede dele ser fechada. */ pub offline: bool,
-}
-#[derive(Clone, Serialize)]
-pub struct Status { pub jogo: String, pub estado: &'static str, pub texto: String }
 
 pub fn wide(s: impl AsRef<std::ffi::OsStr>) -> Vec<u16> { s.as_ref().encode_wide().chain(iter::once(0)).collect() }
 pub fn shell(target: &str) { unsafe { ShellExecuteW(ptr::null_mut(), wide("open").as_ptr(), wide(target).as_ptr(), ptr::null(), ptr::null(), SW_SHOWNORMAL); } }
@@ -95,15 +87,6 @@ fn fecha_rede(child: &Child, dll: &Path, aviso: &Path) -> Result<(), String> {
         if segue(child.as_raw_handle()) < 0 { return Err(tr("o jogo ficou parado").into()); }
     }
     Ok(())
-}
-
-/// Programas, DLLs e configurações na pasta do jogo que não vieram com ele.
-pub fn estranhos(dir: &Path, originais: &[serde_json::Value]) -> Vec<String> {
-    let mut v: Vec<_> = fs::read_dir(dir).into_iter().flatten().flatten().map(|f| f.file_name().to_string_lossy().into_owned())
-        .filter(|n| [".dll", ".exe", ".asi", ".ini", ".toml", ".txt", ".json"].iter().any(|e| n.to_lowercase().ends_with(e)))
-        .filter(|n| !originais.iter().any(|o| o.as_str().is_some_and(|o| o.eq_ignore_ascii_case(n)))).collect();
-    v.sort();
-    v
 }
 
 fn mesmo(a: &Path, b: &Path) -> bool { let f = |p: &Path| p.to_string_lossy().replace('/', "\\").to_lowercase(); f(a) == f(b) }
@@ -204,6 +187,7 @@ fn tentar(p: &Pedido, st: &dyn Fn(&'static str, &str)) -> Result<(), String> {
 #[cfg(test)]
 mod testes {
     use super::*;
+    use std::path::PathBuf;
     #[test]
     fn so_retoma_com_o_overlay_dentro() {
         let eu = std::env::current_exe().unwrap();

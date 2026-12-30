@@ -4,9 +4,8 @@ use crate::atualizador::numeros;
 use idioma::{tf, tr};
 use serde_json::Value;
 use std::collections::BTreeMap;
-use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use crate::sistema::ferramenta;
 use std::{fs, io};
 
 pub const VERSAO: &str = env!("CARGO_PKG_VERSION");
@@ -38,20 +37,14 @@ impl Modulo {
 }
 /// A última versão de cada jogo no GitHub. Ficam todas num lançamento só, com a etiqueta `jogos`.
 pub fn indice() -> Option<BTreeMap<String, Modulo>> {
-    let s = windows("curl.exe").args(["-fsSL", "--connect-timeout", "15", "--max-time", "30"]).arg(format!("{REPO}/releases/download/jogos/jogos.json")).output().ok().filter(|s| s.status.success())?;
+    let s = ferramenta("curl").args(["-fsSL", "--connect-timeout", "15", "--max-time", "30"]).arg(format!("{REPO}/releases/download/jogos/jogos.json")).output().ok().filter(|s| s.status.success())?;
     Some(serde_json::from_slice::<Value>(&s.stdout).ok()?.as_object()?.iter().filter_map(|(k, v)| Some((k.clone(), Modulo::de(v)?))).collect())
 }
 fn some(r: io::Result<()>) -> Result<(), String> { match r { Err(e) if e.kind() != io::ErrorKind::NotFound => Err(tf!("Não consegui apagar: {}", e)), _ => Ok(()) } }
 
-/// `curl.exe` e `tar.exe` vêm com o Windows 10 e 11.
-pub fn windows(programa: &str) -> Command {
-    let mut c = Command::new(PathBuf::from(std::env::var_os("SystemRoot").unwrap_or("C:\\Windows".into())).join("System32").join(programa));
-    c.creation_flags(0x0800_0000);
-    c
-}
 fn baixar(id: &str, versao: &str, zip: &Path) -> Result<(), String> {
     fs::create_dir_all(zip.parent().unwrap()).map_err(|e| e.to_string())?;
-    let s = windows("curl.exe").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(zip).arg(format!("{REPO}/releases/download/jogos/{id}-{versao}.zip")).status().map_err(|e| tf!("Não consegui baixar: {}", e))?;
+    let s = ferramenta("curl").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(zip).arg(format!("{REPO}/releases/download/jogos/{id}-{versao}.zip")).status().map_err(|e| tf!("Não consegui baixar: {}", e))?;
     match s.code() { Some(0) => Ok(()), Some(22) => Err(tr("Este jogo não está no GitHub para esta versão do Bittraker.").into()), _ => Err(tr("Não consegui baixar. Veja se há internet e tente de novo.").into()) }
 }
 /// Abre o módulo numa pasta nova e só troca a antiga se ele estiver inteiro, servir neste programa e for da versão pedida ou mais nova.
@@ -59,7 +52,7 @@ fn abrir(zip: &Path, dir: &Path, appid: &Value, quer: [u32; 3]) -> Result<(), St
     let (nova, velha) = (dir.with_extension("novo"), dir.with_extension("velho"));
     some(fs::remove_dir_all(&nova))?;
     fs::create_dir_all(&nova).map_err(|e| e.to_string())?;
-    let certo = windows("tar.exe").arg("-xf").arg(zip).arg("-C").arg(&nova).status().is_ok_and(|s| s.success())
+    let certo = ferramenta("tar").arg("-xf").arg(zip).arg("-C").arg(&nova).status().is_ok_and(|s| s.success())
         && fs::read(nova.join("jogo.json")).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()).is_some_and(|j| j["appid"] == *appid);
     let r = if !certo { Err(tr("O arquivo do jogo veio com defeito.").into()) } else if !Modulo::em(&nova).is_some_and(|m| m.serve() && m.versao >= quer) { Err(tr("O arquivo do jogo é de outra versão do Bittraker.").into()) } else { Ok(()) };
     if r.is_err() { let _ = fs::remove_dir_all(&nova); return r; }
@@ -115,7 +108,7 @@ mod testes {
             fs::write(de.join("jogo.json"), r#"{"appid":7}"#).unwrap();
             fs::write(de.join("modulo.json"), json!({ "versao": versao, "programa": programa, "dados": 1 }).to_string()).unwrap();
             let z = d.join("x.zip"); let _ = fs::remove_file(&z);
-            assert!(windows("tar.exe").arg("-a").arg("-cf").arg(&z).arg("-C").arg(&de).args(["jogo.json", "modulo.json"]).status().unwrap().success());
+            assert!(ferramenta("tar").arg("-a").arg("-cf").arg(&z).arg("-C").arg(&de).args(["jogo.json", "modulo.json"]).status().unwrap().success());
             z
         };
         let tem = || Modulo::em(&dir).map(|m| m.numero());

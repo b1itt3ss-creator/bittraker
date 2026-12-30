@@ -1,4 +1,5 @@
 //! Save do Elden Ring (só leitura). Estrutura conforme o ER-Save-Editor, de ClayAmore.
+use crate::sistema::Pasta;
 use idioma::tr;
 use super::{Jogo, Personagem};
 use md5::{Digest, Md5};
@@ -112,7 +113,7 @@ fn slot(s: &[u8]) -> R<Personagem> {
 }
 
 pub fn achar() -> R<PathBuf> {
-    let root = PathBuf::from(std::env::var("APPDATA").map_err(|e| e.to_string())?).join("EldenRing");
+    let root = crate::sistema::pasta(1245620, Pasta::Roaming)?.join("EldenRing");
     fs::read_dir(&root).map_err(|_| tr("Não achei saves do Elden Ring neste usuário.").to_string())?.flatten()
         .map(|d| d.path().join("ER0000.sl2")).filter(|f| f.exists())
         .max_by_key(|f| fs::metadata(f).and_then(|m| m.modified()).ok())

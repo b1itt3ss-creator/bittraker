@@ -1648,5 +1648,8 @@
  "Versão ${esc(j.versao)}": "Version ${esc(j.versao)}",
  "Voltar à biblioteca": "Back to the library",
  "Fechar a biblioteca": "Close the library",
- "Os jogos que o Bittraker acompanha. Baixe só os que você joga.": "The games Bittraker follows. Download only the ones you play."
+ "Os jogos que o Bittraker acompanha. Baixe só os que você joga.": "The games Bittraker follows. Download only the ones you play.",
+  "Não achei a pasta Documentos.": "Could not find the Documents folder.",
+  "Este jogo ainda não foi aberto pela Steam neste computador.": "This game has not been opened through Steam on this computer yet.",
+  "Abrir o jogo por aqui ainda não funciona no Linux.": "Opening the game from here does not work on Linux yet."
 }

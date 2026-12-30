@@ -1,4 +1,5 @@
 //! Save do Dark Souls Remastered (só leitura): um BND4 com onze partes cifradas, dez delas de personagens. O formato foi tirado do próprio arquivo.
+use crate::sistema::Pasta;
 use idioma::tr;
 use super::darksouls3::{bytes, parte, u32at};
 use super::{Flags, Jogo, Personagem};
@@ -60,20 +61,9 @@ fn personagem(s: &[u8]) -> R<Personagem> {
     })
 }
 
-/// A pasta Documentos pode ter sido mudada de lugar, por isso quem responde é o Windows.
-fn documentos() -> Option<PathBuf> {
-    use windows_sys::Win32::UI::Shell::{FOLDERID_Documents, SHGetKnownFolderPath};
-    unsafe {
-        let mut p = std::ptr::null_mut();
-        let r = SHGetKnownFolderPath(&FOLDERID_Documents, 0, std::ptr::null_mut(), &mut p);
-        let t = (r == 0 && !p.is_null()).then(|| { let n = (0..).take_while(|i| *p.add(*i) != 0).count(); String::from_utf16_lossy(std::slice::from_raw_parts(p, n)).into() });
-        windows_sys::Win32::System::Com::CoTaskMemFree(p.cast());
-        t
-    }
-}
 pub fn achar() -> R<PathBuf> {
     let falta = || tr("Não achei saves do Dark Souls Remastered neste usuário.").to_string();
-    fs::read_dir(documentos().ok_or_else(falta)?.join("NBGI/DARK SOULS REMASTERED")).map_err(|_| falta())?.flatten()
+    fs::read_dir(crate::sistema::pasta(570940, Pasta::Documentos)?.join("NBGI/DARK SOULS REMASTERED")).map_err(|_| falta())?.flatten()
         .map(|d| d.path().join("DRAKS0005.sl2")).filter(|f| f.exists())
         .max_by_key(|f| fs::metadata(f).and_then(|m| m.modified()).ok()).ok_or_else(falta)
 }

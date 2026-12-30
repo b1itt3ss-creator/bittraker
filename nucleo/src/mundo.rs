@@ -5,9 +5,9 @@ use crate::leitores::eldenring::{mochila, nome_vivo};
 use crate::leitores::{Flags, Jogo, Personagem};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
-use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::process::{Child, Command};
+use crate::sistema::{mapeia, oculto, prende, solta};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::{fs, ptr};
 
@@ -57,7 +57,7 @@ pub fn compilar(extrator: &Path, jogo: &Path, idioma: &str, formato: u64, dir: &
     let nova = dir.with_extension("mapa");
     let _ = fs::remove_dir_all(&nova);
     fs::create_dir_all(&nova).map_err(|e| e.to_string())?;
-    let mut f = Command::new(extrator).arg(jogo).arg(&nova).arg("mapa").arg(idioma).arg(nitidez.to_string()).creation_flags(0x0800_0000).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped()).spawn().map_err(|e| tf!("Não consegui rodar o extrator: {}", e))?;
+    let mut f = oculto(Command::new(extrator)).arg(jogo).arg(&nova).arg("mapa").arg(idioma).arg(nitidez.to_string()).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::piped()).spawn().map_err(|e| tf!("Não consegui rodar o extrator: {}", e))?;
     prende(&f);
     // Os dois canos são lidos juntos: um cheio pararia o extrator.
     let erros = f.stderr.take().map(|mut e| std::thread::spawn(move || { let mut t = vec![]; let _ = e.read_to_end(&mut t); String::from_utf8_lossy(&t).into_owned() }));
@@ -85,28 +85,12 @@ pub fn compilar(extrator: &Path, jogo: &Path, idioma: &str, formato: u64, dir: &
 }
 pub fn pronto(dir: &Path, jogo: &Path, idioma: &str, formato: u64) -> bool { versao(jogo, idioma, formato).is_some_and(|v| fs::read_to_string(dir.join("versao.txt")).is_ok_and(|t| t == v)) && Mundo::abrir(dir).is_some() }
 
-/// Se o Bittraker fechar no meio, o extrator fecha junto: sozinho, ele gravaria na pasta que a próxima abertura vai usar.
-fn prende(f: &Child) {
-    use std::os::windows::io::AsRawHandle;
-    use windows_sys::Win32::System::JobObjects::*;
-    static GRUPO: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
-    unsafe {
-        let g = *GRUPO.get_or_init(|| {
-            let g = CreateJobObjectW(ptr::null(), ptr::null());
-            let mut i: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
-            i.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-            SetInformationJobObject(g, JobObjectExtendedLimitInformation, (&raw const i).cast(), size_of_val(&i) as u32);
-            g as usize
-        });
-        AssignProcessToJobObject(g as _, f.as_raw_handle());
-    }
-}
 /// Roda o extrator numa pasta nova e só troca a antiga se tudo deu certo. Sem `mapa`, o desenho fica para quando a pessoa pedir.
 pub fn preparar(extrator: &Path, jogo: &Path, idioma: &str, formato: u64, dir: &Path, mapa: bool) -> Result<(), String> {
     let v = versao(jogo, idioma, formato).ok_or(tr("Não achei os arquivos do jogo."))?;
     let nova = dir.with_extension("novo");
     let _ = fs::remove_dir_all(&nova);
-    let roda = |parte: &str| -> Result<Child, String> { let f = Command::new(extrator).arg(jogo).arg(&nova).arg(parte).arg(idioma).creation_flags(0x0800_0000).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::piped()).spawn().map_err(|e| tf!("Não consegui rodar o extrator: {}", e))?; prende(&f); Ok(f) };
+    let roda = |parte: &str| -> Result<Child, String> { let f = oculto(Command::new(extrator)).arg(jogo).arg(&nova).arg(parte).arg(idioma).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::piped()).spawn().map_err(|e| tf!("Não consegui rodar o extrator: {}", e))?; prende(&f); Ok(f) };
     fs::create_dir_all(&nova).map_err(|e| e.to_string())?;
     // As duas partes não dependem uma da outra.
     let mut partes: Vec<Child> = vec![];
@@ -173,7 +157,7 @@ impl Vivo {
 /// O progresso que o overlay leu da memória, nos jogos de sinais (ver `Quadro` em `overlay/src/feito.rs`).
 pub struct Quadro(*const u8);
 impl Quadro {
-    pub fn abrir() -> Option<Self> { mapeia("Local\\BittrakerSinais").map(Quadro) }
+    pub fn abrir() -> Option<Self> { mapeia("BittrakerSinais").map(Quadro) }
     /// `None` se o overlay está escrevendo agora: na próxima volta dá.
     pub fn ler(&self) -> Option<Vec<u8>> {
         use std::sync::atomic::{fence, Ordering::SeqCst};
@@ -189,20 +173,9 @@ impl Quadro {
     }
 }
 impl Drop for Quadro { fn drop(&mut self) { solta(self.0); } }
-fn mapeia(nome: &str) -> Option<*const u8> {
-    use windows_sys::Win32::System::Memory::{MapViewOfFile, OpenFileMappingW, FILE_MAP_READ};
-    unsafe {
-        let h = OpenFileMappingW(FILE_MAP_READ, 0, crate::abrir::wide(nome).as_ptr());
-        if h.is_null() { return None; }
-        let p = MapViewOfFile(h, FILE_MAP_READ, 0, 0, 0).Value;
-        windows_sys::Win32::Foundation::CloseHandle(h);
-        (!p.is_null()).then_some(p.cast_const().cast())
-    }
-}
-fn solta(p: *const u8) { unsafe { windows_sys::Win32::System::Memory::UnmapViewOfFile(windows_sys::Win32::System::Memory::MEMORY_MAPPED_VIEW_ADDRESS { Value: p as _ }); } }
 pub struct Canal(*const u8);
 impl Canal {
-    pub fn abrir() -> Option<Self> { mapeia("Local\\TrackerEldenRing").map(Canal) }
+    pub fn abrir() -> Option<Self> { mapeia("TrackerEldenRing").map(Canal) }
     /// `None` no menu inicial e nas telas de carregamento. As flags só vêm se pedidas (1,8 MB).
     pub fn ler(&self, flags: bool, jogo: Jogo) -> Option<Vivo> {
         unsafe {
@@ -222,31 +195,6 @@ impl Canal {
 }
 impl Drop for Canal { fn drop(&mut self) { solta(self.0); } }
 
-/// Arquivos pedidos pela janela em http://tracker.localhost/: só a página e o que está em `dados/<jogo>/`.
-pub fn servir(dados: &Path, caminho: &str) -> Option<(&'static str, Vec<u8>)> {
-    let c = caminho.trim_start_matches('/');
-    match c {
-        "" => return Some(("text/html; charset=utf-8", idioma::pagina(include_str!("ui.html")).into_bytes())),
-        "mundo.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("mundo.js")).into_bytes())),
-        "bg3.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("bg3.js")).into_bytes())),
-        "abf.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("abf.js")).into_bytes())),
-        "cp.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("cp.js")).into_bytes())),
-        "souls.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("souls.js")).into_bytes())),
-        "visual.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("visual.js")).into_bytes())),
-        "relato.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("relato.js")).into_bytes())),
-        "biblioteca.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("biblioteca.js")).into_bytes())),
-        "cores.js" => return Some(("text/javascript; charset=utf-8", idioma::pagina(include_str!("cores.js")).into_bytes())),
-        "visual.css" => return Some(("text/css; charset=utf-8", include_bytes!("visual.css").to_vec())),
-        "mundo.css" => return Some(("text/css; charset=utf-8", include_bytes!("mundo.css").to_vec())),
-        _ => {}
-    }
-    if !c.chars().all(|x| x.is_ascii_alphanumeric() || "/_-.".contains(x)) || c.contains("..") { return None; }
-    let tipo = match c.rsplit('.').next()? { "jpg" => "image/jpeg", "png" => "image/png", "json" => "application/json", _ => return None };
-    // Só pastas de jogo: `dados/webview` e os arquivos soltos ficam de fora.
-    let (jogo, resto) = c.split_once('/')?;
-    if !dados.join(jogo).join("versao.txt").exists() { return None; }
-    Some((tipo, fs::read(dados.join(jogo).join(resto)).ok()?))
-}
 
 #[test]
 fn troca_sem_perder_o_desenho() {
@@ -270,11 +218,3 @@ fn troca_sem_perder_o_desenho() {
     fs::remove_dir_all(&d).unwrap();
 }
 
-/// Todo arquivo que a página pede tem que sair daqui: sem um deles, o jogo dele fica sem mapa.
-#[test]
-fn entrega_o_que_a_pagina_pede() {
-    let p = String::from_utf8(servir(Path::new("nada"), "/").unwrap().1).unwrap();
-    let pedidos: Vec<&str> = ["src=\"", "href=\""].iter().flat_map(|m| p.split(m).skip(1).filter_map(|x| x.split_once('"').map(|x| x.0))).filter(|x| x.ends_with(".js") || x.ends_with(".css")).collect();
-    assert!(["abf.js", "cp.js", "souls.js"].iter().all(|j| pedidos.iter().any(|x| x.ends_with(j))), "{pedidos:?}");
-    for x in pedidos { assert!(servir(Path::new("nada"), x).is_some(), "{x}"); }
-}

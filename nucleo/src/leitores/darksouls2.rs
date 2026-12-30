@@ -1,5 +1,6 @@
 //! Save do Dark Souls II (só leitura): um BND4 com 23 partes cifradas. A 0 é o menu, da 1 à 10 os personagens e da 11 à 20 o mundo de cada um.
 //! O formato foi tirado do próprio arquivo, comparando gravações seguidas. Os chefes vencidos ainda não foram localizados.
+use crate::sistema::Pasta;
 use idioma::tr;
 use super::darksouls3::{bytes, parte, u32at};
 use super::{Flags, Jogo, Personagem};
@@ -60,7 +61,7 @@ fn personagem(p: &[u8], m: &[u8]) -> R<Personagem> {
 
 pub fn achar() -> R<PathBuf> {
     let falta = || tr("Não achei saves do Dark Souls II neste usuário.").to_string();
-    fs::read_dir(PathBuf::from(std::env::var("APPDATA").map_err(|e| e.to_string())?).join("DarkSoulsII")).map_err(|_| falta())?.flatten()
+    fs::read_dir(crate::sistema::pasta(335300, Pasta::Roaming)?.join("DarkSoulsII")).map_err(|_| falta())?.flatten()
         .map(|d| d.path().join("DS2SOFS0000.sl2")).filter(|f| f.exists())
         .max_by_key(|f| fs::metadata(f).and_then(|m| m.modified()).ok()).ok_or_else(falta)
 }

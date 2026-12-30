@@ -1,4 +1,5 @@
 //! Save do Dark Souls III (só leitura): um BND4 com doze partes cifradas, dez delas de personagens. O formato foi tirado do próprio arquivo.
+use crate::sistema::Pasta;
 use idioma::tr;
 use super::{Flags, Jogo, Personagem};
 use aes::cipher::{BlockDecrypt, KeyInit};
@@ -81,7 +82,7 @@ fn personagem(s: &[u8]) -> R<Personagem> {
 
 pub fn achar() -> R<PathBuf> {
     let falta = || tr("Não achei saves do Dark Souls III neste usuário.").to_string();
-    fs::read_dir(PathBuf::from(std::env::var("APPDATA").map_err(|e| e.to_string())?).join("DarkSoulsIII")).map_err(|_| falta())?.flatten()
+    fs::read_dir(crate::sistema::pasta(374320, Pasta::Roaming)?.join("DarkSoulsIII")).map_err(|_| falta())?.flatten()
         .map(|d| d.path().join("DS30000.sl2")).filter(|f| f.exists())
         .max_by_key(|f| fs::metadata(f).and_then(|m| m.modified()).ok()).ok_or_else(falta)
 }

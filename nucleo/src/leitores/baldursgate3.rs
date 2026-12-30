@@ -1,4 +1,5 @@
 //! Saves do Baldur's Gate 3. Cada campanha vira um "personagem": o jogo guarda vários saves dela, e o mais novo manda.
+use crate::sistema::Pasta;
 use idioma::tr;
 use super::{Personagem, Responde};
 use larian::ecs::Entidades;
@@ -50,7 +51,7 @@ struct Memoria { resumos: HashMap<PathBuf, (SystemTime, Option<Resumo>)>, lidos:
 static MEMORIA: Mutex<Option<Memoria>> = Mutex::new(None);
 
 pub fn achar() -> R<PathBuf> {
-    let d = PathBuf::from(std::env::var("LOCALAPPDATA").map_err(|e| e.to_string())?).join("Larian Studios/Baldur's Gate 3/PlayerProfiles");
+    let d = crate::sistema::pasta(1086940, Pasta::Local)?.join("Larian Studios/Baldur's Gate 3/PlayerProfiles");
     let d: PathBuf = d.components().collect();
     if saves(&d).is_empty() { Err(tr("Não achei saves do Baldur's Gate 3 neste usuário.").into()) } else { Ok(d) }
 }

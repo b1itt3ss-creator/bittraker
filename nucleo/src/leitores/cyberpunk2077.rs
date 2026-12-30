@@ -1,4 +1,5 @@
 //! Saves do Cyberpunk 2077. Cada pasta é um save inteiro; os da mesma campanha viram um "personagem", com o estado do mais recente.
+use crate::sistema::Pasta;
 use super::{Personagem, Responde};
 use idioma::tr;
 use red::{V, diario, pacote::Pacote, save::Save, u32le, u64le};
@@ -40,7 +41,7 @@ struct Guardado { resumos: HashMap<PathBuf, (SystemTime, Resumo)>, abertos: Hash
 static MEMORIA: Mutex<Option<Guardado>> = Mutex::new(None);
 
 pub fn achar() -> R<PathBuf> {
-    let d: PathBuf = PathBuf::from(std::env::var("USERPROFILE").map_err(|e| e.to_string())?).join("Saved Games/CD Projekt Red/Cyberpunk 2077").components().collect();
+    let d: PathBuf = crate::sistema::pasta(1091500, Pasta::Salvos)?.join("CD Projekt Red/Cyberpunk 2077").components().collect();
     if pastas(&d).is_empty() { Err(tr("Não achei saves do Cyberpunk 2077 neste usuário.").into()) } else { Ok(d) }
 }
 fn mudou(f: &Path) -> Option<SystemTime> { fs::metadata(f).ok()?.modified().ok() }

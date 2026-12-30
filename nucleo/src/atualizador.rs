@@ -1,12 +1,12 @@
 //! Atualização do próprio programa: procura a última versão no GitHub, baixa em segundo plano e troca os arquivos na próxima abertura
 //! (ou na hora, se a pessoa pedir). Os jogos têm versão própria e se atualizam à parte, em `modulos.rs`.
 use idioma::{tf, tr};
-use crate::modulos::{REPO, VERSAO, windows};
+use crate::modulos::{REPO, VERSAO};
+use crate::sistema::{NADA, PROGRAMA, ferramenta};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{fs, io};
 
-const PROGRAMA: &str = "Bittraker.exe";
 pub fn numeros(v: &str) -> Option<[u32; 3]> { let mut p = v.trim().split('.').map(|n| n.parse().ok()); let n = [p.next()??, p.next()??, p.next()??]; p.next().is_none().then_some(n) }
 fn mais_nova(v: &str) -> bool { numeros(v) > numeros(VERSAO) }
 fn pasta(base: &Path) -> PathBuf { base.join("dados").join("atualizacao") }
@@ -16,7 +16,7 @@ pub fn pronta(base: &Path) -> Option<String> { versao_de(&pasta(base).join("pron
 
 /// A última versão publicada, se for mais nova que esta. O endereço `releases/latest` redireciona para a etiqueta dela; se o repositório mudou de nome, há um redirecionamento a mais, por isso vale o endereço final.
 pub fn procurar() -> Result<Option<String>, String> {
-    let s = windows("curl.exe").args(["-fsSL", "--connect-timeout", "15", "--max-time", "30", "-o", "NUL", "-w", "%{url_effective}"]).arg(format!("{REPO}/releases/latest")).output().map_err(|e| e.to_string())?;
+    let s = ferramenta("curl").args(["-fsSL", "--connect-timeout", "15", "--max-time", "30", "-o", NADA, "-w", "%{url_effective}"]).arg(format!("{REPO}/releases/latest")).output().map_err(|e| e.to_string())?;
     if !s.status.success() { return Err(tr("Não consegui falar com o GitHub.").into()); }
     Ok(String::from_utf8_lossy(&s.stdout).rsplit_once("/releases/tag/v").map(|(_, v)| v.trim().to_string()).filter(|v| mais_nova(v)))
 }
@@ -27,9 +27,9 @@ pub fn baixar(base: &Path, versao: &str) -> Result<(), String> {
     let faz = || -> Result<(), String> {
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&abrindo).map_err(|e| e.to_string())?;
-        let s = windows("curl.exe").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(&zip).arg(format!("{REPO}/releases/download/v{versao}/Bittraker.zip")).status().map_err(|e| e.to_string())?;
+        let s = ferramenta("curl").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(&zip).arg(format!("{REPO}/releases/download/v{versao}/Bittraker.zip")).status().map_err(|e| e.to_string())?;
         if !s.success() { return Err(tr("Não consegui baixar a versão nova.").into()); }
-        let s = windows("tar.exe").arg("-xf").arg(&zip).arg("-C").arg(&abrindo).status().map_err(|e| e.to_string())?;
+        let s = ferramenta("tar").arg("-xf").arg(&zip).arg("-C").arg(&abrindo).status().map_err(|e| e.to_string())?;
         let novo = abrindo.join("Bittraker");
         let inteiro = |f: &str| fs::read(novo.join(f)).is_ok_and(|b| b.starts_with(b"MZ"));
         if !s.success() || !inteiro(PROGRAMA) || !inteiro("overlay.dll") || versao_de(&novo).as_deref() != Some(versao) { return Err(tr("A versão nova veio com defeito.").into()); }
@@ -70,8 +70,7 @@ pub fn trocar(base: &Path) -> Result<bool, String> {
 pub fn esperar() {
     let a: Vec<String> = std::env::args().collect();
     if let Some(pid) = a.iter().position(|x| x == "--espera").and_then(|i| a.get(i + 1)?.parse().ok()) {
-        use windows_sys::Win32::{Foundation::CloseHandle, System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, WaitForSingleObject}};
-        unsafe { let p = OpenProcess(PROCESS_SYNCHRONIZE, 0, pid); if !p.is_null() { WaitForSingleObject(p, 20_000); CloseHandle(p); } }
+        crate::sistema::espera_fechar(pid);
     }
 }
 /// Apaga o que sobrou do programa antigo e de um download pela metade. Só com a certeza de que não há outro Bittraker aberto.
