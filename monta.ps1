@@ -9,7 +9,10 @@ try {
   # Os programas nao levam o caminho da pasta de quem compilou.
   $cargo = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { "$env:USERPROFILE\.cargo" }
   $env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$cargo=cargo", "--remap-path-prefix=$aqui=bittraker" -join [char]31
-  cargo build --release
+  # A janela a parte: junto, as bibliotecas dela ligam recursos a mais na DLL que vai dentro do jogo.
+  cargo build --release --workspace --exclude janela
+  if ($LASTEXITCODE) { throw 'A compilacao falhou.' }
+  cargo build --release -p janela
   if ($LASTEXITCODE) { throw 'A compilacao falhou.' }
   $versao = [regex]::Match((Get-Content janela\Cargo.toml -Raw), 'version = "([^"]+)"').Groups[1].Value
   # O programa que le cada jogo e as pastas de onde ele sai.
