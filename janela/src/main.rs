@@ -43,7 +43,7 @@ struct Arrasto { i: usize, de: f32, agora: f32, rolou: f32, andou: bool }
 /// De um jogo ao seguinte na barra.
 const PASSO: f32 = 102.;
 pub struct Janela {
-    app: Nucleo, avisos: Receiver<Msg>, jogo: String, aba: Aba, mapas: HashMap<String, Option<Entity<Mapa>>>, progresso: HashMap<String, Value>, onde: HashMap<String, (Value, bool)>,
+    app: Nucleo, avisos: Receiver<Msg>, /** Arquivos que não são do jogo, na pasta dele. */ estranhos: Vec<String>, jogo: String, aba: Aba, mapas: HashMap<String, Option<Entity<Mapa>>>, progresso: HashMap<String, Value>, onde: HashMap<String, (Value, bool)>,
     biblioteca: bool, /** A busca da biblioteca. */ busca_livro: Entity<entrada::Entrada>, livros: Value, livro: Option<String>, apagando: Option<String>, pesos: HashMap<String, u64>, guardado: Value, carteiro: no_jogo::Carteiro, /** A vez de cada montagem para o overlay: a que ficou velha para no meio. */ entregas: HashMap<(String, bool), u32>, /** Os passos que faltavam na última entrega. */ faltavam: HashMap<String, String>, foco: FocusHandle, volta: u32, inicio: inicio::Inicio, pub compila: compila::Compila, pub visuais: visual::Visuais, /** Quando a página apareceu: ela surge aos poucos. */ surgiu: Instant, relato: relato::Relato, busca_geral: geral::Geral, /** Quem recebe o teclado assim que a janela for desenhada. */ foca: Option<FocusHandle>, /** O jogo que está sendo arrastado na barra. */ arrasto: Option<Arrasto>, arrastou: bool, rola_jogos: ScrollHandle, /** Avisos do que acabou de ser feito. */ recados: Vec<(String, Instant)>, viu_novidade: bool, busca: Entity<entrada::Entrada>,
 }
 
@@ -60,7 +60,7 @@ impl Janela {
         cx.subscribe(&busca_livro, |_: &mut Self, _, _: &entrada::Mudou, cx| cx.notify()).detach();
         cx.subscribe(&busca, |_: &mut Self, _, _: &entrada::Mudou, cx| cx.notify()).detach();
         w.focus(&foco, cx);
-        let mut e = Janela { /* Sem jogo nenhum, a janela é a Biblioteca. */ biblioteca: jogo.is_empty(), busca_livro, livros: app.biblioteca(), app, avisos, jogo, aba: Aba::Inicio, mapas: HashMap::new(), progresso: HashMap::new(), onde: HashMap::new(), livro: None, apagando: None, pesos: HashMap::new(), guardado, carteiro: no_jogo::Carteiro::novo(), entregas: HashMap::new(), faltavam: HashMap::new(), foco, volta: 0, inicio: Default::default(), compila: Default::default(), visuais: visual::Visuais::novo(cx), surgiu: Instant::now(), relato: relato::Relato::novo(cx), busca_geral: geral::Geral::nova(cx), foca: None, arrasto: None, arrastou: false, rola_jogos: ScrollHandle::new(), recados: vec![], viu_novidade: false, busca };
+        let mut e = Janela { /* Sem jogo nenhum, a janela é a Biblioteca. */ biblioteca: jogo.is_empty(), busca_livro, livros: app.biblioteca(), estranhos: app.estranhos(), app, avisos, jogo, aba: Aba::Inicio, mapas: HashMap::new(), progresso: HashMap::new(), onde: HashMap::new(), livro: None, apagando: None, pesos: HashMap::new(), guardado, carteiro: no_jogo::Carteiro::novo(), entregas: HashMap::new(), faltavam: HashMap::new(), foco, volta: 0, inicio: Default::default(), compila: Default::default(), visuais: visual::Visuais::novo(cx), surgiu: Instant::now(), relato: relato::Relato::novo(cx), busca_geral: geral::Geral::nova(cx), foca: None, arrasto: None, arrastou: false, rola_jogos: ScrollHandle::new(), recados: vec![], viu_novidade: false, busca };
         e.confere_modo(cx);
         cx.observe_window_appearance(w, |e, _, cx| e.confere_modo(cx)).detach();
         e.pinta(cx);
@@ -92,6 +92,7 @@ impl Janela {
     fn recebe(&mut self, l: Vec<Saida>, cx: &mut Context<Self>) {
         for s in l { match s {
             Saida::Estado => {
+                self.estranhos = self.app.estranhos();
                 self.livros = self.app.biblioteca();
                 if !self.app.jogos.iter().any(|j| j.id == self.jogo) { self.jogo = self.app.jogos.first().map(|j| j.id.clone()).unwrap_or_default(); }
                 // Dados sendo lidos de novo: o mapa que estava aqui não vale mais.
@@ -108,7 +109,7 @@ impl Janela {
             }
             Saida::Progresso(id, d) => { if let Some(Some(m)) = self.mapas.get(&id) { let virou = m.update(cx, |m, cx| { let antes = m.m.versao(); m.m.aplica(&d); cx.notify(); m.m.versao() != antes }); if virou { self.entrega(&id, true, cx); } self.entrega(&id, false, cx); } self.progresso.insert(id, d); }
             Saida::Onde(id, o, vivo) => { if let Some(Some(m)) = self.mapas.get(&id) { let era = m.read(cx).m.eu.as_ref().map(|e| e.vivo); m.update(cx, |m, cx| m.usa_onde(&o, vivo, cx)); if m.read(cx).m.eu.as_ref().map(|e| e.vivo) != era { self.entrega(&id, false, cx); } } self.onde.insert(id, (o, vivo)); }
-            Saida::CapasDaBiblioteca => self.pesa(cx),
+            Saida::Modulos => self.pesa(cx),
             _ => cx.notify(),
         } }
     }
@@ -270,7 +271,7 @@ impl Janela {
             .child(svg().data(format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" stroke="black"><path d="{d}"/></svg>"#).as_bytes()).size(px(10.)).text_color(t.texto));
         // Com um diálogo aberto, os do programa esperam ele fechar.
         let livre = !self.relato.aberto && !self.busca_geral.aberta && !self.compila.aberto && self.inicio.ficha.is_none();
-        let p = |id: &'static str, d: &'static str, on: bool| div().id(id).occlude().w(px(46.)).h(px(34.)).flex().items_center().justify_center().when(on, |x| x.bg(s3)).when(livre, |x| x.cursor_pointer().hover(move |x| x.bg(s3))).when(!livre, |x| x.opacity(0.35)).child(ic(d, 17., t.texto));
+        let p = |id: &'static str, d: &'static str, on: bool| div().id(id).occlude().w(px(38.)).h(px(26.)).mx(px(4.)).rounded(px(9.)).flex().items_center().justify_center().when(on, |x| x.bg(s3)).when(livre, |x| x.cursor_pointer().hover(move |x| x.bg(s3))).when(!livre, |x| x.opacity(0.35)).child(ic(d, 17., t.texto));
         // No Windows quem trata o clique é o sistema, pela área; no Linux, somos nós.
         let nossos = !cfg!(windows);
         div().absolute().top_0().right_0().flex().items_center().bg(t.s1).rounded_bl(px(14.)).overflow_hidden()
@@ -333,6 +334,9 @@ fn main() {
     idioma_do_sistema();
     let base = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf)).unwrap_or_default();
     sozinho(&base);
+    // O navegador da janela de antes guardava as coisas dele aqui.
+    let velho = base.join("dados/webview");
+    std::thread::spawn(move || std::fs::remove_dir_all(velho));
     let app = Nucleo::new(&base).unwrap_or_else(|e| fatal(&e));
     gpui_platform::application().run(move |cx: &mut App| {
         cx.set_global(Imagens::default());

@@ -1,6 +1,6 @@
 [package]
 name = "nucleo"
-# A mesma do launcher: é ela que o atualizador compara.
+# A mesma da janela: é ela que o atualizador compara.
 version = "0.1.7"
 edition = "2024"
 license = "GPL-3.0-or-later"

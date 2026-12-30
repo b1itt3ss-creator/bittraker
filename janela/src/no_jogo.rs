@@ -200,10 +200,10 @@ impl Carteiro {
 #[cfg(test)]
 mod testes {
     use super::*;
-    /// Refaz, sem gravar por cima, o que o overlay lê: abre o programa em BITTRAKER_BASE e escreve em BITTRAKER_SAI.
+    /// Escreve em BITTRAKER_SAI o que o overlay receberia, com os dados e os saves de verdade da pasta BITTRAKER_BASE.
     #[test]
-    #[ignore]
-    fn igual_ao_de_antes() {
+    #[ignore = "precisa dos jogos preparados"]
+    fn o_que_o_overlay_le() {
         let (Ok(base), Ok(sai)) = (std::env::var("BITTRAKER_BASE"), std::env::var("BITTRAKER_SAI")) else { return };
         let base = Path::new(&base);
         let mut app = nucleo::app::App::new(base).unwrap();

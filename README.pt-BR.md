@@ -131,7 +131,7 @@ São quatro layouts, em claro ou escuro:
 3. Clique em **Instalar** nos jogos que você tem na Steam.
 4. Aperte **Jogar**. O overlay só existe quando o jogo é aberto por aqui. A seta ao lado do botão liga e desliga o mapa interativo, os passos e, no Dark Souls II e no III, a janela sem bordas.
 
-Você precisa de Windows 10 ou 11 de 64 bits, da Steam com o jogo instalado e do [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/), que já vem no Windows 11.
+Você precisa de Windows 10 ou 11 de 64 bits e da Steam com o jogo instalado.
 
 Num Windows em português, o Bittraker abre em português; em qualquer outro, em inglês. Para trocar, aperte `Ctrl+T` e escolha o idioma no fim do painel.
 
@@ -205,7 +205,8 @@ Dá: abra uma [issue](https://github.com/madebybit/bittraker/issues). Cada jogo 
 
 | Pasta | O que é |
 |---|---|
-| [`launcher`](launcher) | O programa: janela, leitores de save, biblioteca |
+| [`janela`](janela) | A janela, desenhada pela placa de vídeo |
+| [`nucleo`](nucleo) | O programa por trás dela: leitores de save, biblioteca, atualizador |
 | [`overlay`](overlay) | A DLL desenhada dentro do jogo |
 | [`extrator`](extrator), [`extrator-bg3`](extrator-bg3) e [`extrator-abf`](extrator-abf) | Leem o jogo instalado e montam mapa, itens e ícones |
 | [`larian`](larian) e [`unreal`](unreal) | Leem os formatos do Baldur's Gate 3 e da Unreal Engine 5 |

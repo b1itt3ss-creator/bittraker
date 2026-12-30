@@ -12,26 +12,26 @@ powershell -ExecutionPolicy Bypass -File monta.ps1
 ```
 
 - `monta.ps1` compila e monta `app\` (o que se usa: `app\Bittraker.exe`) e `pacote\` (o que vai para o GitHub: `Bittraker.zip`, sem nenhum jogo, e `jogos\`, com um zip por jogo e o índice das versões).
-- `launcher\` é o programa, `overlay\` é a DLL desenhada no jogo (DirectX 11 ou 12), `jogos\` são os dados de cada jogo.
+- `janela\` é a janela, desenhada pela placa de vídeo com o [GPUI](https://www.gpui.rs). `nucleo\` é o resto do programa: leitores de save, biblioteca, atualizador e a abertura dos jogos. O que depende do sistema fica em `sistema\` e `abrir\`, com uma parte para Windows e outra para Linux. `overlay\` é a DLL desenhada no jogo (DirectX 11 ou 12), `jogos\` são os dados de cada jogo.
 - `vendor\hudhook\` é a biblioteca do overlay (MIT, 0.9.3) com uma mudança (em `dx11.rs` e `dx12.rs`): a janela de teste que ela cria para achar endereços usa o adaptador por software. Na placa de verdade, ela desligava o Smooth Motion da NVIDIA.
 - `extrator\` lê o jogo instalado e gera o mapa, os itens e os ícones em `app\dados\<jogo>\`. Roda sozinho no primeiro uso e quando o jogo atualiza. É um programa separado com licença GPL-3.0, por causa da biblioteca `fromsoft-formats`.
 - `app\dados\` tem imagens do jogo: é para uso próprio, não distribuir.
 
 ## Visual
-Botão no canto direito ou **Ctrl+T**. A escolha fica em `app\estado.json` (`visual`).
+Botão na faixa do canto direito ou **Ctrl+T**. A escolha fica em `app\estado.json` (`visual`).
 
 - **Modo:** Escuro, Claro ou Automático (segue o Windows). Vale também no overlay e no painel do mapa no jogo.
 - **Layout:** Palco (arte em tela cheia e estantes), Moldura (arte num quadro, a cor dela ao fundo), Mural (tudo à vista, sem rolar para o lado), Lateral (arte fixa de um lado, estantes do outro).
 - **Ctrl+K** busca passos, conquistas, itens, modos e layouts.
-- **Personalizar cores** (no mesmo painel): cores, vidro e textos de cada modo, paletas prontas e suas; vale também no overlay, se você quiser. Código em `launcher\src\cores.js`.
-- Código: `launcher\src\visual.js` (`MODOS`, `LAYOUTS`) e `visual.css` (cores em variáveis por `data-modo`, composição por `data-layout`); os mesmos nomes ficam em `main.rs`. No jogo, `overlay\src\tema.rs`.
+- **Personalizar cores** (no mesmo painel): cores, vidro e textos de cada modo, paletas prontas e suas; vale também no overlay, se você quiser. Código em `janela\src\visual.rs`.
+- Código: `janela\src\tema.rs` (cores), `inicio.rs` (layouts) e `visual.rs` (painel). No jogo, `overlay\src\tema.rs`.
 - Fotografar o overlay sem abrir o jogo: `FOTO_DADOS=app/dados FOTO_SAIDA=<pasta> cargo test --release -p overlay foto` (opcionais: `FOTO_MODO`, `FOTO_FUNDO`).
 
 ## Idiomas
-Português e inglês. No automático, segue o Windows: português se ele estiver em português, inglês em qualquer outro caso (`em_ingles`, no `main.rs`). A escolha manual fica em `estado.json` (`idioma`: `auto`, `pt` ou `en`).
+Português e inglês. No automático, segue o Windows: português se ele estiver em português, inglês em qualquer outro caso (`em_ingles`, em `nucleo\src\app.rs`). A escolha manual fica em `estado.json` (`idioma`: `auto`, `pt` ou `en`).
 
 - **O código é escrito em português.** `idioma\en.json` tem o inglês de cada texto: a chave é o próprio texto em português.
-- **Na página** (`ui.html` e os `.js`), o que se traduz fica entre `⟦` e `⟧`; a troca acontece ao servir o arquivo. **Em Rust**, `tr("…")` e, com valores, `tf!("… {}", x)`.
+- No código, `tr("…")` e, com valores, `tf!("… {}", x)`.
 - `cargo test -p idioma` acusa texto marcado sem tradução.
 - **Rota, dicas e coleções:** `jogos\<id>\en.json`, também com o português como chave. Mudou o `jogo.json`, mude os dois.
 - **Nomes de itens, lugares e missões** vêm do jogo instalado, no idioma escolhido. Trocar o idioma refaz os dados do mapa.
@@ -49,7 +49,7 @@ Português e inglês. No automático, segue o Windows: português se ele estiver
 - **Com o jogo aberto pelo Bittraker, item pego marca na hora:** o inventário vem da memória. Só entra no histórico de vez quando o jogo salva; se ele fechar sem salvar, a marca some.
 
 ## Baldur's Gate 3
-- `larian\` lê os formatos do jogo (pak, lsf, save, banco do Osiris). `extrator-bg3\` gera `app\dados\baldursgate3\`: 124 regiões com andares, itens, missões, lojas e ícones. O leitor do save é `launcher\src\leitores\baldursgate3.rs`; os saves só são lidos.
+- `larian\` lê os formatos do jogo (pak, lsf, save, banco do Osiris). `extrator-bg3\` gera `app\dados\baldursgate3\`: 124 regiões com andares, itens, missões, lojas e ícones. O leitor do save é `nucleo\src\leitores\baldursgate3.rs`; os saves só são lidos.
 - `extrator-bg3\rota.mjs` gera o `jogos\baldursgate3\jogo.json` (rota, coleções, dicas e o lugar de cada passo). Mudou a rota: rodar com `node`, não editar o JSON.
 - O progresso muda quando o jogo salva. A posição no mapa é a do último save.
 - **No jogo (DirectX 11):** o passo e os pontos aparecem no minimapa e no mapa grande do próprio jogo; o passo fora da vista vira uma seta na borda. No mapa grande, o menu à esquerda liga e desliga cada categoria (botão direito: só esta; Insert recolhe) e o mouse num pino mostra o que há ali. End escolhe o que marcar (tudo, só o passo, nada), Delete próximo passo, Shift+Delete passo anterior, Insert tamanho. As teclas F não servem: F8 é o carregamento rápido do BG3. Mudam em `abrir.teclas`.
@@ -57,7 +57,7 @@ Português e inglês. No automático, segue o Windows: português se ele estiver
 
 ## Abiotic Factor
 - `unreal\` lê os formatos da Unreal Engine 5.4 (contêineres, pacotes, texturas, malhas, saves). O jogo vem sem os nomes dos campos; `unreal\src\exe.rs` tira do programa do jogo a descrição deles, então uma atualização comum não quebra a leitura.
-- `extrator-abf\` gera `app\dados\abioticfactor\`: o mapa, desenhado de cima a partir das malhas das fases e cortado em andares, mais itens, receitas, diário, e-mails, trocas e pesca. O leitor do save é `launcher\src\leitores\abioticfactor.rs`; os saves só são lidos. O jogo troca maiúsculas e minúsculas nos nomes que grava: comparar sempre sem diferenciar.
+- `extrator-abf\` gera `app\dados\abioticfactor\`: o mapa, desenhado de cima a partir das malhas das fases e cortado em andares, mais itens, receitas, diário, e-mails, trocas e pesca. O leitor do save é `nucleo\src\leitores\abioticfactor.rs`; os saves só são lidos. O jogo troca maiúsculas e minúsculas nos nomes que grava: comparar sempre sem diferenciar.
 - `extrator-abf\rota.cjs` gera o `jogo.json` e o `en.json` da rota. Mudou a rota: rodar com `node`, não editar o JSON. Ele precisa dos dados nos dois idiomas: `extrator-abf.exe <jogo> <pasta> dados pt-BR` e `dados en`.
 - **No jogo (DirectX 12):** `overlay\src\abiotic.rs`. Ele lê a câmera e a posição da memória, sem endereço fixo; o que achou fica em `dados\abioticfactor-overlay.log`. M abre o mapa (menos no chat e com o cursor do jogo na tela), Delete próximo passo, Shift+Delete anterior, Insert tamanho.
 - Testar o overlay sem abrir o jogo: `FOTO_JOGO=abioticfactor` no teste por foto, com `FOTO_EU=leste,sul,altura,giro` para escolher a posição.
@@ -69,14 +69,14 @@ Português e inglês. No automático, segue o Windows: português se ele estiver
 - No Elden Ring o overlay lê as marcas na memória do jogo, e as feitas à mão em `overlay-eldenring.json`. Nos outros, a página do programa monta `passos.json` (`entrega`, em `mundo.js`) e o overlay o relê a cada segundo.
 - No Cyberpunk o overlay lê o progresso da memória uma vez por segundo (`overlay\src\feito.rs`) e o passa ao programa pela memória `Local\BittrakerSinais`; `vivo`, no leitor do save, junta os dois. Só o que vem do save é guardado: o que se fez e não se salvou some ao carregar um save antigo. Parte que não bate com o formato fica como no save.
 - Recipiente pego, no Cyberpunk, é o que tem os dois bytes depois do id em zero (um bit por lugar de item). A contagem de itens não serve: fica em zero só por chegar perto. Item solto pego tem 0x11.
-- A entrega vale para todo jogo com os dados abertos, não só o da tela: os perfis leem o jogo de `v`, que `entrega` troca e devolve.
-- Teste: `node launcher/testes/entrega.mjs <cópia de app>`. Usa os dados e os saves de verdade, só lendo. A cópia precisa de `Bittraker.exe`, `estado.json`, `jogos\` e os `.json` e `.txt` de `dados\<jogo>\`.
+- Quem monta o que vai para o overlay é `janela\src\no_jogo.rs`, em pedaços, para a janela não travar. A entrega vale para o jogo aberto mesmo com outro na tela.
+- Teste: `BITTRAKER_BASE=<cópia de app> BITTRAKER_SAI=<pasta> cargo test --release -p janela o_que_o_overlay_le -- --ignored --nocapture` escreve o que o overlay de cada jogo receberia. Usa os dados e os saves de verdade, só lendo. A cópia precisa de `estado.json`, `jogos\` e `dados\<jogo>\`.
 
 ## Cyberpunk 2077
 - `red\` lê os formatos da REDengine 4: arquivos `.archive`, recursos CR2W e pacotes, malhas, texturas, setores do mundo, diário, TweakDB e saves. Os arquivos são achados pelo caminho (FNV-1a de 64 bits); o jogo não traz a lista de nomes.
 - `extrator-cp\` gera `app\dados\cyberpunk2077\`. O jogo não tem imagem do mapa: guarda um modelo 3D da cidade, e o extrator o desenha de cima (`desenho.rs`). O resto sai de `dados.rs`; a ordem dos objetivos segue as ligações dos roteiros (`ordem.rs`); de onde vem cada arma icônica está escrito em `iconicas.rs`, porque os arquivos não dizem. As folhas de ícones são guardadas de baixo para cima.
-- `extrator-cp\rota.mjs` gera `jogo.json`, `en.json` e `launcher\src\leitores\cyberpunk2077.txt` (o que conta para cada conquista de quantidade). Mudou a rota: rodar com `node`, não editar os arquivos. Ele precisa dos dados nos dois idiomas: `extrator-cp.exe <jogo> <pasta> dados pt` e `dados en`.
-- O leitor do save é `launcher\src\leitores\cyberpunk2077.rs`; os saves só são lidos. O save não registra os terminais do Relic já usados: esses se marcam à mão.
+- `extrator-cp\rota.mjs` gera `jogo.json`, `en.json` e `nucleo\src\leitores\cyberpunk2077.txt` (o que conta para cada conquista de quantidade). Mudou a rota: rodar com `node`, não editar os arquivos. Ele precisa dos dados nos dois idiomas: `extrator-cp.exe <jogo> <pasta> dados pt` e `dados en`.
+- O leitor do save é `nucleo\src\leitores\cyberpunk2077.rs`; os saves só são lidos. O save não registra os terminais do Relic já usados: esses se marcam à mão.
 - **No jogo (DirectX 12):** `overlay\src\cyberpunk.rs`. Do motor ele chega ao sistema da câmera pelo nome do tipo e lê posição, direção e abertura; o que achou fica em `dados\cyberpunk2077-overlay.log`. Não há outro mapa dentro do jogo nem tecla para ele: o primeiro nome de `teclas` fica vazio.
 - O mapa do próprio jogo (M) recebe os pontos e o menu de categorias por cima. A câmera dele é um componente apontado em +0x5e0 do sistema da câmera, nulo com o mapa fechado: posição +0xE0, direção +0xF0, abertura vertical +0x128.
 - O painel e a marca só aparecem jogando: precisa de save carregado (+0xd1 do jogador) e do relógio do jogo andando (`gameTimeSystem` +0x78). No menu principal, no carregamento e na pausa nada é desenhado.
@@ -92,7 +92,7 @@ Português e inglês. No automático, segue o Windows: português se ele estiver
 - Cada tesouro leva a marca que o jogo liga ao pegar, e cada fogueira, a de acesa: um leitor de save só precisa responder a essas marcas.
 - `"compila": true` no `jogo.json` deixa o desenho do mapa para quando a pessoa clicar em Compilar mapa. Os dados (`dados`) entram sozinhos; o desenho (`mapa`) tem a versão dele em `mapa.txt`, que não depende do idioma. A nitidez (1 a 4, último argumento do extrator) fica em `mapa\nitidez.txt`: ela multiplica os azulejos e acrescenta zooms, sem mudar as coordenadas do `mundo.json`. O extrator conta o andamento em linhas `@ <0 a 1> <área>`.
 - `chao`, em cada camada do `mundo.json`, diz em que andar cai uma posição: quadros de 4 m, `[quadro, andar, altura]` em fila.
-- O leitor do save é `launcher\src\leitores\darksouls3.rs`; o save só é lido. `darksouls3-blocos.csv` diz em que bloco do save ficam as marcas de cada grupo (marca / 10000).
+- O leitor do save é `nucleo\src\leitores\darksouls3.rs`; o save só é lido. `darksouls3-blocos.csv` diz em que bloco do save ficam as marcas de cada grupo (marca / 10000).
 - **No jogo (DirectX 11):** `overlay\src\darksouls3.rs`, com o mapa de `abiotic.rs`. Os endereços são da versão 1.15.2; noutra versão ele não liga e avisa em `dados\darksouls3-overlay.log`.
 - **Offline:** o jogo não tem anti-cheat para desligar, mas pune quem joga online com o save mexido. O tracker cria o processo parado, põe a DLL, que barra as conexões para fora do PC, e só então deixa ele rodar. Sem a confirmação da DLL, o jogo é fechado.
 - **Janela sem bordas:** é a janela comum do jogo sem a moldura. A opção do menu entra por três ponteiros de uma tabela, trocados na memória; a escolha fica em `dados\darksouls3-janela.txt`.
@@ -104,22 +104,22 @@ Português e inglês. No automático, segue o Windows: português se ele estiver
 - `cargo run --release -p extrator-ds1 -- <pasta do jogo> <saída> dados|mapa|tudo <porbr|engus> [nitidez]`; o do II é igual.
 - No I, os nomes das fogueiras e das pessoas estão em `src\lugares.rs`: o jogo não guarda esses nomes por lugar. Os baús com lotes 4000 a 4999 ficam fora: são a reserva que devolve um item único perdido.
 - As rotas ficam em `rota.mjs`, na pasta de cada extrator, e gravam com `souls\rota.mjs`.
-- O save do II sai de `launcher\src\leitores\darksouls2.rs`: fogueiras acesas, itens pegos, mochila, nível, tempo e lugar. As marcas são uma lista de números, não um bloco de bits. Falta achar os chefes. Para conferir com um save: `DS2_SAVE=<caminho inteiro> cargo test -p bittraker -- darksouls2 --nocapture`.
-- O II abre offline e tem a janela sem bordas no menu do jogo (`overlay\src\darksouls2.rs` e `launcher\src\bordas.rs`).
-- O save do Remastered sai de `launcher\src\leitores\darksouls1.rs`: flags do jogo, mochila, nível, ciclo, tempo e lugar. No `mundo.json`, fogueiras e chefes levam o número do objeto na fase; o leitor tem a tabela que troca pelo da flag. Para conferir: `DS1_SAVE=<caminho inteiro>`.
+- O save do II sai de `nucleo\src\leitores\darksouls2.rs`: fogueiras acesas, itens pegos, mochila, nível, tempo e lugar. As marcas são uma lista de números, não um bloco de bits. Falta achar os chefes. Para conferir com um save: `DS2_SAVE=<caminho inteiro> cargo test -p bittraker -- darksouls2 --nocapture`.
+- O II abre offline e tem a janela sem bordas no menu do jogo (`overlay\src\darksouls2.rs` e `nucleo\src\bordas.rs`).
+- O save do Remastered sai de `nucleo\src\leitores\darksouls1.rs`: flags do jogo, mochila, nível, ciclo, tempo e lugar. No `mundo.json`, fogueiras e chefes levam o número do objeto na fase; o leitor tem a tabela que troca pelo da flag. Para conferir: `DS1_SAVE=<caminho inteiro>`.
 - **No jogo (DirectX 11):** os dois abrem offline como o III e usam o mapa de `abiotic.rs`. `overlay\src\souls.rs` tem o que é comum; `darksouls1.rs` e `darksouls2.rs`, os endereços de posição, mapa, nome e câmera, das versões 1.03.1 e 1.0.3. O overlay só conta onde você está: o progresso continua vindo do save. O que foi lido fica em `dados\<jogo>-overlay.log`.
 - Testado no jogo com os dois: posição, área, câmera, mapa e, no II, a marca verde (o save usado no Remastered já tinha tudo). O Remastered demora no título enquanto a conexão desiste: parece parado, mas segue. Os menus dele aceitam `E`, não Enter.
-- O marcador de quem joga é desenhado duas vezes, por `voce` em `abiotic.rs` e em `mundo.js`: mudou um, mude o outro. A direção vai para a página em radianos, com zero no sul (`souls::direcao`).
+- O marcador de quem joga é desenhado duas vezes, por `voce` em `abiotic.rs` e em `janela\src\mapa.rs`: mudou um, mude o outro. A direção vai para a janela em radianos, com zero no sul (`souls::direcao`).
 
 ## A pasta do jogo fica limpa
 Nada é gravado nela: overlay e pinos só existem na memória do processo que o Bittraker abriu. Pela Steam o jogo é o original. `abrir.originais` no `jogo.json` lista os programas e DLLs que vêm com o jogo; se aparecer outro na pasta, o Bittraker avisa.
 
 ## Biblioteca e módulos
-Botão no canto direito ou **Ctrl+B**. Mostra os jogos com suporte; em cinza, os que não estão instalados no Bittraker.
+Botão na faixa do canto direito ou **Ctrl+B**. Mostra os jogos com suporte, com busca pelo nome; em cinza, os que não estão instalados no Bittraker. Sem nenhum instalado, o programa abre nela, com todos coloridos.
 
-- Cada jogo é um módulo em `app\jogos\<id>\`: `jogo.json`, `en.json`, `extrator.exe` e `modulo.json`. Código: `launcher\src\modulos.rs` e `biblioteca.js`.
+- Cada jogo é um módulo em `app\jogos\<id>\`: `jogo.json`, `en.json`, `extrator.exe` e `modulo.json`. Código: `nucleo\src\modulos.rs` e `janela\src\biblioteca.rs`.
 - A barra dos jogos se reordena arrastando, ou com Ctrl e uma seta. A ordem fica em `ordem` no `estado.json`; jogo novo entra no fim, e o primeiro é o que abre com o programa.
-- **Instalar** abre `app\modulos\<id>.zip`; se não houver, baixa do lançamento `jogos` no GitHub. O endereço vem de `repository`, no `launcher\Cargo.toml`; a variável `BITTRAKER_ORIGEM`, na compilação, troca por outro.
+- **Instalar** abre `app\modulos\<id>.zip`; se não houver, baixa do lançamento `jogos` no GitHub. O endereço vem de `repository`, no `nucleo\Cargo.toml`; a variável `BITTRAKER_ORIGEM`, na compilação, troca por outro.
 - **Remover** apaga o módulo, o mapa e os ícones. Ficam as marcações e as anotações.
 - **Cada jogo tem versão própria**, no `jogos\catalogo.json`; o `monta.ps1` passa para o `modulo.json` de cada um:
   - `versao`: a do jogo. Mudou rota, dica, texto, mapa ou itens dele: aumentar.
@@ -131,7 +131,7 @@ Botão no canto direito ou **Ctrl+B**. Mostra os jogos com suporte; em cinza, os
 - Mudou o `Cargo.lock`: rodar `node docs/licencas.mjs`.
 
 ## Atualizador
-Código em `launcher\src\atualizador.rs`.
+Código em `nucleo\src\atualizador.rs`.
 
 - **Procura** pelo redirecionamento de `releases/latest`, sem usar a API: vale a etiqueta `v<versão>` do último lançamento que não seja prévia.
 - **Baixa** o `Bittraker.zip` para `dados\atualizacao\` e só aceita se tiver o programa, a DLL e o `versao.txt` da versão anunciada.
@@ -145,7 +145,7 @@ Código em `launcher\src\atualizador.rs`.
 
 ### Publicar o programa
 0. Publicar antes os jogos que mudaram: o programa novo procura por eles ao abrir.
-1. Mudar `version` no `launcher\Cargo.toml`.
+1. Mudar `version` no `janela\Cargo.toml` e no `nucleo\Cargo.toml`: um teste confere se são iguais.
 2. Rodar `monta.ps1`.
 3. `gh release create v<versão> pacote\Bittraker.zip`. Quem procurar no meio do envio recebe erro e tenta de novo mais tarde.
 
@@ -153,7 +153,7 @@ Código em `launcher\src\atualizador.rs`.
 Só entra jogo com suporte. Falta de qualquer um destes passos deixa o jogo fora da biblioteca.
 1. **Na biblioteca:** uma entrada em `jogos\catalogo.json` (vai dentro do programa), com a `versao` dele, e o extrator em `$extrator`, no `monta.ps1`.
 2. **Rota e coleções:** criar `jogos\<nome>\jogo.json` seguindo o do Elden Ring (`fases`, `lendarios`, `conquistas`). Sem `leitor`, os passos são marcados à mão. O inglês dos textos vai num `en.json` ao lado.
-3. **Marcando sozinho pelo save:** um leitor em `launcher\src\leitores\`, registrado em `leitor()` no `mod.rs`, e `"leitor"` no `jogo.json`.
+3. **Marcando sozinho pelo save:** um leitor em `nucleo\src\leitores\`, registrado em `leitor()` no `mod.rs`, e `"leitor"` no `jogo.json`.
 
 `cor` (opcional) é a cor de destaque na janela e no overlay; sem ela, a janela tira uma da capa do jogo.
 

@@ -283,7 +283,7 @@ impl Janela {
             .child(div().relative().flex().map(|d| if lateral { d.h_full() } else { d.min_h(px(minimo)) }).map(|d| if em_pe { d.flex_col().items_start().justify_end().gap(px(18.)) } else { d.items_end().justify_between().gap_8() }).pt(px(folga.0)).px(px(folga.1)).pb(px(folga.2)).child(dentro).children(placar));
         // As estantes.
         let mut pagina = div().id("tela").size_full().overflow_y_scroll().track_scroll(&self.inicio.rola).pt(px(match m.layout { Layout::Moldura => if m.estreita { 100. } else { 84. }, Layout::Lateral => 64., _ => 0. })).pb(px(110.));
-        let avisos: Vec<String> = self.app.avisos.iter().cloned().chain(v["erro"].as_str().map(|e| if conq.is_empty() { e.to_string() } else { tf!("Leitura pausada: {}. Mostrando o último estado bom.", e) })).collect();
+        let avisos: Vec<String> = self.app.avisos.iter().chain(&self.estranhos).cloned().chain(v["erro"].as_str().map(|e| if conq.is_empty() { e.to_string() } else { tf!("Leitura pausada: {}. Mostrando o último estado bom.", e) })).collect();
         if !avisos.is_empty() { let avisos = &avisos; pagina = pagina.child(div().mx(px(m.lado.min(28.))).mt(px(if matches!(m.layout, Layout::Palco | Layout::Mural) { 90. } else { 0. })).mb_4().child(aviso(avisos.join(" "), t))); }
         let palco = if lateral { Some(palco) } else { pagina = pagina.child(palco); None };
         let acabou = |f: &Value, a: &str, b: &str| f[a].as_u64().unwrap_or(0) >= f[b].as_u64().unwrap_or_else(|| lista(&f["passos"]).len() as u64);

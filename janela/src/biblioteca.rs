@@ -34,13 +34,13 @@ impl Janela {
     fn livro(&self, j: &Value, largo: f32, t: &Tema, w: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let (id, aqui, vai) = (s(j, "id").to_string(), j["aqui"] == true, self.como_vai(j));
         let aceso = aqui || self.jogo.is_empty();
-        let selo = if s(j, "estado") == "erro" { "Não deu certo" } else if vai.pondo { if aqui { "Atualizando…" } else { "Baixando…" } } else if vai.lendo { "Lendo o jogo…" } else if vai.mapa.is_some() { "Compilando o mapa" } else if aqui && j["velho"] == true { "Versão nova" } else { "" };
+        let selo = if s(j, "estado") == "erro" { if aqui { "Não atualizou" } else { "Não baixou" } } else if vai.pondo { if aqui { "Atualizando…" } else { "Baixando…" } } else if vai.lendo { "Lendo o jogo…" } else if vai.mapa.is_some() { "Compilando o mapa" } else if aqui && j["velho"] == true { "Versão nova" } else { "" };
         let (alto, forte, c) = (largo * 1.5, t.forte, cor(s(j, "cor")));
         let grupo = SharedString::from(format!("livro-{id}"));
         let foto = self.retrato(j, alto, w, cx);
         let (abre, tira) = (id.clone(), id.clone());
         let mut q = div().group(grupo.clone()).relative().w(px(largo)).h(px(alto)).rounded(px(22.)).overflow_hidden().bg(h(0x1f1f23ff)).border_3().border_color(h(0)).hover(move |x| x.border_color(forte))
-            .child(div().id(SharedString::from(format!("capa-{id}"))).size_full().cursor_pointer().flex().items_center().justify_center().map(|d| match foto { Some(i) => d.child(img(i).size_full().object_fit(ObjectFit::Cover).rounded(px(19.)).grayscale(!aceso).opacity(if aceso { 1. } else { 0.55 })), None => d.p_4().text_color(h(0xf3f4f7ff)).child(s(j, "nome").to_string()) }).on_click(cx.listener(move |e, _, _, cx| { e.livro = Some(abre.clone()); e.apagando = None; cx.notify() })));
+            .child(div().id(SharedString::from(format!("capa-{id}"))).when(s(j, "estado") == "erro", |d| d.tooltip(dica(s(j, "texto").to_string()))).size_full().cursor_pointer().flex().items_center().justify_center().map(|d| match foto { Some(i) => d.child(img(i).size_full().object_fit(ObjectFit::Cover).rounded(px(19.)).grayscale(!aceso).opacity(if aceso { 1. } else { 0.55 })), None => d.p_4().text_color(h(0xf3f4f7ff)).child(s(j, "nome").to_string()) }).on_click(cx.listener(move |e, _, _, cx| { e.livro = Some(abre.clone()); e.apagando = None; cx.notify() })));
         if !selo.is_empty() { q = q.child(div().absolute().left_3().top_3().px_3().py(px(5.)).rounded(px(20.)).bg(h(0x000000b8)).text_color(h(0xffffffff)).text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).child(tr(selo))); }
         if let Some(f) = vai.mapa.or((vai.pondo || vai.lendo).then_some(0.4)) { q = q.child(div().absolute().left_3().right_3().bottom_3().child(barra(f, &Tema { cor: c.into(), ..*t }))); }
         if self.apagando.as_ref() == Some(&id) && self.livro.is_none() { q = q.child(div().id("certeza").occlude().absolute().inset_0().p_4().flex().flex_col().justify_end().bg(h(0x08080ae8)).text_color(h(0xf3f4f7ff)).child(self.pergunta(j, t, cx))); }

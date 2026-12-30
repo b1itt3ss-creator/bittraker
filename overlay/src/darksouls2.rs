@@ -1,5 +1,5 @@
 //! Dark Souls II (Scholar of the First Sin): aberto pelo tracker, o jogo fica fora da rede e conta onde você está, e a linha "Tela cheia" do menu de vídeo ganha a janela sem bordas.
-//! O código do jogo não é mudado: são dois ponteiros de uma tabela dele, só na memória. Quem tira a moldura é o tracker, pelo Windows (`launcher/src/bordas.rs`).
+//! O código do jogo não é mudado: são dois ponteiros de uma tabela dele, só na memória. Quem tira a moldura é o tracker, pelo Windows (`nucleo/src/bordas.rs`).
 use crate::abiotic::Olho;
 use crate::darksouls3::{base, matriz, troca};
 use crate::eldenring::ler;

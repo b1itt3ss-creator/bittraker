@@ -5,6 +5,10 @@ edition = "2024"
 license = "GPL-3.0-or-later"
 description = "A janela do Bittraker, desenhada pela placa de vídeo com o GPUI"
 build = "build.rs"
+repository = "https://github.com/madebybit/bittraker"
+[[bin]]
+name = "bittraker"
+path = "src/main.rs"
 [dependencies]
 nucleo = { path = "../nucleo" }
 idioma = { path = "../idioma" }

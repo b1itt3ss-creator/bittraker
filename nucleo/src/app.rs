@@ -53,13 +53,14 @@ pub enum Msg { Tick, /** O save ou as conquistas de um jogo mudaram. */ Save(Str
 /// O que a janela precisa saber depois de uma mensagem ou de um pedido.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Saida {
-    /// Algo do estado geral mudou: vale o `payload` ou a leitura direta.
+    /// Algo do estado geral mudou: a janela relê o que mostra.
     Estado,
     /// O progresso no mapa de um jogo: `flags`, `itens` e `manual`.
     Progresso(String, Value),
     /// Onde o personagem está: `[mapa, posição]`, e se é do jogo aberto agora.
     Onde(String, Value, bool),
-    Capas, CapasDaBiblioteca, Arte(String),
+    /// Um jogo entrou ou mudou de versão: o tamanho dele é outro.
+    Modulos,
     AndaMapa(String, f64, String),
 }
 /// Por onde as tarefas em segundo plano mandam mensagens para quem cuida da janela.
@@ -101,11 +102,6 @@ fn estado_com_defeito() {
     poe(r#"{"conta":"#); let (v, a) = le_estado(&d).unwrap(); assert!(v["conta"] == 7 && a.is_some());
     assert_eq!(fs::read_to_string(d.join("estado-com-defeito.json")).unwrap(), r#"{"conta":"#);
     fs::remove_dir_all(&d).unwrap();
-}
-
-fn de_base64(t: &str) -> Vec<u8> {
-    let v = |c: u8| match c { b'A'..=b'Z' => c - b'A', b'a'..=b'z' => c - b'a' + 26, b'0'..=b'9' => c - b'0' + 52, b'+' => 62, _ => 63 } as u32;
-    t.trim_end_matches('=').as_bytes().chunks(4).flat_map(|c| { let n = c.iter().fold(0, |a, x| a << 6 | v(*x)) << (6 * (4 - c.len())); (0..c.len() - 1).map(move |i| (n >> (16 - 8 * i)) as u8) }).collect()
 }
 
 /// No automático, o Bittraker segue o sistema: português se ele estiver em português, inglês em qualquer outro caso.
@@ -235,7 +231,7 @@ impl App {
     /// A janela sem bordas que fica por conta do Bittraker: só a do Dark Souls II.
     fn poe_bordas(&self) { bordas::liga(self.jogos.iter().any(|t| t.id == "darksouls2" && !t.state.sem.iter().any(|s| s == "bordas"))); }
     /// Mods deixados na pasta de um jogo que lista os `originais`: abertos pela Steam, eles carregariam no modo online.
-    fn estranhos(&self) -> Vec<String> {
+    pub fn estranhos(&self) -> Vec<String> {
         let l = steam::installed(&self.root);
         self.jogos.iter().filter_map(|t| {
             let (a, i) = (&t.data["abrir"], l.iter().find(|i| i.appid == t.appid)?);
@@ -243,12 +239,6 @@ impl App {
             (!n.is_empty()).then(|| tf!("Há arquivos que não são do jogo na pasta do {}: {}. Tire antes de abrir pela Steam: online eles podem dar ban.", t.data["nome"].as_str().unwrap_or(&t.id), n.join(", ")))
         }).collect()
     }
-    pub fn payload(&self) -> Value {
-        json!({ "jogos": self.jogos.iter().map(|t| &t.view).collect::<Vec<_>>(), "sem": self.jogos.iter().map(|t| (t.id.clone(), json!(t.state.sem))).collect::<Map<_, _>>(), "semAoAbrir": self.sem_ao_abrir, "visual": self.visual, "avisos": self.avisos.iter().cloned().chain(self.estranhos()).collect::<Vec<_>>(), "rodando": self.rodando, "versao": modulos::VERSAO, "idioma": self.idioma, "repo": modulos::REPO, "atualiza": { "estado": self.atualiza.0, "versao": self.atualiza.1, "texto": self.atualiza.2 }, "biblioteca": self.biblioteca(),
-            "mundos": self.preparo.iter().map(|(k, (e, t))| (k.clone(), json!({ "estado": e, "texto": t, "notas": self.notas(k), "mapa": self.mapas.get(k).map(|(e, q, t)| json!({ "estado": e, "foi": q, "texto": t, "nitidez": mundo::nitidez(&self.base.join("dados").join(k)) })) }))).collect::<Map<_, _>>() })
-    }
-    /// Pontos que a própria pessoa marcou no mapa.
-    fn notas(&self, jogo: &str) -> Option<Value> { serde_json::from_slice(&fs::read(self.base.join(format!("dados/{jogo}-notas.json"))).ok()?).ok() }
     /// O que foi marcado à mão no mapa de dentro do jogo: o overlay deixa um arquivo por marcação.
     fn marcados_no_jogo(&mut self) -> bool {
         let mut mudou = false;
@@ -397,31 +387,18 @@ impl App {
     /// Executa um pedido da janela. Devolve o que ela precisa receber de volta, além do estado.
     pub fn command(&mut self, m: &Value) -> Vec<Saida> {
         self.mexeu = true;
-        use Saida::*;
         let s = |k: &str| m[k].as_str().unwrap_or("").to_string();
         let jogo = s("jogo");
         let pos = self.jogos.iter().position(|t| t.id == jogo);
         match (m["c"].as_str().unwrap_or(""), pos) {
-            ("pronto", _) => return vec![Capas],
-            // Pontos e pinos prontos para o overlay desenhar no mapa do próprio jogo.
-            ("nomapa", Some(_)) => {
-                let d = self.base.join("dados").join(&jogo);
-                if fs::write(d.join("no-mapa.png"), de_base64(m["pinos"].as_str().unwrap_or(""))).is_ok() { tracker::write(&d.join("no-mapa.json"), m["dados"].to_string()); }
-                return vec![];
-            }
-            // Onde fica cada passo, para o overlay marcar no mapa do próprio jogo.
-            ("passos", Some(_)) => { tracker::write(&self.base.join("dados").join(&jogo).join("passos.json"), m["dados"].to_string()); return vec![]; }
             ("notas", Some(_)) if m["notas"].is_array() => tracker::write(&self.base.join(format!("dados/{jogo}-notas.json")), m["notas"].to_string()),
-            ("mundo", _) => return self.progresso(true),
             ("marcar", Some(i)) => self.jogos[i].mark(&s("chave"), m["feito"] == true),
             ("personagem", Some(i)) => self.jogos[i].select(&s("chave")),
-            ("arte", Some(_)) => return vec![Arte(jogo)],
             ("recurso", Some(i)) if ["mapa", "passos", "bordas"].contains(&s("qual").as_str()) => self.jogos[i].recurso(&s("qual"), m["ligado"] == true),
             ("visual", _) => { self.visual = Visual::de(m); for t in &mut self.jogos { t.usa_visual(self.visual.para_jogo()); } }
             ("ordem", _) => { self.ordem = serde_json::from_value(m["ordem"].clone()).unwrap_or_default(); self.ordena(); }
             ("abrir", _) if s("url").starts_with("https://") => { abrir::shell(&s("url")); return vec![] }
             ("procurar", _) => self.procurar_versao(),
-            ("biblioteca", _) => return vec![CapasDaBiblioteca],
             ("instalar", _) => self.instalar(&jogo),
             ("compilar", Some(_)) => self.compilar(&jogo, m["nitidez"].as_u64().unwrap_or(1).clamp(1, 4) as u8),
             ("apaga-mapa", Some(_)) if !self.ocupado(&jogo) && self.mapas.contains_key(&jogo) => {
@@ -500,7 +477,7 @@ impl App {
                 self.preparar_mundos(Some(&id));
                 dirty = true;
             }
-            Msg::Modulo(id, r) => { self.instalou(&id, r); out.push(Saida::Capas); dirty = true; }
+            Msg::Modulo(id, r) => { self.instalou(&id, r); out.push(Saida::Modulos); dirty = true; }
             Msg::Atualiza(e, v, t) => { self.atualiza = (e, v, t); dirty = true; }
             Msg::Jogos(m) => {
                 self.novos = m;
