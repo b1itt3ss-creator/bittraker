@@ -1,5 +1,6 @@
-//! A biblioteca: os jogos com suporte. Cada um se instala e se remove; em cinza, os que não estão aqui.
+//! A biblioteca: os jogos com suporte. Cada um se instala e se remove; em cinza, os que não estão aqui, a não ser que nenhum esteja.
 use crate::imagens::{Imagens, Trato};
+use crate::mundo::norm;
 use crate::pecas::*;
 use crate::perfil::cor;
 use crate::tema::{Tema, h, tema};
@@ -32,18 +33,19 @@ impl Janela {
     }
     fn livro(&self, j: &Value, largo: f32, t: &Tema, w: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let (id, aqui, vai) = (s(j, "id").to_string(), j["aqui"] == true, self.como_vai(j));
+        let aceso = aqui || self.jogo.is_empty();
         let selo = if s(j, "estado") == "erro" { "Não deu certo" } else if vai.pondo { if aqui { "Atualizando…" } else { "Baixando…" } } else if vai.lendo { "Lendo o jogo…" } else if vai.mapa.is_some() { "Compilando o mapa" } else if aqui && j["velho"] == true { "Versão nova" } else { "" };
         let (alto, forte, c) = (largo * 1.5, t.forte, cor(s(j, "cor")));
         let grupo = SharedString::from(format!("livro-{id}"));
         let foto = self.retrato(j, alto, w, cx);
         let (abre, tira) = (id.clone(), id.clone());
         let mut q = div().group(grupo.clone()).relative().w(px(largo)).h(px(alto)).rounded(px(22.)).overflow_hidden().bg(h(0x1f1f23ff)).border_3().border_color(h(0)).hover(move |x| x.border_color(forte))
-            .child(div().id(SharedString::from(format!("capa-{id}"))).size_full().cursor_pointer().flex().items_center().justify_center().map(|d| match foto { Some(i) => d.child(img(i).size_full().object_fit(ObjectFit::Cover).rounded(px(19.)).grayscale(!aqui).opacity(if aqui { 1. } else { 0.55 })), None => d.p_4().text_color(h(0xf3f4f7ff)).child(s(j, "nome").to_string()) }).on_click(cx.listener(move |e, _, _, cx| { e.livro = Some(abre.clone()); e.apagando = None; cx.notify() })));
+            .child(div().id(SharedString::from(format!("capa-{id}"))).size_full().cursor_pointer().flex().items_center().justify_center().map(|d| match foto { Some(i) => d.child(img(i).size_full().object_fit(ObjectFit::Cover).rounded(px(19.)).grayscale(!aceso).opacity(if aceso { 1. } else { 0.55 })), None => d.p_4().text_color(h(0xf3f4f7ff)).child(s(j, "nome").to_string()) }).on_click(cx.listener(move |e, _, _, cx| { e.livro = Some(abre.clone()); e.apagando = None; cx.notify() })));
         if !selo.is_empty() { q = q.child(div().absolute().left_3().top_3().px_3().py(px(5.)).rounded(px(20.)).bg(h(0x000000b8)).text_color(h(0xffffffff)).text_size(px(13.)).font_weight(FontWeight::SEMIBOLD).child(tr(selo))); }
         if let Some(f) = vai.mapa.or((vai.pondo || vai.lendo).then_some(0.4)) { q = q.child(div().absolute().left_3().right_3().bottom_3().child(barra(f, &Tema { cor: c.into(), ..*t }))); }
         if self.apagando.as_ref() == Some(&id) && self.livro.is_none() { q = q.child(div().id("certeza").occlude().absolute().inset_0().p_4().flex().flex_col().justify_end().bg(h(0x08080ae8)).text_color(h(0xf3f4f7ff)).child(self.pergunta(j, t, cx))); }
         else if aqui && j["ocupado"] != true { q = q.child(div().id(SharedString::from(format!("lixo-{id}"))).absolute().right_2().top_2().size(px(40.)).rounded_full().flex().items_center().justify_center().bg(h(0x000000b8)).cursor_pointer().invisible().group_hover(grupo, |x| x.visible()).hover(|x| x.bg(h(0xc42b1cff))).child(ic(LIXO, 20., h(0xffffffff))).on_click(cx.listener(move |e, _, _, cx| { e.apagando = Some(tira.clone()); cx.notify() }))); }
-        div().w(px(largo)).child(q).child(div().mt_3().text_center().text_size(px(16.)).font_weight(FontWeight::SEMIBOLD).text_color(if aqui { t.texto } else { t.suave }).child(s(j, "nome").to_string()))
+        div().w(px(largo)).child(q).child(div().mt_3().text_center().text_size(px(16.)).font_weight(FontWeight::SEMIBOLD).text_color(if aceso { t.texto } else { t.suave }).child(s(j, "nome").to_string()))
     }
     fn detalhes(&self, j: &Value, t: &Tema, w: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let (id, aqui, vai) = (s(j, "id").to_string(), j["aqui"] == true, self.como_vai(j));
@@ -70,7 +72,7 @@ impl Janela {
             } else { pes = pes.child(instala(if s(j, "estado") == "erro" { "Tentar de novo" } else if vai.pondo { "Baixando…" } else { "Baixar" }, true, cx)); }
             d = d.child(pes);
         }
-        div().flex().flex_wrap().items_center().gap(px(56.)).px(px(56.)).py_5().children(foto.map(|i| img(i).flex_none().w(px(320.)).h(px(480.)).rounded(px(24.)).object_fit(ObjectFit::Cover).grayscale(!aqui))).child(d)
+        div().flex().flex_wrap().items_center().gap(px(56.)).px(px(56.)).py_5().children(foto.map(|i| img(i).flex_none().w(px(320.)).h(px(480.)).rounded(px(24.)).object_fit(ObjectFit::Cover).grayscale(!aqui && !self.jogo.is_empty()))).child(d)
     }
     /// Um passo para trás: a confirmação, os detalhes e, por fim, a biblioteca.
     pub fn volta_biblioteca(&mut self, cx: &mut Context<Self>) { if self.apagando.take().is_none() && self.livro.take().is_none() { self.biblioteca = self.jogo.is_empty(); } cx.notify(); }
@@ -83,7 +85,7 @@ impl Janela {
         let cada = (largo - 20. * (n - 1.)) / n;
         let primeiro = self.jogo.is_empty();
         let aberto = self.livro.as_ref().and_then(|id| l.iter().find(|j| j["id"] == id.as_str())).cloned();
-        let corpo = match &aberto { Some(j) => self.detalhes(j, &t, w, cx).into_any_element(), None => div().flex().flex_wrap().gap_x(px(20.)).gap_y(px(26.)).px(px(56.)).pt_3().pb(px(40.)).children(l.iter().map(|j| self.livro(j, cada.min(300.), &t, w, cx).into_any_element()).collect::<Vec<_>>()).into_any_element() };
+        let corpo = match &aberto { Some(j) => self.detalhes(j, &t, w, cx).into_any_element(), None => { let q = norm(self.busca_livro.read(cx).texto.trim()); l.retain(|j| norm(s(j, "nome")).contains(&q)); if l.is_empty() { div().px(px(56.)).py_5().text_color(t.suave).child(tr("Nenhum jogo com esse nome.")).into_any_element() } else { div().flex().flex_wrap().gap_x(px(20.)).gap_y(px(26.)).px(px(56.)).pt_3().pb(px(40.)).children(l.iter().map(|j| self.livro(j, cada.min(300.), &t, w, cx).into_any_element()).collect::<Vec<_>>()).into_any_element() } } };
         let (estado, versao, texto) = &self.app.atualiza;
         let jogando = self.app.playing();
         let conta = match *estado { "procurando" => tr("Procurando versão nova…").into(), "baixando" => tf!("Baixando a {}…", versao), "pronta" if jogando => tf!("A {} está pronta. Feche o jogo para atualizar.", versao), "pronta" => tf!("A {} está pronta e entra na próxima vez que você abrir.", versao), "em-dia" => tr("Está na última versão.").into(), "feita" => tr("Acabou de ser atualizado.").into(), "erro" => texto.clone(), _ => String::new() };
@@ -91,10 +93,11 @@ impl Janela {
             .when(*estado == "pronta" && !jogando, |d| d.child(botao("atualizar", tr("Atualizar agora"), false, &t).on_click(cx.listener(|e, _, _, cx| if e.app.atualizar() { cx.quit() }))))
             .when(!["procurando", "baixando", "pronta"].contains(estado), |d| d.child(botao("procurar", tr("Procurar atualização"), false, &t).on_click(cx.listener(|e, _, _, cx| e.pede(&json!({ "c": "procurar" }), cx)))));
         div().id("biblioteca").occlude().absolute().inset_0().flex().flex_col().bg(t.fundo)
-            .child(div().flex().flex_none().items_start().gap_3().pt(px(36.)).pb_4().pl(px(46.)).pr(px(170.)).window_control_area(WindowControlArea::Drag).when(primeiro && aberto.is_none(), |d| d.pl(px(56.))).when(!primeiro || aberto.is_some(), |d| d.child(redondo("volta", VOLTA, 40., &t).on_click(cx.listener(|e, _, _, cx| e.volta_biblioteca(cx))))).child(div().flex_1().child(div().text_size(px(34.)).line_height(relative(1.2)).font_weight(FontWeight::BOLD).child(tr(if primeiro { "Escolha seu primeiro jogo" } else { "Biblioteca" }))).when(aberto.is_none(), |d| d.child(div().text_color(t.suave).child(tr("Os jogos que o Bittraker acompanha. Baixe só os que você joga."))))))
+            .child(div().flex().flex_none().items_start().gap_3().pt(px(36.)).pb_4().pl(px(46.)).pr(px(crate::LARGURA_BOTOES + 14.)).window_control_area(WindowControlArea::Drag).when(primeiro && aberto.is_none(), |d| d.pl(px(56.))).when(!primeiro || aberto.is_some(), |d| d.child(redondo("volta", VOLTA, 40., &t).on_click(cx.listener(|e, _, _, cx| e.volta_biblioteca(cx))))).child(div().flex_1().child(div().text_size(px(34.)).line_height(relative(1.2)).font_weight(FontWeight::BOLD).child(tr(if primeiro { "Escolha seu primeiro jogo" } else { "Biblioteca" }))).when(aberto.is_none(), |d| d.child(div().text_color(t.suave).child(tr("Os jogos que o Bittraker acompanha. Baixe só os que você joga."))))))
+            .when(aberto.is_none(), |d| d.child(div().flex_none().px(px(56.)).pt_1().pb_4().child(div().w(px(360.)).max_w_full().child(self.busca_livro.clone()))))
             .child(div().id("rola").flex().flex_col().flex_1().min_h_0().overflow_y_scroll().child(div().flex_1().child(corpo)).child(pe))
     }
-    pub fn abre_biblioteca(&mut self, cx: &mut Context<Self>) { self.biblioteca = !self.biblioteca || self.jogo.is_empty(); self.livro = None; self.apagando = None; self.pesa(cx); cx.notify(); }
+    pub fn abre_biblioteca(&mut self, cx: &mut Context<Self>) { self.biblioteca = !self.biblioteca || self.jogo.is_empty(); self.livro = None; self.apagando = None; self.busca_livro.update(cx, |b, cx| { b.dica = tr("Buscar jogo").into(); b.poe("", cx) }); self.pesa(cx); cx.notify(); }
     /// Quanto cada jogo ocupa: lê milhares de arquivos, então vai fora da linha da janela.
     pub fn pesa(&mut self, cx: &mut Context<Self>) {
         let (base, ids): (_, Vec<String>) = (self.app.base.clone(), self.app.jogos.iter().map(|j| j.id.clone()).collect());

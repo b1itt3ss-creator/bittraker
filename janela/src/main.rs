@@ -44,7 +44,7 @@ struct Arrasto { i: usize, de: f32, agora: f32, rolou: f32, andou: bool }
 const PASSO: f32 = 102.;
 pub struct Janela {
     app: Nucleo, avisos: Receiver<Msg>, jogo: String, aba: Aba, mapas: HashMap<String, Option<Entity<Mapa>>>, progresso: HashMap<String, Value>, onde: HashMap<String, (Value, bool)>,
-    biblioteca: bool, livros: Value, livro: Option<String>, apagando: Option<String>, pesos: HashMap<String, u64>, guardado: Value, carteiro: no_jogo::Carteiro, /** A vez de cada montagem para o overlay: a que ficou velha para no meio. */ entregas: HashMap<(String, bool), u32>, /** Os passos que faltavam na última entrega. */ faltavam: HashMap<String, String>, foco: FocusHandle, volta: u32, inicio: inicio::Inicio, pub compila: compila::Compila, pub visuais: visual::Visuais, /** Quando a página apareceu: ela surge aos poucos. */ surgiu: Instant, relato: relato::Relato, busca_geral: geral::Geral, /** Quem recebe o teclado assim que a janela for desenhada. */ foca: Option<FocusHandle>, /** O jogo que está sendo arrastado na barra. */ arrasto: Option<Arrasto>, arrastou: bool, rola_jogos: ScrollHandle, /** Avisos do que acabou de ser feito. */ recados: Vec<(String, Instant)>, viu_novidade: bool, busca: Entity<entrada::Entrada>,
+    biblioteca: bool, /** A busca da biblioteca. */ busca_livro: Entity<entrada::Entrada>, livros: Value, livro: Option<String>, apagando: Option<String>, pesos: HashMap<String, u64>, guardado: Value, carteiro: no_jogo::Carteiro, /** A vez de cada montagem para o overlay: a que ficou velha para no meio. */ entregas: HashMap<(String, bool), u32>, /** Os passos que faltavam na última entrega. */ faltavam: HashMap<String, String>, foco: FocusHandle, volta: u32, inicio: inicio::Inicio, pub compila: compila::Compila, pub visuais: visual::Visuais, /** Quando a página apareceu: ela surge aos poucos. */ surgiu: Instant, relato: relato::Relato, busca_geral: geral::Geral, /** Quem recebe o teclado assim que a janela for desenhada. */ foca: Option<FocusHandle>, /** O jogo que está sendo arrastado na barra. */ arrasto: Option<Arrasto>, arrastou: bool, rola_jogos: ScrollHandle, /** Avisos do que acabou de ser feito. */ recados: Vec<(String, Instant)>, viu_novidade: bool, busca: Entity<entrada::Entrada>,
 }
 
 impl Janela {
@@ -56,9 +56,11 @@ impl Janela {
         let jogo = app.jogos.iter().map(|j| &j.id).find(|j| guardado["jogo"] == j.as_str()).or(app.jogos.first().map(|j| &j.id)).cloned().unwrap_or_default();
         let foco = cx.focus_handle();
         let busca = cx.new(|cx| entrada::Entrada::nova(tr("Buscar conquista"), Some(LUPA), 60, cx));
+        let busca_livro = cx.new(|cx| entrada::Entrada::nova(tr("Buscar jogo"), Some(LUPA), 60, cx));
+        cx.subscribe(&busca_livro, |_: &mut Self, _, _: &entrada::Mudou, cx| cx.notify()).detach();
         cx.subscribe(&busca, |_: &mut Self, _, _: &entrada::Mudou, cx| cx.notify()).detach();
         w.focus(&foco, cx);
-        let mut e = Janela { /* Sem jogo nenhum, a janela é a Biblioteca. */ biblioteca: jogo.is_empty(), livros: app.biblioteca(), app, avisos, jogo, aba: Aba::Inicio, mapas: HashMap::new(), progresso: HashMap::new(), onde: HashMap::new(), livro: None, apagando: None, pesos: HashMap::new(), guardado, carteiro: no_jogo::Carteiro::novo(), entregas: HashMap::new(), faltavam: HashMap::new(), foco, volta: 0, inicio: Default::default(), compila: Default::default(), visuais: visual::Visuais::novo(cx), surgiu: Instant::now(), relato: relato::Relato::novo(cx), busca_geral: geral::Geral::nova(cx), foca: None, arrasto: None, arrastou: false, rola_jogos: ScrollHandle::new(), recados: vec![], viu_novidade: false, busca };
+        let mut e = Janela { /* Sem jogo nenhum, a janela é a Biblioteca. */ biblioteca: jogo.is_empty(), busca_livro, livros: app.biblioteca(), app, avisos, jogo, aba: Aba::Inicio, mapas: HashMap::new(), progresso: HashMap::new(), onde: HashMap::new(), livro: None, apagando: None, pesos: HashMap::new(), guardado, carteiro: no_jogo::Carteiro::novo(), entregas: HashMap::new(), faltavam: HashMap::new(), foco, volta: 0, inicio: Default::default(), compila: Default::default(), visuais: visual::Visuais::novo(cx), surgiu: Instant::now(), relato: relato::Relato::novo(cx), busca_geral: geral::Geral::nova(cx), foca: None, arrasto: None, arrastou: false, rola_jogos: ScrollHandle::new(), recados: vec![], viu_novidade: false, busca };
         e.confere_modo(cx);
         cx.observe_window_appearance(w, |e, _, cx| e.confere_modo(cx)).detach();
         e.pinta(cx);
@@ -211,13 +213,10 @@ impl Janela {
         let (pronta, feita) = (*estado == "pronta" && !self.app.playing(), *estado == "feita" && !self.viu_novidade);
         let nova = (pronta || feita).then(|| botao("nova", if pronta { format!("{}{versao}", tr("Atualizar para ")) } else { format!("{}{versao}", tr("Novidades da ")) }, true, t).occlude().flex_none().bg(t.cor).text_color(t.escuro).tooltip(dica(tr(if pronta { "Fecha e abre o Bittraker na versão nova. Suas marcações ficam." } else { "Abre a página da versão no GitHub" })))
             .on_click(cx.listener(move |e, _, _, cx| if pronta { if e.app.atualizar() { cx.quit() } } else { e.viu_novidade = true; e.pede(&json!({ "c": "abrir", "url": format!("{}/releases/tag/v{}", nucleo::modulos::REPO, nucleo::modulos::VERSAO) }), cx) })));
-        div().absolute().top_0().left_0().right_0().flex().items_center().gap(px(10.)).h(px(84.)).pt(px(4.)).pl(px(28.)).pr(px(158.)).window_control_area(WindowControlArea::Drag)
-            .child(div().text_size(px(19.)).font_weight(FontWeight::BOLD).map(|d| if t.claro { d.px_4().py(px(6.)).rounded(px(22.)).bg(t.s1) } else { d.pr_2() }).child("Bittraker"))
+        div().absolute().top_0().left_0().right_0().flex().items_center().gap(px(10.)).h(px(84.)).pt(px(4.)).pl(px(28.)).pr(px(LARGURA_BOTOES + 14.)).window_control_area(WindowControlArea::Drag)
+            .when(w.viewport_size().width >= px(560.), |d| d.child(div().text_size(px(19.)).font_weight(FontWeight::BOLD).map(|d| if t.claro { d.px_4().py(px(6.)).rounded(px(22.)).bg(t.s1) } else { d.pr_2() }).child("Bittraker")))
             .child(div().id("jogos").relative().occlude().flex().min_w_0().gap_1().overflow_x_scroll().restrict_scroll_to_axis().track_scroll(&self.rola_jogos).children(jogos).children(mao))
             .child(div().flex_1()).children(nova)
-            .child(redondo("abre-biblioteca", LIVROS, 44., t).occlude().bg(t.flut).tooltip(dica(tr("Biblioteca (Ctrl+B)"))).on_click(cx.listener(|e, _, _, cx| e.abre_biblioteca(cx))))
-            .child(redondo("abre-relato", BANDEIRA, 44., t).occlude().bg(t.flut).tooltip(dica(tr("Reportar um problema (Ctrl+R)"))).on_click(cx.listener(|e, _, _, cx| e.abre_relato(None, cx))))
-            .child(redondo("abre-visual", visual::VISUAL, 44., t).occlude().bg(t.flut).tooltip(dica(tr("Visual (Ctrl+T)"))).on_click(cx.listener(|e, _, _, cx| e.abre_visual(cx))))
     }
     /// Enquanto um jogo está na mão, a barra acompanha o mouse em qualquer lugar da janela.
     fn mao(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -264,13 +263,21 @@ impl Janela {
     fn anda_na_ordem(&mut self, n: isize, cx: &mut Context<Self>) { if let Some(i) = self.app.jogos.iter().position(|j| j.id == self.jogo) { if let Some(p) = i.checked_add_signed(n) { self.muda_ordem(i, p, cx); } } }
     /// Quanto o jogo na mão andou, e para que lugar ele vai.
     fn segue(&self, a: &Arrasto) -> (f32, usize) { let n = self.app.jogos.len() as f32; let dx = (a.agora - a.de + a.rolou - self.rola_jogos.offset().x.as_f32()).clamp(-(a.i as f32) * PASSO, (n - 1. - a.i as f32) * PASSO); (dx, (a.i as f32 + (dx / PASSO).round()) as usize) }
-    fn botoes(&self, w: &Window, t: &Tema) -> impl IntoElement + use<> {
+    /// Os do programa e os da janela, numa faixa só no canto.
+    fn botoes(&self, w: &Window, t: &Tema, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let s3 = t.s3;
         let b = |id: &'static str, d: &'static str, a: WindowControlArea| div().id(id).occlude().w(px(46.)).h(px(34.)).flex().items_center().justify_center().hover(move |x| x.bg(if a == WindowControlArea::Close { h(0xc42b1cff) } else { s3 })).window_control_area(a)
             .child(svg().data(format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" stroke="black"><path d="{d}"/></svg>"#).as_bytes()).size(px(10.)).text_color(t.texto));
+        // Com um diálogo aberto, os do programa esperam ele fechar.
+        let livre = !self.relato.aberto && !self.busca_geral.aberta && !self.compila.aberto && self.inicio.ficha.is_none();
+        let p = |id: &'static str, d: &'static str, on: bool| div().id(id).occlude().w(px(46.)).h(px(34.)).flex().items_center().justify_center().when(on, |x| x.bg(s3)).when(livre, |x| x.cursor_pointer().hover(move |x| x.bg(s3))).when(!livre, |x| x.opacity(0.35)).child(ic(d, 17., t.texto));
         // No Windows quem trata o clique é o sistema, pela área; no Linux, somos nós.
         let nossos = !cfg!(windows);
-        div().absolute().top_0().right_0().flex().bg(t.s1).rounded_bl(px(14.))
+        div().absolute().top_0().right_0().flex().items_center().bg(t.s1).rounded_bl(px(14.)).overflow_hidden()
+            .when(!self.jogo.is_empty(), |d| d.child(p("abre-biblioteca", LIVROS, self.biblioteca).tooltip(dica(tr("Biblioteca (Ctrl+B)"))).when(livre, |d| d.on_click(cx.listener(|e, _, _, cx| e.abre_biblioteca(cx))))))
+            .child(p("abre-relato", BANDEIRA, false).tooltip(dica(tr("Reportar um problema (Ctrl+R)"))).when(livre, |d| d.on_click(cx.listener(|e, _, _, cx| e.abre_relato(None, cx)))))
+            .child(p("abre-visual", visual::VISUAL, self.visuais.painel).tooltip(dica(tr("Visual (Ctrl+T)"))).when(livre, |d| d.on_click(cx.listener(|e, _, _, cx| e.abre_visual(cx)))))
+            .child(div().w(px(1.)).h(px(16.)).mx(px(6.)).bg(t.trilha))
             .child(b("minimiza", "M0 5h10", WindowControlArea::Min).when(nossos, |d| d.on_click(|_, w, _| w.minimize_window())))
             .child(b("maximiza", if w.is_maximized() { "M2.5 2.5v-2h7v7h-2M.5 2.5h7v7h-7z" } else { "M.5.5h9v9h-9z" }, WindowControlArea::Max).when(nossos, |d| d.on_click(|_, w, _| w.zoom_window())))
             .child(b("fecha", "M.5.5l9 9M9.5.5l-9 9", WindowControlArea::Close).when(nossos, |d| d.on_click(|_, w, cx| if !jogando(cx) { cx.quit() } else { w.minimize_window() })))
@@ -283,6 +290,8 @@ impl Depois for Context<'_, Janela> { fn defer_in_janela(&mut self, p: Value, _:
 /// O problema é num ponto do mapa: a ficha dele fecha e o relato abre.
 fn m_fecha(e: &mut Janela, cx: &mut Context<Janela>, p: String) { let eu = cx.entity(); let _ = e; cx.defer(move |cx| eu.update(cx, |e, cx| e.abre_relato(Some(relato::De::Ponto(p)), cx))); }
 
+/// A faixa de botões do canto: seis de 46 e o risco entre os grupos.
+const LARGURA_BOTOES: f32 = 289.;
 struct Jogando(WeakEntity<Janela>);
 impl Global for Jogando {}
 fn jogando(cx: &App) -> bool { cx.try_global::<Jogando>().and_then(|j| j.0.upgrade()).is_some_and(|e| e.read(cx).app.playing()) }
@@ -316,7 +325,7 @@ impl Render for Janela {
             .on_action(cx.listener(|e, _: &Antes, _, cx| e.anda_na_ordem(-1, cx))).on_action(cx.listener(|e, _: &Depois_, _, cx| e.anda_na_ordem(1, cx))).on_action(cx.listener(|_, _: &Proximo, w, cx| w.focus_next(cx))).on_action(cx.listener(|_, _: &Anterior, w, cx| w.focus_prev(cx))).on_action(cx.listener(|e, _: &Desfaz, _, cx| if e.visuais.cores { e.desfaz_cor(cx) }))
             .on_action(cx.listener(|e, _: &Volta, _, cx| if e.arrasto.take().is_some() { cx.notify() } else if e.busca_geral.aberta { e.fecha_geral(cx) } else if e.relato.aberto { e.fecha_relato(cx) } else if e.visuais.painel { e.visuais.painel = false; cx.notify() } else if e.visuais.cores { e.fecha_cores(cx) } else if e.biblioteca { e.volta_biblioteca(cx) } else if e.compila.aberto { e.compila = Default::default(); cx.notify() } else if e.fecha_dialogo(cx) {} else if e.inicio.ficha.take().is_some() || e.inicio.menu.take().is_some() { cx.notify() } else { cx.propagate() }))
             .child(div().absolute().inset_0().when(surge < 1., |d| d.opacity(surge)).child(corpo)).child(self.alto(w, &t, cx)).when(!self.jogo.is_empty(), |d| d.child(nav)).children(self.ficha(w, &t, cx)).children(dialogo).children(self.dialogo_nitidez(&t, cx)).children(self.painel_visual(w, &t, cx)).children(self.painel_cores(w, &t, cx))
-            .when(self.biblioteca, |d| d.child(self.tela_biblioteca(w, cx))).children(self.tela_relato(&t, cx)).children(self.tela_geral(w, &t, cx)).children(self.avisa(&t)).child(self.botoes(w, &t))
+            .when(self.biblioteca, |d| d.child(self.tela_biblioteca(w, cx))).children(self.tela_relato(&t, cx)).children(self.tela_geral(w, &t, cx)).children(self.avisa(&t)).child(self.botoes(w, &t, cx))
     }
 }
 
