@@ -10,7 +10,7 @@ pub fn teclas(cx: &mut App) {
         KeyBinding::new("ctrl-a", SelTudo, c), KeyBinding::new("ctrl-v", Cola, c), KeyBinding::new("ctrl-c", Copia, c), KeyBinding::new("ctrl-x", Recorta, c), KeyBinding::new("escape", Limpa, c), KeyBinding::new("enter", Aceita, c)]);
 }
 pub enum Mudou { Texto, Enter }
-pub struct Entrada { foco: FocusHandle, pub texto: String, dica: SharedString, icone: Option<&'static str>, maximo: usize, sel: Range<usize>, avesso: bool, marca: Option<Range<usize>>, linha: Option<ShapedLine>, lugar: Option<Bounds<Pixels>>, puxa: bool }
+pub struct Entrada { foco: FocusHandle, pub texto: String, pub dica: SharedString, icone: Option<&'static str>, maximo: usize, sel: Range<usize>, avesso: bool, marca: Option<Range<usize>>, linha: Option<ShapedLine>, lugar: Option<Bounds<Pixels>>, puxa: bool }
 impl EventEmitter<Mudou> for Entrada {}
 impl Focusable for Entrada { fn focus_handle(&self, _: &App) -> FocusHandle { self.foco.clone() } }
 

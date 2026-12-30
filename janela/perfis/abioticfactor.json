@@ -1,0 +1,483 @@
+{
+ "escala": 1,
+ "adapta": true,
+ "inteiro": true,
+ "andarPadrao": 0,
+ "primeira": null,
+ "viagem": "bonde",
+ "nomeViagem": "Estação de bonde",
+ "faltaViagem": "",
+ "papel": "#0b0c11",
+ "itensDe": 7,
+ "missoes": true,
+ "nomeMissoes": "Diário",
+ "peso": [],
+ "TXT": {
+  "pego": "Já pego",
+  "loja": ", você já pegou",
+  "esconde": "Esconder itens que já peguei alguma vez",
+  "tenho": "Você já pegou este item",
+  "outro": "Falta aqui, mas você já teve um",
+  "ja": "Já pego neste mundo",
+  "sem": "Os arquivos do jogo não ligam este item a um lugar.",
+  "total": "neste setor",
+  "abertas": "Faltam",
+  "fechadas": "Completos",
+  "fechada": "Já completo",
+  "aberta": "Ainda falta",
+  "busca": "Buscar em todo o diário",
+  "um": "entrada",
+  "mais": "entradas"
+ },
+ "SIMBOLO": {},
+ "COMO": {
+  "chao": ["Solto no cenário", "Solto no cenário"]
+ },
+ "SOBRE": {
+  "portal": ["Ainda não ativado.", "Já ativo."],
+  "porta": ["Ainda fechada.", "Já aberta."],
+  "teclado": ["Ainda trancado.", "Já aberto."],
+  "botao": ["", "Já apertado."],
+  "conserto": ["Ainda quebrado.", "Já consertado."],
+  "missao": ["Ainda em aberto.", "Já concluída."],
+  "conquista": ["A conquista sai aqui.", "Conquista feita."],
+  "terminal": ["Tem e-mail que você ainda não leu.", "Tudo lido."],
+  "compendio": ["Chegue perto para registrar.", "Já registrado."],
+  "mapa": ["Ainda não pego.", "Você já tem este."],
+  "roupa": ["", "Já vasculhado."],
+  "cofre": ["Ainda trancado.", "Já aberto."],
+  "caixote": ["", "Já quebrado."],
+  "recipiente": ["Ainda não aberto.", "Já aberto."],
+  "desmonte": ["", "Já desmontado."],
+  "corpo": ["", "Já vasculhado."]
+ },
+ "GRUPOS": [
+  {
+   "n": "Caminhos",
+   "cor": "#e8c35a",
+   "cats": [
+    {
+     "id": "portal",
+     "n": "Portais e passagens",
+     "um": "Portal",
+     "off": false,
+     "des": "M12 3c4 0 7 4 7 9s-3 9-7 9-7-4-7-9 3-9 7-9zM12 8c1.700 0 3 1.800 3 4s-1.300 4-3 4-3-1.800-3-4 1.300-4 3-4z"
+    },
+    {
+     "id": "bonde",
+     "n": "Bondes",
+     "um": "Estação de bonde",
+     "off": false,
+     "des": "M6 4h12v12H6zM6 11h12M9 20l1.500-4M15 20l-1.500-4M9 4V2h6v2"
+    },
+    {
+     "id": "elevador",
+     "n": "Elevadores",
+     "um": "Elevador",
+     "off": false,
+     "des": "M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"
+    },
+    {
+     "id": "porta",
+     "n": "Portas de segurança",
+     "um": "Porta de segurança",
+     "off": true,
+     "des": "M6 21V4h12v17M3 21h18M14 12v2"
+    },
+    {
+     "id": "teclado",
+     "n": "Teclados",
+     "um": "Teclado",
+     "off": false,
+     "des": "M6 3h12v18H6zM9 8h.01M12 8h.01M15 8h.01M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"
+    },
+    {
+     "id": "botao",
+     "n": "Botões e válvulas",
+     "um": "Botão",
+     "off": true,
+     "des": "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
+    },
+    {
+     "id": "conserto",
+     "n": "Consertos",
+     "um": "Conserto",
+     "off": false,
+     "des": "M14 6a4 4 0 0 0 5 5L10 20l-4-4 9-9zM14 6l3-3M19 11l3-3"
+    },
+    {
+     "id": "veiculo",
+     "n": "Veículos",
+     "um": "Veículo",
+     "off": true,
+     "des": "M4 16V9h9l4 4h3v3zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"
+    },
+    {
+     "id": "salto",
+     "n": "Trampolins",
+     "um": "Trampolim",
+     "off": true,
+     "des": "M4 19h16M12 15V4M7 9l5-5 5 5"
+    }
+   ]
+  },
+  {
+   "n": "Objetivos",
+   "cor": "#f2a65a",
+   "cats": [
+    {
+     "id": "missao",
+     "n": "Missões",
+     "um": "Missão",
+     "off": false,
+     "des": "M12 4v10M12 19.500v.01M12 4l-1 10h2z"
+    },
+    {
+     "id": "conquista",
+     "n": "Conquistas",
+     "um": "Conquista",
+     "off": false,
+     "des": "M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 14v4M8 21h8M9 18h6"
+    }
+   ]
+  },
+  {
+   "n": "Pessoas",
+   "cor": "#7fd6a2",
+   "cats": [
+    {
+     "id": "loja",
+     "n": "Trocas",
+     "um": "Troca",
+     "off": false,
+     "des": "M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"
+    },
+    {
+     "id": "npc",
+     "n": "Personagens",
+     "um": "Personagem",
+     "off": false,
+     "des": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"
+    }
+   ]
+  },
+  {
+   "n": "Leitura e coleções",
+   "cor": "#8fc7ff",
+   "cats": [
+    {
+     "id": "terminal",
+     "n": "Computadores com e-mails",
+     "um": "Computador",
+     "off": false,
+     "des": "M4 5h16v11H4zM9 20h6M12 16v4"
+    },
+    {
+     "id": "compendio",
+     "n": "Compêndio",
+     "um": "Verbete do compêndio",
+     "off": false,
+     "des": "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"
+    },
+    {
+     "id": "mapa",
+     "n": "Mapas de bolso",
+     "um": "Mapa de bolso",
+     "off": false,
+     "des": "M9 4 3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"
+    },
+    {
+     "id": "roupa",
+     "n": "Roupas dos corpos",
+     "um": "Corpo com roupa nova",
+     "off": false,
+     "des": "M8 4l4 2 4-2 5 4-3 3-1-1v10H7V10l-1 1-3-3z"
+    },
+    {
+     "id": "holograma",
+     "n": "Hologramas",
+     "um": "Holograma",
+     "off": true,
+     "des": "M12 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 18a6 6 0 0 1 12 0M4 21h16"
+    },
+    {
+     "id": "pesca",
+     "n": "Pontos de pesca",
+     "um": "Ponto de pesca",
+     "off": true,
+     "des": "M4 12c4-6 10-6 14 0-4 6-10 6-14 0zM18 12l3-3v6zM8.500 11v.01"
+    }
+   ]
+  },
+  {
+   "n": "Combate",
+   "cor": "#ff7d5c",
+   "cats": [
+    {
+     "id": "chefe",
+     "n": "Chefes e raros",
+     "um": "Chefe ou raro",
+     "off": false,
+     "des": "M5 10a7 7 0 0 1 14 0v4l-2 2v4H7v-4l-2-2zM9 11v2M15 11v2M12 16v4"
+    },
+    {
+     "id": "inimigo",
+     "n": "Inimigos",
+     "um": "Inimigo",
+     "off": true,
+     "des": "M5 4l14 15M19 4L5 19M4 15l5 5M20 15l-5 5"
+    }
+   ]
+  },
+  {
+   "n": "Recipientes e desmonte",
+   "cor": "#cdb692",
+   "cats": [
+    {
+     "id": "cofre",
+     "n": "Caixotes trancados",
+     "um": "Caixote trancado",
+     "off": false,
+     "des": "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"
+    },
+    {
+     "id": "caixote",
+     "n": "Caixotes",
+     "um": "Caixote",
+     "off": true,
+     "des": "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"
+    },
+    {
+     "id": "recipiente",
+     "n": "Armários e gavetas",
+     "um": "Recipiente",
+     "off": true,
+     "des": "M5 4h14v16H5zM5 12h14M10 8h4M10 16h4"
+    },
+    {
+     "id": "desmonte",
+     "n": "Para desmontar",
+     "um": "Para desmontar",
+     "off": true,
+     "des": "M4 20l9-9M10 5l4-2 7 7-2 4-3-3-3 1-3-3z"
+    },
+    {
+     "id": "corpo",
+     "n": "Corpos",
+     "um": "Corpo",
+     "off": true,
+     "des": "M12 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM5 20l3-6h8l3 6"
+    }
+   ]
+  },
+  {
+   "n": "Úteis",
+   "cor": "#9fb3a5",
+   "cats": [
+    {
+     "id": "agua",
+     "n": "Água",
+     "um": "Água",
+     "off": true,
+     "des": "M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"
+    },
+    {
+     "id": "fogao",
+     "n": "Fogões",
+     "um": "Fogão",
+     "off": true,
+     "des": "M5 5h14v15H5zM5 10h14M9 7.500h.01M12 7.500h.01M8 13h8v4H8z"
+    },
+    {
+     "id": "banheiro",
+     "n": "Banheiros",
+     "um": "Banheiro",
+     "off": true,
+     "des": "M7 4v8h10M7 12a5 5 0 0 0 5 5h1v3H9v-3"
+    },
+    {
+     "id": "tomada",
+     "n": "Tomadas",
+     "um": "Tomada",
+     "off": true,
+     "des": "M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"
+    },
+    {
+     "id": "maquina",
+     "n": "Máquinas",
+     "um": "Máquina",
+     "off": true,
+     "des": "M6 3h12v18H6zM9 6h6v6H9zM9 16h6"
+    },
+    {
+     "id": "seguro",
+     "n": "Lugares protegidos",
+     "um": "Lugar protegido",
+     "off": true,
+     "des": "M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"
+    },
+    {
+     "id": "radiacao",
+     "n": "Radiação",
+     "um": "Radiação",
+     "off": true,
+     "des": "M12 10.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3zM12 3a9 9 0 0 1 7.800 4.500L15 10.300M4.200 7.500A9 9 0 0 1 12 3M12 21a9 9 0 0 0 7.800-4.500M4.200 16.500A9 9 0 0 0 12 21"
+    },
+    {
+     "id": "energia",
+     "n": "Energia",
+     "um": "Energia",
+     "off": true,
+     "des": "M13 3 5 14h6l-1 7 8-11h-6z"
+    },
+    {
+     "id": "moeda",
+     "n": "Dinheiro",
+     "um": "Dinheiro",
+     "off": true,
+     "des": "M3 7h18v10H3zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z"
+    },
+    {
+     "id": "bancada",
+     "n": "Bancadas",
+     "um": "Bancada",
+     "off": true,
+     "des": "M3 9h18v3H3zM5 12v8M19 12v8"
+    },
+    {
+     "id": "outro",
+     "n": "Outros",
+     "um": "Outro",
+     "off": true,
+     "des": "M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z"
+    }
+   ]
+  },
+  {
+   "n": "Equipamento",
+   "cor": "#c79bff",
+   "cats": [
+    {
+     "id": "arma",
+     "n": "Armas",
+     "um": "Armas",
+     "off": false
+    },
+    {
+     "id": "armadura",
+     "n": "Armaduras",
+     "um": "Armaduras",
+     "off": false
+    },
+    {
+     "id": "mochila",
+     "n": "Mochilas",
+     "um": "Mochilas",
+     "off": false
+    },
+    {
+     "id": "amuleto",
+     "n": "Amuletos",
+     "um": "Amuletos",
+     "off": false
+    },
+    {
+     "id": "ferramenta",
+     "n": "Ferramentas",
+     "um": "Ferramentas",
+     "off": false
+    },
+    {
+     "id": "municao",
+     "n": "Munição",
+     "um": "Munição",
+     "off": true
+    },
+    {
+     "id": "arremesso",
+     "n": "Arremessáveis",
+     "um": "Arremessáveis",
+     "off": true
+    }
+   ]
+  },
+  {
+   "n": "Base",
+   "cor": "#f0ead8",
+   "cats": [
+    {
+     "id": "bancadas",
+     "n": "Bancadas e estações",
+     "um": "Bancadas e estações",
+     "off": false
+    },
+    {
+     "id": "movel",
+     "n": "Móveis e máquinas",
+     "um": "Móveis e máquinas",
+     "off": true
+    },
+    {
+     "id": "bicho",
+     "n": "Bichos de estimação",
+     "um": "Bichos de estimação",
+     "off": false
+    },
+    {
+     "id": "livro",
+     "n": "Livros",
+     "um": "Livros",
+     "off": false
+    }
+   ]
+  },
+  {
+   "n": "Consumo",
+   "cor": "#a9aebb",
+   "cats": [
+    {
+     "id": "remedio",
+     "n": "Remédios",
+     "um": "Remédios",
+     "off": true
+    },
+    {
+     "id": "comida",
+     "n": "Comida e bebida",
+     "um": "Comida e bebida",
+     "off": true
+    },
+    {
+     "id": "peixe",
+     "n": "Peixes",
+     "um": "Peixes",
+     "off": true
+    },
+    {
+     "id": "planta",
+     "n": "Plantas",
+     "um": "Plantas",
+     "off": true
+    },
+    {
+     "id": "biologico",
+     "n": "Biológicos",
+     "um": "Biológicos",
+     "off": true
+    },
+    {
+     "id": "quimica",
+     "n": "Química",
+     "um": "Química",
+     "off": true
+    },
+    {
+     "id": "material",
+     "n": "Materiais",
+     "um": "Materiais",
+     "off": true
+    }
+   ]
+  }
+ ]
+}

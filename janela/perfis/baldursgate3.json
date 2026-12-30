@@ -1,0 +1,288 @@
+{
+ "escala": 1,
+ "adapta": true,
+ "inteiro": false,
+ "primeira": null,
+ "viagem": "viagem",
+ "nomeViagem": "Ponto de viagem",
+ "faltaViagem": "ainda não encontrado",
+ "papel": "#0b0c11",
+ "itensDe": 5,
+ "missoes": true,
+ "nomeMissoes": "Missões",
+ "peso": [],
+ "TXT": {
+  "pego": "Já pego",
+  "outro": "Falta aqui, mas o grupo já tem um",
+  "ja": "Já pego nesta campanha",
+  "sem": "Os arquivos do jogo não ligam este item a um lugar.",
+  "total": "nesta região"
+ },
+ "SIMBOLO": {},
+ "COMO": {
+  "bau": [
+   "Dentro de um recipiente",
+   "Dentro de: {}"
+  ],
+  "chao": ["Solto no cenário", "Solto no cenário"],
+  "corpo": [
+   "Num corpo",
+   "No corpo de {}"
+  ],
+  "inimigo": [
+   "Com um personagem",
+   "Com {}"
+  ]
+ },
+ "SOBRE": {
+  "viagem": ["Ainda não encontrado.", "Já liberado."],
+  "chefe": ["Ainda não vencido.", "Já vencido."],
+  "missao": ["Missão em aberto.", "Missão encerrada."],
+  "armadilha": ["Desarme, contorne ou destrua de longe.", "Já desarmada ou destruída."],
+  "companheiro": ["Dá para chamar para o grupo.", "Já entrou para o grupo."],
+  "bau": ["Ainda fechado.", "Já aberto."],
+  "enterrado": ["Precisa de uma pá.", "Já desenterrado."],
+  "recipiente": ["Ainda fechado.", "Já aberto."]
+ },
+ "GRUPOS": [
+  {
+   "n": "Viagem",
+   "cor": "#e8c35a",
+   "cats": [
+    {
+     "id": "viagem",
+     "n": "Pontos de viagem",
+     "um": "Ponto de viagem",
+     "off": false,
+     "des": "M12 3l7 7-7 11-7-11zM5 10h14M12 3v18"
+    }
+   ]
+  },
+  {
+   "n": "Missões",
+   "cor": "#f2a65a",
+   "cats": [
+    {
+     "id": "missao",
+     "n": "Missões",
+     "um": "Missão",
+     "off": false,
+     "des": "M12 4v10M12 19.500v.01M12 4l-1 10h2z"
+    }
+   ]
+  },
+  {
+   "n": "Combate",
+   "cor": "#ff7d5c",
+   "cats": [
+    {
+     "id": "chefe",
+     "n": "Chefes",
+     "um": "Chefe",
+     "off": false,
+     "des": "M5 10a7 7 0 0 1 14 0v4l-2 2v4H7v-4l-2-2zM9 11v2M15 11v2M12 16v4"
+    },
+    {
+     "id": "armadilha",
+     "n": "Armadilhas",
+     "um": "Armadilha",
+     "off": true,
+     "des": "M3 18h18M5 18l2.500-8 2.500 8M10 18l2.500-8 2.500 8M15 18l2-8 2 8"
+    }
+   ]
+  },
+  {
+   "n": "Pessoas",
+   "cor": "#7fd6a2",
+   "cats": [
+    {
+     "id": "companheiro",
+     "n": "Companheiros",
+     "um": "Companheiro",
+     "off": false,
+     "des": "M12 20C6 16 3 12.500 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 3.500-3 7-9 11z"
+    },
+    {
+     "id": "loja",
+     "n": "Lojas",
+     "um": "Loja",
+     "off": false,
+     "des": "M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"
+    },
+    {
+     "id": "npc",
+     "n": "Personagens",
+     "um": "Personagem",
+     "off": true,
+     "des": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"
+    }
+   ]
+  },
+  {
+   "n": "Recipientes",
+   "cor": "#cdb692",
+   "cats": [
+    {
+     "id": "bau",
+     "n": "Baús",
+     "um": "Baú",
+     "off": false,
+     "des": "M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v9H4zM4 12h16M12 11v4"
+    },
+    {
+     "id": "trancado",
+     "n": "Trancados",
+     "um": "Trancado",
+     "off": true,
+     "des": "M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"
+    },
+    {
+     "id": "enterrado",
+     "n": "Enterrados",
+     "um": "Enterrado",
+     "off": false,
+     "des": "M12 3v11M9 3h6M8 14h8v3a4 4 0 0 1-8 0z"
+    },
+    {
+     "id": "recipiente",
+     "n": "Outros recipientes",
+     "um": "Recipiente",
+     "off": true,
+     "des": "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"
+    }
+   ]
+  },
+  {
+   "n": "Equipamento",
+   "cor": "#c79bff",
+   "cats": [
+    {
+     "id": "lendario",
+     "n": "Lendários",
+     "um": "Lendários",
+     "off": false
+    },
+    {
+     "id": "muito_raro",
+     "n": "Muito raros",
+     "um": "Muito raros",
+     "off": false
+    },
+    {
+     "id": "raro",
+     "n": "Raros",
+     "um": "Raros",
+     "off": false
+    },
+    {
+     "id": "incomum",
+     "n": "Incomuns",
+     "um": "Incomuns",
+     "off": false
+    }
+   ]
+  },
+  {
+   "n": "Melhorias e chaves",
+   "cor": "#f0ead8",
+   "cats": [
+    {
+     "id": "especial",
+     "n": "Itens especiais",
+     "um": "Itens especiais",
+     "off": false
+    },
+    {
+     "id": "moeda_alma",
+     "n": "Moedas de alma",
+     "um": "Moedas de alma",
+     "off": false
+    },
+    {
+     "id": "ferro",
+     "n": "Ferro infernal",
+     "um": "Ferro infernal",
+     "off": false
+    },
+    {
+     "id": "larva",
+     "n": "Parasitas",
+     "um": "Parasitas",
+     "off": false
+    },
+    {
+     "id": "chave",
+     "n": "Chaves",
+     "um": "Chaves",
+     "off": false
+    }
+   ]
+  },
+  {
+   "n": "Leitura e visual",
+   "cor": "#8fc7ff",
+   "cats": [
+    {
+     "id": "livro",
+     "n": "Livros e cartas",
+     "um": "Livros e cartas",
+     "off": true
+    },
+    {
+     "id": "traje",
+     "n": "Trajes",
+     "um": "Trajes",
+     "off": false
+    },
+    {
+     "id": "tinta",
+     "n": "Tintas",
+     "um": "Tintas",
+     "off": false
+    }
+   ]
+  },
+  {
+   "n": "Consumo",
+   "cor": "#a9aebb",
+   "cats": [
+    {
+     "id": "pergaminho",
+     "n": "Pergaminhos",
+     "um": "Pergaminhos",
+     "off": true
+    },
+    {
+     "id": "pocao",
+     "n": "Poções",
+     "um": "Poções",
+     "off": true
+    },
+    {
+     "id": "flecha",
+     "n": "Flechas",
+     "um": "Flechas",
+     "off": true
+    },
+    {
+     "id": "granada",
+     "n": "Arremessáveis",
+     "um": "Arremessáveis",
+     "off": true
+    },
+    {
+     "id": "ingrediente",
+     "n": "Ingredientes",
+     "um": "Ingredientes",
+     "off": true
+    },
+    {
+     "id": "comum",
+     "n": "Outros",
+     "um": "Outros",
+     "off": true
+    }
+   ]
+  }
+ ]
+}

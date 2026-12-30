@@ -1,11 +1,15 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! A janela do Bittraker, desenhada pela placa de vídeo com o GPUI. O programa em si está em `nucleo/`.
 mod biblioteca;
+mod compila;
 mod entrada;
+mod extras;
+mod fichas;
 mod frases;
 mod imagens;
 mod inicio;
-mod itens;
+mod ler;
+mod listas;
 mod mapa;
 mod mundo;
 mod passo;
@@ -26,12 +30,13 @@ use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
 use tema::{Tema, h, tema};
 
+const DIARIO: &str = "M6 4h12v16H6zM9 8h6M9 12h6M9 16h4";
 actions!(janela, [Biblioteca, Volta]);
 #[derive(Clone, Copy, PartialEq)]
-pub enum Aba { Inicio, Mapa }
+pub enum Aba { Inicio, Mapa, Itens, Missoes }
 pub struct Janela {
     app: Nucleo, avisos: Receiver<Msg>, jogo: String, aba: Aba, mapas: HashMap<String, Option<Entity<Mapa>>>, progresso: HashMap<String, Value>, onde: HashMap<String, (Value, bool)>,
-    biblioteca: bool, livros: Value, livro: Option<String>, apagando: Option<String>, pesos: HashMap<String, u64>, guardado: Value, foco: FocusHandle, volta: u32, inicio: inicio::Inicio, busca: Entity<entrada::Entrada>,
+    biblioteca: bool, livros: Value, livro: Option<String>, apagando: Option<String>, pesos: HashMap<String, u64>, guardado: Value, foco: FocusHandle, volta: u32, inicio: inicio::Inicio, pub compila: compila::Compila, busca: Entity<entrada::Entrada>,
 }
 
 impl Janela {
@@ -45,7 +50,7 @@ impl Janela {
         let busca = cx.new(|cx| entrada::Entrada::nova(tr("Buscar conquista"), Some(LUPA), 60, cx));
         cx.subscribe(&busca, |_: &mut Self, _, _: &entrada::Mudou, cx| cx.notify()).detach();
         w.focus(&foco, cx);
-        let mut e = Janela { biblioteca: app.jogos.is_empty(), livros: app.biblioteca(), app, avisos, jogo, aba: Aba::Inicio, mapas: HashMap::new(), progresso: HashMap::new(), onde: HashMap::new(), livro: None, apagando: None, pesos: HashMap::new(), guardado, foco, volta: 0, inicio: Default::default(), busca };
+        let mut e = Janela { biblioteca: app.jogos.is_empty(), livros: app.biblioteca(), app, avisos, jogo, aba: Aba::Inicio, mapas: HashMap::new(), progresso: HashMap::new(), onde: HashMap::new(), livro: None, apagando: None, pesos: HashMap::new(), guardado, foco, volta: 0, inicio: Default::default(), compila: Default::default(), busca };
         e.pinta(cx);
         cx.spawn(async move |e, cx| loop {
             cx.background_executor().timer(Duration::from_millis(250)).await;
@@ -76,6 +81,7 @@ impl Janela {
                 // Dados sendo lidos de novo: o mapa que estava aqui não vale mais.
                 let fora: Vec<String> = self.mapas.keys().filter(|id| self.preparo(id) != "pronto").cloned().collect();
                 for id in fora { self.mapas.remove(&id); let p = self.app.base.join("dados").join(&id); Imagens::esquece(cx, &p); }
+                for (id, m) in self.mapas.clone() { if let Some(m) = m { m.update(cx, |m, _| self.conta_ao_mapa(&id, m)); } }
                 self.pinta(cx);
                 self.carrega(cx);
                 self.app.mostrado();
@@ -101,7 +107,15 @@ impl Janela {
         let v = serde_json::to_value(&self.app.visual).unwrap_or_default();
         cx.set_global(Tema::de(&v, c));
     }
-    pub fn escolhe(&mut self, id: &str, cx: &mut Context<Self>) { self.jogo = id.into(); self.inicio = Default::default(); self.pinta(cx); self.carrega(cx); cx.notify(); }
+    pub fn escolhe(&mut self, id: &str, cx: &mut Context<Self>) { self.jogo = id.into(); self.aba = Aba::Inicio; self.compila = Default::default(); self.inicio = Default::default(); self.pinta(cx); self.carrega(cx); cx.notify(); }
+    /// O nome da aba das missões, nos jogos que têm uma.
+    fn missoes_do_jogo(&self) -> Option<String> { let p = perfil::Perfil::de(&self.jogo)?; p.missoes.then(|| tr(&p.nome_missoes).to_string()) }
+    /// O que o mapa usa do resto do programa.
+    fn conta_ao_mapa(&self, id: &str, m: &mut Mapa) {
+        let feitos = self.app.jogos.iter().find(|j| j.id == id).map(|j| inicio::lista(&j.view["fases"]).iter().flat_map(|f| inicio::lista(&f["passos"])).filter(|p| p["feito"] == true).map(|p| inicio::texto(&p["id"])).collect()).unwrap_or_default();
+        m.m.cumpridas = feitos;
+        m.fino = nucleo::mundo::nitidez(&self.app.base.join("dados").join(id)).max(1) as f32;
+    }
     /// Abre o mapa do jogo da vez, fora da linha da janela.
     fn carrega(&mut self, cx: &mut Context<Self>) {
         let id = self.jogo.clone();
@@ -115,16 +129,17 @@ impl Janela {
             let notas = std::fs::read(e.app.base.join(format!("dados/{id}-notas.json"))).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or(Value::Null);
             m.usa_notas(&notas);
             let g = e.guardado["mapa"][&id].clone();
-            let m = cx.new(|cx| { let mut x = Mapa::novo(&id, pasta, m, cx); x.lembra(&g); x });
+            let m = cx.new(|cx| { let mut x = Mapa::novo(&id, pasta, m, cx); x.lembra(&g); e.conta_ao_mapa(&id, &mut x); x });
             if let Some((o, vivo)) = e.onde.get(&id) { m.update(cx, |m, cx| m.usa_onde(o, *vivo, cx)); }
-            cx.subscribe(&m, |e: &mut Self, _, p: &Pede, cx| { let p = p.0.clone(); cx.defer_in_janela(p, e) }).detach();
+            cx.subscribe(&m, |e: &mut Self, _, p: &Pede, cx| match p { Pede::Programa(p) => { let p = p.clone(); cx.defer_in_janela(p, e) } Pede::NoMapa => { e.inicio.ficha = None; if e.aba != Aba::Mapa { e.vai(Aba::Mapa, cx) } } Pede::Relata(_) => {} }).detach();
             e.mapas.insert(id.clone(), Some(m));
             let l = e.app.progresso(true);
             e.recebe(l, cx);
             cx.notify();
         }); }).detach();
     }
-    fn vai(&mut self, a: Aba, cx: &mut Context<Self>) { self.aba = a; if a == Aba::Mapa { self.carrega(cx); } cx.notify(); }
+    fn fecha_dialogo(&mut self, cx: &mut Context<Self>) -> bool { let m = self.mapas.get(&self.jogo).cloned().flatten(); m.is_some_and(|m| m.update(cx, |m, cx| { cx.notify(); m.aberta.take().is_some() })) }
+    fn vai(&mut self, a: Aba, cx: &mut Context<Self>) { self.aba = a; if a != Aba::Inicio { self.carrega(cx); } cx.notify(); }
 
     fn alto(&self, w: &Window, t: &Tema, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let forte = t.forte;
@@ -167,18 +182,25 @@ impl Render for Janela {
         let t = tema(cx);
         let corpo = match (self.aba, self.mapas.get(&self.jogo)) {
             (Aba::Inicio, _) => self.tela_inicio(w, &t, cx).into_any_element(),
+            (Aba::Mapa, _) if self.preparo(&self.jogo) == "pronto" && self.sem_mapa() => self.tela_compila(&t, cx),
+            (Aba::Itens | Aba::Missoes, Some(Some(m))) => { let missoes = self.aba == Aba::Missoes; m.clone().update(cx, |m, cx| m.tela_lista(missoes, w, cx)) }
             (Aba::Mapa, Some(Some(m))) => div().size_full().child(m.clone()).into_any_element(),
-            _ => { let texto = if perfil::Perfil::de(&self.jogo).is_none() { tr("O mapa deste jogo ainda não está nesta janela nova.") } else { tr("Preparando o mapa") }; div().size_full().flex().items_center().justify_center().text_size(px(20.)).child(texto).into_any_element() }
+            _ => { let (erro, texto) = self.app.preparo.get(&self.jogo).map_or((false, String::new()), |p| (p.0 == "erro", p.1.clone())); div().size_full().flex().flex_col().items_center().justify_center().gap_3().text_center().child(div().text_size(px(24.)).font_weight(FontWeight::BOLD).child(tr(if erro { "Não deu para preparar o mapa" } else { "Preparando o mapa" }))).child(div().max_w(px(480.)).text_color(t.suave).child(texto)).into_any_element() }
         };
-        let abas = [(Aba::Inicio, "Início", inicio::CASA), (Aba::Mapa, "Mapa", inicio::MAPA)];
+        let mut abas = vec![(Aba::Inicio, tr("Início").to_string(), inicio::CASA)];
+        if self.app.preparo.contains_key(&self.jogo) {
+            abas.extend([(Aba::Mapa, tr("Mapa").into(), inicio::MAPA), (Aba::Itens, tr("Itens").into(), inicio::CAIXA)]);
+            if let Some(n) = self.missoes_do_jogo() { abas.push((Aba::Missoes, n, DIARIO)); }
+        }
+        let dialogo = self.mapas.get(&self.jogo).cloned().flatten().and_then(|m| m.update(cx, |m, cx| m.ficha_aberta(cx)));
         let (rotulo, pode) = self.rotulo_jogar();
         let quem = self.app.jogos.iter().find(|j| j.id == self.jogo).and_then(|j| j.view["personagem"]["nome"].as_str().map(str::to_string)).unwrap_or_default();
         let jogo = self.jogo.clone();
-        let nav = div().absolute().bottom(px(22.)).left_0().right_0().flex().justify_center().child(div().occlude().flex().items_center().gap_1().p(px(6.)).rounded(px(26.)).bg(t.flut).border_1().border_color(t.risco).shadow(sombra(&t)).children(abas.into_iter().enumerate().map(|(k, (a, n, d))| { let on = self.aba == a; aba(("aba", k), "", on, &t).flex().items_center().gap_2().rounded(px(20.)).px_5().py(px(9.)).child(ic(d, 18., if on { t.sobre } else { t.texto })).child(tr(n)).on_click(cx.listener(move |e, _, _, cx| e.vai(a, cx))) }))
+        let nav = div().absolute().bottom(px(22.)).left_0().right_0().flex().justify_center().child(div().occlude().flex().items_center().gap_1().p(px(6.)).rounded(px(26.)).bg(t.flut).border_1().border_color(t.risco).shadow(sombra(&t)).children(abas.into_iter().enumerate().map(|(k, (a, n, d))| { let on = self.aba == a; aba(("aba", k), "", on, &t).flex().items_center().gap_2().rounded(px(20.)).px_5().py(px(9.)).child(ic(d, 18., if on { t.sobre } else { t.texto })).child(n).on_click(cx.listener(move |e, _, _, cx| e.vai(a, cx))) }))
             .when(self.aba != Aba::Inicio, |d| d.child(div().ml_3().mr(px(6.)).text_color(t.suave).child(quem)).child(div().id("joga").px_5().py(px(9.)).rounded(px(20.)).font_weight(FontWeight::SEMIBOLD).map(|b| if pode { b.bg(t.cor).text_color(t.escuro).cursor_pointer().hover(|x| x.opacity(0.9)).on_click(cx.listener(move |e, _, _, cx| e.pede(&json!({ "c": "jogar", "jogo": jogo }), cx))) } else { b.bg(t.s3).text_color(t.suave) }).child(tr(rotulo)))));
         div().relative().size_full().bg(t.fundo).text_color(t.texto).text_size(px(15.)).line_height(relative(1.45)).font_family(if cfg!(windows) { "Segoe UI Variable Text" } else { ".SystemUIFont" }).track_focus(&self.foco)
-            .on_action(cx.listener(|e, _: &Biblioteca, _, cx| e.abre_biblioteca(cx))).on_action(cx.listener(|e, _: &Volta, _, cx| if e.biblioteca { e.volta_biblioteca(cx) } else if e.inicio.ficha.take().is_some() || e.inicio.menu.take().is_some() { cx.notify() } else { cx.propagate() }))
-            .child(div().absolute().inset_0().child(corpo)).child(self.alto(w, &t, cx)).when(!self.jogo.is_empty(), |d| d.child(nav)).children(self.ficha(w, &t, cx))
+            .on_action(cx.listener(|e, _: &Biblioteca, _, cx| e.abre_biblioteca(cx))).on_action(cx.listener(|e, _: &Volta, _, cx| if e.biblioteca { e.volta_biblioteca(cx) } else if e.compila.aberto { e.compila = Default::default(); cx.notify() } else if e.fecha_dialogo(cx) {} else if e.inicio.ficha.take().is_some() || e.inicio.menu.take().is_some() { cx.notify() } else { cx.propagate() }))
+            .child(div().absolute().inset_0().child(corpo)).child(self.alto(w, &t, cx)).when(!self.jogo.is_empty(), |d| d.child(nav)).children(self.ficha(w, &t, cx)).children(dialogo).children(self.dialogo_nitidez(&t, cx))
             .when(self.biblioteca, |d| d.child(self.tela_biblioteca(w, cx))).child(self.botoes(w, &t))
     }
 }

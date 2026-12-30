@@ -11,6 +11,7 @@ pub const VOLTA: &str = "M15 6l-6 6 6 6";
 pub const VAI: &str = "M9 6l6 6-6 6";
 pub const BAIXO: &str = "M6 9l6 6 6-6";
 pub const LUPA: &str = "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5";
+pub const BANDEIRA: &str = "M5 21V4M5 4.500c5-3 9 3 14 0v9.500c-5 3-9-3-14 0";
 pub const TOCA: &str = "M8 5v14l11-7z";
 
 /// Um traço de 24 × 24 como SVG. Só a forma conta: a cor vem de quem desenha.

@@ -1,4 +1,5 @@
 //! A ficha de um passo, de um item de coleção ou de uma conquista.
+use crate::fichas::Aberta;
 use crate::frases;
 use crate::inicio::{MAPA, lista, perdido, texto};
 use crate::mapa::Mapa;
@@ -82,7 +83,7 @@ impl Janela {
             if let Some(f) = o["fonte"].as_str().map(str::to_string) { pe = pe.child(div().id("wiki").text_color(t.tinta).font_weight(FontWeight::SEMIBOLD).cursor_pointer().hover(|x| x.underline()).child(tr("Abrir na wiki")).on_click(cx.listener(move |e, _, _, cx| e.pede(&json!({ "c": "abrir", "url": f }), cx)))); }
         } else if !feito && !o["passo"].is_null() { let p = format!("p:{}", texto(&o["passo"])); pe = pe.child(botao("como", tr(if k.starts_with('i') { "Como pegar" } else { "Como conseguir" }), true, t).on_click(cx.listener(move |e, _, _, cx| { e.inicio.ficha = Some(p.clone()); cx.notify() }))); }
         let item = if k.starts_with('i') { self.mapa_de(&self.jogo).and_then(|m| match m.read(cx).m.alvo(&o) { Some(Alvo::Item(i)) => Some(i), _ => None }) } else { None };
-        if let Some(i) = item { pe = pe.child(botao("sobre-item", tr("Tudo sobre o item"), false, t).on_click(cx.listener(move |e, _, _, cx| { e.inicio.ficha = None; e.vai(Aba::Mapa, cx); if let Some(m) = e.mapa_de(&e.jogo).cloned() { m.update(cx, |m, cx| { m.item = Some(i); cx.notify() }); } }))); }
+        if let Some(i) = item { pe = pe.child(botao("sobre-item", tr("Tudo sobre o item"), false, t).on_click(cx.listener(move |e, _, _, cx| { e.inicio.ficha = None; if let Some(m) = e.mapa_de(&e.jogo).cloned() { m.update(cx, |m, cx| m.abre(Aberta::Item(i), cx)); } cx.notify() }))); }
         d = d.child(pe);
         Some(deferred(div().id("passo-fundo").absolute().inset_0().occlude().flex().items_center().justify_center().bg(h(0x06070aa6)).on_click(cx.listener(|e, _, _, cx| { e.inicio.ficha = None; cx.notify() })).child(d.on_click(|_, _, cx| cx.stop_propagation()))).with_priority(3))
     }

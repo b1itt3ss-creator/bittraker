@@ -48,13 +48,16 @@ impl Janela {
         let m = self.mapa_de(&self.jogo)?.read(cx);
         let onde = m.m.marcas[m.m.ponto_do(m.m.alvo(p)?)?].p?;
         let camada = m.m.perfil.cam.get(onde.camada)?;
-        let (t, b, pasta) = ((z as f32).exp2(), camada.b, m.pasta.join(format!("mapa/{}/{z}", camada.id)));
-        let (x, y) = (onde.x / t, onde.y / t);
-        let faixa = |c: f32, meio: f32, a: f32, b: f32| ((c - meio) / 256.).floor().max((a / t).floor()) as i32..=((c + meio) / 256.).floor().min((b / t).floor()) as i32;
-        let (dx, dy) = ((x - largo / 2.).round() as i64, (y - alto / 2.).round() as i64);
-        let nome = m.pasta.join(format!("recorte/{}/{z}/{dx}_{dy}_{largo}_{alto}", camada.id));
-        let partes = faixa(x, largo / 2., b[0], b[2]).flat_map(|a| faixa(y, alto / 2., b[1], b[3]).map(move |c| (a, c))).map(|(a, c)| (pasta.join(format!("{a}_{c}.jpg")), a as i64 * 256 - dx, c as i64 * 256 - dy)).collect();
-        let i = Imagens::recorte(cx, nome, (largo as u32, alto as u32), partes)?;
+        // Nos mapas compilados mais finos, o mesmo tamanho na tela vem de um nível mais grosso.
+        let q = m.fino.log2().floor() as i32;
+        let (t, b, lado) = ((z as f32).exp2(), camada.b, 256. * (q as f32).exp2() / m.fino);
+        let folha = match onde.andar { Some(a) if m.m.perfil.inteiro && a != 0 => format!("{}a{a}", camada.pasta), _ => camada.pasta.clone() };
+        let pasta = m.pasta.join(format!("mapa/{folha}/{}", z + q));
+        let (dx, dy) = ((onde.x / t - largo / 2.).round(), (onde.y / t - alto / 2.).round());
+        let faixa = |c: f32, tam: f32, a: f32, b: f32| (c / lado).floor().max((a * 256. / t / lado).floor()) as i32..=((c + tam) / lado).floor().min(((b + 1.) * 256. / t / lado - 1e-3).floor()) as i32;
+        let nome = m.pasta.join(format!("recorte/{folha}/{z}/{dx}_{dy}_{largo}_{alto}_{}", m.fino));
+        let partes = faixa(dx, largo, b[0], b[2]).flat_map(|a| faixa(dy, alto, b[1], b[3]).map(move |c| (a, c))).map(|(a, c)| (pasta.join(format!("{a}_{c}.jpg")), (a as f32 * lado - dx).round() as i64, (c as f32 * lado - dy).round() as i64)).collect();
+        let i = Imagens::recorte(cx, nome, (largo as u32, alto as u32), lado.ceil() as u32, partes)?;
         Some(img(i).absolute().inset_0().size_full().rounded(px(raio)).object_fit(ObjectFit::Cover).opacity(forca))
     }
     fn carta(&self, p: &Value, k: usize, t: &Tema, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -134,16 +137,17 @@ impl Janela {
         let j = self.app.jogos.iter().find(|j| j.id == self.jogo)?;
         let a = &j.view["abrir"];
         let (overlay, proprio) = (a["overlay"] == true, a["teclas"][0] == "M");
-        let falta = self.app.mapas.get(&self.jogo).is_some_and(|m| m.0 != "pronto");
+        let falta = self.sem_mapa() && nucleo::mundo::nitidez(&self.app.base.join("dados").join(&self.jogo)) == 0;
         let mut l = vec![];
         if overlay { l.push(("mapa", "Mapa interativo", if falta { "Ainda não foi compilado." } else if proprio { "Aperte M no jogo para abrir o mapa, com os itens e a rota." } else { "Itens, chefes e outros pontos no mapa do próprio jogo." })); l.push(("passos", "Passos", "O próximo passo fica na tela, com uma marca no lugar dele.")); }
         if let Some(b) = a["bordas"].as_str() { l.push(("bordas", "Janela sem bordas", if b == "cheia" { "Põe essa opção nas configurações de vídeo do jogo, em Tela cheia." } else { "Põe essa opção nos gráficos do jogo, em Modo de tela." })); }
         if l.is_empty() { return None }
         let s2 = t.s2;
-        Some(l.into_iter().map(|(k, n, d)| {
+        Some(l.into_iter().flat_map(|(k, n, d)| {
             let (on, jogo) = (!j.state.sem.iter().any(|s| s == k), self.jogo.clone());
-            div().id(k).flex().items_center().justify_between().gap(px(18.)).px_3().py(px(11.)).rounded(px(15.)).cursor_pointer().hover(move |x| x.bg(s2)).child(div().flex_1().min_w_0().child(div().font_weight(FontWeight::SEMIBOLD).child(tr(n))).child(div().text_size(px(13.)).line_height(relative(1.4)).text_color(t.suave).child(tr(d)))).child(interruptor(on, t))
-                .on_click(cx.listener(move |e, _, _, cx| e.pede(&json!({ "c": "recurso", "jogo": jogo, "qual": k, "ligado": !on }), cx))).into_any_element()
+            let linha = div().id(k).flex().items_center().justify_between().gap(px(18.)).px_3().py(px(11.)).rounded(px(15.)).cursor_pointer().hover(move |x| x.bg(s2)).child(div().flex_1().min_w_0().child(div().font_weight(FontWeight::SEMIBOLD).child(tr(n))).child(div().text_size(px(13.)).line_height(relative(1.4)).text_color(t.suave).child(tr(d)))).child(interruptor(on, t))
+                .on_click(cx.listener(move |e, _, _, cx| e.pede(&json!({ "c": "recurso", "jogo": jogo, "qual": k, "ligado": !on }), cx))).into_any_element();
+            std::iter::once(linha).chain((k == "mapa").then(|| self.abre_nitidez(t, cx)).flatten()).collect::<Vec<_>>()
         }).collect())
     }
     /// Uma lista que abre junto do botão dela.

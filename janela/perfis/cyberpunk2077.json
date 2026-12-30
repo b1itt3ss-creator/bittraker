@@ -1,0 +1,516 @@
+{
+ "escala": 1,
+ "adapta": true,
+ "inteiro": true,
+ "andarPadrao": 0,
+ "primeira": "iconica",
+ "viagem": "viagem",
+ "nomeViagem": "Viagem rápida",
+ "faltaViagem": "ainda não encontrada",
+ "papel": "#0d1e2c",
+ "itensDe": 7,
+ "missoes": true,
+ "nomeMissoes": "Diário",
+ "peso": [
+  [40, 0.6],
+  [120, 1.2],
+  [240, 2],
+  [400, 3]
+ ],
+ "TXT": {
+  "pego": "Já pego",
+  "outro": "Falta aqui, mas você já tem um",
+  "ja": "Já pego nesta campanha",
+  "sem": "Os arquivos do jogo não ligam este item a um lugar.",
+  "total": "na cidade"
+ },
+ "SIMBOLO": {
+  "iconica": "M9 21V9c0-3 1.500-5 3-6 1.500 1 3 3 3 6v12zM9 15h6",
+  "arma_comum": "M9 21V9c0-3 1.500-5 3-6 1.500 1 3 3 3 6v12zM9 15h6",
+  "roupa": "M8 4l4 2 4-2 5 4-3 4v8H6v-8L3 8z",
+  "cibernetica": "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4",
+  "receita": "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6",
+  "outro": "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8",
+  "carro": "M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v3M17 16v3",
+  "moto": "M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v3M17 16v3",
+  "fragmento": "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6M9 13h6"
+ },
+ "COMO": {
+  "chao": ["Solto ou dentro de um recipiente", "Solto ou dentro de um recipiente"],
+  "missao": [
+   "",
+   "Na missão {}"
+  ]
+ },
+ "SOBRE": {
+  "historia": ["Ainda em aberto.", "Já concluído."],
+  "secundaria": ["Ainda em aberto.", "Já concluído."],
+  "trabalho": ["Ainda em aberto.", "Já concluído."],
+  "servico": ["Ainda em aberto.", "Já concluído."],
+  "objetivo": ["Ainda em aberto.", "Já concluído."],
+  "ncpd": ["Ainda em aberto.", "Já resolvido."],
+  "organizado": ["Ainda em aberto.", "Já resolvido."],
+  "denuncia": ["Ainda em aberto.", "Já resolvido."],
+  "prova": ["Ainda em aberto.", "Já resolvido."],
+  "psicopata": ["Ainda em aberto.", "Já resolvido."],
+  "criminosa": ["Ainda em aberto.", "Já resolvido."],
+  "cofre": ["Você ainda não esvaziou este.", "Já esvaziado."],
+  "arma": ["Você ainda não esvaziou este.", "Já esvaziado."],
+  "equipamento": ["Você ainda não esvaziou este.", "Já esvaziado."],
+  "componentes": ["Você ainda não esvaziou este.", "Já esvaziado."],
+  "municao": ["Você ainda não esvaziou este.", "Já esvaziado."],
+  "remedio": ["Você ainda não esvaziou este.", "Já esvaziado."],
+  "granada": ["Você ainda não esvaziou este.", "Já esvaziado."],
+  "dinheiro": ["Você ainda não esvaziou este.", "Já esvaziado."],
+  "corpo": ["Você ainda não esvaziou este.", "Já esvaziado."],
+  "recipiente": ["Você ainda não esvaziou este.", "Já esvaziado."],
+  "lancamento": ["Você ainda não esvaziou este.", "Já esvaziado."],
+  "taro": ["Chegue perto e escaneie a pintura.", "Já coletada."],
+  "relic": ["O save não registra este terminal: marque à mão.", "O save não registra este terminal: marque à mão."]
+ },
+ "GRUPOS": [
+  {
+   "n": "Viagem",
+   "cor": "#e8c35a",
+   "cats": [
+    {
+     "id": "viagem",
+     "n": "Terminais de viagem rápida",
+     "um": "Terminal de viagem rápida",
+     "off": false,
+     "des": "M12 3l7 7-7 11-7-11zM5 10h14M12 3v18"
+    },
+    {
+     "id": "metro",
+     "n": "Estações de metrô",
+     "um": "Estação de metrô",
+     "off": true,
+     "des": "M6 4h12v12H6zM6 11h12M9 20l1.500-4M15 20l-1.500-4M9 4V2h6v2"
+    },
+    {
+     "id": "casa",
+     "n": "Apartamentos",
+     "um": "Apartamento",
+     "off": false,
+     "des": "M4 11l8-7 8 7v9H4zM10 20v-6h4v6"
+    }
+   ]
+  },
+  {
+   "n": "Missões",
+   "cor": "#f7e018",
+   "cats": [
+    {
+     "id": "historia",
+     "n": "História",
+     "um": "Missão da história",
+     "off": false,
+     "des": "M12 4v10M12 19.500v.01M12 4l-1 10h2z"
+    },
+    {
+     "id": "secundaria",
+     "n": "Missões secundárias",
+     "um": "Missão secundária",
+     "off": false,
+     "des": "M12 4v10M12 19.500v.01M12 4l-1 10h2z"
+    },
+    {
+     "id": "trabalho",
+     "n": "Trabalhos menores",
+     "um": "Trabalho menor",
+     "off": false,
+     "des": "M12 4v10M12 19.500v.01M12 4l-1 10h2z"
+    },
+    {
+     "id": "servico",
+     "n": "Serviços",
+     "um": "Serviço",
+     "off": false,
+     "des": "M4 8h16v11H4zM9 8V5h6v3M4 13h16"
+    },
+    {
+     "id": "corrida",
+     "n": "Corridas",
+     "um": "Corrida",
+     "off": false,
+     "des": "M6 21V4h12l-3 4 3 4H6"
+    },
+    {
+     "id": "objetivo",
+     "n": "Objetivos de cada missão",
+     "um": "Objetivo de missão",
+     "off": true,
+     "des": "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 2v6M12 16v6M2 12h6M16 12h6"
+    }
+   ]
+  },
+  {
+   "n": "Ruas",
+   "cor": "#4fb4ff",
+   "cats": [
+    {
+     "id": "ncpd",
+     "n": "Assaltos em progresso",
+     "um": "Assalto em progresso",
+     "off": false,
+     "des": "M12 4l9 16H3zM12 10v5M12 17.500v.01"
+    },
+    {
+     "id": "organizado",
+     "n": "Crime organizado",
+     "um": "Crime organizado",
+     "off": false,
+     "des": "M12 4l9 16H3zM12 10v5M12 17.500v.01"
+    },
+    {
+     "id": "denuncia",
+     "n": "Denúncias de crime",
+     "um": "Denúncia de crime",
+     "off": false,
+     "des": "M12 4l9 16H3zM12 10v5M12 17.500v.01"
+    },
+    {
+     "id": "prova",
+     "n": "Provas escondidas",
+     "um": "Prova escondida",
+     "off": false,
+     "des": "M12 4l9 16H3zM12 10v5M12 17.500v.01"
+    },
+    {
+     "id": "psicopata",
+     "n": "Ciberpsicopatas",
+     "um": "Ciberpsicopata",
+     "off": false,
+     "des": "M5 10a7 7 0 0 1 14 0v4l-2 2v4H7v-4l-2-2zM9 11v2M15 11v2M12 16v4"
+    },
+    {
+     "id": "criminosa",
+     "n": "Atividade criminosa em Dogtown",
+     "um": "Atividade criminosa intensificada",
+     "off": false,
+     "des": "M5 10a7 7 0 0 1 14 0v4l-2 2v4H7v-4l-2-2zM9 11v2M15 11v2M12 16v4"
+    },
+    {
+     "id": "entrega",
+     "n": "Veículos para o El Capitán",
+     "um": "Veículo para o El Capitán",
+     "off": true,
+     "des": "M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v3M17 16v3"
+    },
+    {
+     "id": "lancamento",
+     "n": "Cargas lançadas do ar",
+     "um": "Carga lançada do ar",
+     "off": true,
+     "des": "M4 11a8 8 0 0 1 16 0zM4 11l8 9 8-9M12 11v9"
+    }
+   ]
+  },
+  {
+   "n": "Coleções",
+   "cor": "#c79bff",
+   "cats": [
+    {
+     "id": "taro",
+     "n": "Cartas de tarô",
+     "um": "Carta de tarô",
+     "off": false,
+     "des": "M7 3h10v18H7zM12 8l2.500 4-2.500 4-2.500-4z"
+    },
+    {
+     "id": "relic",
+     "n": "Terminais do Relic",
+     "um": "Terminal do Relic",
+     "off": false,
+     "des": "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"
+    },
+    {
+     "id": "autofixer",
+     "n": "Terminais AUTOFIXER",
+     "um": "Terminal AUTOFIXER",
+     "off": false,
+     "des": "M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v3M17 16v3"
+    }
+   ]
+  },
+  {
+   "n": "Lojas e serviços",
+   "cor": "#7fd6a2",
+   "cats": [
+    {
+     "id": "medicanico",
+     "n": "Medicânicos",
+     "um": "Medicânico",
+     "off": false,
+     "des": "M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"
+    },
+    {
+     "id": "armeiro",
+     "n": "Lojas de armas",
+     "um": "Loja de armas",
+     "off": false,
+     "des": "M9 21V9c0-3 1.500-5 3-6 1.500 1 3 3 3 6v12zM9 15h6"
+    },
+    {
+     "id": "lamina",
+     "n": "Armas corpo a corpo",
+     "um": "Loja de armas corpo a corpo",
+     "off": false,
+     "des": "M4 20L16 8l4-4v4L8 20zM6 15l3 3"
+    },
+    {
+     "id": "rede",
+     "n": "Trilha-redes",
+     "um": "Loja de trilha-rede",
+     "off": false,
+     "des": "M12 3v6M5 20l5-7M19 20l-5-7M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
+    },
+    {
+     "id": "roupas",
+     "n": "Lojas de roupas",
+     "um": "Loja de roupas",
+     "off": false,
+     "des": "M8 4l4 2 4-2 5 4-3 4v8H6v-8L3 8z"
+    },
+    {
+     "id": "farmacia",
+     "n": "Farmácias",
+     "um": "Farmácia",
+     "off": true,
+     "des": "M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"
+    },
+    {
+     "id": "ilegal",
+     "n": "Mercado ilegal",
+     "um": "Mercado ilegal",
+     "off": false,
+     "des": "M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"
+    },
+    {
+     "id": "glamcanico",
+     "n": "Glamcânicos",
+     "um": "Glamcânico",
+     "off": true,
+     "des": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"
+    },
+    {
+     "id": "canal",
+     "n": "Canais",
+     "um": "Canal",
+     "off": false,
+     "des": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"
+    },
+    {
+     "id": "tralha",
+     "n": "Lojas de tralhas",
+     "um": "Loja de tralhas",
+     "off": true,
+     "des": "M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"
+    },
+    {
+     "id": "comida",
+     "n": "Comida",
+     "um": "Comida",
+     "off": true,
+     "des": "M7 3v7a2 2 0 0 0 4 0V3M9 12v9M16 3c-2 2-2 6 0 8v10"
+    },
+    {
+     "id": "bar",
+     "n": "Bares",
+     "um": "Bar",
+     "off": true,
+     "des": "M6 5h12l-6 7zM12 12v7M8 20h8"
+    },
+    {
+     "id": "prazer",
+     "n": "Acompanhantes",
+     "um": "Acompanhante",
+     "off": true,
+     "des": "M12 20C6 16 3 12.500 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 3.500-3 7-9 11z"
+    }
+   ]
+  },
+  {
+   "n": "Recipientes",
+   "cor": "#cdb692",
+   "cats": [
+    {
+     "id": "cofre",
+     "n": "Cofres",
+     "um": "Cofre",
+     "off": true,
+     "des": "M5 5h14v14H5zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 9V7"
+    },
+    {
+     "id": "arma",
+     "n": "Caixas de armas",
+     "um": "Caixa de armas",
+     "off": true,
+     "des": "M9 21V9c0-3 1.500-5 3-6 1.500 1 3 3 3 6v12zM9 15h6"
+    },
+    {
+     "id": "equipamento",
+     "n": "Caixas de equipamento",
+     "um": "Caixa de equipamento",
+     "off": true,
+     "des": "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"
+    },
+    {
+     "id": "componentes",
+     "n": "Caixas de componentes",
+     "um": "Caixa de componentes",
+     "off": true,
+     "des": "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"
+    },
+    {
+     "id": "municao",
+     "n": "Munição",
+     "um": "Caixa de munição",
+     "off": true,
+     "des": "M9 21V9c0-3 1.500-5 3-6 1.500 1 3 3 3 6v12zM9 15h6"
+    },
+    {
+     "id": "remedio",
+     "n": "Remédios",
+     "um": "Kit médico",
+     "off": true,
+     "des": "M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"
+    },
+    {
+     "id": "granada",
+     "n": "Granadas",
+     "um": "Granadas",
+     "off": true,
+     "des": "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"
+    },
+    {
+     "id": "dinheiro",
+     "n": "Dinheiro e valores",
+     "um": "Dinheiro e valores",
+     "off": true,
+     "des": "M5 5h14v14H5zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 9V7"
+    },
+    {
+     "id": "corpo",
+     "n": "Corpos",
+     "um": "Corpo",
+     "off": true,
+     "des": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"
+    },
+    {
+     "id": "recipiente",
+     "n": "Outros recipientes",
+     "um": "Recipiente",
+     "off": true,
+     "des": "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"
+    }
+   ]
+  },
+  {
+   "n": "Máquinas",
+   "cor": "#9fb3a5",
+   "cats": [
+    {
+     "id": "coleta",
+     "n": "Armários de coleta",
+     "um": "Armário de coleta",
+     "off": true,
+     "des": "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"
+    },
+    {
+     "id": "maquina",
+     "n": "Máquinas de armas",
+     "um": "Máquina de armas",
+     "off": true,
+     "des": "M9 21V9c0-3 1.500-5 3-6 1.500 1 3 3 3 6v12zM9 15h6"
+    },
+    {
+     "id": "acesso",
+     "n": "Pontos de acesso",
+     "um": "Ponto de acesso",
+     "off": true,
+     "des": "M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"
+    },
+    {
+     "id": "fliperama",
+     "n": "Fliperamas",
+     "um": "Fliperama",
+     "off": true,
+     "des": "M4 5h16v11H4zM9 20h6M12 16v4"
+    }
+   ]
+  },
+  {
+   "n": "Equipamento",
+   "cor": "#ff7d5c",
+   "cats": [
+    {
+     "id": "iconica",
+     "n": "Armas icônicas",
+     "um": "Armas icônicas",
+     "off": false
+    },
+    {
+     "id": "arma_comum",
+     "n": "Outras armas fixas",
+     "um": "Outras armas fixas",
+     "off": false
+    },
+    {
+     "id": "roupa",
+     "n": "Roupas",
+     "um": "Roupas",
+     "off": false
+    },
+    {
+     "id": "cibernetica",
+     "n": "Implantes",
+     "um": "Implantes",
+     "off": false
+    },
+    {
+     "id": "receita",
+     "n": "Projetos",
+     "um": "Projetos",
+     "off": false
+    },
+    {
+     "id": "outro",
+     "n": "Outros achados",
+     "um": "Outros achados",
+     "off": false
+    }
+   ]
+  },
+  {
+   "n": "Garagem",
+   "cor": "#6fe0d2",
+   "cats": [
+    {
+     "id": "carro",
+     "n": "Carros",
+     "um": "Carros",
+     "off": false
+    },
+    {
+     "id": "moto",
+     "n": "Motos",
+     "um": "Motos",
+     "off": false
+    }
+   ]
+  },
+  {
+   "n": "Leitura",
+   "cor": "#8fc7ff",
+   "cats": [
+    {
+     "id": "fragmento",
+     "n": "Cacos",
+     "um": "Cacos",
+     "off": true
+    }
+   ]
+  }
+ ]
+}

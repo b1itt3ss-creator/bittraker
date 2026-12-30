@@ -61,11 +61,11 @@ impl Imagens {
         Self::guarda(cx, c.clone(), move || le(&c, url.as_deref()))
     }
     /// Um pedaço do mapa montado numa imagem só, para poder ter cantos redondos. `partes`: cada azulejo e onde ele cai no pedaço.
-    pub fn recorte(cx: &mut App, nome: PathBuf, (largo, alto): (u32, u32), partes: Vec<(PathBuf, i64, i64)>) -> Option<Arc<RenderImage>> {
+    pub fn recorte(cx: &mut App, nome: PathBuf, (largo, alto): (u32, u32), lado: u32, partes: Vec<(PathBuf, i64, i64)>) -> Option<Arc<RenderImage>> {
         Self::guarda(cx, Chave(nome, 0, Trato::Normal), move || {
             let mut tudo = image::RgbaImage::new(largo, alto);
             let mut tem = false;
-            for (p, x, y) in partes { if let Ok(i) = image::open(&p) { tem = true; image::imageops::replace(&mut tudo, &i.into_rgba8(), x, y); } }
+            for (p, x, y) in partes { if let Ok(i) = image::open(&p) { tem = true; let i = if i.width() == lado { i } else { i.resize_exact(lado, lado, image::imageops::FilterType::Triangle) }; image::imageops::replace(&mut tudo, &i.into_rgba8(), x, y); } }
             tem.then(|| pronta(tudo, 1.))
         })
     }

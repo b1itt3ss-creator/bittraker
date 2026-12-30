@@ -1,0 +1,205 @@
+{
+ "escala": 1,
+ "adapta": true,
+ "inteiro": true,
+ "andarPadrao": 0,
+ "primeira": null,
+ "viagem": "fogueira",
+ "nomeViagem": "Fogueira",
+ "faltaViagem": "ainda não acesa",
+ "papel": "#0b0c11",
+ "itensDe": 1,
+ "missoes": false,
+ "nomeMissoes": "",
+ "peso": [
+  [30, 1],
+  [95, 2],
+  [190, 3],
+  [310, 4]
+ ],
+ "TXT": {
+  "pego": "Já pego",
+  "outro": "Falta aqui, mas você já tem outro",
+  "ja": "Já pego neste personagem",
+  "sem": "Os arquivos do jogo não ligam este item a um lugar.",
+  "total": "nesta área"
+ },
+ "SIMBOLO": {},
+ "COMO": {
+  "bau": ["Dentro de um baú", "Dentro de um baú"],
+  "inimigo": ["Cai do inimigo que fica aqui", "Cai do inimigo que fica aqui"],
+  "chao": ["No chão ou num corpo", "No chão ou num corpo"]
+ },
+ "SOBRE": {},
+ "GRUPOS": [
+  {
+   "n": "Viagem",
+   "cor": "#e8c35a",
+   "cats": [
+    {
+     "id": "fogueira",
+     "n": "Fogueiras",
+     "um": "Fogueira",
+     "off": false,
+     "des": "M12 3c1 3 4 4.500 4 8a4 4 0 0 1-8 0c0-1.500.700-2.500 1.500-3.500.500 1 1 1.500 1.500 1.500C11 7 11 5 12 3zM5 20l14-4M5 16l14 4"
+    }
+   ]
+  },
+  {
+   "n": "Equipamento",
+   "cor": "#8fc7ff",
+   "cats": [
+    {
+     "id": "arma",
+     "n": "Armas",
+     "um": "Armas",
+     "off": false
+    },
+    {
+     "id": "escudo",
+     "n": "Escudos",
+     "um": "Escudos",
+     "off": false
+    },
+    {
+     "id": "catalisador",
+     "n": "Cajados, talismãs e sinos",
+     "um": "Cajados, talismãs e sinos",
+     "off": false
+    },
+    {
+     "id": "armadura",
+     "n": "Armaduras",
+     "um": "Armaduras",
+     "off": false
+    },
+    {
+     "id": "anel",
+     "n": "Anéis",
+     "um": "Anéis",
+     "off": false
+    },
+    {
+     "id": "municao",
+     "n": "Munição",
+     "um": "Munição",
+     "off": true
+    }
+   ]
+  },
+  {
+   "n": "Magias",
+   "cor": "#c79bff",
+   "cats": [
+    {
+     "id": "feitico",
+     "n": "Feitiços",
+     "um": "Feitiços",
+     "off": false
+    },
+    {
+     "id": "piromancia",
+     "n": "Piromancias",
+     "um": "Piromancias",
+     "off": false
+    },
+    {
+     "id": "milagre",
+     "n": "Milagres",
+     "um": "Milagres",
+     "off": false
+    },
+    {
+     "id": "tomo",
+     "n": "Tomos e pergaminhos",
+     "um": "Tomos e pergaminhos",
+     "off": false
+    }
+   ]
+  },
+  {
+   "n": "Melhorias",
+   "cor": "#f0ead8",
+   "cats": [
+    {
+     "id": "estus",
+     "n": "Fragmentos de Estus",
+     "um": "Fragmentos de Estus",
+     "off": false
+    },
+    {
+     "id": "osso",
+     "n": "Fragmentos de osso",
+     "um": "Fragmentos de osso",
+     "off": false
+    },
+    {
+     "id": "titanita",
+     "n": "Titanita",
+     "um": "Titanita",
+     "off": false
+    },
+    {
+     "id": "joia",
+     "n": "Joias de infusão",
+     "um": "Joias de infusão",
+     "off": false
+    },
+    {
+     "id": "carvao",
+     "n": "Hulhas",
+     "um": "Hulhas",
+     "off": false
+    }
+   ]
+  },
+  {
+   "n": "Chaves e pactos",
+   "cor": "#f2a65a",
+   "cats": [
+    {
+     "id": "chave",
+     "n": "Itens-chave",
+     "um": "Itens-chave",
+     "off": false
+    },
+    {
+     "id": "cinza",
+     "n": "Cinzas para a loja",
+     "um": "Cinzas para a loja",
+     "off": false
+    },
+    {
+     "id": "pacto",
+     "n": "Itens de pacto",
+     "um": "Itens de pacto",
+     "off": false
+    }
+   ]
+  },
+  {
+   "n": "Consumo",
+   "cor": "#a9aebb",
+   "cats": [
+    {
+     "id": "brasa",
+     "n": "Braseiros",
+     "um": "Braseiros",
+     "off": false
+    },
+    {
+     "id": "alma",
+     "n": "Almas",
+     "um": "Almas",
+     "off": true
+    },
+    {
+     "id": "consumivel",
+     "n": "Consumíveis",
+     "um": "Consumíveis",
+     "off": true
+    }
+   ]
+  }
+ ]
+}

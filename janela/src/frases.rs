@@ -1,10 +1,12 @@
 //! As frases que explicam um ponto do mapa.
-use crate::mundo::Marca;
+use crate::mundo::{Marca, Oferta};
+use crate::perfil::Perfil;
 use idioma::{tf, tr};
 
 /// Como se consegue o que está no ponto.
-pub fn como(m: &Marca) -> String {
+pub fn como(p: &Perfil, m: &Marca) -> String {
     let q = m.q.as_str();
+    if p.adapta { return p.como.get(&m.como).map_or(String::new(), |c| if q.is_empty() { tr(&c[0]).into() } else { idioma::preenche(&c[1], &[&q]) }); }
     match m.como.as_str() {
         "bau" => tr("Dentro de um baú").into(),
         "chao" => tr("No chão ou num corpo").into(),
@@ -19,8 +21,10 @@ pub fn como(m: &Marca) -> String {
         _ => String::new(),
     }
 }
-pub fn ponto(m: &Marca, feito: bool) -> String {
-    if !m.como.is_empty() { return format!("{}.", como(m)); }
+pub fn ponto(p: &Perfil, m: &Marca, feito: bool) -> String {
+    if !m.como.is_empty() { return format!("{}.", como(p, m)); }
+    if let Some(s) = p.sobre.get(&m.t) { let s = s[feito as usize].as_str(); return if s.is_empty() { String::new() } else { tr(s).into() }; }
+    if p.adapta && m.t != "chefe" { return String::new(); }
     let x = m.x.unwrap_or(0.);
     let t = match (m.t.as_str(), feito) {
         ("estaca", _) => "Se você cair por perto, dá para voltar daqui em vez da última graça.",
@@ -63,6 +67,40 @@ pub fn preco(p: i64, moeda: i64) -> String {
     let m = match moeda { 1 => "Corações de Dragão", 2 => "Pó Estelar", 3 => "Lembrança ou fragmento", _ => "runas" };
     if p > 0 { format!("{} {}", mil(p as usize), tr(m)) } else if moeda != 0 { tr(m).into() } else { tr("De graça").into() }
 }
+/// O que se diz de um item à venda, na lista da loja.
+pub fn oferta(p: &Perfil, o: &Oferta) -> String {
+    match p.jogo.as_str() {
+        "eldenring" => preco(o.a, o.b),
+        "abioticfactor" => {
+            let l = junta(&[&if o.a > 1 { format!("×{}", o.a) } else { String::new() }, &if o.b > 0 { tf!("{} por dia", o.b) } else { String::new() }, &if o.dep.is_empty() { String::new() } else { tf!("depois de: {}", o.dep) }]);
+            if l.is_empty() { tr("Sempre disponível").into() } else { l }
+        }
+        _ if o.a > 0 => tf!("A partir do Ato {}", o.a),
+        _ => tr("Estoque próprio").into(),
+    }
+}
+/// O mesmo, na ficha do item.
+pub fn vende(p: &Perfil, o: &Oferta) -> String {
+    match p.jogo.as_str() {
+        "eldenring" => format!("{} {}{}", tr("Vende por"), preco(o.a, o.b), if o.c > 0 { tf!(", {} no estoque", o.c) } else { String::new() }),
+        "abioticfactor" => oferta(p, o),
+        _ => format!("{}{}", tr("Loja"), if o.a > 0 { tf!(", a partir do Ato {}", o.a) } else { String::new() }),
+    }
+}
+pub fn junta(l: &[&str]) -> String { l.iter().filter(|x| !x.is_empty()).copied().collect::<Vec<_>>().join(", ") }
+pub fn faixa(a: i64, b: i64) -> String { if a != b { format!("×{a}{}{b}", tr(" a ")) } else if a > 1 { format!("×{a}") } else { String::new() } }
+pub fn chance(c: f64) -> String { if c >= 100. { String::new() } else { format!("{}%", numero(c)) } }
+/// Um número com até três casas, com a vírgula ou o ponto do idioma.
+pub fn numero(v: f64) -> String {
+    let v = (v * 1000.).round() / 1000.;
+    let t = v.abs().to_string();
+    let (i, f) = t.split_once('.').map_or((t.as_str(), None), |(i, f)| (i, Some(f)));
+    format!("{}{}{}", if v < 0. { "-" } else { "" }, mil(i.parse().unwrap_or(0)), f.map_or(String::new(), |f| format!("{}{f}", if idioma::ingles() { '.' } else { ',' })))
+}
+/// Para que lado fica, com o y para baixo.
+fn oitavo(x: f32, y: f32) -> usize { ((y.atan2(x) / std::f32::consts::FRAC_PI_4).round() as i32).rem_euclid(8) as usize }
+pub fn rumo(x: f32, y: f32) -> &'static str { tr(["a leste", "a sudeste", "ao sul", "a sudoeste", "a oeste", "a noroeste", "ao norte", "a nordeste"][oitavo(x, y)]) }
+pub fn lado(x: f32, y: f32) -> &'static str { tr(["leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste", "norte", "nordeste"][oitavo(x, y)]) }
 /// Um dia a partir do instante em milissegundos: "28 de dez. de 2026" ou "Dec 28, 2026".
 pub fn dia(ms: i64) -> String {
     static FUSO: std::sync::OnceLock<i64> = std::sync::OnceLock::new();

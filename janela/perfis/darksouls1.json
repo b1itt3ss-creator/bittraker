@@ -1,0 +1,224 @@
+{
+ "escala": 1,
+ "adapta": true,
+ "inteiro": true,
+ "andarPadrao": 0,
+ "primeira": null,
+ "viagem": "fogueira",
+ "nomeViagem": "Fogueira",
+ "faltaViagem": "ainda não acesa",
+ "papel": "#0b0c11",
+ "itensDe": 3,
+ "missoes": false,
+ "nomeMissoes": "",
+ "peso": [
+  [20, 0.5],
+  [55, 0.5],
+  [110, 1],
+  [180, 2]
+ ],
+ "TXT": {
+  "pego": "Já pego",
+  "outro": "Falta aqui, mas você já tem outro",
+  "ja": "Já pego neste personagem",
+  "sem": "Os arquivos do jogo não ligam este item a um lugar.",
+  "total": "nesta área"
+ },
+ "SIMBOLO": {},
+ "PESSOAS": ["loja", "pessoa", "lider"],
+ "COMO": {
+  "bau": ["Dentro de um baú", "Dentro de um baú"],
+  "inimigo": ["Cai do inimigo que fica aqui", "Cai do inimigo que fica aqui"],
+  "chao": ["No chão ou num corpo", "No chão ou num corpo"]
+ },
+ "SOBRE": {
+  "chefe": ["", "Vencido."]
+ },
+ "GRUPOS": [
+  {
+   "n": "Viagem",
+   "cor": "#e8c35a",
+   "cats": [
+    {
+     "id": "fogueira",
+     "n": "Fogueiras",
+     "um": "Fogueira",
+     "off": false,
+     "des": "M12 3c1 3 4 4.500 4 8a4 4 0 0 1-8 0c0-1.500.700-2.500 1.500-3.500.500 1 1 1.500 1.500 1.500C11 7 11 5 12 3zM5 20l14-4M5 16l14 4"
+    }
+   ]
+  },
+  {
+   "n": "Combate",
+   "cor": "#ff7d5c",
+   "cats": [
+    {
+     "id": "chefe",
+     "n": "Chefes",
+     "um": "Chefe",
+     "off": false,
+     "des": "M5 10a7 7 0 0 1 14 0v4l-2 2v4H7v-4l-2-2zM9 11v2M15 11v2M12 16v4"
+    }
+   ]
+  },
+  {
+   "n": "Pessoas",
+   "cor": "#7fd6a2",
+   "cats": [
+    {
+     "id": "loja",
+     "n": "Lojas, ferreiros e mestres",
+     "um": "Loja",
+     "off": false,
+     "des": "M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"
+    },
+    {
+     "id": "lider",
+     "n": "Líderes de pacto",
+     "um": "Líder de pacto",
+     "off": false,
+     "des": "M12 3l2.500 6H21l-5 4 2 7-6-4-6 4 2-7-5-4h6.500z"
+    },
+    {
+     "id": "pessoa",
+     "n": "Personagens",
+     "um": "Personagem",
+     "off": false,
+     "des": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"
+    }
+   ]
+  },
+  {
+   "n": "Equipamento",
+   "cor": "#8fc7ff",
+   "cats": [
+    {
+     "id": "arma",
+     "n": "Armas",
+     "um": "Armas",
+     "off": false
+    },
+    {
+     "id": "escudo",
+     "n": "Escudos",
+     "um": "Escudos",
+     "off": false
+    },
+    {
+     "id": "catalisador",
+     "n": "Catalisadores e talismãs",
+     "um": "Catalisadores e talismãs",
+     "off": false
+    },
+    {
+     "id": "armadura",
+     "n": "Armaduras",
+     "um": "Armaduras",
+     "off": false
+    },
+    {
+     "id": "anel",
+     "n": "Anéis",
+     "um": "Anéis",
+     "off": false
+    },
+    {
+     "id": "municao",
+     "n": "Munição",
+     "um": "Munição",
+     "off": true
+    }
+   ]
+  },
+  {
+   "n": "Magias",
+   "cor": "#c79bff",
+   "cats": [
+    {
+     "id": "feitico",
+     "n": "Feitiços",
+     "um": "Feitiços",
+     "off": false
+    },
+    {
+     "id": "piromancia",
+     "n": "Piromancias",
+     "um": "Piromancias",
+     "off": false
+    },
+    {
+     "id": "milagre",
+     "n": "Milagres",
+     "um": "Milagres",
+     "off": false
+    }
+   ]
+  },
+  {
+   "n": "Melhorias",
+   "cor": "#f0ead8",
+   "cats": [
+    {
+     "id": "braseiro",
+     "n": "Braseiros de ferreiro",
+     "um": "Braseiros de ferreiro",
+     "off": false
+    },
+    {
+     "id": "titanita",
+     "n": "Titanita",
+     "um": "Titanita",
+     "off": false
+    },
+    {
+     "id": "guardia",
+     "n": "Almas de Guardiã do Fogo",
+     "um": "Almas de Guardiã do Fogo",
+     "off": false
+    }
+   ]
+  },
+  {
+   "n": "Chaves e pactos",
+   "cor": "#f2a65a",
+   "cats": [
+    {
+     "id": "chave",
+     "n": "Itens-chave",
+     "um": "Itens-chave",
+     "off": false
+    },
+    {
+     "id": "pacto",
+     "n": "Itens de pacto",
+     "um": "Itens de pacto",
+     "off": false
+    }
+   ]
+  },
+  {
+   "n": "Consumo",
+   "cor": "#a9aebb",
+   "cats": [
+    {
+     "id": "humanidade",
+     "n": "Humanidade",
+     "um": "Humanidade",
+     "off": false
+    },
+    {
+     "id": "alma",
+     "n": "Almas",
+     "um": "Almas",
+     "off": true
+    },
+    {
+     "id": "consumivel",
+     "n": "Consumíveis",
+     "um": "Consumíveis",
+     "off": true
+    }
+   ]
+  }
+ ]
+}

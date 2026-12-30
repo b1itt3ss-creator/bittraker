@@ -2,7 +2,9 @@
 use crate::entrada::{Entrada, Mudou};
 use crate::frases::{self, mil};
 use crate::imagens::{Imagens, Trato};
-use crate::mundo::{Eu, Monte, Mundo, raio};
+use crate::mundo::{Monte, Mundo, raio};
+use crate::fichas::Aberta;
+use crate::listas::Lista;
 use crate::pecas::*;
 use crate::perfil::{Desenho, MEU};
 use crate::tema::{Tema, h, tema};
@@ -15,14 +17,16 @@ use std::time::Instant;
 #[derive(Clone, Copy, PartialEq)]
 pub struct Cam { x: f32, y: f32, s: f32 }
 struct Voo { de: Cam, para: Cam, t: Instant, dura: f32 }
-/// O que o mapa pede à janela: vai para o núcleo como veio.
-pub struct Pede(pub Value);
+/// O que o mapa pede à janela: algo para o núcleo, que vai como veio; mostrar o mapa; ou reportar um ponto.
+pub enum Pede { Programa(Value), NoMapa, Relata(String) }
 
 pub struct Mapa {
-    pub jogo: String, pub pasta: PathBuf, pub m: Mundo, /** Quantas vezes mais fino que o comum é o desenho. */ pub fino: f32, pub eu: Option<Eu>, pub seguir: bool, /** Há escolhas para guardar. */ pub mudou: bool,
+    pub jogo: String, pub pasta: PathBuf, pub m: Mundo, /** Quantas vezes mais fino que o comum é o desenho. */ pub fino: f32, pub seguir: bool, /** Há escolhas para guardar. */ pub mudou: bool,
     pub cam: Option<Cam>, voo: Option<Voo>, area: Bounds<Pixels>, pub sel: Vec<usize>, alvos: Vec<(f32, f32, f32, Vec<usize>)>, puxa: Option<(Point<Pixels>, f32)>, dica: Option<(Point<Pixels>, Vec<usize>)>,
-    pub item: Option<usize>, destaque: Option<(String, Vec<(f32, f32, usize)>)>, sem_lado: bool, regioes: bool, busca: Entity<Entrada>, foco: FocusHandle, /** O ponto da pessoa que está sendo escrito. */ edita: Option<Edita>, rola: ScrollHandle,
+    /** A ficha aberta por cima de tudo. */ pub aberta: Option<Aberta>, pub rola_ficha: ScrollHandle, /** Partes fechadas que a pessoa abriu na ficha. */ pub aberto: bool, /** As listas de itens e de missões. */ pub lista: Lista, destaque: Option<(String, Vec<(f32, f32, usize)>)>, sem_lado: bool, /** A lista de regiões ou a de folhas, aberta. */ menu: Option<Lugares>, busca: Entity<Entrada>, foco: FocusHandle, /** O ponto da pessoa que está sendo escrito. */ edita: Option<Edita>, rola: ScrollHandle,
 }
+#[derive(Clone, Copy, PartialEq)]
+enum Lugares { Regiao, Folha }
 struct Edita { id: String, x: f32, y: f32, camada: usize, nome: Entity<Entrada>, texto: Entity<Entrada> }
 impl EventEmitter<Pede> for Mapa {}
 
@@ -63,7 +67,7 @@ impl Mapa {
     pub fn novo(jogo: &str, pasta: PathBuf, m: Mundo, cx: &mut Context<Self>) -> Self {
         let busca = cx.new(|cx| Entrada::nova(tr("Buscar categoria, item ou lugar"), Some(LUPA), 60, cx));
         cx.subscribe(&busca, |_: &mut Self, _, _: &Mudou, cx| cx.notify()).detach();
-        Mapa { jogo: jogo.into(), pasta, m, fino: 1., eu: None, seguir: false, mudou: false, cam: None, voo: None, area: Bounds::default(), sel: vec![], alvos: vec![], puxa: None, dica: None, item: None, destaque: None, sem_lado: false, regioes: false, busca, foco: cx.focus_handle(), edita: None, rola: ScrollHandle::new() }
+        Mapa { jogo: jogo.into(), pasta, m, fino: 1., seguir: false, mudou: false, cam: None, voo: None, area: Bounds::default(), sel: vec![], alvos: vec![], puxa: None, dica: None, aberta: None, rola_ficha: ScrollHandle::new(), aberto: false, lista: Lista::nova(cx), destaque: None, sem_lado: false, menu: None, busca, foco: cx.focus_handle(), edita: None, rola: ScrollHandle::new() }
     }
     pub fn escolhas(&self) -> Value { let mut v = self.m.escolhas(); v["lado"] = self.sem_lado.into(); if let Some(c) = self.cam { v["cam"] = json!({ "x": c.x, "y": c.y, "s": c.s }); } v }
     pub fn lembra(&mut self, v: &Value) {
@@ -74,13 +78,19 @@ impl Mapa {
     }
     // ---- câmera
     fn lados(&self) -> (f32, f32) { (self.area.size.width.as_f32(), self.area.size.height.as_f32()) }
+    /// Tamanho do desenho da folha à vista.
+    fn folha(&self) -> (f32, f32, f32, f32) { let c = &self.m.perfil.cam[self.m.camada]; let b = c.b; (b[0] * 256., b[1] * 256., if self.m.perfil.adapta { c.w - 6. } else { (b[2] + 1. - b[0]) * 256. }, if self.m.perfil.adapta { c.h - 6. } else { (b[3] + 1. - b[1]) * 256. }) }
+    /// Vai a uma folha: o andar volta ao de costume dela.
+    fn troca_folha(&mut self, k: usize) { if self.m.camada != k { self.m.camada = k; self.m.andar = self.m.perfil.andar_padrao; } self.m.muda(); }
     fn minimo(&self) -> f32 { let (b, (l, a)) = (self.m.perfil.cam[self.m.camada].b, self.lados()); (l / (b[2] + 1. - b[0])).min(a / (b[3] + 1. - b[1])) / 256. }
     fn maximo(&self) -> f32 { (1.6 * self.fino).max(3.2) }
     fn prende(&self, c: Cam) -> Cam { let b = self.m.perfil.cam[self.m.camada].b; Cam { s: c.s.min(self.maximo()).max(self.minimo().min(self.maximo())), x: c.x.clamp(b[0] * 256., (b[2] + 1.) * 256.), y: c.y.clamp(b[1] * 256., (b[3] + 1.) * 256.) } }
     fn inicio(&mut self) {
-        if let Some(e) = &self.eu { if e.camada < self.m.perfil.cam.len() { self.m.camada = e.camada; self.m.muda(); } }
+        if let Some(e) = self.m.eu.as_ref().filter(|e| e.camada < self.m.perfil.cam.len()) { self.m.camada = e.camada; }
+        self.m.andar = self.m.eu.as_ref().and_then(|e| e.andar).or(self.m.perfil.andar_padrao);
+        self.m.muda();
         let (b, s) = (self.m.perfil.cam[self.m.camada].b, self.minimo());
-        self.cam = Some(match &self.eu { Some(e) => Cam { x: e.x, y: e.y, s: s.max(0.45) }, None => Cam { x: (b[0] + b[2] + 1.) * 128., y: (b[1] + b[3] + 1.) * 128., s } });
+        self.cam = Some(match &self.m.eu { Some(e) => Cam { x: e.x, y: e.y, s: s.max(0.45) }, None => Cam { x: (b[0] + b[2] + 1.) * 128., y: (b[1] + b[3] + 1.) * 128., s } });
     }
     fn voar(&mut self, x: f32, y: f32, s: f32, dura: f32) { let para = self.prende(Cam { x, y, s }); let de = self.cam.unwrap_or(para); self.cam = Some(de); self.voo = Some(Voo { de, para, t: Instant::now(), dura }); self.mudou = true; }
     fn na_tela(&self, x: f32, y: f32) -> (f32, f32) { let (c, (l, a)) = (self.cam.unwrap(), self.lados()); ((x - c.x) * c.s + l / 2., (y - c.y) * c.s + a / 2.) }
@@ -96,33 +106,49 @@ impl Mapa {
     }
     pub fn focar(&mut self, k: usize, cx: &mut Context<Self>) {
         let Some(p) = self.m.marcas[k].p else { return };
-        self.sel = vec![k]; self.edita = None; self.seguir = false;
-        if self.m.camada != p.camada { self.m.camada = p.camada; }
+        self.sel = vec![k]; self.edita = None; self.seguir = false; self.aberta = None;
+        self.m.camada = p.camada;
+        if self.m.perfil.adapta { self.m.andar = p.andar; }
         self.m.muda();
+        cx.emit(Pede::NoMapa);
         self.voar(p.x, p.y, self.cam.map_or(0., |c| c.s).max(1.1), 0.65);
         cx.notify();
     }
     /// Mostra um lugar que não é um ponto do mapa, ou todos os de um item.
     pub fn realca(&mut self, nome: String, l: Vec<(f32, f32, usize)>, cx: &mut Context<Self>) {
         let Some(&(x, y, c)) = l.first() else { return };
-        self.sel.clear(); self.seguir = false;
-        if self.m.camada != c { self.m.camada = c; self.m.muda(); }
+        self.sel.clear(); self.seguir = false; self.aberta = None;
+        if l.len() == 1 || !l.iter().any(|p| p.2 == self.m.camada) { self.troca_folha(c); }
+        let ps: Vec<(f32, f32)> = l.iter().filter(|p| p.2 == self.m.camada).map(|p| (p.0, p.1)).collect();
         self.destaque = Some((nome, l));
-        self.voar(x, y, self.cam.map_or(0., |c| c.s).max(1.1), 0.65);
+        if ps.len() > 1 { self.enquadra(&ps, 300., 1.2) } else { self.voar(x, y, self.cam.map_or(0., |c| c.s).max(1.1), 0.65) }
+        cx.emit(Pede::NoMapa);
         cx.notify();
+    }
+    /// Aproxima até caberem todos.
+    fn enquadra(&mut self, l: &[(f32, f32)], folga: f32, teto: f32) {
+        let Some(&(x, y)) = l.first() else { return };
+        let (ax, ay, bx, by) = l.iter().fold((x, y, x, y), |a, p| (a.0.min(p.0), a.1.min(p.1), a.2.max(p.0), a.3.max(p.1)));
+        let (larg, alt) = self.lados();
+        self.voar((ax + bx) / 2., (ay + by) / 2., teto.min(larg / (bx - ax + folga)).min(alt / (by - ay + folga)), 0.65);
     }
     pub fn usa_onde(&mut self, o: &Value, vivo: bool, cx: &mut Context<Self>) {
         let Some(e) = self.m.onde(o, vivo) else { return };
-        if self.eu.as_ref() == Some(&e) { return }
+        if self.m.eu.as_ref() == Some(&e) { return }
         if self.seguir && vivo && e.camada < self.m.perfil.cam.len() {
-            if self.m.camada != e.camada { self.m.camada = e.camada; self.m.muda(); }
+            if self.m.camada != e.camada { self.troca_folha(e.camada); }
+            // Mudou de andar: o mapa acompanha.
+            if self.m.perfil.inteiro && self.m.andar != e.andar && self.m.eu.as_ref().map(|x| x.andar) != Some(e.andar) { self.m.andar = e.andar; self.m.muda(); }
             self.voar(e.x, e.y, self.cam.map_or(0., |c| c.s).max(0.9), 0.24);
         }
-        self.eu = Some(e);
+        self.m.eu = Some(e);
         cx.notify();
     }
     // ---- figuras
-    pub fn fig_item(&self, k: usize) -> Figura { Figura::Arquivo(self.pasta.join(format!("icones/item/{}.png", self.m.itens[k].i.unwrap_or(0)))) }
+    pub fn fig_item(&self, k: usize) -> Figura {
+        let i = &self.m.itens[k];
+        match (&i.i, self.m.perfil.simbolo.get(&self.m.perfil.cats[i.g].id)) { (None, Some(s)) => Figura::Traco(s.clone()), (n, _) => Figura::Arquivo(self.pasta.join(format!("icones/item/{}.png", n.as_deref().unwrap_or("0")))) }
+    }
     fn fig_de(&self, d: &Desenho) -> Figura { match d { Desenho::Icone(n) => Figura::Arquivo(self.pasta.join(format!("icones/local/{n}.png"))), Desenho::Traco(t) => Figura::Traco(t.clone()) } }
     pub fn fig_cat(&self, g: usize) -> Figura { match (&self.m.perfil.cats[g].des, self.m.amostra[g]) { (Some(d), _) => self.fig_de(d), (None, Some(i)) => self.fig_item(i), _ => Figura::Traco("M12 8v8".into()) } }
     pub fn fig_ponto(&self, k: usize) -> Figura {
@@ -154,8 +180,9 @@ impl Mapa {
         let c = self.prende(self.cam.unwrap());
         self.cam = Some(c);
         let (ox, oy, s, dpr) = (b.origin.x.as_f32(), b.origin.y.as_f32(), c.s, w.scale_factor());
-        w.paint_quad(fill(b, if t.claro { h(0xd9dce3ff) } else { t.fundo }));
-        self.azulejos(ox, oy, dpr, w, cx);
+        let papel = match self.m.perfil.papel { Some(p) => p.into(), None if t.claro => h(0xd9dce3ff), None => t.fundo };
+        w.paint_quad(fill(b, papel));
+        self.azulejos(ox, oy, dpr, papel, w, cx);
         if let Some((_, l)) = &self.destaque { for &(x, y, c) in l { if c == self.m.camada { let (x, y) = self.na_tela(x, y); let r = (4. + s * 2.).min(8.); if x > -20. && y > -20. && x < larg + 20. && y < alt + 20. { w.paint_quad(quad(caixa(ox + x - r, oy + y - r, r * 2., r * 2.), px(r), t.cor, px(1.5), h(0x000000cc), BorderStyle::Solid)); } } } }
         self.alvos.clear();
         let mut nomes = vec![];
@@ -177,7 +204,7 @@ impl Mapa {
                 escreve(w, cx, &r.n, ox + x, oy + y, if s < 0.2 { 14. } else { 17. }, FontWeight::BOLD, h(0xf6ecd2ff).opacity(forca), Some(h(0x0b0c10ff).opacity(forca * 0.6)));
             }
         }
-        if let Some(e) = self.eu.as_ref().filter(|e| e.camada == self.m.camada) {
+        if let Some(e) = self.m.eu.as_ref().filter(|e| e.camada == self.m.camada) {
             let (x, y) = self.na_tela(e.x, e.y);
             let (x, y) = (ox + x, oy + y);
             if e.vivo {
@@ -188,14 +215,15 @@ impl Mapa {
             } else { w.paint_quad(quad(caixa(x - 10.5, y - 10.5, 21., 21.), px(10.5), h(0x2f86f7ff), px(2.6), h(0xffffffff), BorderStyle::Solid)); }
         }
     }
-    fn azulejos(&mut self, ox: f32, oy: f32, dpr: f32, w: &mut Window, cx: &mut Context<Self>) {
+    fn azulejos(&mut self, ox: f32, oy: f32, dpr: f32, fundo: Hsla, w: &mut Window, cx: &mut Context<Self>) {
         let (c, fi, (larg, alt)) = (self.cam.unwrap(), self.fino, self.lados());
         let camada = &self.m.perfil.cam[self.m.camada];
-        let b = camada.b;
+        let (b, id, inteiro, andar) = (camada.b, camada.pasta.clone(), self.m.perfil.inteiro, self.m.andar);
+        let (fx, fy, fl, fa) = self.folha();
         let zf = 5 + fi.log2().ceil() as i32;
         let z0 = ((fi / (c.s * dpr)).log2() + 0.35).floor().clamp(0., zf as f32) as i32;
-        let (ax, ay) = self.na_tela(b[0] * 256., b[1] * 256.);
-        let papel = caixa(ox + ax, oy + ay, (b[2] + 1. - b[0]) * 256. * c.s, (b[3] + 1. - b[1]) * 256. * c.s);
+        let (ax, ay) = self.na_tela(fx, fy);
+        let papel = caixa(ox + ax, oy + ay, fl * c.s, fa * c.s);
         let (x0, y0) = self.no_mapa(0., 0.);
         let (x1, y1) = self.no_mapa(larg, alt);
         // Do grosso ao fino: enquanto o fino não chega, aparece o borrão do grosso.
@@ -206,16 +234,23 @@ impl Mapa {
             let lado = 256. * n / fi;
             let lim = |i: usize| ((if i < 2 { b[i] * fi } else { (b[i] + 1.) * fi - 1. }) / n).floor() as i32;
             for x in lim(0).max((x0 / lado).floor() as i32)..=lim(2).min((x1 / lado).floor() as i32) { for y in lim(1).max((y0 / lado).floor() as i32)..=lim(3).min((y1 / lado).floor() as i32) {
-                let Some(i) = Imagens::pega(cx, &self.pasta.join(format!("mapa/{}/{z}/{x}_{y}.jpg", camada.id)), 0, Trato::Azulejo) else { continue };
                 let (px0, py0) = self.na_tela(x as f32 * lado, y as f32 * lado);
                 // Em pixels inteiros da tela, senão aparece uma linha entre um azulejo e outro.
                 let (px1, py1) = self.na_tela((x + 1) as f32 * lado, (y + 1) as f32 * lado);
                 let r = |v: f32| (v * dpr).round() / dpr;
                 let (ax, ay) = (r(ox + px0), r(oy + py0));
                 let q = caixa(ax, ay, r(ox + px1) - ax, r(oy + py1) - ay);
-                let (bx, by) = (q.size.width / (i.size(0).width.0 - 2) as f32, q.size.height / (i.size(0).height.0 - 2) as f32);
-                let maior = Bounds { origin: q.origin - point(bx, by), size: size(q.size.width + bx * 2., q.size.height + by * 2.) };
-                w.with_content_mask(Some(ContentMask { bounds: q }), |w| { let _ = w.paint_image(maior, maior, Corners::default(), i, 0, false); });
+                // O térreo e, por cima, o andar escolhido. Nos jogos em que cada andar é um desenho inteiro, só ele.
+                let terreo = !inteiro || andar.unwrap_or(0) == 0 && self.m.tem_andar(z, x, y, 0);
+                let acima = andar.filter(|&a| (!inteiro || a != 0) && self.m.tem_andar(z, x, y, a));
+                // Sem desenho neste lugar: o borrão do nível grosso não pode aparecer.
+                if !terreo && acima.is_none() { w.paint_quad(fill(q, fundo)); continue }
+                for pasta in [terreo.then(|| id.clone()), acima.map(|a| format!("{id}a{a}"))].into_iter().flatten() {
+                    let Some(i) = Imagens::pega(cx, &self.pasta.join(format!("mapa/{pasta}/{z}/{x}_{y}.jpg")), 0, Trato::Azulejo) else { continue };
+                    let (bx, by) = (q.size.width / (i.size(0).width.0 - 2) as f32, q.size.height / (i.size(0).height.0 - 2) as f32);
+                    let maior = Bounds { origin: q.origin - point(bx, by), size: size(q.size.width + bx * 2., q.size.height + by * 2.) };
+                    w.with_content_mask(Some(ContentMask { bounds: q }), |w| { let _ = w.paint_image(maior, maior, Corners::default(), i, 0, false); });
+                }
             } }
         });
     }
@@ -260,13 +295,13 @@ impl Mapa {
             forma(w, cx, "visto".into(), || traco(VISTO, 0., 4.), caixa(a - r * 0.75, b - r * 0.75, r * 1.5, r * 1.5), t.escuro, None);
         }
         let m = &self.m.marcas[n];
-        if m.t == "local" && s > 0.6 || s > 1.2 && (m.t == self.m.perfil.viagem || m.t == "chefe") || m.t == MEU && s > 0.3 { nomes.push((n, x, y)); }
+        if m.t == "local" && s > 0.6 || s > 1.2 && (m.t == self.m.perfil.viagem || m.t == "chefe" || m.t == "companheiro") || m.t == MEU && s > 0.3 { nomes.push((n, x, y)); }
         self.alvos.push((x, cy, 15. * k + 3., vec![n]));
     }
     fn alvo(&self, x: f32, y: f32) -> Option<&Vec<usize>> { self.alvos.iter().map(|a| ((a.0 - x).hypot(a.1 - y), a)).filter(|(d, a)| *d <= a.2).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, a)| &a.3) }
     // ---- gestos
     fn local(&self, p: Point<Pixels>) -> (f32, f32) { ((p.x - self.area.left()).as_f32(), (p.y - self.area.top()).as_f32()) }
-    fn aperta(&mut self, e: &MouseDownEvent, w: &mut Window, cx: &mut Context<Self>) { w.focus(&self.foco, cx); self.puxa = Some((e.position, 0.)); self.voo = None; self.dica = None; self.regioes = false; cx.notify(); }
+    fn aperta(&mut self, e: &MouseDownEvent, w: &mut Window, cx: &mut Context<Self>) { w.focus(&self.foco, cx); self.puxa = Some((e.position, 0.)); self.voo = None; self.dica = None; self.menu = None; cx.notify(); }
     fn anda(&mut self, e: &MouseMoveEvent, cx: &mut Context<Self>) {
         let Some(c) = self.cam else { return };
         if let Some((de, foi)) = self.puxa.filter(|_| e.pressed_button == Some(MouseButton::Left)) {
@@ -305,7 +340,7 @@ impl Mapa {
         match e.keystroke.key.as_str() {
             "left" => self.voar(c.x - q, c.y, c.s, 0.24), "right" => self.voar(c.x + q, c.y, c.s, 0.24), "up" => self.voar(c.x, c.y - q, c.s, 0.24), "down" => self.voar(c.x, c.y + q, c.s, 0.24),
             "+" | "=" => self.zoom(1.6, l / 2., a / 2., true), "-" => self.zoom(1. / 1.6, l / 2., a / 2., true),
-            "escape" if self.item.is_some() => self.item = None,
+            "escape" if self.aberta.is_some() => self.aberta = None,
             "escape" if !self.sel.is_empty() || self.destaque.is_some() || self.edita.is_some() => { self.sel.clear(); self.destaque = None; self.edita = None; }
             _ => return,
         }
@@ -332,23 +367,24 @@ impl Mapa {
         }
         let l = Value::from(l);
         self.m.usa_notas(&l);
-        cx.emit(Pede(json!({ "c": "notas", "jogo": self.jogo, "notas": l })));
+        cx.emit(Pede::Programa(json!({ "c": "notas", "jogo": self.jogo, "notas": l })));
         cx.notify();
     }
+    pub fn tira_destaque(&mut self) { self.destaque = None; }
     fn mexe(&mut self, cx: &mut Context<Self>) { self.m.muda(); self.mudou = true; cx.notify(); }
 
     // ---- painel de categorias
-    fn linha_cat(&mut self, g: usize, t: &Tema, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn linha_cat(&mut self, g: usize, por: String, t: &Tema, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let (on, c) = (self.m.ligados.contains(&g), self.m.contas().cats[g]);
         let f = self.fig_cat(g);
-        let quantos = if self.m.perfil.so_conta(g) { mil(c.1) } else { format!("{}/{}", mil(c.0), mil(c.1)) };
+        let quantos = if self.m.perfil.so_conta(g) || c.0 == 0 && !self.m.perfil.mede(g) { mil(c.1) } else { format!("{}/{}", mil(c.0), mil(c.1)) };
         let (s2, texto, grupo) = (t.s2, t.texto, SharedString::from(format!("cat{g}")));
         div().group(grupo.clone()).flex().items_center().rounded(px(8.)).hover(move |x| x.bg(s2))
             .child(div().id(("cat", g)).flex().flex_1().min_w_0().items_center().gap(px(10.)).px(px(6.)).py(px(3.)).cursor_pointer().text_color(if on { t.texto } else { t.apagado }).on_click(cx.listener(move |s, _, _, cx| { if !s.m.ligados.remove(&g) { s.m.ligados.insert(g); } s.mexe(cx) }))
-                .child(Self::figura(&f, 28., !on, t, cx)).child(div().flex_1().min_w_0().truncate().child(tr(&self.m.perfil.cats[g].n).to_string())).child(div().text_size(px(13.)).text_color(if on { t.suave } else { t.apagado }).child(quantos)))
-            .child(div().id(("so", g)).px_2().text_size(px(13.)).text_color(t.suave).cursor_pointer().invisible().group_hover(grupo, |x| x.visible()).hover(move |x| x.text_color(texto)).child(tr("só")).on_click(cx.listener(move |s, _, _, cx| { s.m.ligados = [g].into(); s.mexe(cx) })))
+                .child(Self::figura(&f, 28., !on, t, cx)).child(div().flex_1().min_w_0().child(div().truncate().child(tr(&self.m.perfil.cats[g].n).to_string())).when(!por.is_empty(), |d| d.child(div().truncate().text_size(px(12.5)).text_color(t.suave).child(por)))).child(div().text_size(px(13.)).text_color(if on { t.suave } else { t.apagado }).child(quantos)))
+            .child(div().id(("so", g)).px_2().text_size(px(13.)).text_color(t.suave).cursor_pointer().invisible().group_hover(grupo, |x| x.visible()).hover(move |x| x.text_color(texto)).child(tr("só")).on_click(cx.listener(move |s, _, _, cx| { let so = s.m.ligados.len() == 1 && s.m.ligados.contains(&g); s.m.ligados = if so { (0..s.m.perfil.cats.len()).filter(|&k| !s.m.perfil.cats[k].off).collect() } else { [g].into() }; s.mexe(cx) })))
     }
-    fn linha_res(id: (&'static str, usize), f: &Figura, n: String, d: String, pego: bool, t: &Tema, cx: &mut App) -> Stateful<Div> {
+    pub fn linha_res(id: (&'static str, usize), f: &Figura, n: String, d: String, pego: bool, t: &Tema, cx: &mut App) -> Stateful<Div> {
         let s3 = t.s3;
         div().id(id).flex().items_center().gap(px(10.)).p(px(6.)).rounded(px(10.)).cursor_pointer().hover(move |x| x.bg(s3)).child(Self::figura(f, 36., pego, t, cx))
             .child(div().flex_1().min_w_0().child(div().font_weight(FontWeight::SEMIBOLD).line_height(relative(1.3)).text_color(if pego { t.suave } else { t.texto }).child(n)).when(!d.is_empty(), |x| x.child(div().text_size(px(13.)).text_color(t.suave).child(d))))
@@ -357,12 +393,19 @@ impl Mapa {
         let q = self.busca.read(cx).texto.trim().to_string();
         let mut l = div().id("achados").flex().flex_col().flex_1().min_h_0().overflow_y_scroll().track_scroll(&self.rola).gap_3().pr_3().pb_5();
         if q.is_empty() {
+            let perto = self.m.perto();
+            if !perto.is_empty() {
+                let escala = self.m.perfil.cam[self.m.camada].escala;
+                let mut d = div().flex().flex_col().p_2().rounded(px(12.)).bg(t.s2).child(div().px(px(6.)).pb_1().text_size(px(14.)).font_weight(FontWeight::BOLD).child(tr("Mais perto de você")));
+                for (k, x, y) in perto { let f = self.fig_ponto(k); d = d.child(Self::linha_res(("perto", k), &f, self.m.marcas[k].n.clone(), format!("{} m, {}", mil((x.hypot(y) / escala).round() as usize), frases::rumo(x, y)), false, t, cx).py(px(3.)).on_click(cx.listener(move |s, _, _, cx| s.focar(k, cx)))); }
+                l = l.child(d);
+            }
             let (f, total) = { let c = self.m.contas(); (c.feitos, c.total) };
             let onde = if self.m.regiao.is_empty() { format!("{} {}", tr("itens pegos"), self.m.perfil.txt("total")) } else { tf!("itens pegos em {}", self.m.regiao) };
             l = l.child(div().child(div().text_size(px(20.)).font_weight(FontWeight::BOLD).child(tf!("{} de {}", mil(f), mil(total)))).child(div().text_size(px(13.5)).text_color(t.suave).mb_2().child(onde)).child(barra(f as f32 / total.max(1) as f32, t)))
-                .child(self.escolhe_regiao(t, cx))
+                .children(self.escolhe_regiao(t, cx))
                 .child(chave("faltam", tr("Só o que falta"), self.m.faltam, t).on_click(cx.listener(|s, _, _, cx| { s.m.faltam ^= true; s.mexe(cx) })))
-                .child(chave("nao-tenho", tr("Esconder o que já tenho na mochila"), self.m.nao_tenho, t).on_click(cx.listener(|s, _, _, cx| { s.m.nao_tenho ^= true; s.mexe(cx) })))
+                .child(chave("nao-tenho", self.m.perfil.txt_ou("esconde", "Esconder o que já tenho na mochila").to_string(), self.m.nao_tenho, t).on_click(cx.listener(|s, _, _, cx| { s.m.nao_tenho ^= true; s.mexe(cx) })))
                 .child(chave("agrupa", tr("Juntar pontos próximos"), self.m.agrupa, t).on_click(cx.listener(|s, _, _, cx| { s.m.agrupa ^= true; s.mexe(cx) })))
                 .child(div().flex().gap_2().child(botao("tudo", tr("Mostrar tudo"), false, t).flex_1().on_click(cx.listener(|s, _, _, cx| { s.m.ligados = (0..s.m.perfil.cats.len()).collect(); s.mexe(cx) }))).child(botao("nada", tr("Esconder tudo"), false, t).flex_1().on_click(cx.listener(|s, _, _, cx| { s.m.ligados.clear(); s.mexe(cx) }))));
             for k in 0..self.m.perfil.grupos.len() {
@@ -375,7 +418,7 @@ impl Mapa {
                     .child(div().id(("grupo", k)).flex().flex_1().items_center().gap_2().cursor_pointer().font_weight(FontWeight::BOLD).child(ic(if aberto { BAIXO } else { VAI }, 16., t.suave)).child(tr(&n).to_string()).on_click(cx.listener(move |s, _, _, cx| { if !s.m.fechados.remove(&nome) { s.m.fechados.insert(nome.clone()); } s.mudou = true; cx.notify() })))
                     .child(div().id(("todos", k)).text_size(px(13.5)).text_color(t.suave).cursor_pointer().hover(move |x| x.text_color(texto)).child(tr(if todos { "Nenhum" } else { "Todos" })).on_click(cx.listener(move |s, _, _, cx| { for g in &liga { if todos { s.m.ligados.remove(g); } else { s.m.ligados.insert(*g); } } s.mexe(cx) })));
                 let mut d = div().flex().flex_col().child(topo);
-                if aberto { for g in gs { d = d.child(self.linha_cat(g, t, cx)); } }
+                if aberto { for g in gs { d = d.child(self.linha_cat(g, String::new(), t, cx)); } }
                 l = l.child(d);
             }
             l = l.child(div().text_size(px(13.5)).text_color(t.suave).child(tr("Botão direito no mapa cria um ponto seu.")));
@@ -383,25 +426,71 @@ impl Mapa {
             let titulo = |x: &'static str| div().font_weight(FontWeight::BOLD).text_size(px(15.)).child(tr(x));
             let (cats, (is, ms)) = (self.m.busca_cats(&q), self.m.busca(&q));
             let nada = cats.is_empty() && is.is_empty() && ms.is_empty();
-            if !cats.is_empty() { let mut d = div().child(titulo("Categorias")); for g in cats { d = d.child(self.linha_cat(g, t, cx)); } l = l.child(d); }
-            if !is.is_empty() { let mut d = div().child(titulo("Itens")); for i in is { let (f, tem) = (self.fig_item(i), self.m.pego(i)); let x = &self.m.itens[i]; d = d.child(Self::linha_res(("item", i), &f, x.n.clone(), format!("{}{}", tr(&self.m.perfil.cats[x.g].n), if tem { tr(", já tem") } else { "" }), false, t, cx).on_click(cx.listener(move |s, _, _, cx| { s.item = Some(i); cx.notify() }))); } l = l.child(d); }
+            if !cats.is_empty() { let mut d = div().child(titulo("Categorias")); for (g, por) in cats { d = d.child(self.linha_cat(g, por, t, cx)); } l = l.child(d); }
+            if !is.is_empty() { let mut d = div().child(titulo("Itens")); for i in is { let (f, tem) = (self.fig_item(i), self.m.pego(i)); let x = &self.m.itens[i]; d = d.child(Self::linha_res(("item", i), &f, x.n.clone(), format!("{}{}", tr(&self.m.perfil.cats[x.g].n), if tem { tr(", já tem") } else { "" }), false, t, cx).on_click(cx.listener(move |s, _, _, cx| { s.abre(Aberta::Item(i), cx) }))); } l = l.child(d); }
             if !ms.is_empty() { let mut d = div().child(titulo("Lugares, chefes e pessoas")); for k in ms { let f = self.fig_ponto(k); let m = &self.m.marcas[k]; let onde = [tr(&self.m.perfil.cats[m.g[0]].um), if m.l == m.n { &m.r } else { &m.l }].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(", "); d = d.child(Self::linha_res(("lugar", k), &f, m.n.clone(), onde, false, t, cx).on_click(cx.listener(move |s, _, _, cx| s.focar(k, cx)))); } l = l.child(d); }
             if nada { l = l.child(div().text_color(t.suave).child(tr("Nada com esse nome."))); }
         }
         div().id("filtros").occlude().absolute().left(px(28.)).top(px(84.)).bottom(px(96.)).flex().flex_col().w(px(320.)).gap_3().pt_4().pl_4().rounded(px(26.)).overflow_hidden().bg(t.painel).border_1().border_color(t.risco).shadow(sombra(t)).child(div().pr_4().child(self.busca.clone())).child(l)
     }
-    fn escolhe_regiao(&mut self, t: &Tema, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let (s3, papel) = (t.s3, t.papel);
-        let nome = if self.m.regiao.is_empty() { tr("Todas as regiões").to_string() } else { self.m.regiao.clone() };
-        let b = div().id("regiao").flex().items_center().gap_2().h(px(40.)).px(px(14.)).rounded(px(14.)).bg(t.s2).cursor_pointer().hover(move |x| x.bg(s3)).child(div().flex_1().min_w_0().truncate().child(nome)).child(ic(BAIXO, 16., t.suave)).on_click(cx.listener(|s, _, _, cx| { s.regioes ^= true; cx.notify() }));
-        let lista = self.regioes.then(|| {
-            let l = std::iter::once(String::new()).chain(self.m.regioes.iter().cloned()).enumerate().map(|(k, r)| {
-                let on = r == self.m.regiao;
-                div().id(("reg", k)).px_3().py(px(6.)).rounded(px(8.)).cursor_pointer().when(on, |x| x.bg(s3)).hover(move |x| x.bg(s3)).child(if r.is_empty() { tr("Todas as regiões").to_string() } else { r.clone() }).on_click(cx.listener(move |s, _, _, cx| { s.m.regiao = r.clone(); s.regioes = false; s.mexe(cx) }))
+    /// Um botão que abre uma lista de lugares junto dele. `l`: títulos sem número e escolhas com ele.
+    fn escolhe(&mut self, qual: Lugares, nome: String, largo: f32, l: impl FnOnce(&Self) -> Vec<(Option<usize>, String, bool)>, t: &Tema, cx: &mut Context<Self>) -> Div {
+        let (s3, papel, k) = (t.s3, t.papel, qual as usize);
+        let b = div().id(("lugares", k)).flex().items_center().gap_2().h(px(40.)).px(px(14.)).rounded(px(14.)).bg(t.s2).cursor_pointer().hover(move |x| x.bg(s3)).child(div().flex_1().min_w_0().truncate().child(nome)).child(ic(BAIXO, 16., t.suave)).on_click(cx.listener(move |s, _, _, cx| { s.menu = if s.menu == Some(qual) { None } else { Some(qual) }; cx.notify() }));
+        let lista = (self.menu == Some(qual)).then(|| {
+            let l = l(self).into_iter().enumerate().map(|(n, (k, nome, on))| match k {
+                None => div().px_3().pt_2().pb_1().text_size(px(13.)).font_weight(FontWeight::BOLD).text_color(t.suave).child(nome).into_any_element(),
+                Some(k) => div().id(("lugar-da-lista", n)).px_3().py(px(6.)).rounded(px(8.)).cursor_pointer().when(on, |x| x.bg(s3)).hover(move |x| x.bg(s3)).child(nome).on_click(cx.listener(move |s, _, _, cx| { s.menu = None; match qual { Lugares::Regiao => s.usa_regiao(k, cx), Lugares::Folha => s.usa_folha(k, cx) } })).into_any_element(),
             }).collect::<Vec<_>>();
-            deferred(anchored().snap_to_window_with_margin(px(12.)).child(div().id("regioes").occlude().w(px(300.)).max_h(px(380.)).overflow_y_scroll().p_2().rounded(px(14.)).bg(papel).border_1().border_color(t.risco).shadow(sombra(t)).text_color(t.texto).children(l).on_mouse_down_out(cx.listener(|s, _, _, cx| { s.regioes = false; cx.notify() })))).with_priority(2)
+            deferred(anchored().snap_to_window_with_margin(px(12.)).child(div().id("lista-de-lugares").occlude().mt_1().w(px(largo)).max_h(px(420.)).overflow_y_scroll().p_2().rounded(px(14.)).bg(papel).border_1().border_color(t.risco).shadow(sombra(t)).text_color(t.texto).children(l).on_mouse_down_out(cx.listener(|s, _, _, cx| { s.menu = None; cx.notify() })))).with_priority(2)
         });
         div().child(b).children(lista)
+    }
+    fn todas_as_regioes(&self) -> String { tr(if self.m.perfil.adapta { "Todos os lugares" } else { "Todas as regiões" }).into() }
+    fn escolhe_regiao(&mut self, t: &Tema, cx: &mut Context<Self>) -> Option<Div> {
+        if self.m.regioes.is_empty() { return None }
+        let nome = if self.m.regiao.is_empty() { self.todas_as_regioes() } else { self.m.regiao.clone() };
+        Some(self.escolhe(Lugares::Regiao, nome, 300., |s| std::iter::once((Some(0), s.todas_as_regioes(), s.m.regiao.is_empty())).chain(s.m.regioes.iter().enumerate().map(|(k, r)| (Some(k + 1), r.clone(), *r == s.m.regiao))).collect(), t, cx))
+    }
+    /// Mostra só uma região, e leva até ela.
+    fn usa_regiao(&mut self, k: usize, cx: &mut Context<Self>) {
+        self.m.regiao = if k == 0 { String::new() } else { self.m.regioes[k - 1].clone() };
+        let ps: Vec<_> = self.m.marcas.iter().filter(|m| k > 0 && m.r == self.m.regiao).filter_map(|m| m.p).collect();
+        if let Some(p) = ps.first() {
+            self.m.andar = None;
+            if !ps.iter().any(|p| p.camada == self.m.camada) { self.m.camada = p.camada; }
+            let l: Vec<_> = ps.iter().filter(|p| p.camada == self.m.camada).map(|p| (p.x, p.y)).collect();
+            self.enquadra(&l, 200., 1.5);
+        }
+        self.mexe(cx);
+    }
+    fn usa_folha(&mut self, k: usize, cx: &mut Context<Self>) {
+        self.m.camada = k; self.m.andar = self.m.perfil.andar_padrao; self.sel.clear(); self.seguir = false;
+        let b = self.m.perfil.cam[k].b;
+        self.voar((b[0] + b[2] + 1.) * 128., (b[1] + b[3] + 1.) * 128., self.minimo() * if self.m.perfil.adapta { 1. } else { 1.3 }, 0.65);
+        self.mexe(cx);
+    }
+    /// As folhas do mapa: abas quando são poucas, uma lista por parte da história quando são muitas, e os andares.
+    fn folhas(&mut self, t: &Tema, cx: &mut Context<Self>) -> Div {
+        if !self.m.perfil.adapta { return div().flex().gap_1().children((0..self.m.perfil.cam.len()).map(|k| aba(("camada", k), tr(&self.m.perfil.cam[k].n).to_string(), k == self.m.camada, t).rounded(px(16.)).on_click(cx.listener(move |s, _, _, cx| s.usa_folha(k, cx))))) }
+        let nome = self.m.perfil.cam[self.m.camada].n.clone();
+        let lista = self.escolhe(Lugares::Folha, nome, 320., |s| {
+            let cam = &s.m.perfil.cam;
+            let mut atos: Vec<&str> = vec![];
+            for c in cam { if !atos.contains(&c.ato.as_str()) { atos.push(&c.ato); } }
+            atos.into_iter().flat_map(|a| {
+                let mut l: Vec<usize> = (0..cam.len()).filter(|&k| cam[k].ato == a).collect();
+                l.sort_by(|&x, &y| cam[x].o.unwrap_or(99.).total_cmp(&cam[y].o.unwrap_or(99.)).then(s.m.por_folha[y].len().cmp(&s.m.por_folha[x].len())));
+                (!a.is_empty()).then(|| (None, a.to_string(), false)).into_iter().chain(l.into_iter().map(|k| (Some(k), cam[k].n.clone(), k == s.m.camada))).collect::<Vec<_>>()
+            }).collect()
+        }, t, cx).w(px(230.));
+        let andares = self.m.andares_daqui();
+        let mut d = div().flex().gap_1().items_center().child(lista);
+        if andares.len() > 1 { for (n, a) in std::iter::once(None).chain(andares.into_iter().map(Some)).enumerate() {
+            let nome = match a { None => tr("Todos").to_string(), Some(0) => tr("Térreo").into(), Some(a) if a > 0 => format!("+{a}"), Some(a) => format!("−{}", -a) };
+            d = d.child(aba(("andar", n), nome, self.m.andar == a, t).rounded(px(16.)).on_click(cx.listener(move |s, _, _, cx| { s.m.andar = a; s.mexe(cx) })));
+        } }
+        d
     }
     // ---- cartão do ponto escolhido
     fn cartao(&mut self, t: &Tema, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -423,7 +512,7 @@ impl Mapa {
         }
         if self.sel.len() > 1 {
             let mut d = caixa.child(div().flex().items_center().child(titulo(tf!("{} pontos neste lugar", self.sel.len()))).child(fecha));
-            for k in self.sel.clone() { let f = self.fig_ponto(k); let m = &self.m.marcas[k]; let sub = if m.i.is_empty() { tr(&self.m.perfil.cats[m.g[0]].um).to_string() } else { frases::como(m) }; d = d.child(Self::linha_res(("varios", k), &f, m.n.clone(), sub, self.m.feita(k), t, cx).on_click(cx.listener(move |s, _, _, cx| s.focar(k, cx)))); }
+            for k in self.sel.clone() { let f = self.fig_ponto(k); let m = &self.m.marcas[k]; let sub = if m.i.is_empty() { tr(&self.m.perfil.cats[m.g[0]].um).to_string() } else { frases::como(&self.m.perfil, m) }; d = d.child(Self::linha_res(("varios", k), &f, m.n.clone(), sub, self.m.feita(k), t, cx).on_click(cx.listener(move |s, _, _, cx| s.focar(k, cx)))); }
             return Some(d.into_any_element());
         }
         let k = self.sel[0];
@@ -432,26 +521,37 @@ impl Mapa {
         let mut onde: Vec<&str> = vec![];
         for x in [if m.i.is_empty() { tr(&self.m.perfil.cats[m.g[0]].um) } else { "" }, &m.l, &m.r] { if !x.is_empty() && x != m.n && !onde.contains(&x) { onde.push(x); } }
         let selo = div().flex().flex_none().items_center().justify_center().size(px(48.)).rounded_full().border_2().border_color(cor).bg(h(0x0c0c0eff)).child(Self::figura(&figura, 30., false, &Tema { texto: h(0xffffffff), ..*t }, cx));
-        let mut d = caixa.child(div().flex().gap_3().items_start().child(selo).child(div().flex_1().min_w_0().child(titulo(m.n.clone())).child(div().text_size(px(13.5)).text_color(t.suave).child(onde.join(", ")))).child(fecha));
-        let frase = frases::ponto(m, feito);
+        let mut d = caixa.child(div().flex().gap_3().items_start().child(selo).child(div().flex_1().min_w_0().child(titulo(m.n.clone())).child(div().text_size(px(13.5)).text_color(t.suave).child(onde.join(", ")))).when(m.t != MEU, |e| { let r = frases::junta(&[&m.n, &m.l, &m.f.first().map_or(m.id.clone(), |f| f.to_string())]); e.child(redondo("relata", BANDEIRA, 30., t).on_click(cx.listener(move |_, _, _, cx| cx.emit(Pede::Relata(r.clone()))))) }).child(fecha));
+        let frase = frases::ponto(&self.m.perfil, m, feito);
         if !frase.is_empty() { d = d.child(div().child(frase)); }
         if !m.d.is_empty() { d = d.child(div().p_3().rounded(px(10.)).bg(t.s2).text_size(px(14.)).child(m.d.clone())); }
         if m.apx { d = d.child(aviso(tr("O jogo só diz a área deste. O ponto marca o centro dela."), t)); }
         let mut lista: Vec<(usize, String, String, bool)> = m.i.iter().map(|&(i, q, f)| (i, if q > 1 { format!("{} ×{q}", self.m.itens[i].n) } else { self.m.itens[i].n.clone() }, if self.m.flag(f) { self.m.perfil.txt("pego").into() } else if self.m.tem(i) { self.m.perfil.txt("outro").into() } else { tr("Falta").into() }, self.m.flag(f))).collect();
-        if let Some(l) = m.loja { lista.extend(self.m.lojas[l].v.iter().map(|&(i, p, c, _)| { let tem = self.m.tem(i); (i, self.m.itens[i].n.clone(), format!("{}{}", frases::preco(p, c), if tem { tr(", você tem") } else { "" }), tem) })); }
-        if !lista.is_empty() { let mut u = div().flex().flex_col(); for (n, (i, nome, sub, pego)) in lista.into_iter().enumerate() { let f = self.fig_item(i); u = u.child(Self::linha_res(("ficha-item", n), &f, nome, sub, pego, t, cx).on_click(cx.listener(move |s, _, _, cx| { s.item = Some(i); cx.notify() }))); } d = d.child(u); }
+        if let Some(l) = m.loja { lista.extend(self.m.lojas[l].v.iter().map(|(i, o)| { let tem = self.m.tem(*i); (*i, self.m.itens[*i].n.clone(), format!("{}{}", frases::oferta(&self.m.perfil, o), if tem { self.m.perfil.txt_ou("loja", ", você tem") } else { "" }), tem) })); }
+        let (loja, nome, mi, ate) = (m.loja, m.n.clone(), m.mi, m.ate);
+        // Quem vende tem a lista no fim; o que há num ponto vem antes do resto.
+        let extra = self.m.extra_ponto(k);
+        if loja.is_some() { d = d.children(self.blocos(extra, 5, &nome, t, cx)); if self.m.abiotico.is_some() && !lista.is_empty() { d = d.child(div().font_weight(FontWeight::BOLD).child(tr("Oferece"))); } } else if !extra.is_empty() && lista.is_empty() { d = d.children(self.blocos(extra, 5, &nome, t, cx)); }
+        if !lista.is_empty() { let mut u = div().flex().flex_col(); for (n, (i, nome, sub, pego)) in lista.into_iter().enumerate() { let f = self.fig_item(i); u = u.child(Self::linha_res(("ficha-item", n), &f, nome, sub, pego, t, cx).on_click(cx.listener(move |s, _, _, cx| { s.abre(Aberta::Item(i), cx) }))); } d = d.child(u); if loja.is_none() { let extra = self.m.extra_ponto(k); d = d.children(self.blocos(extra, 5, &nome, t, cx)); } }
+        if let Some(l) = loja { let l = self.m.extra_loja(l); d = d.children(self.blocos(l, 6, &nome, t, cx)); }
         let m = &self.m.marcas[k];
         let perto = |x: String| div().text_size(px(13.5)).text_color(t.suave).child(x);
-        if let (Some(e), Some(p)) = (self.eu.as_ref().filter(|e| e.vivo), m.p.filter(|p| self.eu.as_ref().is_some_and(|e| e.camada == p.camada))) {
-            let (a, dif) = (((p.x - e.x).hypot(p.y - e.y) / self.m.perfil.escala).round() as usize, p.alt.map_or(0., |a| a - e.alt).round());
+        if let (Some(e), Some(p)) = (self.m.eu.as_ref().filter(|e| e.vivo), m.p.filter(|p| self.m.eu.as_ref().is_some_and(|e| e.camada == p.camada))) {
+            let (a, dif) = (((p.x - e.x).hypot(p.y - e.y) / self.m.perfil.cam[p.camada].escala).round() as usize, p.alt.map_or(0., |a| a - e.alt).round());
             d = d.child(perto(tf!("A {} m de você", mil(a)) + &if dif.abs() > 8. { format!(", {} m {}", dif.abs(), tr(if dif > 0. { "acima" } else { "abaixo" })) } else { String::new() }));
         }
         let atalho = |id: &'static str, antes: String, alvo: usize, resto: String, cx: &mut Context<Self>| { let tinta = t.tinta; div().flex().flex_wrap().gap_1().text_size(px(13.5)).text_color(t.suave).child(antes).child(div().id(id).text_color(tinta).font_weight(FontWeight::SEMIBOLD).cursor_pointer().hover(|x| x.underline()).child(self.m.marcas[alvo].n.clone()).on_click(cx.listener(move |s, _, _, cx| s.focar(alvo, cx)))).child(resto) };
         if let Some(e) = m.entrada { d = d.child(atalho("entrada", tr("Entrada:").into(), e, tf!("a {} m", mil(self.m.distancia(e, k).round() as usize)), cx)); }
-        if let Some((g, dist)) = self.m.viagem_perto(k) { let falta = if self.m.feita(g) || self.m.perfil.falta_viagem.is_empty() { String::new() } else { format!(" ({})", tr(&self.m.perfil.falta_viagem)) }; d = d.child(atalho("viagem", tf!("{} mais perto:", tr(&self.m.perfil.nome_viagem)), g, tf!("a {} m", mil((dist / self.m.perfil.escala).round() as usize)) + &falta, cx)); }
+        if let Some((g, dist)) = self.m.viagem_perto(k) { let falta = if self.m.feita(g) || self.m.perfil.falta_viagem.is_empty() { String::new() } else { format!(" ({})", tr(&self.m.perfil.falta_viagem)) }; d = d.child(atalho("viagem", tf!("{} mais perto:", tr(&self.m.perfil.nome_viagem)), g, tf!("a {} m", mil((dist / self.m.perfil.cam[self.m.camada_de(k)].escala).round() as usize)) + &falta, cx)); }
         let mao = self.m.a_mao(k);
-        if m.t == MEU { let (id, n, x) = (m.id.clone(), m.n.clone(), m.d.clone()); let p = m.p.unwrap(); d = d.child(div().flex().child(botao("edita", tr("Editar"), false, t).on_click(cx.listener(move |s, _, w, cx| s.edita(&id, &n, &x, (p.x, p.y, p.camada), w, cx))))); }
-        else if !mao.is_empty() { d = d.child(div().flex().child(botao("mao", tr(if feito { "Desmarcar" } else { "Marcar como feito" }), false, t).on_click(cx.listener(move |s, _, _, cx| for x in &mao { cx.emit(Pede(json!({ "c": "marcar", "jogo": s.jogo, "chave": format!("mapa:{x}"), "feito": !feito }))) })))); }
+        let mut pe = div().flex().flex_wrap().gap_2();
+        let mut algum = true;
+        if m.t == MEU { let (id, n, x) = (m.id.clone(), m.n.clone(), m.d.clone()); let p = m.p.unwrap(); pe = pe.child(botao("edita", tr("Editar"), false, t).on_click(cx.listener(move |s, _, w, cx| s.edita(&id, &n, &x, (p.x, p.y, p.camada), w, cx)))); }
+        else if !mao.is_empty() { pe = pe.child(botao("mao", tr(if feito { "Desmarcar" } else { "Marcar como feito" }), false, t).on_click(cx.listener(move |s, _, _, cx| for x in &mao { cx.emit(Pede::Programa(json!({ "c": "marcar", "jogo": s.jogo, "chave": format!("mapa:{x}"), "feito": !feito }))) }))); }
+        else { algum = mi.is_some() || ate.is_some(); }
+        if let Some(q) = mi { pe = pe.child(botao("ver-missao", tr("Ver missão"), false, t).on_click(cx.listener(move |s, _, _, cx| s.abre(Aberta::Missao(q), cx)))); }
+        if let Some(p) = ate { pe = pe.child(botao("ver-destino", tr("Ver destino"), false, t).on_click(cx.listener(move |s, _, _, cx| { s.realca(tr("Destino do portal").into(), vec![(p.x, p.y, p.camada)], cx); if p.andar.is_some() { s.m.andar = p.andar; s.m.muda(); } }))); }
+        if algum { d = d.child(pe); }
         Some(d.into_any_element())
     }
     fn dica_na_tela(&self, t: &Tema) -> Option<impl IntoElement + use<>> {
@@ -466,14 +566,14 @@ impl Render for Mapa {
         let t = tema(cx);
         let eu = cx.entity();
         let lado = if self.sem_lado { 40. } else { 384. };
-        let camadas = div().absolute().left(px(lado)).top(px(86.)).flex().gap_1().p_1().rounded(px(14.)).bg(t.flut).shadow(sombra(&t)).occlude().children((0..self.m.perfil.cam.len()).map(|k| aba(("camada", k), tr(&self.m.perfil.cam[k].n).to_string(), k == self.m.camada, &t).on_click(cx.listener(move |s, _, _, cx| { if s.m.camada != k { s.m.camada = k; s.sel.clear(); s.seguir = false; s.mexe(cx) } }))));
+        let camadas = div().absolute().left(px(lado)).top(px(86.)).p_1().rounded(px(20.)).bg(t.flut).shadow(sombra(&t)).occlude().child(self.folhas(&t, cx));
         let chip = |id: &'static str, on: bool| div().id(id).flex().items_center().gap_2().px_3().py(px(7.)).rounded(px(10.)).font_weight(FontWeight::SEMIBOLD).cursor_pointer().shadow(sombra(&t)).bg(if on { h(0x4aa3ffff) } else { t.flut }).text_color(if on { h(0x06121fff) } else { t.texto });
         let chips = div().absolute().left(px(lado)).top(px(144.)).flex().gap_2().children(self.destaque.as_ref().map(|(n, l)| chip("limpa", false).child(format!("{n}  {}", l.iter().filter(|p| p.2 == self.m.camada).count())).child(ic(X, 15., t.suave)).on_click(cx.listener(|s, _, _, cx| { s.destaque = None; cx.notify() }))))
-            .when(self.eu.as_ref().is_some_and(|e| e.vivo), |d| d.child(chip("seguir", self.seguir).child(tr(if self.seguir { "Seguindo você" } else { "Seguir você" })).on_click(cx.listener(|s, _, _, cx| { s.seguir ^= true; if let Some(e) = s.eu.clone().filter(|_| s.seguir) { s.m.camada = e.camada; s.m.muda(); s.voar(e.x, e.y, s.cam.map_or(0., |c| c.s).max(0.9), 0.65); } cx.notify() }))));
+            .when(self.m.eu.as_ref().is_some_and(|e| e.vivo), |d| d.child(chip("seguir", self.seguir).child(tr(if self.seguir { "Seguindo você" } else { "Seguir você" })).on_click(cx.listener(|s, _, _, cx| { s.seguir ^= true; if let Some(e) = s.m.eu.clone().filter(|_| s.seguir) { s.m.camada = e.camada; s.m.andar = e.andar; s.m.muda(); s.voar(e.x, e.y, s.cam.map_or(0., |c| c.s).max(0.9), 0.65); } cx.notify() }))));
         let zoom = div().absolute().right(px(28.)).bottom(px(28.)).flex().flex_col().p_1().gap(px(2.)).rounded(px(24.)).bg(t.flut).shadow(sombra(&t)).occlude()
             .child(redondo("mais", "M12 5v14M5 12h14", 38., &t).on_click(cx.listener(|s, _, _, cx| { let (l, a) = s.lados(); s.zoom(1.7, l / 2., a / 2., true); cx.notify() })))
             .child(redondo("menos", "M5 12h14", 38., &t).on_click(cx.listener(|s, _, _, cx| { let (l, a) = s.lados(); s.zoom(1. / 1.7, l / 2., a / 2., true); cx.notify() })))
-            .when(self.eu.is_some(), |d| d.child(redondo("eu", "M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", 38., &t).on_click(cx.listener(|s, _, _, cx| if let Some(e) = s.eu.clone() { s.m.camada = e.camada; s.m.muda(); s.voar(e.x, e.y, s.cam.map_or(0., |c| c.s).max(0.9), 0.65); cx.notify() }))));
+            .when(self.m.eu.is_some(), |d| d.child(redondo("eu", "M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", 38., &t).on_click(cx.listener(|s, _, _, cx| if let Some(e) = s.m.eu.clone() { s.m.camada = e.camada; s.m.andar = e.andar; s.m.muda(); s.voar(e.x, e.y, s.cam.map_or(0., |c| c.s).max(0.9), 0.65); cx.notify() }))));
         let recolhe = div().id("recolhe").absolute().left(px(if self.sem_lado { 0. } else { 348. })).top(relative(0.5)).mt(px(-28.)).w(px(26.)).h(px(56.)).flex().items_center().justify_center().rounded_r(px(10.)).bg(t.flut).cursor_pointer().occlude().child(ic(if self.sem_lado { VAI } else { VOLTA }, 16., t.suave)).on_click(cx.listener(|s, _, _, cx| { s.sem_lado ^= true; s.mudou = true; cx.notify() }));
         let cursor = if self.puxa.is_some() { CursorStyle::ClosedHand } else if self.dica.is_some() { CursorStyle::PointingHand } else { CursorStyle::OpenHand };
         let area = div().id("area").absolute().inset_0().overflow_hidden().track_focus(&self.foco).cursor(cursor)
@@ -486,6 +586,6 @@ impl Render for Mapa {
             .child(recolhe).child(camadas).child(chips).child(zoom).children(self.dica_na_tela(&t));
         let area = area.children(self.cartao(&t, cx));
         let painel = (!self.sem_lado).then(|| self.painel(&t, cx));
-        div().relative().size_full().child(area).children(painel).children(self.ver_item(&t, cx))
+        div().relative().size_full().child(area).children(painel)
     }
 }
