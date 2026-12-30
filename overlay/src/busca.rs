@@ -223,5 +223,27 @@ mod teclado {
         b[50] = 0x80;
         mask(&mut b);
         assert_eq!(b[50], 0x80);
+        // O mapa do tracker cobre o jogo: nada passa, nada é digitado e o que já estava apertado parece solto.
+        assert!(!polled(0x57, true) && !polled(1, true));
+        assert!(!send(WM_KEYDOWN, 0x57, 17));
+        cover(true);
+        assert!(polled(0x57, true) && polled(1, true) && polled(0x1b, true));
+        assert!(send(WM_KEYDOWN, 0x57, 17) && send(WM_CHAR, 'w' as usize, 17));
+        assert!(take().is_empty());
+        cover(false);
+        // Uma tecla que fecha o mapa antes de o jogo olhar também não chega a ele.
+        assert!(polled(0x4d, true) && queued(1, true));
+        std::thread::sleep(std::time::Duration::from_millis(120));
+        assert!(polled(0x4d, true) && queued(1, true) && !polled(0x41, true));
+        // Fechou com o Esc ainda apertado: só o próximo toque é do jogo.
+        assert!(polled(0x1b, true) && polled(0x1b, false) && !polled(0x1b, true));
+        // A letra do mapa é do tracker mesmo com o mapa fechado; as outras não, e ela volta ao jogo quando não vale.
+        polled(0x4d, false);
+        queued(50, false);
+        own(0x4d);
+        assert!(polled(0x4d, true) && queued(50, true) && send(WM_KEYDOWN, 0x4d, 50) && !polled(0x4e, true) && !queued(49, true));
+        polled(0x4d, false);
+        own(0);
+        assert!(!polled(0x4d, true));
     }
 }

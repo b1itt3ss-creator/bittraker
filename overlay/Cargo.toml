@@ -6,6 +6,9 @@ license = "GPL-3.0-or-later"
 [lib]
 name = "overlay"
 crate-type = ["cdylib"]
+[features]
+# Só para testar sem um controle na mão; nunca vai no programa.
+controle-falso = []
 [dependencies]
 idioma = { path = "../idioma" }
 hudhook = { version = "0.9.3", default-features = false, features = ["dx11", "dx12"] }
