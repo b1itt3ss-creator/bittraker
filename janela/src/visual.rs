@@ -150,9 +150,10 @@ impl Janela {
         let layouts = LAYOUTS.iter().enumerate().map(|(k, (id, n, d))| {
             let (l, on) = (cada - 16., v.layout == *id);
             let mut m = div().relative().w(px(l)).h(px(l * 9. / 16.)).rounded(px(13.)).overflow_hidden().bg(t.fundo);
-            for (c, x, y, w, a, r) in desenho(id, t) { let e = l / 160.; m = m.child(div().absolute().left(px(x * e)).top(px(y * e)).w(px(w * e)).h(px(a * e)).rounded(px(if w > 159. { 0. } else { r * e })).bg(c)); }
+            // O corte da moldura é reto: o que encosta num canto dela leva a mesma curva.
+            for (c, x, y, w, a, r) in desenho(id, t) { let e = l / 160.; m = m.child(div().absolute().left(px(x * e)).top(px(y * e)).w(px(w * e)).h(px(a * e)).map(|d| { let (e0, d0, c0, b0) = (x <= 0., x + w >= 160., y <= 0., y + a >= 90.); let q = |encosta| px(if encosta { 13. } else { r * e }); d.rounded_tl(q(e0 && c0)).rounded_tr(q(d0 && c0)).rounded_bl(q(e0 && b0)).rounded_br(q(d0 && b0)) }).bg(c)); }
             div().id(("layout", k)).w(px(cada)).p_2().pb_3().rounded(px(20.)).cursor_pointer().hover(move |x| x.bg(s2)).tab_index(0)
-                .child(div().relative().mb(px(10.)).child(m).child(div().absolute().inset(px(if on { -3. } else { -1. })).rounded(px(15.)).map(|d| if on { d.border_3().border_color(t.forte) } else { d.border_1().border_color(t.risco) })))
+                .child(div().relative().mb(px(10.)).child(m).child(div().absolute().inset(px(if on { -3. } else { 0. })).rounded(px(if on { 16. } else { 13. })).map(|d| if on { d.border_3().border_color(t.forte) } else { d.border_1().border_color(t.risco) })))
                 .child(div().px_1().font_weight(FontWeight::BOLD).child(tr(n))).child(div().px_1().text_size(px(13.5)).line_height(relative(1.35)).text_color(t.suave).child(tr(d)))
                 .on_click(cx.listener(move |e, _, _, cx| e.escolhe_layout(id, cx)))
         }).collect::<Vec<_>>();
