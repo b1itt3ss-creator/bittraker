@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 pub const CASA: &str = "M4 11l8-7 8 7v9h-5v-6H9v6H4z";
 pub const MAPA: &str = "M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20";
 pub const CAIXA: &str = "M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8";
-const TROFEU: &str = "M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9.5 17h5";
+pub const TROFEU: &str = "M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9.5 17h5";
 /// Um menu aberto sobre a página.
 #[derive(Clone, Copy, PartialEq)]
 pub enum Menu { Opcoes, Personagem }
@@ -28,7 +28,7 @@ pub struct Medidas { layout: Layout, /** Folga de dentro das estantes. */ lado: 
 pub struct Trilho { pub rola: ScrollHandle, vai: Option<f32> }
 /// O que a página inicial lembra enquanto está aberta.
 #[derive(Default)]
-pub struct Inicio { pub menu: Option<Menu>, pub filtro: u8, pub ficha: Option<String>, pub trilhos: [Trilho; 3], pub rola: ScrollHandle, /** Onde cada grade do mural começa, e quanto a página tinha rolado então. */ grades: std::rc::Rc<std::cell::Cell<[(f32, f32); 3]>> }
+pub struct Inicio { pub menu: Option<Menu>, pub filtro: u8, pub ficha: Option<String>, pub trilhos: [Trilho; 3], pub rola: ScrollHandle, /** A estante até onde rolar. */ pub rumo: Option<usize>, /** Onde cada grade do mural começa, e quanto a página tinha rolado então. */ grades: std::rc::Rc<std::cell::Cell<[(f32, f32); 3]>> }
 
 pub fn lista(v: &Value) -> &[Value] { v.as_array().map_or(&[], Vec::as_slice) }
 fn t_de<'a>(v: &'a Value, k: &str) -> &'a str { v[k].as_str().unwrap_or("") }
@@ -190,12 +190,17 @@ impl Janela {
         if let Some(b) = a["bordas"].as_str() { l.push(("bordas", "Janela sem bordas", if b == "cheia" { "Põe essa opção nas configurações de vídeo do jogo, em Tela cheia." } else { "Põe essa opção nos gráficos do jogo, em Modo de tela." })); }
         if l.is_empty() { return None }
         let s2 = t.s2;
+        let (sem, antes) = (&j.state.sem, &self.app.sem_ao_abrir);
+        let tem = |l: &[String], k: &str| l.iter().any(|x| x == k);
+        let aberto = self.app.rodando.as_ref().is_some_and(|r| r.jogo == j.id && r.estado == "aberto");
+        let depois = aberto && (a["bordas"].is_string() && tem(sem, "bordas") != tem(antes, "bordas") || tem(antes, "mapa") && tem(antes, "passos") && !(tem(sem, "mapa") && tem(sem, "passos")));
+        let nota = depois.then(|| div().px_3().pt_1().pb(px(10.)).text_size(px(14.)).text_color(t.tinta).child(tr("Vale na próxima vez que você abrir o jogo.")).into_any_element());
         Some(l.into_iter().flat_map(|(k, n, d)| {
             let (on, jogo) = (!j.state.sem.iter().any(|s| s == k), self.jogo.clone());
             let linha = div().id(k).flex().items_center().justify_between().gap(px(18.)).px_3().py(px(11.)).rounded(px(15.)).cursor_pointer().hover(move |x| x.bg(s2)).child(div().flex_1().min_w_0().child(div().font_weight(FontWeight::SEMIBOLD).child(tr(n))).child(div().text_size(px(13.)).line_height(relative(1.4)).text_color(t.suave).child(tr(d)))).child(interruptor(on, t))
                 .on_click(cx.listener(move |e, _, _, cx| e.pede(&json!({ "c": "recurso", "jogo": jogo, "qual": k, "ligado": !on }), cx))).into_any_element();
             std::iter::once(linha).chain((k == "mapa").then(|| self.abre_nitidez(t, cx)).flatten()).collect::<Vec<_>>()
-        }).collect())
+        }).chain(nota).collect())
     }
     /// Uma lista que abre junto do botão dela.
     fn suspenso(&self, l: Vec<AnyElement>, largo: f32, t: &Tema, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -279,7 +284,7 @@ impl Janela {
         // As estantes.
         let mut pagina = div().id("tela").size_full().overflow_y_scroll().track_scroll(&self.inicio.rola).pt(px(match m.layout { Layout::Moldura => if m.estreita { 100. } else { 84. }, Layout::Lateral => 64., _ => 0. })).pb(px(110.));
         let avisos: Vec<String> = self.app.avisos.iter().cloned().chain(v["erro"].as_str().map(|e| if conq.is_empty() { e.to_string() } else { tf!("Leitura pausada: {}. Mostrando o último estado bom.", e) })).collect();
-        if !avisos.is_empty() { pagina = pagina.child(div().mx(px(m.lado.min(28.))).mt(px(if matches!(m.layout, Layout::Palco | Layout::Mural) { 90. } else { 0. })).mb_4().child(aviso(avisos.join(" "), t))); }
+        if !avisos.is_empty() { let avisos = &avisos; pagina = pagina.child(div().mx(px(m.lado.min(28.))).mt(px(if matches!(m.layout, Layout::Palco | Layout::Mural) { 90. } else { 0. })).mb_4().child(aviso(avisos.join(" "), t))); }
         let palco = if lateral { Some(palco) } else { pagina = pagina.child(palco); None };
         let acabou = |f: &Value, a: &str, b: &str| f[a].as_u64().unwrap_or(0) >= f[b].as_u64().unwrap_or_else(|| lista(&f["passos"]).len() as u64);
         if !passos.is_empty() {
@@ -317,6 +322,12 @@ impl Janela {
         if !lista(&v["historico"]).is_empty() {
             let solto = m.layout != Layout::Moldura;
             pagina = pagina.child(self.quadro(m, t).child(titulo(div()).px(px(m.lado)).text_size(px(if m.layout == Layout::Mural { 32. } else { 25. })).mb(px(10.)).child(tr("Histórico"))).child(div().mx(px(m.lado)).when(solto, |d| d.px_5().py(px(10.)).rounded(px(18.)).bg(t.s1)).children(lista(&v["historico"]).iter().map(|x| div().flex().items_center().gap_3().py_2().child(certo(t)).child(div().flex_1().min_w_0().child(t_de(x, "nome").to_string())).child(div().text_color(t.suave).children(x["quando"].as_i64().map(frases::quando)))))));
+        }
+        if let Some(k) = self.inicio.rumo.take() {
+            // As estantes vêm depois dos avisos e da arte, na ordem delas, e só as que têm o que mostrar.
+            let tem = |c: &str| if c == "fases" { !passos.is_empty() } else { !lista(&v[c]).is_empty() };
+            let i = !avisos.is_empty() as usize + !lateral as usize + crate::geral::ESTANTES[..k].iter().filter(|e| tem(e.0)).count();
+            self.inicio.rola.scroll_to_top_of_item(i);
         }
         let topo = ((-self.inicio.rola.offset().y.as_f32() - 60.) / 130.).clamp(0., 1.);
         let cor = fundo.filter(|_| m.layout == Layout::Moldura).and_then(|p| Imagens::pega(cx, &p, 0, Trato::Borrao));

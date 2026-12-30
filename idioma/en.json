@@ -1699,5 +1699,8 @@
  "depois de: {}": "after: {}",
  "A partir do Ato {}": "From Act {}",
  ", {} no estoque": ", {} in stock",
- ", a partir do Ato {}": ", from Act {}"
+ ", a partir do Ato {}": ", from Act {}",
+ "Visual (Ctrl+T)": "Appearance (Ctrl+T)",
+ "{} e {}": "{} and {}",
+ "Texto difícil de ler: {}.": "Text is hard to read on: {}."
 }

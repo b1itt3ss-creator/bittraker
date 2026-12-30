@@ -239,7 +239,7 @@ impl Janela {
         let (texto, suave) = (self.valor("texto"), self.valor("suave"));
         let ruins: Vec<&str> = ["fundo", "vidro", "cartões"].into_iter().zip(bases).filter(|(_, b)| contraste(texto, *b) < 4.5 || contraste(suave, *b) < 3.).map(|x| tr(x.0)).collect();
         if let Some((fim, l)) = ruins.split_last() {
-            let quais = if l.is_empty() { fim.to_string() } else { format!("{} {} {fim}", l.join(", "), tr("e")) };
+            let quais = if l.is_empty() { fim.to_string() } else { tf!("{} e {}", l.join(", "), fim) };
             corpo = corpo.child(aviso(tf!("Texto difícil de ler: {}.", quais), t).mt_4().child(botao("arruma-texto", tr("Ajustar textos"), false, t).on_click(cx.listener(|e, _, _, cx| e.arruma_textos(cx)))));
         }
         let no_jogo = self.app.visual.no_jogo;

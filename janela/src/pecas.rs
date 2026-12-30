@@ -12,22 +12,27 @@ pub const VAI: &str = "M9 6l6 6-6 6";
 pub const BAIXO: &str = "M6 9l6 6 6-6";
 pub const LUPA: &str = "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5";
 pub const BANDEIRA: &str = "M5 21V4M5 4.500c5-3 9 3 14 0v9.500c-5 3-9-3-14 0";
-pub const TOCA: &str = "M8 5v14l11-7z";
 
 /// Um traço de 24 × 24 como SVG. Só a forma conta: a cor vem de quem desenha.
 pub fn traco(d: &str, folga: f32, linha: f32) -> String {
     format!(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="{} {} {} {}" fill="none" stroke="#fff" stroke-width="{linha}" stroke-linecap="round" stroke-linejoin="round"><path d="{d}"/></svg>"##, -folga, -folga, 24. + folga * 2., 24. + folga * 2.)
 }
 pub fn ic(d: &str, lado: f32, cor: Hsla) -> Svg { svg().data(traco(d, 0., 2.).as_bytes()).size(px(lado)).flex_none().text_color(cor) }
+/// O texto que aparece ao parar o mouse em cima.
+struct Dica(SharedString);
+impl Render for Dica { fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement { let t = crate::tema::tema(cx); div().pt_4().child(div().px_3().py(px(6.)).rounded(px(10.)).bg(t.papel).text_color(t.texto).text_size(px(13.)).border_1().border_color(t.risco).shadow(sombra(&t)).child(self.0.clone())) } }
+pub fn dica(texto: impl Into<SharedString>) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static { let t = texto.into(); move |_, cx| cx.new(|_| Dica(t.clone())).into() }
+/// Dá para chegar com o Tab, e aí um contorno mostra onde se está.
+fn tecla(d: Stateful<Div>, t: &Tema) -> Stateful<Div> { let c = t.tinta; d.tab_index(0).focus_visible(move |s| s.shadow(vec![BoxShadow { color: c, offset: Point::default(), blur_radius: px(0.), spread_radius: px(2.), inset: false }])) }
 /// Um botão de texto. `forte` é o principal.
 pub fn botao(id: impl Into<ElementId>, texto: impl Into<SharedString>, forte: bool, t: &Tema) -> Stateful<Div> {
     let (f, c, p) = if forte { (t.forte, t.sobre, t.forte.opacity(0.88)) } else { (t.s3, t.texto, t.s3.opacity(0.32)) };
-    div().id(id).flex().items_center().justify_center().gap_2().px_4().py(px(8.)).rounded(px(20.)).bg(f).text_color(c).font_weight(FontWeight::SEMIBOLD).cursor_pointer().hover(move |s| s.bg(p)).child(texto.into())
+    tecla(div().id(id), t).flex().items_center().justify_center().gap_2().px_4().py(px(8.)).rounded(px(20.)).bg(f).text_color(c).font_weight(FontWeight::SEMIBOLD).cursor_pointer().hover(move |s| s.bg(p)).child(texto.into())
 }
 /// Um botão redondo só com o ícone.
 pub fn redondo(id: impl Into<ElementId>, d: &str, lado: f32, t: &Tema) -> Stateful<Div> {
     let s3 = t.s3;
-    div().id(id).flex().flex_none().items_center().justify_center().size(px(lado)).rounded_full().cursor_pointer().hover(move |s| s.bg(s3)).child(ic(d, lado * 0.48, t.texto))
+    tecla(div().id(id), t).flex().flex_none().items_center().justify_center().size(px(lado)).rounded_full().cursor_pointer().hover(move |s| s.bg(s3)).child(ic(d, lado * 0.48, t.texto))
 }
 pub fn barra(foi: f32, t: &Tema) -> Div { div().h(px(5.)).w_full().rounded(px(3.)).overflow_hidden().bg(t.trilha).child(div().h_full().rounded(px(3.)).bg(t.cor).w(relative(foi.clamp(0., 1.)))) }
 pub fn interruptor(ligado: bool, t: &Tema) -> Div {
@@ -35,12 +40,12 @@ pub fn interruptor(ligado: bool, t: &Tema) -> Div {
 }
 /// Uma chave de liga e desliga com o texto dela.
 pub fn chave(id: impl Into<ElementId>, texto: impl Into<SharedString>, ligada: bool, t: &Tema) -> Stateful<Div> {
-    div().id(id).flex().items_center().gap(px(10.)).cursor_pointer().text_size(px(14.)).child(interruptor(ligada, t)).child(div().flex_1().min_w_0().child(texto.into()))
+    tecla(div().id(id), t).flex().items_center().gap(px(10.)).rounded(px(12.)).cursor_pointer().text_size(px(14.)).child(interruptor(ligada, t)).child(div().flex_1().min_w_0().child(texto.into()))
 }
 /// Uma aba de um grupo de abas.
 pub fn aba(id: impl Into<ElementId>, texto: impl Into<SharedString>, on: bool, t: &Tema) -> Stateful<Div> {
     let (f, s) = (t.texto, t.s2);
-    div().id(id).px(px(14.)).py(px(7.)).rounded(px(10.)).font_weight(FontWeight::SEMIBOLD).cursor_pointer().whitespace_nowrap().map(|d| if on { d.bg(t.forte).text_color(t.sobre) } else { d.text_color(t.suave).hover(move |x| x.text_color(f).bg(s)) }).child(texto.into())
+    tecla(div().id(id), t).px(px(14.)).py(px(7.)).rounded(px(10.)).font_weight(FontWeight::SEMIBOLD).cursor_pointer().whitespace_nowrap().map(|d| if on { d.bg(t.forte).text_color(t.sobre) } else { d.text_color(t.suave).hover(move |x| x.text_color(f).bg(s)) }).child(texto.into())
 }
 pub fn sombra(t: &Tema) -> Vec<BoxShadow> { vec![BoxShadow { color: t.sombra, offset: point(px(0.), px(4.)), blur_radius: px(20.), spread_radius: px(0.), inset: false }] }
 pub fn aviso(texto: impl Into<SharedString>, t: &Tema) -> Div { div().flex().gap_2().p_3().rounded(px(12.)).bg(h(0xffb4002e)).child(ic(ALERTA, 18., t.texto)).child(div().flex_1().min_w_0().child(texto.into())) }

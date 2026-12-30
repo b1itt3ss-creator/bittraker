@@ -73,7 +73,7 @@ impl Janela {
         div().flex().flex_wrap().items_center().gap(px(56.)).px(px(56.)).py_5().children(foto.map(|i| img(i).flex_none().w(px(320.)).h(px(480.)).rounded(px(24.)).object_fit(ObjectFit::Cover).grayscale(!aqui))).child(d)
     }
     /// Um passo para trás: a confirmação, os detalhes e, por fim, a biblioteca.
-    pub fn volta_biblioteca(&mut self, cx: &mut Context<Self>) { if self.apagando.take().is_none() && self.livro.take().is_none() && !self.app.jogos.is_empty() { self.biblioteca = false; } cx.notify(); }
+    pub fn volta_biblioteca(&mut self, cx: &mut Context<Self>) { if self.apagando.take().is_none() && self.livro.take().is_none() { self.biblioteca = false; } cx.notify(); }
     pub fn tela_biblioteca(&mut self, w: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let t = tema(cx);
         let mut l: Vec<Value> = self.livros.as_array().cloned().unwrap_or_default();

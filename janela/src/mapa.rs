@@ -21,7 +21,7 @@ struct Voo { de: Cam, para: Cam, t: Instant, dura: f32 }
 pub enum Pede { Programa(Value), NoMapa, Relata(String) }
 
 pub struct Mapa {
-    pub jogo: String, pub pasta: PathBuf, pub m: Mundo, /** Quantas vezes mais fino que o comum é o desenho. */ pub fino: f32, pub seguir: bool, /** Há escolhas para guardar. */ pub mudou: bool,
+    pub jogo: String, pub pasta: PathBuf, pub m: Mundo, /** Quantas vezes mais fino que o comum é o desenho. */ pub fino: f32, /** Em que ciclo o personagem está. */ pub jornada: i64, pub seguir: bool, /** Há escolhas para guardar. */ pub mudou: bool,
     pub cam: Option<Cam>, voo: Option<Voo>, area: Bounds<Pixels>, pub sel: Vec<usize>, alvos: Vec<(f32, f32, f32, Vec<usize>)>, puxa: Option<(Point<Pixels>, f32)>, dica: Option<(Point<Pixels>, Vec<usize>)>,
     /** A ficha aberta por cima de tudo. */ pub aberta: Option<Aberta>, pub rola_ficha: ScrollHandle, /** Partes fechadas que a pessoa abriu na ficha. */ pub aberto: bool, /** As listas de itens e de missões. */ pub lista: Lista, destaque: Option<(String, Vec<(f32, f32, usize)>)>, sem_lado: bool, /** A lista de regiões ou a de folhas, aberta. */ menu: Option<Lugares>, busca: Entity<Entrada>, foco: FocusHandle, /** O ponto da pessoa que está sendo escrito. */ edita: Option<Edita>, rola: ScrollHandle,
 }
@@ -67,7 +67,7 @@ impl Mapa {
     pub fn novo(jogo: &str, pasta: PathBuf, m: Mundo, cx: &mut Context<Self>) -> Self {
         let busca = cx.new(|cx| Entrada::nova(tr("Buscar categoria, item ou lugar"), Some(LUPA), 60, cx));
         cx.subscribe(&busca, |_: &mut Self, _, _: &Mudou, cx| cx.notify()).detach();
-        Mapa { jogo: jogo.into(), pasta, m, fino: 1., seguir: false, mudou: false, cam: None, voo: None, area: Bounds::default(), sel: vec![], alvos: vec![], puxa: None, dica: None, aberta: None, rola_ficha: ScrollHandle::new(), aberto: false, lista: Lista::nova(cx), destaque: None, sem_lado: false, menu: None, busca, foco: cx.focus_handle(), edita: None, rola: ScrollHandle::new() }
+        Mapa { jogo: jogo.into(), pasta, m, fino: 1., jornada: 0, seguir: false, mudou: false, cam: None, voo: None, area: Bounds::default(), sel: vec![], alvos: vec![], puxa: None, dica: None, aberta: None, rola_ficha: ScrollHandle::new(), aberto: false, lista: Lista::nova(cx), destaque: None, sem_lado: false, menu: None, busca, foco: cx.focus_handle(), edita: None, rola: ScrollHandle::new() }
     }
     pub fn escolhas(&self) -> Value { let mut v = self.m.escolhas(); v["lado"] = self.sem_lado.into(); if let Some(c) = self.cam { v["cam"] = json!({ "x": c.x, "y": c.y, "s": c.s }); } v }
     pub fn lembra(&mut self, v: &Value) {
@@ -402,6 +402,7 @@ impl Mapa {
             }
             let (f, total) = { let c = self.m.contas(); (c.feitos, c.total) };
             let onde = if self.m.regiao.is_empty() { format!("{} {}", tr("itens pegos"), self.m.perfil.txt("total")) } else { tf!("itens pegos em {}", self.m.regiao) };
+            let onde = if self.jornada > 0 { format!("{onde}{}{}", tr(", no NG+"), self.jornada) } else { onde };
             l = l.child(div().child(div().text_size(px(20.)).font_weight(FontWeight::BOLD).child(tf!("{} de {}", mil(f), mil(total)))).child(div().text_size(px(13.5)).text_color(t.suave).mb_2().child(onde)).child(barra(f as f32 / total.max(1) as f32, t)))
                 .children(self.escolhe_regiao(t, cx))
                 .child(chave("faltam", tr("Só o que falta"), self.m.faltam, t).on_click(cx.listener(|s, _, _, cx| { s.m.faltam ^= true; s.mexe(cx) })))
