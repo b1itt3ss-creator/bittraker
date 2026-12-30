@@ -137,6 +137,7 @@ impl Janela {
         let feitos = self.app.jogos.iter().find(|j| j.id == id).map(|j| inicio::lista(&j.view["fases"]).iter().flat_map(|f| inicio::lista(&f["passos"])).filter(|p| p["feito"] == true).map(|p| inicio::texto(&p["id"])).collect()).unwrap_or_default();
         m.m.cumpridas = feitos;
         m.jornada = self.app.jogos.iter().find(|j| j.id == id).and_then(|j| j.view["personagem"]["ng"].as_i64()).unwrap_or(0);
+        m.desenhado = self.app.mapas.contains_key(id);
         m.fino = nucleo::mundo::nitidez(&self.app.base.join("dados").join(id)).max(1) as f32;
     }
     /// Abre o mapa do jogo da vez, fora da linha da janela.
@@ -181,7 +182,7 @@ impl Janela {
             let g = e.guardado["mapa"][&id].clone();
             let m = cx.new(|cx| { let mut x = Mapa::novo(&id, pasta, m, cx); x.lembra(&g); e.conta_ao_mapa(&id, &mut x); x });
             if let Some((o, vivo)) = e.onde.get(&id) { m.update(cx, |m, cx| m.usa_onde(o, *vivo, cx)); }
-            cx.subscribe(&m, |e: &mut Self, _, p: &Pede, cx| match p { Pede::Programa(p) => { let p = p.clone(); cx.defer_in_janela(p, e) } Pede::NoMapa => { e.inicio.ficha = None; if e.aba != Aba::Mapa { e.vai(Aba::Mapa, cx) } } Pede::Relata(p) => { m_fecha(e, cx, p.clone()) } }).detach();
+            cx.subscribe(&m, |e: &mut Self, _, p: &Pede, cx| match p { Pede::Programa(p) => { let p = p.clone(); cx.defer_in_janela(p, e) } Pede::NoMapa => { e.inicio.ficha = None; if e.aba != Aba::Mapa { e.vai(Aba::Mapa, cx) } } Pede::Relata(p) => { m_fecha(e, cx, p.clone()) } Pede::Nitidez => { e.compila = Default::default(); e.compila.aberto = true; cx.notify() } }).detach();
             e.mapas.insert(id.clone(), Some(m));
             e.entrega(&id, true, cx);
             let l = e.app.progresso(true);
@@ -232,7 +233,7 @@ impl Janela {
                 if v != 0. && novo != r.offset().x { r.set_offset(point(novo, r.offset().y)); w.request_animation_frame(); }
             }
             let e = eu.clone();
-            w.on_mouse_event(move |m: &MouseMoveEvent, fase, _, cx| if fase.capture() { e.update(cx, |e, cx| { let n = e.app.jogos.len(); if let Some(a) = &mut e.arrasto { a.agora = m.position.x.as_f32(); a.andou |= n > 1 && (a.agora - a.de).abs() >= 6.; if a.andou { cx.notify(); } } }) });
+            w.on_mouse_event(move |m: &MouseMoveEvent, fase, _, cx| if fase.capture() { e.update(cx, |e, cx| { let n = e.app.jogos.len(); if m.pressed_button != Some(MouseButton::Left) { /* O botão foi solto longe daqui. */ if e.arrasto.take().is_some() { cx.notify(); } } if let Some(a) = &mut e.arrasto { a.agora = m.position.x.as_f32(); a.andou |= n > 1 && (a.agora - a.de).abs() >= 6.; if a.andou { cx.notify(); } } }) });
             let e = eu.clone();
             w.on_mouse_event(move |_: &MouseUpEvent, fase, _, cx| if fase.capture() { e.update(cx, |e, cx| { let Some(a) = e.arrasto.take() else { return }; e.arrastou = a.andou; if a.andou { let para = e.segue(&a).1; e.muda_ordem(a.i, para, cx); } cx.notify() }) });
         }).absolute().size_0()
@@ -269,7 +270,7 @@ impl Janela {
             .child(svg().data(format!(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none" stroke="black"><path d="{d}"/></svg>"#).as_bytes()).size(px(10.)).text_color(t.texto));
         // No Windows quem trata o clique é o sistema, pela área; no Linux, somos nós.
         let nossos = !cfg!(windows);
-        div().absolute().top_0().right_0().flex().when(t.claro, |d| d.bg(t.s1).rounded_bl(px(14.)))
+        div().absolute().top_0().right_0().flex().bg(t.s1).rounded_bl(px(14.))
             .child(b("minimiza", "M0 5h10", WindowControlArea::Min).when(nossos, |d| d.on_click(|_, w, _| w.minimize_window())))
             .child(b("maximiza", if w.is_maximized() { "M2.5 2.5v-2h7v7h-2M.5 2.5h7v7h-7z" } else { "M.5.5h9v9h-9z" }, WindowControlArea::Max).when(nossos, |d| d.on_click(|_, w, _| w.zoom_window())))
             .child(b("fecha", "M.5.5l9 9M9.5.5l-9 9", WindowControlArea::Close).when(nossos, |d| d.on_click(|_, w, cx| if !jogando(cx) { cx.quit() } else { w.minimize_window() })))
@@ -305,7 +306,7 @@ impl Render for Janela {
         let abas = self.abas();
         let dialogo = self.mapas.get(&self.jogo).cloned().flatten().and_then(|m| m.update(cx, |m, cx| m.ficha_aberta(cx)));
         let (rotulo, pode) = self.rotulo_jogar();
-        let quem = self.app.jogos.iter().find(|j| j.id == self.jogo).and_then(|j| j.view["personagem"]["nome"].as_str().map(str::to_string)).unwrap_or_default();
+        let quem = self.app.jogos.iter().find(|j| j.id == self.jogo).map(|j| &j.view["personagem"]).map(|p| format!("{}{}", p["nome"].as_str().unwrap_or(""), p["ng"].as_i64().filter(|n| *n > 0).map_or(String::new(), |n| format!(", NG+{n}")))).unwrap_or_default();
         let jogo = self.jogo.clone();
         let nav = div().absolute().bottom(px(22.)).left_0().right_0().flex().justify_center().child(div().occlude().flex().items_center().gap_1().p(px(6.)).rounded(px(26.)).bg(t.flut).border_1().border_color(t.risco).shadow(sombra(&t)).children(abas.into_iter().enumerate().map(|(k, (a, n, d))| { let on = self.aba == a; aba(("aba", k), "", on, &t).flex().items_center().gap_2().rounded(px(20.)).px_5().py(px(9.)).child(ic(d, 18., if on { t.sobre } else { t.texto })).child(n).on_click(cx.listener(move |e, _, _, cx| e.vai(a, cx))) }))
             .when(self.aba != Aba::Inicio, |d| d.child(div().ml_3().mr(px(6.)).text_color(t.suave).child(quem)).child(div().id("joga").px_5().py(px(9.)).rounded(px(20.)).font_weight(FontWeight::SEMIBOLD).map(|b| if pode { b.bg(t.cor).text_color(t.escuro).cursor_pointer().hover(|x| x.opacity(0.9)).on_click(cx.listener(move |e, _, _, cx| e.pede(&json!({ "c": "jogar", "jogo": jogo }), cx))) } else { b.bg(t.s3).text_color(t.suave) }).child(tr(rotulo)))));

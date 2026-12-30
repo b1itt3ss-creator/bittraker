@@ -28,12 +28,12 @@ impl Mapa {
         let filtro = self.lista.filtro;
         let nomes = if missoes { [self.m.perfil.txt_ou("abertas", "Abertas"), self.m.perfil.txt_ou("fechadas", "Encerradas"), tr("Todas")] } else { [tr("Não tenho"), tr("Tenho"), tr("Todos")] }.map(str::to_string);
         let (pastilhas, titulo, l) = if missoes { self.das_missoes(&q, &t, cx) } else { self.dos_itens(&q, &t, cx) };
-        let abas = div().flex().gap_1().p_1().rounded(px(20.)).bg(t.s2).children(nomes.into_iter().enumerate().map(|(k, n)| aba(("f-itens", k), n, filtro as usize == k, &t).rounded(px(16.)).on_click(cx.listener(move |s, _, _, cx| { s.lista.filtro = k as u8; s.lista.rola.scroll_to_item(0, ScrollStrategy::Top); cx.notify() }))));
+        let abas = div().flex().gap_1().p_1().rounded(px(20.)).bg(t.s2).children(nomes.into_iter().enumerate().map(|(k, n)| folha(("f-itens", k), n, filtro as usize == k, &t).on_click(cx.listener(move |s, _, _, cx| { s.lista.filtro = k as u8; s.lista.rola.scroll_to_item(0, ScrollStrategy::Top); cx.notify() }))));
         let largo = w.viewport_size().width.as_f32();
         let margem = if largo < 760. { 16. } else { 56. };
         let util = largo - margem * 2.;
         // Quantas cabem lado a lado, com a mesma conta da grade: largura mínima e vão.
-        let (minimo, vao, alto) = if missoes { (320., 24., 60.) } else { (156., 16., 216.) };
+        let (minimo, vao, alto) = if missoes { (320., 24., 60.) } else { (156., 16., 206.) };
         let cols = (((util + vao) / (minimo + vao)).floor() as usize).max(1);
         let cada = (util - vao * (cols - 1) as f32) / cols as f32;
         let corpo = if l.is_empty() {
@@ -49,7 +49,7 @@ impl Mapa {
         };
         div().size_full().flex().flex_col().pt(px(84.))
             .child(div().id("grupos").flex_none().flex().flex_wrap().items_center().gap_x(px(6.)).gap_y_2().max_h(relative(0.36)).overflow_y_scroll().track_scroll(&self.lista.grupos).px(px(margem)).py(px(6.)).children(pastilhas))
-            .child(div().flex_none().flex().flex_wrap().items_center().gap_3().px(px(margem)).pt_4().pb(px(14.)).child(div().w(px(360.)).max_w_full().child(self.lista.busca.clone())).child(abas))
+            .child(div().flex_none().flex().flex_wrap().items_center().justify_between().gap_3().px(px(margem)).pt_4().pb(px(14.)).child(div().w(px(360.)).max_w_full().child(self.lista.busca.clone())).child(abas))
             .child(div().flex_none().px(px(margem)).pb(px(14.)).text_color(t.suave).child(titulo)).child(corpo).into_any_element()
     }
     fn pastilha(id: impl Into<ElementId>, nome: String, (a, b): (usize, usize), on: bool, t: &Tema) -> Stateful<Div> {
@@ -89,7 +89,7 @@ impl Mapa {
     }
     fn cartinha(&mut self, k: usize, t: &Tema, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let (f, pego, s3) = (self.fig_item(k), self.m.pego(k), t.s3);
-        div().id(("cartinha", k)).h(px(200.)).pt(px(16.)).px_3().rounded(px(22.)).bg(t.peca).cursor_pointer().hover(move |x| x.bg(s3)).flex().flex_col().items_center().gap_2().overflow_hidden().child(div().when(!pego, |d| d.opacity(0.75)).child(Self::figura(&f, 108., !pego, t, cx)))
+        div().id(("cartinha", k)).h(px(190.)).pt(px(17.)).px_3().rounded(px(22.)).bg(t.peca).cursor_pointer().hover(move |x| x.bg(s3)).flex().flex_col().items_center().gap_2().overflow_hidden().child(div().when(!pego, |d| d.opacity(0.75)).child(Self::figura(&f, 108., !pego, t, cx)))
             .child(div().w_full().text_center().text_size(px(13.5)).line_height(relative(1.3)).font_weight(FontWeight::SEMIBOLD).line_clamp(3).text_color(if pego { t.texto } else { t.suave }).child(self.m.itens[k].n.clone())).on_click(cx.listener(move |s, _, _, cx| s.abre(Aberta::Item(k), cx)))
     }
 }

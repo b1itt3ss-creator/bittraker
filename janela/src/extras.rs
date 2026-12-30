@@ -15,7 +15,7 @@ pub struct Abiotico {
 #[derive(Clone)]
 pub enum Vai { Ponto(usize), Pontos(Vec<(f32, f32, usize)>), Missao(usize) }
 #[derive(Clone, Default)]
-pub struct Linha { /** Um item com figura, que abre a ficha dele. */ pub item: Option<usize>, pub nome: String, pub sub: String, /** Apagado, por já estar feito ou pego. */ pub feito: bool, pub vai: Option<Vai> }
+pub struct Linha { /** Um item com figura, que abre a ficha dele. */ pub item: Option<usize>, pub nome: String, pub sub: String, /** Apagado, por já estar feito ou pego. */ pub feito: bool, /** Com a bolinha que diz se já foi. */ pub bola: bool, pub vai: Option<Vai> }
 pub enum Bloco { Titulo(String), Texto(String), Suave(String), Efeitos(Vec<String>), Itens(Vec<Linha>), Linhas(Vec<Linha>), /** O diário da missão, fechado para não contar a história. */ Historia(&'static str, Vec<String>) }
 
 pub fn linha(nome: impl Into<String>, sub: impl Into<String>) -> Linha { Linha { nome: nome.into(), sub: sub.into(), ..Linha::default() } }
@@ -92,7 +92,7 @@ impl Mundo {
         let s = self.saque(&x.saque);
         if !s.is_empty() { l.push(t("Pode ter")); l.push(Bloco::Itens(s)); }
         if !x.vd.is_empty() { l.push(Bloco::Itens(x.vd.iter().map(|i| self.linha_item(i, "")).collect())); }
-        if !x.em.is_empty() { l.push(Bloco::Linhas(x.em.iter().map(|e| match a.emails.iter().find(|y| y.0 == *e) { Some((_, y)) => Linha { feito: self.flag(Some(y.k)), ..linha(y.n.clone(), y.de.clone()) }, None => linha(e.clone(), "") }).collect())); }
+        if !x.em.is_empty() { l.push(Bloco::Linhas(x.em.iter().map(|e| match a.emails.iter().find(|y| y.0 == *e) { Some((_, y)) => Linha { bola: true, feito: self.flag(Some(y.k)), ..linha(y.n.clone(), y.de.clone()) }, None => linha(e.clone(), "") }).collect())); }
         if !x.rc.is_empty() {
             let mut rs: Vec<&String> = vec![];
             for r in &x.rc { if !rs.contains(&r) { rs.push(r); } }

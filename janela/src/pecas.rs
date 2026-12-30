@@ -10,6 +10,7 @@ pub const LIXO: &str = "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5";
 pub const VOLTA: &str = "M15 6l-6 6 6 6";
 pub const VAI: &str = "M9 6l6 6-6 6";
 pub const BAIXO: &str = "M6 9l6 6 6-6";
+pub const CIMA: &str = "M6 15l6-6 6 6";
 pub const LUPA: &str = "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5";
 pub const BANDEIRA: &str = "M5 21V4M5 4.500c5-3 9 3 14 0v9.500c-5 3-9-3-14 0";
 
@@ -47,5 +48,12 @@ pub fn aba(id: impl Into<ElementId>, texto: impl Into<SharedString>, on: bool, t
     let (f, s) = (t.texto, t.s2);
     tecla(div().id(id), t).px(px(14.)).py(px(7.)).rounded(px(10.)).font_weight(FontWeight::SEMIBOLD).cursor_pointer().whitespace_nowrap().map(|d| if on { d.bg(t.forte).text_color(t.sobre) } else { d.text_color(t.suave).hover(move |x| x.text_color(f).bg(s)) }).child(texto.into())
 }
+/// Uma folha ou um andar do mapa: a escolhida fica só mais clara, para não brigar com os pinos.
+pub fn folha(id: impl Into<ElementId>, texto: impl Into<SharedString>, on: bool, t: &Tema) -> Stateful<Div> {
+    let (f, s) = (t.texto, t.s2);
+    tecla(div().id(id), t).px(px(14.)).py(px(7.)).rounded(px(16.)).font_weight(FontWeight::SEMIBOLD).cursor_pointer().whitespace_nowrap().map(|d| if on { d.bg(t.s3).text_color(f) } else { d.text_color(t.suave).hover(move |x| x.text_color(f).bg(s)) }).child(texto.into())
+}
+/// A bolinha de uma linha: cheia, com o visto, no que já foi feito.
+pub fn bola(feito: bool, t: &Tema) -> Div { div().flex().flex_none().items_center().justify_center().size(px(24.)).rounded_full().border_2().map(|d| if feito { d.bg(t.cor).border_color(t.cor).child(ic(VISTO, 14., t.escuro)) } else { d.border_color(t.apagado) }) }
 pub fn sombra(t: &Tema) -> Vec<BoxShadow> { vec![BoxShadow { color: t.sombra, offset: point(px(0.), px(4.)), blur_radius: px(20.), spread_radius: px(0.), inset: false }] }
 pub fn aviso(texto: impl Into<SharedString>, t: &Tema) -> Div { div().flex().gap_2().p_3().rounded(px(12.)).bg(h(0xffb4002e)).child(ic(ALERTA, 18., t.texto)).child(div().flex_1().min_w_0().child(texto.into())) }

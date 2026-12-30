@@ -183,7 +183,7 @@ impl Janela {
     fn opcoes(&self, t: &Tema, cx: &mut Context<Self>) -> Option<Vec<AnyElement>> {
         let j = self.app.jogos.iter().find(|j| j.id == self.jogo)?;
         let a = &j.view["abrir"];
-        let (overlay, proprio) = (a["overlay"] == true, a["teclas"][0] == "M");
+        let (overlay, proprio) = (a["overlay"] == true || a["overlay"].is_string(), a["teclas"][0] == "M");
         let falta = self.sem_mapa() && nucleo::mundo::nitidez(&self.app.base.join("dados").join(&self.jogo)) == 0;
         let mut l = vec![];
         if overlay { l.push(("mapa", "Mapa interativo", if falta { "Ainda não foi compilado." } else if proprio { "Aperte M no jogo para abrir o mapa, com os itens e a rota." } else { "Itens, chefes e outros pontos no mapa do próprio jogo." })); l.push(("passos", "Passos", "O próximo passo fica na tela, com uma marca no lugar dele.")); }

@@ -47,7 +47,7 @@ impl Mapa {
     fn linha_simples(&mut self, x: Linha, id: usize, nome: &str, t: &Tema, cx: &mut Context<Self>) -> Div {
         let missao = matches!(x.vai, Some(Vai::Missao(_)));
         let nome = nome.to_string();
-        div().flex().items_center().gap_3().py_2().border_b_1().border_color(t.risco).when(x.feito, |e| e.child(ic(VISTO, 18., t.tinta)))
+        div().flex().items_center().gap_3().py(px(10.)).border_t_1().border_color(t.risco).when(x.bola, |e| e.child(bola(x.feito, t)))
             .child(div().flex_1().min_w_0().when(x.feito, |e| e.text_color(t.suave)).child(div().font_weight(FontWeight::SEMIBOLD).line_height(relative(1.35)).child(x.nome)).when(!x.sub.is_empty(), |d| d.child(div().text_size(px(13.)).text_color(t.suave).child(x.sub))))
             .children(x.vai.map(|v| self.leva(("leva", id), tr(if missao { "Ver missão" } else { "Ver no mapa" }), t).on_click(cx.listener(move |s, _, _, cx| s.vai(&v, nome.clone(), cx)))))
     }
@@ -63,7 +63,7 @@ impl Mapa {
             let a = &m.marcas[k];
             let onde = sem_repetir([&a.l, &a.r]);
             let q: u32 = a.i.iter().filter(|y| y.0 == i).map(|y| y.1).sum();
-            l.push(Linha { feito: a.i.iter().filter(|y| y.0 == i).all(|y| m.flag(y.2)), vai: a.p.map(|_| Vai::Ponto(k)), ..linha(if onde.is_empty() { tr("Lugar não informado pelo jogo").into() } else { onde }, format!("{}{}{}", frases::como(&m.perfil, a), a.nota, if q > 1 { format!(", ×{q}") } else { String::new() })) });
+            l.push(Linha { bola: true, feito: a.i.iter().filter(|y| y.0 == i).all(|y| m.flag(y.2)), vai: a.p.map(|_| Vai::Ponto(k)), ..linha(if onde.is_empty() { tr("Lugar não informado pelo jogo").into() } else { onde }, format!("{}{}{}", frases::como(&m.perfil, a), a.nota, if q > 1 { format!(", ×{q}") } else { String::new() })) });
         }
         if ms.len() > 60 { l.push(linha(tf!("e mais {} lugares", ms.len() - 60), "")); }
         for v in &x.v { if let Some(j) = m.lojas.get(v.loja) { l.push(Linha { vai: m.marcas.iter().position(|m| m.loja == Some(v.loja)).map(Vai::Ponto), ..linha(j.n.clone(), format!("{}. {}", frases::vende(&m.perfil, v), j.l)) }); } }
@@ -101,7 +101,7 @@ impl Mapa {
         let (feita, nome, n, img) = (self.m.missao_feita(k), q.n.clone(), q.premios.len(), q.img);
         let sub = if !q.s.is_empty() { q.s.clone() } else if n > 0 { format!("{n} {}", tr(if n > 1 { "recompensas" } else { "recompensa" })) } else { String::new() };
         let fig = img.map(|i| { let f = self.fig_item(i); Self::figura(&f, 36., feita, t, cx) });
-        div().id(("missao", k)).flex().items_center().gap_3().h(px(56.)).border_b_1().border_color(t.risco).cursor_pointer().when(feita, |d| d.child(ic(VISTO, 18., t.tinta))).children(fig)
+        div().id(("missao", k)).flex().items_center().gap_3().h(px(56.)).border_t_1().border_color(t.risco).cursor_pointer().child(bola(feita, t)).children(fig)
             .child(div().flex_1().min_w_0().when(feita, |e| e.text_color(t.suave)).child(div().font_weight(FontWeight::SEMIBOLD).truncate().hover(|x| x.underline()).child(nome)).when(!sub.is_empty(), |d| d.child(div().text_size(px(13.)).text_color(t.suave).truncate().child(sub)))).on_click(cx.listener(move |s, _, _, cx| s.abre(Aberta::Missao(k), cx)))
     }
     fn ficha_missao(&mut self, k: usize, t: &Tema, cx: &mut Context<Self>) -> Stateful<Div> {

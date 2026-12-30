@@ -74,7 +74,7 @@ pub fn lugar(p: &[Option<f32>]) -> Option<Lugar> { let v = |k: usize| p.get(k).c
 /// Compara nomes sem acento, com os números pelo valor.
 pub fn natural(a: &str, b: &str) -> Ordering {
     let (a, b) = (norm(a), norm(b));
-    let (mut a, mut b) = (a.trim_start_matches(|c: char| !c.is_alphanumeric()), b.trim_start_matches(|c: char| !c.is_alphanumeric()));
+    let (mut a, mut b) = (a.as_str(), b.as_str());
     loop {
         let (Some(x), Some(y)) = (a.chars().next(), b.chars().next()) else { return a.len().cmp(&b.len()) };
         if x.is_ascii_digit() && y.is_ascii_digit() {
@@ -84,7 +84,7 @@ pub fn natural(a: &str, b: &str) -> Ordering {
             if r != Ordering::Equal { return r; }
             (a, b) = (&a[i..], &b[j..]);
         } else {
-            if x != y { return x.cmp(&y); }
+            if x != y { return x.is_alphanumeric().cmp(&y.is_alphanumeric()).then(x.cmp(&y)); }
             (a, b) = (&a[x.len_utf8()..], &b[y.len_utf8()..]);
         }
     }
