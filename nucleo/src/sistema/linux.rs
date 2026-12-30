@@ -58,3 +58,8 @@ pub fn prende(_: &Child) {}
 /// O overlay ainda não publica nada no Linux.
 pub fn mapeia(_: &str) -> Option<*const u8> { None }
 pub fn solta(_: *const u8) {}
+/// Minutos entre a hora daqui e a universal.
+pub fn fuso() -> i64 {
+    let t = Command::new("date").arg("+%z").output().ok().and_then(|o| String::from_utf8(o.stdout).ok()).and_then(|t| t.trim().parse::<i64>().ok()).unwrap_or(0);
+    t / 100 * 60 + t % 100
+}

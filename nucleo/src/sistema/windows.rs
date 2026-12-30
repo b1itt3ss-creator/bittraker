@@ -76,3 +76,11 @@ pub fn mapeia(nome: &str) -> Option<*const u8> {
     }
 }
 pub fn solta(p: *const u8) { unsafe { UnmapViewOfFile(MEMORY_MAPPED_VIEW_ADDRESS { Value: p as _ }); } }
+/// Minutos entre a hora daqui e a universal.
+pub fn fuso() -> i64 {
+    use windows_sys::Win32::System::Time::{GetTimeZoneInformation, TIME_ZONE_INFORMATION};
+    let mut z: TIME_ZONE_INFORMATION = unsafe { std::mem::zeroed() };
+    // 2 é o horário de verão, que tem o próprio desconto.
+    let verao = unsafe { GetTimeZoneInformation(&mut z) } == 2;
+    -(z.Bias + if verao { z.DaylightBias } else { z.StandardBias }) as i64
+}
