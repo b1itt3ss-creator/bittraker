@@ -82,7 +82,7 @@ pub fn ler(d: &Path) -> R<Vec<Personagem>> {
     let faltam: Vec<(PathBuf, SystemTime)> = lista_de.iter().flat_map(|(c, w)| arquivos(c, w)).filter_map(|f| { let t = mudou(&f)?; m.get(&f).is_none_or(|x| x.0 != t).then_some((f, t)) }).collect();
     let lidos: Vec<_> = std::thread::scope(|s| faltam.chunks(faltam.len().div_ceil(6).max(1)).map(|c| s.spawn(move || c.iter().map(|(f, t)| (f.clone(), *t, le(f))).collect::<Vec<_>>())).collect::<Vec<_>>().into_iter().flat_map(|h| h.join().unwrap_or_default()).collect());
     // Arquivo pela metade, com o jogo gravando agora: vale o anterior até a próxima volta.
-    for (f, t, l) in lidos { match l { Ok(l) => { m.insert(f, (t, Arc::new(l))); } Err(_) => super::PELA_METADE.store(true, std::sync::atomic::Ordering::Relaxed) } }
+    for (f, t, l) in lidos { match l { Ok(l) => { m.insert(f, (t, Arc::new(l))); } Err(_) => super::PELA_METADE.set(true) } }
     let mut v = vec![];
     for (c, w) in lista_de {
         let ls: Vec<Arc<Lido>> = arquivos(&c, &w).iter().filter_map(|f| m.get(f).map(|x| x.1.clone())).collect();

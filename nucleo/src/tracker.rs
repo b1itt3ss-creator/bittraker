@@ -9,7 +9,6 @@ use std::collections::{BTreeMap, HashSet};
 use std::cell::RefCell;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::Ordering::Relaxed;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 #[derive(Serialize, Deserialize, Default, Clone)]
@@ -21,9 +20,45 @@ pub struct CharState { ng: u32, lendarios: Vec<String>, itens: Vec<String>, manu
 #[serde(default)]
 pub struct State { selected: Option<String>, chars: BTreeMap<String, CharState>, /** O que a pessoa desligou no menu ao lado do Jogar: "mapa", "passos", "bordas". */ pub sem: Vec<String> }
 
+/// De onde sai o progresso de um jogo. À parte do jogo para poder ser lido fora da linha da janela.
+#[derive(Clone)]
+pub struct Fonte { leitor: Option<Leitor>, pub save: Option<PathBuf>, selos: PathBuf, root: PathBuf, appid: u32, id: String, /** O save disse de quem ele é. */ conta_do_save: bool }
+/// O que saiu de uma leitura, e de qual fonte.
+pub struct Lido { antes: Fonte, fonte: Fonte, visto: Vec<Option<SystemTime>>, dados: Result<(Vec<Personagem>, Vec<Achievement>), String>, /** O jogo estava gravando. */ metade: bool }
+impl Fonte {
+    /// Acha o save. Refeito enquanto não existir (jogo nunca aberto neste PC).
+    fn acha(&mut self) {
+        let Some(l) = &self.leitor else { return };
+        let found = match std::env::var_os(format!("TRACKER_SAVE_{}", self.id)) { Some(f) => Ok(f.into()), None => (l.achar)() };
+        if let Ok(f) = found { if let Some(c) = (l.conta)(&f) { self.selos = steam::stats_file(&self.root, c, self.appid); self.conta_do_save = true; } self.save = Some(f); }
+    }
+    /// O arquivo do save em uso: em jogos com vários, o mais novo.
+    fn salvo(&self) -> Option<PathBuf> { (self.leitor.as_ref()?.recente)(self.save.as_ref()?) }
+    fn quando(&self) -> Vec<Option<SystemTime>> { [self.salvo(), Some(self.selos.clone())].into_iter().map(|f| fs::metadata(f?).and_then(|m| m.modified()).ok()).collect() }
+    fn read(&self) -> Result<(Vec<Personagem>, Vec<Achievement>), String> {
+        let ach = steam::achievements(&self.root, &self.selos, self.appid)?;
+        let chars = match (&self.leitor, &self.save) { (Some(l), Some(f)) => (l.ler)(f)?, _ => vec![Personagem { chave: "geral".into(), ..Default::default() }] };
+        Ok((chars, ach))
+    }
+    fn le(self) -> Lido {
+        let antes = self.clone();
+        let visto = self.quando();
+        PELA_METADE.set(false);
+        let dados = self.read();
+        Lido { antes, fonte: self, visto, dados, metade: PELA_METADE.take() }
+    }
+    /// Relê se algum arquivo mudou desde `visto`; nenhum é para reler de qualquer jeito.
+    pub fn confere(mut self, visto: Option<Vec<Option<SystemTime>>>) -> Option<Lido> {
+        let antes = self.clone();
+        if self.leitor.is_some() && self.save.is_none() { self.acha(); }
+        if visto.is_some_and(|v| v == self.quando()) { return None }
+        Some(Lido { antes, ..self.le() })
+    }
+}
+
 pub struct Tracker {
     pub id: String, pub data: Value, pub state: State, pub appid: u32, overlay_file: PathBuf,
-    leitor: Option<Leitor>, pub save_file: Option<PathBuf>, stats_file: PathBuf, root: PathBuf, seen: Vec<Option<SystemTime>>, /** Quantas vezes seguidas o save veio pela metade. */ faltou: u8, /** O save disse de quem ele é. */ conta_do_save: bool,
+    pub fonte: Fonte, seen: Vec<Option<SystemTime>>, /** Quantas vezes seguidas o save veio pela metade. */ faltou: u8,
     chars: Vec<Personagem>, ach: Vec<Achievement>, error: Option<String>, pub view: Value,
     /// O que o save confirma. A janela e o overlay mostram isto mais o que o jogo aberto já diz.
     firme: Value,
@@ -58,43 +93,28 @@ impl Tracker {
     pub fn new(id: String, data: Value, state: State, root: &Path, account: u32, dados: &Path) -> Result<Self, String> {
         let appid = data["appid"].as_u64().ok_or(tr("jogo.json sem appid"))? as u32;
         let leitor = data["leitor"].as_str().map(|n| leitor(n).ok_or(tf!("Leitor de save desconhecido: {}", n))).transpose()?;
-        let mut t = Tracker { overlay_file: dados.join(format!("overlay-{id}.json")), id, data, state, appid, leitor, save_file: None,
-            stats_file: steam::stats_file(root, account, appid), root: root.into(), seen: vec![], faltou: 0, conta_do_save: false, chars: vec![], ach: vec![], error: None, view: Value::Null, firme: Value::Null, vivo: None, aberto: None, pendentes: BTreeMap::new(), escrito: RefCell::default(), visual: (false, json!({})) };
-        t.locate();
+        let mut t = Tracker { overlay_file: dados.join(format!("overlay-{id}.json")), fonte: Fonte { leitor, save: None, selos: steam::stats_file(root, account, appid), root: root.into(), appid, id: id.clone(), conta_do_save: false }, id, data, state, appid,
+            seen: vec![], faltou: 0, chars: vec![], ach: vec![], error: None, view: Value::Null, firme: Value::Null, vivo: None, aberto: None, pendentes: BTreeMap::new(), escrito: RefCell::default(), visual: (false, json!({})) };
+        t.fonte.acha();
         t.refresh(false);
         Ok(t)
     }
 
-    /// Acha o save. Refeito enquanto não existir (jogo nunca aberto neste PC).
-    fn locate(&mut self) {
-        let Some(l) = &self.leitor else { return };
-        let found = match std::env::var_os(format!("TRACKER_SAVE_{}", self.id)) { Some(f) => Ok(f.into()), None => (l.achar)() };
-        if let Ok(f) = found { if let Some(c) = (l.conta)(&f) { self.stats_file = steam::stats_file(&self.root, c, self.appid); self.conta_do_save = true; } self.save_file = Some(f); }
-    }
-
     /// Outra conta na Steam. Quando o save diz de quem é, vale ele.
-    pub fn usa_conta(&mut self, conta: u32) { if !self.conta_do_save { self.stats_file = steam::stats_file(&self.root, conta, self.appid); } }
+    pub fn usa_conta(&mut self, conta: u32) { if !self.fonte.conta_do_save { self.fonte.selos = steam::stats_file(&self.fonte.root, conta, self.appid); } }
 
+    /// O que já foi lido, para a fonte saber se algo mudou.
+    pub fn visto(&self) -> Option<Vec<Option<SystemTime>>> { self.error.is_none().then(|| self.seen.clone()) }
     /// Relê se algum arquivo mudou. Devolve true quando a tela precisa atualizar.
-    pub fn poll(&mut self) -> bool {
-        if self.leitor.is_some() && self.save_file.is_none() { self.locate(); }
-        if self.error.is_none() && self.stamps() == self.seen { return false; }
+    pub fn poll(&mut self) -> bool { self.fonte.clone().confere(self.visto()).is_some_and(|l| self.recebe(l)) }
+    /// Uma leitura feita fora daqui. Se a fonte mudou no meio, ela não vale.
+    pub fn recebe(&mut self, l: Lido) -> bool {
+        if l.antes.save != self.fonte.save || l.antes.selos != self.fonte.selos { return false; }
         let before = self.view.clone();
-        self.refresh(true);
+        self.usa(l, true);
         before != self.view
     }
-    fn stamps(&self) -> Vec<Option<SystemTime>> {
-        [self.salvo(), Some(self.stats_file.clone())].into_iter().map(|f| fs::metadata(f?).and_then(|m| m.modified()).ok()).collect()
-    }
-    /// O arquivo do save em uso: em jogos com vários, o mais novo.
-    pub fn salvo(&self) -> Option<PathBuf> { (self.leitor.as_ref()?.recente)(self.save_file.as_ref()?) }
     pub fn overlay_file(&self) -> &Path { &self.overlay_file }
-
-    fn read(&self) -> Result<(Vec<Personagem>, Vec<Achievement>), String> {
-        let ach = steam::achievements(&self.root, &self.stats_file, self.appid)?;
-        let chars = match (&self.leitor, &self.save_file) { (Some(l), Some(f)) => (l.ler)(f)?, _ => vec![Personagem { chave: "geral".into(), ..Default::default() }] };
-        Ok((chars, ach))
-    }
 
     fn legendary(&self) -> HashSet<String> {
         arr(&self.data["lendarios"]).iter().flat_map(|g| arr(&g["itens"]).iter().flat_map(move |i| ids(g["tipo"].as_str().unwrap(), i))).collect()
@@ -188,24 +208,23 @@ impl Tracker {
                 "camp": c.campanha.as_ref().map(|l| l.contains(&a.id)), "perdida": perdida(&a.id) })
         }).collect();
         let lugar = c.lugar.iter().find_map(|l| self.data["lugares"][l].as_str());
-        let mtime = self.stamps()[0].and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_millis() as u64);
+        let mtime = self.seen.first().copied().flatten().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_millis() as u64);
         json!({
             "personagem": { "chave": c.chave.clone(), "nome": c.nome, "nivel": c.nivel, "segundos": c.segundos, "ng": c.ciclo, "lugar": lugar },
             "personagens": self.chars.iter().map(|c| json!({ "chave": c.chave.clone(), "nome": c.nome, "nivel": c.nivel })).collect::<Vec<_>>(),
-            "id": self.id, "appid": self.appid, "cor": self.data["cor"], "jogo": self.data["nome"], "abrir": self.data["abrir"], "automatico": self.save_file.is_some(), "mochila": vivo.map_or_else(|| c.mochila.clone(), |v| v.0.mochila()),
+            "id": self.id, "appid": self.appid, "cor": self.data["cor"], "jogo": self.data["nome"], "abrir": self.data["abrir"], "automatico": self.fonte.save.is_some(), "mochila": vivo.map_or_else(|| c.mochila.clone(), |v| v.0.mochila()),
             "salvoEm": mtime, "fases": fases, "lendarios": lendarios, "conquistas": conquistas,
             "historico": s.historico.iter().take(30).collect::<Vec<_>>(), "erro": self.error
         })
     }
 
-    pub fn refresh(&mut self, log: bool) {
-        self.seen = self.stamps();
-        PELA_METADE.store(false, Relaxed);
-        let lido = self.read();
+    pub fn refresh(&mut self, log: bool) { let l = self.fonte.clone().le(); self.usa(l, log); }
+    fn usa(&mut self, l: Lido, log: bool) {
+        (self.fonte, self.seen) = (l.fonte, l.visto);
         // O jogo estava gravando: tenta de novo na próxima volta, sem insistir num arquivo que está mesmo estragado.
-        self.faltou = if PELA_METADE.swap(false, Relaxed) { (self.faltou + 1) % 6 } else { 0 };
+        self.faltou = if l.metade { (self.faltou + 1) % 6 } else { 0 };
         if self.faltou > 0 { self.seen.clear(); }
-        match lido {
+        match l.dados {
             Ok((c, a)) => { self.chars = c; self.ach = a; self.error = None; self.absorb(); }
             Err(e) => { self.error = Some(e); if self.chars.is_empty() { self.view = json!({ "id": self.id, "appid": self.appid, "cor": self.data["cor"], "jogo": self.data["nome"], "abrir": self.data["abrir"], "erro": self.error }); return; } }
         }

@@ -11,8 +11,10 @@ pub mod darksouls3;
 pub mod eldenring;
 pub use eldenring::Flags;
 
-/// Um arquivo do save não abriu, provavelmente porque o jogo está gravando: quem pediu a leitura tenta de novo.
-pub static PELA_METADE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+thread_local! {
+    /// Um arquivo do save não abriu, provavelmente porque o jogo está gravando: quem pediu a leitura tenta de novo.
+    pub static PELA_METADE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
 
 /// De que jogo vieram as flags e os itens lidos.
 #[derive(Default, Clone, Copy, PartialEq)]
@@ -56,6 +58,7 @@ pub struct Personagem {
     /// Conquistas que esta campanha já não pode mais dar.
     pub perdidas: Vec<String>,
 }
+#[derive(Clone, Copy)]
 pub struct Leitor { pub achar: fn() -> Result<PathBuf, String>, pub ler: fn(&Path) -> Result<Vec<Personagem>, String>, pub conta: fn(&Path) -> Option<u32>, /** Arquivo que muda quando o jogo salva. */ pub recente: fn(&Path) -> Option<PathBuf> }
 /// Nos jogos de sinais, o que o overlay leu da memória, junto do save da mesma campanha. O jogo aberto manda no que ele diz; o resto é do save.
 pub fn vivo(nome: &str) -> Option<fn(&[u8]) -> Option<Personagem>> { match nome { "cyberpunk2077" => Some(cyberpunk2077::vivo), _ => None } }

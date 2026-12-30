@@ -177,7 +177,7 @@ pub fn ler(d: &Path) -> R<Vec<Personagem>> {
         for (i, (p, t, r)) in saves.iter().take(3).enumerate() {
             if let Some(x) = g.abertos.get(&c).filter(|x| x.0 == *p && x.1 == *t) { v.push(x.2.clone()); break; }
             if let Some((x, s)) = abre(p, r) { g.sinais.insert(c.clone(), s); g.abertos.insert(c.clone(), (p.clone(), *t, x.clone())); v.push(x); break; }
-            if i == 0 { super::PELA_METADE.store(true, std::sync::atomic::Ordering::Relaxed); if let Some(x) = g.abertos.get(&c) { v.push(x.2.clone()); break; } }
+            if i == 0 { super::PELA_METADE.set(true); if let Some(x) = g.abertos.get(&c) { v.push(x.2.clone()); break; } }
         }
     }
     if v.is_empty() { return Err(tr("Não consegui ler os saves do Cyberpunk 2077.").into()); }

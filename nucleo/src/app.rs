@@ -3,7 +3,7 @@
 use crate::abrir::{self, Pedido, Status};
 use crate::modulos::{self, Modulo};
 use crate::mundo::{self, Canal, Mundo, Quadro, Vivo};
-use crate::tracker::{self, Tracker};
+use crate::tracker::{self, Lido, Tracker};
 use crate::{atualizador, bordas, leitores, sistema, steam};
 use idioma::{tf, tr};
 use serde_json::{json, Map, Value};
@@ -49,7 +49,7 @@ impl Visual {
 }
 
 /// O que as tarefas em segundo plano contam ao programa.
-pub enum Msg { Tick, Jogo(Status), Mundo(String, Result<(), String>), /** O desenho do mapa: quanto já foi e a área, ou como terminou. */ Mapa(String, Result<(f64, String), Result<(), String>>), /** Um jogo terminou de ser instalado. */ Modulo(String, Result<(), String>), /** Andamento da versão nova: estado, versão e texto. */ Atualiza(&'static str, String, String), /** A última versão de cada jogo no GitHub. */ Jogos(BTreeMap<String, Modulo>) }
+pub enum Msg { Tick, /** O save ou as conquistas de um jogo mudaram. */ Save(String, Lido), /** Todos os saves foram conferidos. */ Conferidos, Jogo(Status), Mundo(String, Result<(), String>), /** O desenho do mapa: quanto já foi e a área, ou como terminou. */ Mapa(String, Result<(f64, String), Result<(), String>>), /** Um jogo terminou de ser instalado. */ Modulo(String, Result<(), String>), /** Andamento da versão nova: estado, versão e texto. */ Atualiza(&'static str, String, String), /** A última versão de cada jogo no GitHub. */ Jogos(BTreeMap<String, Modulo>) }
 /// O que a janela precisa saber depois de uma mensagem ou de um pedido.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Saida {
@@ -71,7 +71,7 @@ impl Ponte {
     pub fn manda(&self, m: Msg) -> bool { (self.0)(m) }
 }
 
-pub struct App { root: PathBuf, pub base: PathBuf, /** "auto", "pt" ou "en". */ idioma: String, pub visual: Visual, /** Os jogos na ordem em que a pessoa os deixou; os que faltam vêm depois, na do catálogo. */ ordem: Vec<String>, conta: u32, pub jogos: Vec<Tracker>, pub avisos: Vec<String>, pub rodando: Option<Status>, /** O que estava desligado quando o jogo abriu. */ sem_ao_abrir: Vec<String>,
+pub struct App { root: PathBuf, pub base: PathBuf, /** "auto", "pt" ou "en". */ idioma: String, pub visual: Visual, /** Os jogos na ordem em que a pessoa os deixou; os que faltam vêm depois, na do catálogo. */ ordem: Vec<String>, conta: u32, pub jogos: Vec<Tracker>, pub avisos: Vec<String>, pub rodando: Option<Status>, /** Há uma conferência dos saves em andamento. */ conferindo: bool, /** Algo mudou desde o último progresso contado aos mapas. */ mexeu: bool, /** O que estava desligado quando o jogo abriu. */ sem_ao_abrir: Vec<String>,
     mundos: BTreeMap<String, Mundo>, pub preparo: BTreeMap<String, (&'static str, String)>, /** Jogos em que o mapa é desenhado a pedido: estado, quanto já foi e a área ou o erro. */ pub mapas: BTreeMap<String, (&'static str, f64, String)>, /** Pede para a compilação do mapa de um jogo parar. */ para_mapa: BTreeMap<String, Arc<AtomicBool>>, quadro: Option<Quadro>, canal: Option<Canal>, vivo: Option<Vivo>,
     /** O que está guardado dos jogos que não estão instalados aqui. */ fora: Map<String, Value>, /** Instalação em andamento ou que falhou. */ modulos: BTreeMap<String, (&'static str, String)>, /** Versão nova do programa: estado, número e texto. */ pub atualiza: (&'static str, String, String), /** A última versão de cada jogo no GitHub. */ novos: BTreeMap<String, Modulo>, /** Para as tarefas em segundo plano avisarem a janela. */ ponte: Option<Ponte>, /** O estado.json como está no disco. */ gravado: RefCell<String>,
     /** Voltas do relógio, de 250 ms. */ volta: u32, /** Há jogo esperando para atualizar. */ esperando: bool }
@@ -129,7 +129,7 @@ impl App {
         let conta = match steam::active_user() { 0 => saved["conta"].as_u64().unwrap_or(0) as u32, c => c };
         let idioma = saved["idioma"].as_str().filter(|i| ["pt", "en"].contains(i)).unwrap_or("auto").to_string();
         idioma::usa(em_ingles(&idioma, sistema::portugues()));
-        let mut app = App { root, base, idioma, visual: Visual::de(&saved["visual"]), ordem: serde_json::from_value(saved["ordem"].clone()).unwrap_or_default(), conta, jogos: vec![], avisos: aviso.into_iter().collect(), rodando: None, sem_ao_abrir: vec![], mundos: BTreeMap::new(), mapas: BTreeMap::new(), para_mapa: BTreeMap::new(), preparo: BTreeMap::new(), quadro: None, canal: None, vivo: None, modulos: BTreeMap::new(), atualiza: Default::default(), novos: BTreeMap::new(), ponte: None, gravado: RefCell::default(), volta: 0, esperando: false,
+        let mut app = App { root, base, idioma, visual: Visual::de(&saved["visual"]), ordem: serde_json::from_value(saved["ordem"].clone()).unwrap_or_default(), conta, jogos: vec![], avisos: aviso.into_iter().collect(), rodando: None, conferindo: false, mexeu: true, sem_ao_abrir: vec![], mundos: BTreeMap::new(), mapas: BTreeMap::new(), para_mapa: BTreeMap::new(), preparo: BTreeMap::new(), quadro: None, canal: None, vivo: None, modulos: BTreeMap::new(), atualiza: Default::default(), novos: BTreeMap::new(), ponte: None, gravado: RefCell::default(), volta: 0, esperando: false,
             fora: saved["jogos"].as_object().into_iter().flatten().filter(|(k, _)| modulos::catalogo().iter().any(|m| m["id"] == **k)).map(|(k, v)| (k.clone(), v.clone())).collect() };
         fs::create_dir_all(app.base.join("dados")).map_err(|e| tf!("Sem permissão para gravar na pasta do Bittraker: {}", e))?;
         for m in modulos::catalogo() { app.load(m["id"].as_str().unwrap()); }
@@ -396,6 +396,7 @@ impl App {
 
     /// Executa um pedido da janela. Devolve o que ela precisa receber de volta, além do estado.
     pub fn command(&mut self, m: &Value) -> Vec<Saida> {
+        self.mexeu = true;
         use Saida::*;
         let s = |k: &str| m[k].as_str().unwrap_or("").to_string();
         let jogo = s("jogo");
@@ -477,12 +478,14 @@ impl App {
                 if cheia || mudou {
                     dirty |= self.marcados_no_jogo();
                     if cheia { self.confere_conta(); }
-                    for t in &mut self.jogos { dirty |= t.poll(); }
+                    self.confere_saves();
                     if self.esperando { self.esperando = self.acompanhar(); dirty = true; }
                     if dirty { self.save(); }
-                    out.extend(self.progresso(false));
+                    if dirty | self.vivo.is_some() | std::mem::take(&mut self.mexeu) { out.extend(self.progresso(false)); }
                 }
             }
+            Msg::Save(id, l) => if self.jogos.iter_mut().find(|t| t.id == id).is_some_and(|t| t.recebe(l)) { self.save(); dirty = true; },
+            Msg::Conferidos => self.conferindo = false,
             Msg::Mundo(id, r) => {
                 self.preparo.remove(&id);
                 // Confere de novo antes de abrir: o idioma pode ter mudado no meio. Se o jogo foi removido enquanto isso, nada acontece.
@@ -508,8 +511,18 @@ impl App {
             }
             Msg::Jogo(s) => { self.rodando = Some(s); dirty = true; }
         }
-        if dirty { out.push(Saida::Estado); }
+        if dirty { self.mexeu = true; out.push(Saida::Estado); }
         out
+    }
+    /// Olha se algum save mudou e já lê o que mudou, em segundo plano: a janela não pode parar para isso.
+    fn confere_saves(&mut self) {
+        let Some(ponte) = self.ponte.clone().filter(|_| !self.conferindo) else { return };
+        self.conferindo = true;
+        let l: Vec<_> = self.jogos.iter().map(|t| (t.id.clone(), t.fonte.clone(), t.visto())).collect();
+        std::thread::spawn(move || {
+            for (id, f, v) in l { if let Some(x) = f.confere(v) { let _ = ponte.manda(Msg::Save(id, x)); } }
+            let _ = ponte.manda(Msg::Conferidos);
+        });
     }
     /// Depois de a janela mostrar o estado: o aviso do que acabou de ser feito vale uma vez só.
     pub fn mostrado(&mut self) { for t in &mut self.jogos { if t.view["novos"].is_array() { t.view["novos"] = json!([]); } } }
