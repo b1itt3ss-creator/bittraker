@@ -15,6 +15,9 @@
 
 <p align="center"><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
 
+> [!WARNING]
+> **Bittraker is in beta and incomplete.** Many features are still missing, and what is already here may have bugs or change from one version to the next. Found a problem? Open an [issue](https://github.com/madebybit/bittraker/issues).
+
 Works with **Elden Ring**, **Dark Souls Remastered**, **Dark Souls II**, **Dark Souls III**, **Baldur's Gate 3**, **Cyberpunk 2077** and **Abiotic Factor**.
 
 Bittraker reads your save, works out which Steam achievements you're missing and shows the way to them. When you press **Play** in it, what's missing appears **inside the game**: on the map, on the minimap and in a note with your next step.
