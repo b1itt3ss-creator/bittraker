@@ -15,6 +15,9 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Português</b></p>
 
+> [!WARNING]
+> **O Bittraker está em beta e incompleto.** Ainda faltam muitas funções, e o que já existe pode ter erros ou mudar de uma versão para outra. Achou um problema? Abra uma [issue](https://github.com/madebybit/bittraker/issues).
+
 Funciona com **Elden Ring**, **Dark Souls Remastered**, **Dark Souls II**, **Dark Souls III**, **Baldur's Gate 3**, **Cyberpunk 2077** e **Abiotic Factor**.
 
 O Bittraker lê o seu save, descobre quais conquistas da Steam faltam e mostra o caminho até elas. Quando você aperta **Jogar** nele, o que falta aparece **dentro do jogo**: no mapa, no minimapa e num aviso com o próximo passo.
