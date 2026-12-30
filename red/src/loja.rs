@@ -5,8 +5,26 @@ use std::collections::HashMap;
 use std::path::Path;
 
 type Descomprime = unsafe extern "C" fn(*const u8, isize, *mut u8, isize, i32, i32, i32, *mut u8, isize, *mut u8, *mut u8, *mut u8, isize, i32) -> isize;
+#[cfg(windows)]
 #[link(name = "kernel32")]
 unsafe extern "system" { fn LoadLibraryW(n: *const u16) -> *mut std::ffi::c_void; fn GetProcAddress(m: *mut std::ffi::c_void, n: *const u8) -> *mut std::ffi::c_void; }
+
+/// A Oodle vem com o jogo.
+#[cfg(windows)]
+fn descompressor(jogo: &Path) -> Result<Descomprime, String> {
+    use std::os::windows::ffi::OsStrExt;
+    let dll: Vec<u16> = jogo.join("bin/x64/oo2ext_7_win64.dll").as_os_str().encode_wide().chain([0]).collect();
+    // SAFETY: a DLL é a do próprio jogo e a assinatura é a pública da Oodle.
+    unsafe {
+        let m = LoadLibraryW(dll.as_ptr());
+        let f = if m.is_null() { std::ptr::null_mut() } else { GetProcAddress(m, c"OodleLZ_Decompress".as_ptr().cast()) };
+        if f.is_null() { return Err("não achei a biblioteca de descompressão do jogo".into()); }
+        Ok(std::mem::transmute(f))
+    }
+}
+/// Fora do Windows a DLL do jogo não carrega: falta um descompressor próprio.
+#[cfg(not(windows))]
+fn descompressor(_: &Path) -> Result<Descomprime, String> { Err("ainda não sei abrir os arquivos deste jogo neste sistema".into()) }
 
 struct Pacote { m: Mmap, tab: usize, arquivos: usize, segmentos: usize }
 #[derive(Clone, Copy)]
@@ -17,15 +35,7 @@ pub struct Loja { pacotes: Vec<Pacote>, onde: HashMap<u64, Onde>, oodle: Descomp
 impl Loja {
     /// `quais` diz, pelo nome, que pacotes abrir.
     pub fn abrir(jogo: &Path, quais: impl Fn(&str) -> bool) -> Result<Loja, String> {
-        use std::os::windows::ffi::OsStrExt;
-        let dll: Vec<u16> = jogo.join("bin/x64/oo2ext_7_win64.dll").as_os_str().encode_wide().chain([0]).collect();
-        // SAFETY: a DLL é a do próprio jogo e a assinatura é a pública da Oodle.
-        let oodle: Descomprime = unsafe {
-            let m = LoadLibraryW(dll.as_ptr());
-            let f = if m.is_null() { std::ptr::null_mut() } else { GetProcAddress(m, c"OodleLZ_Decompress".as_ptr().cast()) };
-            if f.is_null() { return Err("não achei a biblioteca de descompressão do jogo".into()); }
-            std::mem::transmute(f)
-        };
+        let oodle = descompressor(jogo)?;
         let mut l = Loja { pacotes: vec![], onde: HashMap::new(), oodle };
         for pasta in ["archive/pc/content", "archive/pc/ep1"] {
             let mut v: Vec<_> = std::fs::read_dir(jogo.join(pasta)).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "archive")).collect();
