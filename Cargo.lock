@@ -3516,6 +3516,7 @@ dependencies = [
  "idioma",
  "image",
  "nucleo",
+ "resvg",
  "serde",
  "serde_json",
 ]

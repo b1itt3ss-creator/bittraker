@@ -23,8 +23,10 @@ pub fn como(p: &Perfil, m: &Marca) -> String {
 }
 pub fn ponto(p: &Perfil, m: &Marca, feito: bool) -> String {
     if !m.como.is_empty() { return format!("{}.", como(p, m)); }
+    // Um portal sem sinal não tem como estar ativo ou não.
+    if p.adapta && m.t == "portal" && m.f.is_empty() { return String::new(); }
     if let Some(s) = p.sobre.get(&m.t) { let s = s[feito as usize].as_str(); return if s.is_empty() { String::new() } else { tr(s).into() }; }
-    if p.adapta && m.t != "chefe" { return String::new(); }
+    if p.adapta && (m.t != "chefe" || m.f.is_empty() && m.i.is_empty()) { return String::new(); }
     let x = m.x.unwrap_or(0.);
     let t = match (m.t.as_str(), feito) {
         ("estaca", _) => "Se você cair por perto, dá para voltar daqui em vez da última graça.",

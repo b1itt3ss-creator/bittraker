@@ -63,6 +63,12 @@ const FACHO: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-64 -64
 
 /// O que desenhar para um item, uma categoria ou um ponto.
 pub enum Figura { Arquivo(PathBuf), Traco(String) }
+pub fn fig_item(m: &Mundo, pasta: &std::path::Path, k: usize) -> Figura {
+    let i = &m.itens[k];
+    match (&i.i, m.perfil.simbolo.get(&m.perfil.cats[i.g].id)) { (None, Some(s)) => Figura::Traco(s.clone()), (n, _) => Figura::Arquivo(pasta.join(format!("icones/item/{}.png", n.as_deref().unwrap_or("0")))) }
+}
+fn fig_de(pasta: &std::path::Path, d: &Desenho) -> Figura { match d { Desenho::Icone(n) => Figura::Arquivo(pasta.join(format!("icones/local/{n}.png"))), Desenho::Traco(t) => Figura::Traco(t.clone()) } }
+pub fn fig_cat(m: &Mundo, pasta: &std::path::Path, g: usize) -> Figura { match (&m.perfil.cats[g].des, m.amostra[g]) { (Some(d), _) => fig_de(pasta, d), (None, Some(i)) => fig_item(m, pasta, i), _ => Figura::Traco("M12 8v8".into()) } }
 impl Mapa {
     pub fn novo(jogo: &str, pasta: PathBuf, m: Mundo, cx: &mut Context<Self>) -> Self {
         let busca = cx.new(|cx| Entrada::nova(tr("Buscar categoria, item ou lugar"), Some(LUPA), 60, cx));
@@ -145,12 +151,8 @@ impl Mapa {
         cx.notify();
     }
     // ---- figuras
-    pub fn fig_item(&self, k: usize) -> Figura {
-        let i = &self.m.itens[k];
-        match (&i.i, self.m.perfil.simbolo.get(&self.m.perfil.cats[i.g].id)) { (None, Some(s)) => Figura::Traco(s.clone()), (n, _) => Figura::Arquivo(self.pasta.join(format!("icones/item/{}.png", n.as_deref().unwrap_or("0")))) }
-    }
-    fn fig_de(&self, d: &Desenho) -> Figura { match d { Desenho::Icone(n) => Figura::Arquivo(self.pasta.join(format!("icones/local/{n}.png"))), Desenho::Traco(t) => Figura::Traco(t.clone()) } }
-    pub fn fig_cat(&self, g: usize) -> Figura { match (&self.m.perfil.cats[g].des, self.m.amostra[g]) { (Some(d), _) => self.fig_de(d), (None, Some(i)) => self.fig_item(i), _ => Figura::Traco("M12 8v8".into()) } }
+    pub fn fig_item(&self, k: usize) -> Figura { fig_item(&self.m, &self.pasta, k) }
+    pub fn fig_cat(&self, g: usize) -> Figura { fig_cat(&self.m, &self.pasta, g) }
     pub fn fig_ponto(&self, k: usize) -> Figura {
         if let Some(i) = self.m.item_do_pino(k) { return self.fig_item(i); }
         let m = &self.m.marcas[k];

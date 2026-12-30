@@ -77,6 +77,8 @@ impl Mundo {
         self.tenho = l("itens"); self.manual = l("manual");
         self.muda();
     }
+    /// Qual das duas versões dos lugares que mudam vale agora.
+    pub fn versao(&self) -> Option<bool> { self.marcas.iter().find(|m| m.so.is_some() && self.existe(m)).and_then(|m| m.so).map(|s| s.1) }
     pub fn auto(&self, f: i64) -> bool { self.ordem.get(&f).is_some_and(|&i| self.bits.get(i) == Some(&b'1')) }
     /// Como um sinal se chama quando é a pessoa que marca.
     fn chave_mao(&self, f: i64) -> String { self.chaves.get((f - 1).max(0) as usize).cloned().unwrap_or_else(|| f.to_string()) }

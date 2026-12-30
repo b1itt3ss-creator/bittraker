@@ -276,7 +276,7 @@ fn desenho(id: &str, t: &Tema) -> Vec<(Hsla, f32, f32, f32, f32, f32)> {
 }
 #[cfg(test)]
 mod testes {
-    use super::*;
+    use super::{cor, de_hsv, hexa, hsv, lida};
     #[test]
     fn cor_escrita() { assert_eq!(lida("#ABC").as_deref(), Some("#aabbcc")); assert_eq!(lida("12ab9f").as_deref(), Some("#12ab9f")); assert_eq!(lida("#12ab9"), None); assert_eq!(lida("é1234"), None); }
     #[test]

@@ -13,6 +13,7 @@ mod ler;
 mod listas;
 mod mapa;
 mod mundo;
+mod no_jogo;
 mod passo;
 mod pecas;
 mod perfil;
@@ -43,7 +44,7 @@ struct Arrasto { i: usize, de: f32, agora: f32, rolou: f32, andou: bool }
 const PASSO: f32 = 102.;
 pub struct Janela {
     app: Nucleo, avisos: Receiver<Msg>, jogo: String, aba: Aba, mapas: HashMap<String, Option<Entity<Mapa>>>, progresso: HashMap<String, Value>, onde: HashMap<String, (Value, bool)>,
-    biblioteca: bool, livros: Value, livro: Option<String>, apagando: Option<String>, pesos: HashMap<String, u64>, guardado: Value, foco: FocusHandle, volta: u32, inicio: inicio::Inicio, pub compila: compila::Compila, pub visuais: visual::Visuais, /** Quando a página apareceu: ela surge aos poucos. */ surgiu: Instant, relato: relato::Relato, busca_geral: geral::Geral, /** Quem recebe o teclado assim que a janela for desenhada. */ foca: Option<FocusHandle>, /** O jogo que está sendo arrastado na barra. */ arrasto: Option<Arrasto>, arrastou: bool, rola_jogos: ScrollHandle, /** Avisos do que acabou de ser feito. */ recados: Vec<(String, Instant)>, viu_novidade: bool, busca: Entity<entrada::Entrada>,
+    biblioteca: bool, livros: Value, livro: Option<String>, apagando: Option<String>, pesos: HashMap<String, u64>, guardado: Value, carteiro: no_jogo::Carteiro, /** A vez de cada montagem para o overlay: a que ficou velha para no meio. */ entregas: HashMap<(String, bool), u32>, /** Os passos que faltavam na última entrega. */ faltavam: HashMap<String, String>, foco: FocusHandle, volta: u32, inicio: inicio::Inicio, pub compila: compila::Compila, pub visuais: visual::Visuais, /** Quando a página apareceu: ela surge aos poucos. */ surgiu: Instant, relato: relato::Relato, busca_geral: geral::Geral, /** Quem recebe o teclado assim que a janela for desenhada. */ foca: Option<FocusHandle>, /** O jogo que está sendo arrastado na barra. */ arrasto: Option<Arrasto>, arrastou: bool, rola_jogos: ScrollHandle, /** Avisos do que acabou de ser feito. */ recados: Vec<(String, Instant)>, viu_novidade: bool, busca: Entity<entrada::Entrada>,
 }
 
 impl Janela {
@@ -57,7 +58,7 @@ impl Janela {
         let busca = cx.new(|cx| entrada::Entrada::nova(tr("Buscar conquista"), Some(LUPA), 60, cx));
         cx.subscribe(&busca, |_: &mut Self, _, _: &entrada::Mudou, cx| cx.notify()).detach();
         w.focus(&foco, cx);
-        let mut e = Janela { biblioteca: false, livros: app.biblioteca(), app, avisos, jogo, aba: Aba::Inicio, mapas: HashMap::new(), progresso: HashMap::new(), onde: HashMap::new(), livro: None, apagando: None, pesos: HashMap::new(), guardado, foco, volta: 0, inicio: Default::default(), compila: Default::default(), visuais: visual::Visuais::novo(cx), surgiu: Instant::now(), relato: relato::Relato::novo(cx), busca_geral: geral::Geral::nova(cx), foca: None, arrasto: None, arrastou: false, rola_jogos: ScrollHandle::new(), recados: vec![], viu_novidade: false, busca };
+        let mut e = Janela { biblioteca: false, livros: app.biblioteca(), app, avisos, jogo, aba: Aba::Inicio, mapas: HashMap::new(), progresso: HashMap::new(), onde: HashMap::new(), livro: None, apagando: None, pesos: HashMap::new(), guardado, carteiro: no_jogo::Carteiro::novo(), entregas: HashMap::new(), faltavam: HashMap::new(), foco, volta: 0, inicio: Default::default(), compila: Default::default(), visuais: visual::Visuais::novo(cx), surgiu: Instant::now(), relato: relato::Relato::novo(cx), busca_geral: geral::Geral::nova(cx), foca: None, arrasto: None, arrastou: false, rola_jogos: ScrollHandle::new(), recados: vec![], viu_novidade: false, busca };
         e.confere_modo(cx);
         cx.observe_window_appearance(w, |e, _, cx| e.confere_modo(cx)).detach();
         e.pinta(cx);
@@ -94,15 +95,17 @@ impl Janela {
                 // Dados sendo lidos de novo: o mapa que estava aqui não vale mais.
                 let fora: Vec<String> = self.mapas.keys().filter(|id| self.preparo(id) != "pronto").cloned().collect();
                 for id in fora { self.mapas.remove(&id); let p = self.app.base.join("dados").join(&id); Imagens::esquece(cx, &p); }
-                for (id, m) in self.mapas.clone() { if let Some(m) = m { m.update(cx, |m, _| self.conta_ao_mapa(&id, m)); } }
+                for (id, m) in self.mapas.clone() { if let Some(m) = m { m.update(cx, |m, _| self.conta_ao_mapa(&id, m)); if self.faltam(&id) != self.faltavam.get(&id).map_or("", String::as_str) { self.entrega(&id, false, cx); } } }
                 self.pinta(cx);
                 self.carrega(cx);
+                // O jogo aberto precisa do mapa dele aqui, mesmo sem ninguém olhar: é daqui que o overlay recebe os pontos.
+                if let Some(r) = self.app.rodando.as_ref().filter(|r| r.estado == "aberto").map(|r| r.jogo.clone()) { self.carrega_de(r, cx); }
                 for j in &self.app.jogos { for n in inicio::lista(&j.view["novos"]) { self.recados.push((n.as_str().unwrap_or("").to_string(), Instant::now())); } }
                 self.app.mostrado();
                 cx.notify();
             }
-            Saida::Progresso(id, d) => { if let Some(Some(m)) = self.mapas.get(&id) { m.update(cx, |m, cx| { m.m.aplica(&d); cx.notify() }); } self.progresso.insert(id, d); }
-            Saida::Onde(id, o, vivo) => { if let Some(Some(m)) = self.mapas.get(&id) { m.update(cx, |m, cx| m.usa_onde(&o, vivo, cx)); } self.onde.insert(id, (o, vivo)); }
+            Saida::Progresso(id, d) => { if let Some(Some(m)) = self.mapas.get(&id) { let virou = m.update(cx, |m, cx| { let antes = m.m.versao(); m.m.aplica(&d); cx.notify(); m.m.versao() != antes }); if virou { self.entrega(&id, true, cx); } self.entrega(&id, false, cx); } self.progresso.insert(id, d); }
+            Saida::Onde(id, o, vivo) => { if let Some(Some(m)) = self.mapas.get(&id) { let era = m.read(cx).m.eu.as_ref().map(|e| e.vivo); m.update(cx, |m, cx| m.usa_onde(&o, vivo, cx)); if m.read(cx).m.eu.as_ref().map(|e| e.vivo) != era { self.entrega(&id, false, cx); } } self.onde.insert(id, (o, vivo)); }
             Saida::CapasDaBiblioteca => self.pesa(cx),
             _ => cx.notify(),
         } }
@@ -113,6 +116,7 @@ impl Janela {
         l.extend(self.app.progresso(false));
         l.push(Saida::Estado);
         self.recebe(l, cx);
+        if m["c"] == "notas" { self.entrega(m["jogo"].as_str().unwrap_or(""), false, cx); }
     }
     fn preparo(&self, id: &str) -> &str { self.app.preparo.get(id).map_or("", |p| p.0) }
     /// As cores valem para o jogo da vez.
@@ -136,8 +140,35 @@ impl Janela {
         m.fino = nucleo::mundo::nitidez(&self.app.base.join("dados").join(id)).max(1) as f32;
     }
     /// Abre o mapa do jogo da vez, fora da linha da janela.
-    fn carrega(&mut self, cx: &mut Context<Self>) {
-        let id = self.jogo.clone();
+    fn carrega(&mut self, cx: &mut Context<Self>) { self.carrega_de(self.jogo.clone(), cx) }
+    fn faltam(&self, id: &str) -> String { self.app.jogos.iter().find(|j| j.id == id).map(|j| inicio::lista(&j.view["fases"]).iter().flat_map(|f| inicio::lista(&f["passos"])).filter(|p| p["feito"] != true && !inicio::perdido(p)).filter_map(|p| p["id"].as_str()).collect::<Vec<_>>().join(",")).unwrap_or_default() }
+    /// Manda ao overlay o que mudou neste jogo, mesmo com outro na tela: os passos e os pontos ou, com `desenho`, os pinos e o que vai no mapa do próprio jogo.
+    pub fn entrega(&mut self, id: &str, desenho: bool, cx: &mut Context<Self>) {
+        let Some(Some(mapa)) = self.mapas.get(id).cloned() else { return };
+        if !desenho { let f = self.faltam(id); self.faltavam.insert(id.into(), f); }
+        let id = id.to_string();
+        let vez = { let v = self.entregas.entry((id.clone(), desenho)).or_default(); *v += 1; *v };
+        cx.spawn(async move |e, cx| {
+            // Várias mudanças seguidas viram uma entrega só.
+            cx.background_executor().timer(Duration::from_millis(60)).await;
+            let vale = |e: &Self| e.entregas.get(&(id.clone(), desenho)) == Some(&vez);
+            let Ok(Some(mut j)) = e.update(cx, |e, cx| {
+                if !vale(e) { return None }
+                let m = &mapa.read(cx).m;
+                if desenho { Some(no_jogo::Montagem::no_mapa(m)) } else { no_jogo::Montagem::passos(m, &e.app.jogos.iter().find(|j| j.id == id)?.view) }
+            }) else { return };
+            loop {
+                cx.background_executor().timer(Duration::from_millis(8)).await;
+                match e.update(cx, |e, cx| vale(e).then(|| j.anda(&mapa.read(cx).m, 1200))) { Ok(Some(true)) => break, Ok(Some(false)) => {} _ => return }
+            }
+            let _ = e.update(cx, |e, cx| {
+                let m = mapa.read(cx);
+                let c = if desenho { no_jogo::Carta::NoMapa(no_jogo::pinos(&m.m, &m.pasta), j.fim()) } else { no_jogo::Carta::Passos(j.fim()) };
+                e.carteiro.manda(&m.pasta, c);
+            });
+        }).detach();
+    }
+    fn carrega_de(&mut self, id: String, cx: &mut Context<Self>) {
         if self.mapas.contains_key(&id) || self.preparo(&id) != "pronto" || perfil::Perfil::de(&id).is_none() { return }
         self.mapas.insert(id.clone(), None);
         let pasta = self.app.base.join("dados").join(&id);
@@ -152,6 +183,7 @@ impl Janela {
             if let Some((o, vivo)) = e.onde.get(&id) { m.update(cx, |m, cx| m.usa_onde(o, *vivo, cx)); }
             cx.subscribe(&m, |e: &mut Self, _, p: &Pede, cx| match p { Pede::Programa(p) => { let p = p.clone(); cx.defer_in_janela(p, e) } Pede::NoMapa => { e.inicio.ficha = None; if e.aba != Aba::Mapa { e.vai(Aba::Mapa, cx) } } Pede::Relata(p) => { m_fecha(e, cx, p.clone()) } }).detach();
             e.mapas.insert(id.clone(), Some(m));
+            e.entrega(&id, true, cx);
             let l = e.app.progresso(true);
             e.recebe(l, cx);
             cx.notify();

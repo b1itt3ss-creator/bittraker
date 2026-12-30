@@ -11,6 +11,7 @@ idioma = { path = "../idioma" }
 gpui = { version = "0.3.0", default-features = false, features = ["font-kit"] }
 gpui_platform = { version = "0.3.0", default-features = false, features = ["font-kit"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+resvg = { version = "0.49", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 [target.'cfg(target_os = "linux")'.dependencies]

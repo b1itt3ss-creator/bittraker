@@ -81,7 +81,7 @@ impl Tema {
 pub fn tema(cx: &App) -> Tema { *cx.global::<Tema>() }
 #[cfg(test)]
 mod testes {
-    use super::*;
+    use super::{cor, de_oklch, hexa, oklch};
     #[test]
     fn oklch_vai_e_volta() { for c in ["#ff8800", "#3b82c4", "#8ab4ff"] { let (l, k, m) = oklch(cor(c)); assert_eq!(hexa(de_oklch(l, k, m).into()), c); } }
 }

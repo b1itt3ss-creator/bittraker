@@ -39,7 +39,7 @@ struct MarcaCrua {
 struct LojaCrua { n: String, p: Option<Vec<Option<f32>>>, #[serde(default)] l: String, #[serde(default)] r: String }
 #[derive(Deserialize, Default)]
 #[serde(default)]
-struct MissaoCrua { id: String, n: String, #[serde(deserialize_with = "nulo")] c: String, cid: String, f: i64, pai: Option<String>, premios: Vec<(String, i64)>, passos: Vec<(String, String)>, d: String, r: String, s: String }
+struct MissaoCrua { id: String, n: String, #[serde(deserialize_with = "nulo")] c: String, cid: String, f: Option<i64>, pai: Option<String>, premios: Vec<(String, i64)>, passos: Vec<(String, String)>, d: String, r: String, s: String }
 #[derive(Deserialize, Default)]
 #[serde(default)]
 pub struct Receita { pub i: String, pub q: i64, pub de: Vec<(String, i64)>, pub b: Vec<String>, pub c: String, pub k: i64, /** Quem ensina: de que jeito, quem e o nome. */ pub en: Vec<(String, String, String)> }
@@ -105,7 +105,8 @@ fn montar(mut perfil: Perfil, mut a: Arquivo) -> Mundo {
     // Os sinais vão numerados como o núcleo os conta: todos os do arquivo, em ordem.
     let mut fs: BTreeSet<i64> = BTreeSet::new();
     for m in &a.marcas { fs.extend(m.f.iter().flatten()); fs.extend(m.so[0].as_i64()); fs.extend(m.i.iter().filter_map(|i| i.get(2)?.as_i64())); }
-    fs.extend(a.missoes.iter().map(|q| q.f).filter(|f| *f > 0));
+    // O zero também conta: o Abiotic Factor tem missões com ele, e pular um deslocaria todos os outros.
+    fs.extend(a.missoes.iter().filter_map(|q| q.f));
     fs.extend(a.sem_lugar.iter().filter_map(|x| x.get(2)?.as_i64()));
     if a.todas { fs.extend(1..=a.chaves.len() as i64); }
     let ordem = fs.into_iter().enumerate().map(|(i, f)| (f, i)).collect();
@@ -151,7 +152,7 @@ fn montar(mut perfil: Perfil, mut a: Arquivo) -> Mundo {
     let num: HashMap<String, usize> = itens.iter().enumerate().map(|(k, i)| (i.chave.clone(), k)).collect();
     for (o, k) in &a.objetos { if let Some(&k) = num.get(k) { itens[k].ids.push(o.clone()); } }
     // ---- missões
-    let mut missoes: Vec<Missao> = a.missoes.iter().map(|q| Missao { id: q.id.clone(), n: q.n.clone(), c: q.c.clone(), cid: q.cid.clone(), f: q.f, premios: q.premios.iter().filter_map(|(i, c)| Some((*num.get(i)?, *c != 0))).collect(), passos: q.passos.iter().map(|p| p.1.clone()).collect(), resumo: if q.r.is_empty() { q.d.clone() } else { q.r.clone() }, s: q.s.clone(), tipo: 'q', ..Missao::default() }).collect();
+    let mut missoes: Vec<Missao> = a.missoes.iter().map(|q| Missao { id: q.id.clone(), n: q.n.clone(), c: q.c.clone(), cid: q.cid.clone(), f: q.f.unwrap_or(0), premios: q.premios.iter().filter_map(|(i, c)| Some((*num.get(i)?, *c != 0))).collect(), passos: q.passos.iter().map(|p| p.1.clone()).collect(), resumo: if q.r.is_empty() { q.d.clone() } else { q.r.clone() }, s: q.s.clone(), tipo: 'q', ..Missao::default() }).collect();
     let mut pais: Vec<Option<String>> = a.missoes.iter().map(|q| q.pai.clone()).collect();
     if jogo == "abioticfactor" { diario(&a, &itens, &num, &mut missoes); pais.resize(missoes.len(), None); }
     let do_id: HashMap<String, usize> = missoes.iter().enumerate().map(|(k, q)| (q.id.clone(), k)).collect();
@@ -170,11 +171,13 @@ fn montar(mut perfil: Perfil, mut a: Arquivo) -> Mundo {
     let mut mapas: Vec<String> = vec![];
     for (k, m) in a.marcas.into_iter().enumerate() {
         let mut i: Vec<(usize, u32, Option<i64>)> = m.i.iter().filter_map(|x| Some((*num.get(x.first()?.as_str()?)?, x.get(1).and_then(Value::as_u64).unwrap_or(1) as u32, x.get(2).and_then(Value::as_i64)))).collect();
+        // Nos jogos que dão as categorias prontas, elas ficam na ordem do arquivo; os itens, sempre pela categoria.
+        let na_ordem = sem_repetir(i.iter().map(|x| itens[x.0].g));
         i.sort_by_key(|x| itens[x.0].g);
         let p = m.p.as_deref().and_then(lugar);
         let folha = p.and_then(|p| perfil.cam.get(p.camada));
         let cats = |g: &[String]| -> Vec<usize> { g.iter().filter_map(|g| perfil.cat(g)).collect() };
-        let dos_itens = sem_repetir(i.iter().map(|x| itens[x.0].g));
+        let dos_itens = if perfil.adapta { na_ordem } else { sem_repetir(i.iter().map(|x| itens[x.0].g)) };
         let mut x = Marca { f: m.f.iter().flatten().copied().collect(), p, ic: m.ic, x: m.x, apx: m.apx, ap: m.ap, so: m.so[0].as_i64().map(|s| (s, m.so[1].as_i64().unwrap_or(0) != 0)), ate: m.ate.as_deref().and_then(lugar).map(|l| Lugar { andar: l.alt.map(|a| a as i32), alt: None, ..l }), ..Marca::default() };
         let mut nome = m.n;
         match jogo.as_str() {
@@ -258,7 +261,7 @@ fn montar(mut perfil: Perfil, mut a: Arquivo) -> Mundo {
         marcas.push(x);
     }
     if jogo == "eldenring" { for (k, l) in lojas_cruas.into_iter().enumerate() {
-        if let Some(p) = l.p.as_deref().and_then(lugar).filter(|_| !lojas[k].v.is_empty()) { marcas.push(Marca { t: "loja".into(), n: l.n, l: l.l, r: l.r, p: Some(p), g: perfil.cat("loja").into_iter().collect(), loja: Some(k), ..Marca::default() }); }
+        if let Some(p) = l.p.as_deref().and_then(lugar).filter(|_| !lojas[k].v.is_empty()) { marcas.push(Marca { t: "loja".into(), n: l.n, l: l.l, r: l.r, p: Some(Lugar { alt: p.alt.or(Some(0.)), ..p }), g: perfil.cat("loja").into_iter().collect(), loja: Some(k), ..Marca::default() }); }
     } }
     if jogo == "abioticfactor" { for (n, l) in lojas.iter_mut().enumerate() { l.l = sem_repetir(marcas.iter().filter(|m| m.loja == Some(n)).map(|m| m.l.clone())).join(", "); } }
     for (k, m) in marcas.iter_mut().enumerate() {
