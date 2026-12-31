@@ -2,6 +2,7 @@
 //! no Baldur's Gate 3, marca o passo e o que falta no minimapa e no mapa grande; no Abiotic Factor e nos Dark Souls, que não têm mapa, traz um.
 //! Só liga se o tracker abriu o jogo: a variável TRACKER_OVERLAY aponta para os dados que ele grava.
 mod abiotic;
+mod abiotic_feito;
 mod alvo;
 mod busca;
 mod bussola;

@@ -61,7 +61,7 @@ pub struct Personagem {
 #[derive(Clone, Copy)]
 pub struct Leitor { pub achar: fn() -> Result<PathBuf, String>, pub ler: fn(&Path) -> Result<Vec<Personagem>, String>, pub conta: fn(&Path) -> Option<u32>, /** Arquivo que muda quando o jogo salva. */ pub recente: fn(&Path) -> Option<PathBuf> }
 /// Nos jogos de sinais, o que o overlay leu da memória, junto do save da mesma campanha. O jogo aberto manda no que ele diz; o resto é do save.
-pub fn vivo(nome: &str) -> Option<fn(&[u8]) -> Option<Personagem>> { match nome { "cyberpunk2077" => Some(cyberpunk2077::vivo), _ => None } }
+pub fn vivo(nome: &str) -> Option<fn(&[u8]) -> Option<Personagem>> { match nome { "cyberpunk2077" => Some(cyberpunk2077::vivo), "abioticfactor" => Some(abioticfactor::vivo), _ => None } }
 
 pub fn leitor(nome: &str) -> Option<Leitor> {
     match nome { "eldenring" => Some(Leitor { achar: eldenring::achar, ler: eldenring::ler, conta: eldenring::conta, recente: |f| Some(f.into()) }),

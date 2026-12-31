@@ -105,12 +105,35 @@ pub fn iniciar(dados: PathBuf) {
             if let Some((m, q)) = procura(&c) {
                 anota(format!("tentativa {vez}: mundo ligado, {c:x?}\n"));
                 *ACHADO.lock().unwrap() = Some((q, c)); MUNDO.store(m, Relaxed);
-                return;
+                return progresso(&dados);
             }
             if vez < 40 { anota(format!("tentativa {vez}: ainda sem mundo, {c:x?}\n")); }
             std::thread::sleep(Duration::from_secs(2));
         }
     });
+}
+/// Uma vez por segundo, fora do desenho: o que já foi feito nesta partida. Fora dela não há nada a dizer, e vale o save.
+fn progresso(dados: &std::path::Path) {
+    let anota = |t: &str| { let _ = fs::write(dados.join("abioticfactor-progresso.log"), t); };
+    let Some(n) = partes().into_iter().find(|x| x.0 == ".data").and_then(|(_, o, n)| crate::abiotic_feito::Nomes::achar(&copia(o, n), o)) else { return anota("não achei os nomes do jogo\n") };
+    let (Some(mut q), mut l) = (crate::feito::Quadro::novo(), crate::abiotic_feito::Leitura::nova(n)) else { return };
+    let mut antes = None;
+    loop {
+        std::thread::sleep(Duration::from_secs(1));
+        let t = std::time::Instant::now();
+        let b = partida().and_then(|(m, corpo)| l.agora(m, corpo));
+        let conta = b.as_ref().map(|b| b.split(|c| *c == b'\n').skip(1).fold(std::collections::BTreeMap::new(), |mut m, x| { *m.entry(x.first().map_or(' ', |c| *c as char)).or_insert(0) += 1; m }));
+        if conta != antes { let nome = b.as_ref().and_then(|b| b.split(|c| *c == b'\n').next()).map(String::from_utf8_lossy); anota(&format!("mundo {nome:?}, sinais por letra: {conta:?}, em {} ms\n", t.elapsed().as_millis())); antes = conta; }
+        q.manda(b.as_deref().unwrap_or(&[]));
+    }
+}
+/// O mundo e o personagem, com uma partida aberta.
+fn partida() -> Option<(usize, usize)> {
+    let a = ACHADO.lock().ok()?;
+    let (q, c) = a.as_ref()?;
+    let m: usize = ler(MUNDO.load(Relaxed))?;
+    let corpo: usize = ler(ler::<usize>(camera(m, c, *q)? + c.dono)?.checked_add(c.corpo?)?)?;
+    (corpo != 0).then_some((m, corpo))
 }
 fn olho() -> Option<Olho> {
     #[cfg(test)]
