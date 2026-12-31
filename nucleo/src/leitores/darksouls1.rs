@@ -56,7 +56,7 @@ fn fogueiras(s: &[u8], bits: &mut [u8]) {
     }
 }
 /// Arma e armadura levam no número a infusão e o reforço.
-fn nome(tipo: u32, id: u32) -> Option<String> { Some(match tipo >> 28 { 0 => format!("w{}", id / 1000 * 1000), 1 => format!("a{}", id / 1000 * 1000), 2 => format!("r{id}"), 4 => format!("g{id}"), _ => return None }) }
+pub fn nome(tipo: u32, id: u32) -> Option<String> { Some(match tipo >> 28 { 0 => format!("w{}", id / 1000 * 1000), 1 => format!("a{}", id / 1000 * 1000), 2 => format!("r{id}"), 4 => format!("g{id}"), _ => return None }) }
 
 fn personagem(s: &[u8]) -> R<Personagem> {
     let mut itens = BTreeSet::new();
@@ -71,7 +71,9 @@ fn personagem(s: &[u8]) -> R<Personagem> {
     fogueiras(bytes(s, em(0x50)?, u32at(s, 0x54)? as usize)?, &mut bits);
     // Teste: as marcas do save não contam.
     #[cfg(feature = "sem-save")]
-    let bits = vec![0u8; bits.len()];
+    let (bits, mut itens) = (vec![0u8; bits.len()], itens);
+    #[cfg(feature = "sem-save")]
+    itens.clear();
     let (mapa, o) = (u32at(s, 8)?.to_be_bytes(), em(0x48)?);
     let f = |i: usize| -> R<f32> { Ok(f32::from_bits(u32at(s, o + i * 4)?)) };
     let pos = [f(0)?, f(1)?, f(2)?, 0.];

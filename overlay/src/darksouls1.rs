@@ -41,6 +41,17 @@ pub fn marcas() -> Option<Vec<u8>> {
     Some(m)
 }
 
+/// Tudo o que você tem agora, como (item com o tipo no topo, quantidade): 2048 lugares de 28 bytes, iguais aos do save.
+pub fn itens() -> Option<Vec<[u32; 2]>> {
+    let de = ler::<usize>(ler::<usize>(base() + DADOS)?.checked_add(0x10)?)?.checked_add(0x680)?;
+    let mut b = vec![0u8; 2048 * 28];
+    crate::eldenring::copia(de, b.as_mut_ptr(), b.len()).then(|| cheios(&b))
+}
+/// Em cada lugar: tipo, número, quantidade e mais quatro números.
+fn cheios(b: &[u8]) -> Vec<[u32; 2]> {
+    b.chunks_exact(28).map(|e| [0, 4, 8].map(|i| u32::from_le_bytes(e[i..i + 4].try_into().unwrap()))).filter(|e| e[1] != u32::MAX && e[2] > 0).map(|e| [e[0] & 0xf000_0000 | e[1] & 0x0fff_ffff, e[2]]).collect()
+}
+
 fn jogador() -> Option<usize> { ler::<usize>(ler::<usize>(base() + MUNDO)?.checked_add(0x68)?).filter(|p| *p != 0) }
 /// Leste, altura e norte.
 fn posicao() -> Option<[f32; 3]> { ler(ler::<usize>(ler::<usize>(jogador()? + 0x68)?.checked_add(0x28)?)?.checked_add(0x10)?) }
@@ -66,6 +77,11 @@ pub fn conta() -> String { let p = posicao(); format!("posição {p:?}, mapa {:x
 
 #[cfg(test)]
 mod testes {
+    #[test]
+    fn lugares_cheios() {
+        let l = |t: u32, i: u32, n: u32| [t, i, n, 1, 1, 0, 0].iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>();
+        assert_eq!(super::cheios(&[l(0x4000_0000, 292, 6), l(0, u32::MAX, 0), l(0, 802_000, 1), l(0x2000_0000, 126, 0)].concat()), [[0x4000_0124, 6], [802_000, 1]]);
+    }
     /// As marcas daqui e as que o Bittraker usa no save são as mesmas.
     #[test]
     fn marca_das_fogueiras() {

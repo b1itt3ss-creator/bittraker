@@ -151,7 +151,7 @@ impl Mundo {
 #[derive(Clone, Default, PartialEq)]
 pub struct Vivo { pub mapa: [u8; 4], pub pos: [f32; 4], pub nome: String, pub flags: Flags, /** (item com a categoria no topo, quantidade); vazio se o jogo ainda não montou o inventário. */ pub itens: Vec<[u32; 2]> }
 impl Vivo {
-    pub fn nomes(&self) -> Vec<String> { let mut v: Vec<String> = self.itens.iter().flat_map(|i| if self.flags.jogo == Jogo::DarkSouls3 { darksouls3::nomes(i[0]) } else { nome_vivo(i[0]).into_iter().collect() }).collect(); v.sort(); v.dedup(); v }
+    pub fn nomes(&self) -> Vec<String> { let mut v: Vec<String> = self.itens.iter().flat_map(|i| match self.flags.jogo { Jogo::DarkSouls3 => darksouls3::nomes(i[0]), Jogo::DarkSouls1 => crate::leitores::darksouls1::nome(i[0], i[0] & 0x0fff_ffff).into_iter().collect(), _ => nome_vivo(i[0]).into_iter().collect() }).collect(); v.sort(); v.dedup(); v }
     pub fn mochila(&self) -> BTreeMap<&'static str, u32> { if self.flags.jogo != Jogo::EldenRing { return BTreeMap::new(); } mochila(|q| self.itens.iter().filter(|i| i[0] == q | 0x4000_0000).map(|i| i[1]).sum()) }
 }
 /// O progresso que o overlay leu da memória, nos jogos de sinais (ver `Quadro` em `overlay/src/feito.rs`).
