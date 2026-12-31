@@ -98,6 +98,12 @@ impl Historia {
         }
         Some(Historia { bancos })
     }
+    /// A mesma história, de fatos já soltos: o nome do banco e os valores de cada um.
+    pub fn de<'a>(fatos: impl Iterator<Item = (&'a str, Vec<String>)>) -> Historia {
+        let mut bancos: HashMap<String, Vec<Vec<String>>> = HashMap::new();
+        for (n, f) in fatos { bancos.entry(format!("{n}/{}", f.len())).or_default().push(f); }
+        Historia { bancos }
+    }
     /// Os fatos de um banco. O mesmo nome pode existir com números diferentes de colunas.
     pub fn fatos(&self, nome: &str) -> impl Iterator<Item = &Vec<String>> { self.bancos.iter().filter(move |(k, _)| k.rsplit_once('/').is_some_and(|k| k.0 == nome)).flat_map(|(_, v)| v) }
     pub fn nomes(&self) -> impl Iterator<Item = (&str, usize)> { self.bancos.iter().map(|(k, v)| (k.as_str(), v.len())) }

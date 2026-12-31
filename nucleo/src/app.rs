@@ -450,7 +450,7 @@ impl App {
                 if self.volta % (6 * 3600 * 4) == 0 { self.procurar_versao(); }
                 let (onde, mudou) = self.ao_vivo(cheia);
                 out.extend(onde);
-                let mudou = mudou | (cheia && self.sinais());
+                let mudou = mudou | self.sinais();
                 dirty |= mudou;
                 if cheia || mudou {
                     dirty |= self.marcados_no_jogo();

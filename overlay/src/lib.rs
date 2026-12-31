@@ -16,6 +16,7 @@ mod eldenring;
 mod feito;
 mod mapa;
 mod minimapa;
+mod osiris;
 mod painel;
 mod pinos;
 mod souls;
@@ -345,7 +346,7 @@ pub unsafe extern "system" fn DllMain(module: HINSTANCE, reason: u32, _: *mut st
             }
             let sem = fs::read_to_string(&arquivo).ok().and_then(|t| serde_json::from_str::<Dados>(&t).ok()).map(|d| { idioma::usa(d.ingles); d.sem }).unwrap_or_default();
             let tem = |q: &str| !sem.iter().any(|s| s == q);
-            if let Some(d) = std::path::Path::new(&arquivo).parent() { if souls == Some(souls::Qual::Dois) && tem("bordas") { darksouls2::iniciar(d.into()); } souls::iniciar(d.into()); darksouls3::iniciar(d.into(), tem("bordas")); eldenring::iniciar(d.into()); minimapa::iniciar(d.into()); abiotic::iniciar(d.into()); cyberpunk::iniciar(d.into()); }
+            if let Some(d) = std::path::Path::new(&arquivo).parent() { if souls == Some(souls::Qual::Dois) && tem("bordas") { darksouls2::iniciar(d.into()); } souls::iniciar(d.into()); darksouls3::iniciar(d.into(), tem("bordas")); eldenring::iniciar(d.into()); minimapa::iniciar(d.into()); osiris::iniciar(d.into()); abiotic::iniciar(d.into()); cyberpunk::iniciar(d.into()); }
             // Mapa e passos desligados no tracker: aqui dentro fica só o que não aparece.
             if !tem("mapa") && !tem("passos") { let _ = std::fs::write(PathBuf::from(&arquivo).with_extension("ok"), ""); return; }
             let (b, h) = (Hudhook::builder(), Hud::new(arquivo.into()));

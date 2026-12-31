@@ -107,7 +107,7 @@ impl Minimapa {
             if t.is_some() && t != tempo && let Some(d) = fs::read(&arquivo).ok().and_then(|b| serde_json::from_slice(&b).ok()) { tempo = t; return envia.send(d).is_ok(); }
             true
         };
-        if cfg!(test) { le(); } else { std::thread::spawn(move || while le() { std::thread::sleep(Duration::from_secs(1)); }); }
+        if cfg!(test) { le(); } else { std::thread::spawn(move || while le() { std::thread::sleep(Duration::from_millis(250)); }); }
         let menu = Menu::novo(dir.with_file_name(format!("{}-no-mapa.json", dir.file_name().unwrap_or_default().to_string_lossy())));
         Minimapa { dir, chega, folha: None, olhou: None, menu, contado: String::new(), d: Passos::default(), mostra: 0, tela: Tela::Antes, inicio: Instant::now(), eu: None, #[cfg(test)] amostra: 0 }
     }

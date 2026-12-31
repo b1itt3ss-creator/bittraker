@@ -112,14 +112,14 @@ pub fn iniciar(dados: PathBuf) {
         }
     });
 }
-/// Uma vez por segundo, fora do desenho: o que já foi feito nesta partida. Fora dela não há nada a dizer, e vale o save.
+/// Duas vezes por segundo, fora do desenho: o que já foi feito nesta partida. Fora dela não há nada a dizer, e vale o save.
 fn progresso(dados: &std::path::Path) {
     let anota = |t: &str| { let _ = fs::write(dados.join("abioticfactor-progresso.log"), t); };
     let Some(n) = partes().into_iter().find(|x| x.0 == ".data").and_then(|(_, o, n)| crate::abiotic_feito::Nomes::achar(&copia(o, n), o)) else { return anota("não achei os nomes do jogo\n") };
     let (Some(mut q), mut l) = (crate::feito::Quadro::novo(), crate::abiotic_feito::Leitura::nova(n)) else { return };
     let mut antes = None;
     loop {
-        std::thread::sleep(Duration::from_secs(1));
+        std::thread::sleep(Duration::from_millis(500));
         let t = std::time::Instant::now();
         let b = partida().and_then(|(m, corpo)| l.agora(m, corpo));
         let conta = b.as_ref().map(|b| b.split(|c| *c == b'\n').skip(1).fold(std::collections::BTreeMap::new(), |mut m, x| { *m.entry(x.first().map_or(' ', |c| *c as char)).or_insert(0) += 1; m }));
@@ -285,7 +285,7 @@ impl Guia {
             if t.is_some() && t != tempo && let Some(d) = fs::read(&arquivo).ok().and_then(|b| serde_json::from_slice(&b).ok()) { tempo = t; return envia.send(d).is_ok(); }
             true
         };
-        if cfg!(test) { le(); } else { std::thread::spawn(move || while le() { std::thread::sleep(Duration::from_secs(1)); }); }
+        if cfg!(test) { le(); } else { std::thread::spawn(move || while le() { std::thread::sleep(Duration::from_millis(250)); }); }
         let menu = Menu::novo(dir.with_file_name(format!("{}-no-mapa.json", dir.file_name().unwrap_or_default().to_string_lossy())));
         let alvos = Alvos::novo(dir.with_file_name(format!("{}-alvo.json", dir.file_name().unwrap_or_default().to_string_lossy())));
         Guia { alvos, toque: None, sem_mapa: false, nitidez: nitidez(&dir), chao: vec![], chega_chao: Chao::ler(dir.join("mundo.json")), azulejos: Azulejos::novo(dir.clone()), dir, chega, d: Mundo::default(), folha: None, olhou: None, menu, tecla: String::new(), contado: None, aberto: false, camada: 0, andar: 0, meio: [0.; 2], zoom: 0.6, pad: false, conversa: Conversa::default(), arrasta: None, moveu: 0., parado: None, cursor: false, olho: None, do_jogo: None, jogando: true, eu: None, achou: None, rumo: None, pedido: None, inicio: Instant::now() }
