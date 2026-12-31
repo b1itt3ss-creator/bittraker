@@ -82,6 +82,8 @@ fn nomes_das_pastas_do_proton() {
 
 unsafe extern "C" {
     fn prctl(o_que: i32, ...) -> i32;
+    fn mmap(onde: *mut u8, tamanho: usize, acesso: i32, como: i32, fd: i32, desde: i64) -> *mut u8;
+    fn munmap(onde: *mut u8, tamanho: usize) -> i32;
     #[cfg(target_env = "gnu")]
     fn mallopt(o_que: i32, valor: i32) -> i32;
 }
@@ -109,9 +111,65 @@ pub fn enxuga() {
 pub fn ferramenta(nome: &str) -> Command { Command::new(if nome == "tar" { "bsdtar" } else { nome }) }
 /// Já feito em `oculto`: aqui é o próprio programa aberto que pede para fechar junto.
 pub fn prende(_: &Child) {}
-/// O overlay ainda não publica nada no Linux.
-pub fn mapeia(_: &str) -> Option<*const u8> { None }
-pub fn solta(_: *const u8) {}
+/// A memória que o overlay publica com este nome. No Proton o nome só existe lá dentro, mas cada memória dessas é um arquivo sem nome que o `wineserver` do jogo
+/// mantém aberto: a certa é a que tem a marca do overlay no começo. Só leitura. Antes de o overlay escrever a primeira vez não há marca, e quem chama tenta de novo.
+pub fn mapeia(nome: &str) -> Option<*const u8> {
+    // A marca e quantos bytes o leitor pode chegar a ler: ver `Canal` e `Quadro` em `mundo.rs`.
+    let (marca, tamanho) = match nome { "TrackerEldenRing" => (*b"TKE2", 64 + 20000 * 125 + 4 + 6000 * 8), "BittrakerSinais" => (*b"BKTK", 12 + (4 << 20)), _ => return None };
+    let servidor = servidor(PREFIXO.lock().unwrap().as_deref()?)?;
+    std::fs::read_dir("/proc").ok()?.flatten().filter(|d| std::fs::read_to_string(d.path().join("comm")).is_ok_and(|c| c.trim_end() == "wineserver"))
+        .filter(|d| std::fs::read_link(d.path().join("cwd")).is_ok_and(|c| c.file_name().is_some_and(|n| n == servidor.as_str()))).find_map(|d| publicada(&d.path().join("fd"), marca, tamanho))
+}
+/// O Windows do jogo que o Bittraker abriu (`compatdata/<appid>`): a memória de outro jogo no Proton não serve. Sem nenhum, não há o que ler.
+static PREFIXO: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
+pub fn do_jogo(dados: Option<PathBuf>) { *PREFIXO.lock().unwrap() = dados; }
+/// A pasta em que o `wineserver` de um prefixo trabalha: o nome leva o disco e o número da pasta do prefixo.
+fn servidor(dados: &std::path::Path) -> Option<String> { use std::os::unix::fs::MetadataExt; let m = std::fs::metadata(dados.join("pfx")).ok()?; Some(format!("server-{:x}-{:x}", m.dev(), m.ino())) }
+fn publicada(fds: &std::path::Path, marca: [u8; 4], tamanho: usize) -> Option<*const u8> {
+    use std::os::{fd::AsRawFd, unix::fs::FileExt};
+    std::fs::read_dir(fds).ok()?.flatten().find_map(|d| {
+        // Só as memórias do Wine: abrir os outros (canos, tomadas) poderia travar. Sem memfd no sistema, ele usa um arquivo `tmpmap-…`.
+        let alvo = std::fs::read_link(d.path()).ok()?;
+        if !["wine-mapping", "tmpmap-"].iter().any(|n| alvo.to_string_lossy().contains(n)) { return None; }
+        let f = std::fs::File::open(d.path()).ok()?;
+        let mut m = [0; 4];
+        if f.metadata().ok()?.len() < tamanho as u64 || f.read_exact_at(&mut m, 0).is_err() || m != marca { return None; }
+        const PROT_READ: i32 = 1;
+        const MAP_SHARED: i32 = 1;
+        // SAFETY: o arquivo tem pelo menos `tamanho` bytes e o Wine nunca o encolhe; o mapa continua valendo depois de fechar `f`.
+        let p = unsafe { mmap(std::ptr::null_mut(), tamanho, PROT_READ, MAP_SHARED, f.as_raw_fd(), 0) };
+        if p as isize == -1 { return None; }
+        MAPAS.lock().unwrap().push((p as usize, tamanho));
+        Some(p.cast_const())
+    })
+}
+/// O que está mapeado e o tamanho de cada um, que o Linux pede para soltar.
+static MAPAS: std::sync::Mutex<Vec<(usize, usize)>> = std::sync::Mutex::new(vec![]);
+pub fn solta(p: *const u8) {
+    let mut l = MAPAS.lock().unwrap();
+    let Some(i) = l.iter().position(|m| m.0 == p as usize) else { return };
+    // SAFETY: veio de `mapeia` e sai da lista aqui, então é solto uma vez só.
+    unsafe { munmap(p as *mut u8, l.swap_remove(i).1); }
+}
+#[test]
+fn acha_a_memoria_do_overlay() {
+    use std::os::{fd::FromRawFd, unix::fs::FileExt};
+    unsafe extern "C" { fn memfd_create(nome: *const std::ffi::c_char, o_que: u32) -> i32; }
+    // SAFETY: o número acabou de ser criado e só este arquivo fica com ele.
+    let novo = |n: u64| { let f = unsafe { std::fs::File::from_raw_fd(memfd_create(c"wine-mapping".as_ptr(), 0)) }; f.set_len(n).unwrap(); f };
+    let fds = std::path::Path::new("/proc/self/fd");
+    let (outra, curta, certa) = (novo(8192), novo(100), novo(8192));
+    outra.write_all_at(b"nada", 0).unwrap(); curta.write_all_at(b"PRV1", 0).unwrap();
+    assert!(publicada(fds, *b"PRV1", 8192).is_none());
+    certa.write_all_at(b"PRV1", 0).unwrap();
+    let p = publicada(fds, *b"PRV1", 8192).unwrap();
+    // O que o jogo escreve depois aparece sem abrir de novo, mesmo com o arquivo já fechado do lado de cá.
+    certa.write_all_at(&[7], 5000).unwrap(); drop(certa);
+    // SAFETY: 5000 está dentro dos 8192 bytes mapeados.
+    assert_eq!(unsafe { std::ptr::read_volatile(p.add(5000)) }, 7);
+    solta(p);
+    assert!(!MAPAS.lock().unwrap().iter().any(|m| m.0 == p as usize));
+}
 /// Minutos entre a hora daqui e a universal.
 pub fn fuso() -> i64 {
     let t = Command::new("date").arg("+%z").output().ok().and_then(|o| String::from_utf8(o.stdout).ok()).and_then(|t| t.trim().parse::<i64>().ok()).unwrap_or(0);

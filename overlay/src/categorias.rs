@@ -7,7 +7,7 @@ use hudhook::windows::Win32::Foundation::POINT;
 use hudhook::windows::Win32::Graphics::Gdi::ScreenToClient;
 use hudhook::windows::Win32::System::Threading::GetCurrentProcessId;
 use hudhook::windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
-use hudhook::windows::Win32::UI::WindowsAndMessaging::{GetCursorInfo, GetForegroundWindow, GetWindowThreadProcessId, CURSORINFO};
+use hudhook::windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::fs;
@@ -219,8 +219,7 @@ impl Menu {
             texto(o[0] + 20. * e, y, tm.cinza, if matches!(em.map(|n| linhas.get(n)), Some(Some(Linha::Cat(_)))) { tr("Botão direito: só esta") } else { tr("Insert recolhe o menu") }, pequena, false);
         }
         // Se o jogo desenha o próprio cursor, ele fica embaixo do menu: aparece um aqui.
-        let mut c = CURSORINFO { cbSize: size_of::<CURSORINFO>() as u32, ..Default::default() };
-        if self.sobre && unsafe { GetCursorInfo(&mut c) }.is_ok() && c.flags.0 == 0 {
+        if self.sobre && !crate::abiotic::cursor() {
             let a = |x: f32, y: f32| [m[0] + x * e, m[1] + y * e];
             d.add_triangle(a(0., 0.), a(0., 19.), a(13.5, 13.5), FUNDO).filled(true).build();
             d.add_triangle(a(1.5, 3.5), a(1.5, 16.), a(10.5, 12.3), BRANCO).filled(true).build();

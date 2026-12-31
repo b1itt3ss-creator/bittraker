@@ -55,6 +55,11 @@ fn steam_aberta() -> bool {
 
 fn estado(p: &Pedido) -> PathBuf { p.dados_overlay.with_extension("estado") }
 fn pedido(p: &Pedido) -> PathBuf { p.dados_overlay.with_extension("pedido") }
+/// De qual prefixo é um processo aberto daqui.
+fn prefixo(pid: u32) -> Option<PathBuf> {
+    let a = fs::read(format!("/proc/{pid}/environ")).ok()?;
+    a.split(|b| *b == 0).find_map(|v| v.strip_prefix(b"STEAM_COMPAT_DATA_PATH=")).map(|v| PathBuf::from(std::ffi::OsStr::from_bytes(v)))
+}
 fn nosso(p: &Pedido) -> Option<u32> {
     let f = no_windows(&pedido(p));
     abertos().into_iter().filter(|(_, l)| l.lines().any(|a| a == f)).map(|x| x.0).min()
@@ -62,9 +67,9 @@ fn nosso(p: &Pedido) -> Option<u32> {
 /// O jogo que o Bittraker abriu e que continuou rodando depois que o programa fechou: o ajudante dele ainda está lá.
 pub fn ja_aberto(p: &Pedido) -> Option<u32> { nosso(p) }
 /// Volta a acompanhar esse jogo até ele fechar. Quem cuida dele é o ajudante, que nunca parou.
-pub fn retomar(p: Pedido, _: u32, diz: impl Fn(Status)) {
+pub fn retomar(p: Pedido, pid: u32, diz: impl Fn(Status)) {
     let st = |estado, texto: &str| diz(Status { jogo: p.id.clone(), estado, texto: texto.into() });
-    if let Err(e) = acompanha(&p, &st, || nosso(&p).is_some()) { st("erro", &e); }
+    if let Err(e) = acompanha(&p, prefixo(pid), &st, || Path::new(&format!("/proc/{pid}")).exists()) { st("erro", &e); }
 }
 pub fn jogar(p: Pedido, diz: impl Fn(Status)) {
     let st = |estado, texto: &str| diz(Status { jogo: p.id.clone(), estado, texto: texto.into() });
@@ -109,11 +114,15 @@ fn abre(p: &Pedido, pr: &Proton, ajudante: &Path, st: &dyn Fn(&'static str, &str
         .env("SteamAppId", &id).env("SteamGameId", &id);
     st("abrindo", tr("Abrindo o jogo"));
     let mut filho = c.spawn().map_err(|e| tf!("O jogo não abriu: {}", e))?;
-    acompanha(p, st, || matches!(filho.try_wait(), Ok(None)))
+    acompanha(p, Some(pr.dados.clone()), st, || matches!(filho.try_wait(), Ok(None)))
 }
 
-/// Lê o que o ajudante escreve até ele acabar.
-fn acompanha(p: &Pedido, st: &dyn Fn(&'static str, &str), mut vivo: impl FnMut() -> bool) -> Result<(), String> {
+/// Lê o que o ajudante escreve até ele acabar. Enquanto isso, o que o overlay publica nesse prefixo é deste jogo.
+fn acompanha(p: &Pedido, dados: Option<PathBuf>, st: &dyn Fn(&'static str, &str), mut vivo: impl FnMut() -> bool) -> Result<(), String> {
+    struct Fim;
+    impl Drop for Fim { fn drop(&mut self) { crate::sistema::do_jogo(None); } }
+    crate::sistema::do_jogo(dados);
+    let _fim = Fim;
     let (mut lidas, mut abriu) = (0, false);
     loop {
         // Olhar antes de ler: a última linha pode chegar junto com o fim.

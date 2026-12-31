@@ -2,7 +2,7 @@
 //! Do motor se chega à lista de sistemas do jogo, onde cada um tem o tipo ao lado. O nome do tipo diz qual é o da câmera, o do
 //! jogador e o do relógio. O da câmera também guarda a do mapa do jogo, enquanto ele está aberto.
 use crate::abiotic::{Olho, copia, partes};
-use crate::eldenring::ler;
+use crate::eldenring::{Cab, Canal, ler};
 use crate::feito::{self, Quadro, Sistemas};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -107,6 +107,7 @@ pub fn iniciar(dados: PathBuf) {
         let Some(m) = motor() else { anota("não achei o motor do jogo\n".into()); return };
         let mut antes = 0;
         std::thread::spawn(progresso);
+        std::thread::spawn(posicao);
         for vez in 1.. {
             // O jogo refaz os sistemas ao trocar de partida: confere de tempos em tempos.
             let c = CAMERA.load(Relaxed);
@@ -121,6 +122,17 @@ pub fn iniciar(dados: PathBuf) {
         }
     });
 }
+/// Quatro vezes por segundo: onde você está e para onde olha, para o mapa do tracker. Fora de uma partida não há lugar, e vale o do save.
+fn posicao() {
+    let Some(mut canal) = Canal::novo() else { return };
+    loop {
+        let (mapa, pos) = olho().map_or((0, [0.; 4]), |o| (1, lugar(&o)));
+        canal.manda(Cab { magica: 0, vez: 0, blocos: 0, mapa, pos, nome: [0; 16] }, None, 1, &[]);
+        std::thread::sleep(Duration::from_millis(250));
+    }
+}
+/// Como o save diz: leste, norte e altura; e a direção em radianos, zero no sul.
+fn lugar(o: &Olho) -> [f32; 4] { [o.eu[0], -o.eu[1], o.eu[2], (o.giro - 90.).to_radians()] }
 /// Uma vez por segundo: o que já foi feito nesta partida. Fora dela não há nada a dizer, e vale o save.
 fn progresso() {
     let Some(mut q) = Quadro::novo() else { return };
@@ -188,6 +200,8 @@ mod testes {
         let olha = |q: [f32; 4]| vista(&raw const *Box::leak(Box::new(C([0; VISTA], [131_072 * 10, 131_072 * 20, 131_072 * 3, 0], [q[0], q[1], q[2], q[3], 51.]))) as usize).unwrap();
         let o = olha([0., 0., 0., 1.]);
         assert_eq!(o.p, [10., -20., 3.]); assert!((o.giro + 90.).abs() < 0.01 && o.sobe.abs() < 0.01 && (o.abre - 80.6).abs() < 0.5, "{} {} {}", o.giro, o.sobe, o.abre);
+        // O mapa do tracker recebe a posição como no save, com o norte para cima.
+        let l = lugar(&o); assert!(l[..2] == [10., 20.] && (l[2] - 1.4).abs() < 0.01 && (l[3] + std::f32::consts::PI).abs() < 0.01, "{l:?}");
         let m = std::f32::consts::FRAC_1_SQRT_2;
         assert!((olha([0., 0., m, m]).giro.abs() - 180.).abs() < 0.01);
         // Girar em torno do leste levanta o olhar.

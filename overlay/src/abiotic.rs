@@ -256,9 +256,16 @@ impl Conversa {
         self.viva.is_some()
     }
 }
-fn cursor() -> bool { let mut c = CURSORINFO { cbSize: size_of::<CURSORINFO>() as u32, ..Default::default() }; unsafe { GetCursorInfo(&mut c) }.is_ok() && c.flags.0 != 0 && (!crate::souls::aqui() || na_janela(c.ptScreenPos.x, c.ptScreenPos.y)) }
+/// Há um cursor na tela? O jogo pode escondê-lo tirando a figura dele: no Proton ele segue contado como visível, mas sem figura.
+pub fn cursor() -> bool { let mut c = CURSORINFO { cbSize: size_of::<CURSORINFO>() as u32, ..Default::default() }; unsafe { GetCursorInfo(&mut c) }.is_ok() && a_vista(&c) && (!crate::souls::aqui() || na_janela(c.ptScreenPos.x, c.ptScreenPos.y)) }
+fn a_vista(c: &CURSORINFO) -> bool { c.flags.0 != 0 && !c.hCursor.0.is_null() }
 /// Nos Dark Souls o cursor só é de um menu em cima do jogo: noutro monitor ele aparece sempre.
 fn na_janela(x: i32, y: i32) -> bool { let mut r = Default::default(); unsafe { GetWindowRect(GetForegroundWindow(), &mut r) }.is_err() || (r.left..r.right).contains(&x) && (r.top..r.bottom).contains(&y) }
+#[test]
+fn cursor_sem_figura_nao_esta_na_tela() {
+    let c = |f, h: usize| a_vista(&CURSORINFO { flags: hudhook::windows::Win32::UI::WindowsAndMessaging::CURSORINFO_FLAGS(f), hCursor: hudhook::windows::Win32::UI::WindowsAndMessaging::HCURSOR(h as _), ..Default::default() });
+    assert!(c(1, 0x10003) && !c(1, 0) && !c(0, 0) && !c(0, 0x10003));
+}
 
 impl Guia {
     /// Se uma letra apertada agora é texto, e não um comando. Com o mapa aberto, sempre é comando.

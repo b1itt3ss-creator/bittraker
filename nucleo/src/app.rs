@@ -73,7 +73,7 @@ impl Ponte {
 }
 
 pub struct App { root: PathBuf, pub base: PathBuf, /** "auto", "pt" ou "en". */ pub idioma: String, pub visual: Visual, /** Os jogos na ordem em que a pessoa os deixou; os que faltam vêm depois, na do catálogo. */ ordem: Vec<String>, conta: u32, pub jogos: Vec<Tracker>, pub avisos: Vec<String>, pub rodando: Option<Status>, /** Há uma conferência dos saves em andamento. */ conferindo: bool, /** Algo mudou desde o último progresso contado aos mapas. */ mexeu: bool, /** O que estava desligado quando o jogo abriu. */ pub sem_ao_abrir: Vec<String>,
-    mundos: BTreeMap<String, Mundo>, pub preparo: BTreeMap<String, (&'static str, String)>, /** Jogos em que o mapa é desenhado a pedido: estado, quanto já foi e a área ou o erro. */ pub mapas: BTreeMap<String, (&'static str, f64, String)>, /** Pede para a compilação do mapa de um jogo parar. */ para_mapa: BTreeMap<String, Arc<AtomicBool>>, quadro: Option<Quadro>, canal: Option<Canal>, vivo: Option<Vivo>,
+    mundos: BTreeMap<String, Mundo>, pub preparo: BTreeMap<String, (&'static str, String)>, /** Jogos em que o mapa é desenhado a pedido: estado, quanto já foi e a área ou o erro. */ pub mapas: BTreeMap<String, (&'static str, f64, String)>, /** Pede para a compilação do mapa de um jogo parar. */ para_mapa: BTreeMap<String, Arc<AtomicBool>>, quadro: Option<Quadro>, canal: Option<Canal>, vivo: Option<Vivo>, /** O jogo de sinais que diz agora onde a pessoa está. */ anda: Option<String>,
     /** O que está guardado dos jogos que não estão instalados aqui. */ fora: Map<String, Value>, /** Instalação em andamento ou que falhou. */ modulos: BTreeMap<String, (&'static str, String)>, /** Versão nova do programa: estado, número e texto. */ pub atualiza: (&'static str, String, String), /** A última versão de cada jogo no GitHub. */ novos: BTreeMap<String, Modulo>, /** Para as tarefas em segundo plano avisarem a janela. */ ponte: Option<Ponte>, /** O estado.json como está no disco. */ gravado: RefCell<String>,
     /** Voltas do relógio, de 250 ms. */ volta: u32, /** Há jogo esperando para atualizar. */ esperando: bool }
 
@@ -132,7 +132,7 @@ impl App {
         let conta = match steam::active_user() { 0 => saved["conta"].as_u64().unwrap_or(0) as u32, c => c };
         let idioma = saved["idioma"].as_str().filter(|i| ["pt", "en"].contains(i)).unwrap_or("auto").to_string();
         idioma::usa(em_ingles(&idioma, sistema::portugues()));
-        let mut app = App { root, base, idioma, visual: Visual::de(&saved["visual"]), ordem: serde_json::from_value(saved["ordem"].clone()).unwrap_or_default(), conta, jogos: vec![], avisos: aviso.into_iter().collect(), rodando: None, conferindo: false, mexeu: true, sem_ao_abrir: vec![], mundos: BTreeMap::new(), mapas: BTreeMap::new(), para_mapa: BTreeMap::new(), preparo: BTreeMap::new(), quadro: None, canal: None, vivo: None, modulos: BTreeMap::new(), atualiza: Default::default(), novos: BTreeMap::new(), ponte: None, gravado: RefCell::default(), volta: 0, esperando: false,
+        let mut app = App { root, base, idioma, visual: Visual::de(&saved["visual"]), ordem: serde_json::from_value(saved["ordem"].clone()).unwrap_or_default(), conta, jogos: vec![], avisos: aviso.into_iter().collect(), rodando: None, conferindo: false, mexeu: true, sem_ao_abrir: vec![], mundos: BTreeMap::new(), mapas: BTreeMap::new(), para_mapa: BTreeMap::new(), preparo: BTreeMap::new(), quadro: None, canal: None, vivo: None, anda: None, modulos: BTreeMap::new(), atualiza: Default::default(), novos: BTreeMap::new(), ponte: None, gravado: RefCell::default(), volta: 0, esperando: false,
             fora: saved["jogos"].as_object().into_iter().flatten().filter(|(k, _)| modulos::catalogo().iter().any(|m| m["id"] == **k)).map(|(k, v)| (k.clone(), v.clone())).collect() };
         fs::create_dir_all(app.base.join("dados")).map_err(|e| tf!("Sem permissão para gravar na pasta do Bittraker: {}", e))?;
         for m in modulos::catalogo() { app.load(m["id"].as_str().unwrap()); }
@@ -320,15 +320,23 @@ impl App {
             let v = m.progresso(c, vivo, &manual);
             let p = v.to_string();
             if tudo || p != m.ultimo { js.push(Saida::Progresso(id.clone(), v)); m.ultimo = p; }
-            if vivo.is_none() && let Some(o) = &c.onde { js.push(Saida::Onde(id.clone(), o.clone(), false)); }
+            if vivo.is_none() && self.anda.as_ref() != Some(id) && let Some(o) = &c.onde { js.push(Saida::Onde(id.clone(), o.clone(), false)); }
         }
         js
     }
     /// Acompanha o jogo aberto. Devolve a posição de agora e se algo do progresso mudou; as flags só são lidas quando `flags` ou se o inventário mudou.
     fn ao_vivo(&mut self, flags: bool) -> (Option<Saida>, bool) {
         let id = self.rodando.as_ref().filter(|s| s.estado == "aberto").map(|s| s.jogo.clone()).filter(|id| self.mundos.contains_key(id));
-        let Some(id) = id else { self.canal = None; self.vivo = None; let mut m = false; for t in &mut self.jogos { m |= t.ao_vivo(None); } return (None, m) };
+        let Some(id) = id else { self.canal = None; self.vivo = None; self.mexeu |= self.anda.take().is_some(); let mut m = false; for t in &mut self.jogos { m |= t.ao_vivo(None); } return (None, m) };
         if self.canal.is_none() { if !flags { return (None, false); } self.canal = Canal::abrir(); }
+        // Nos jogos de sinais este canal só diz o lugar; o progresso vem pelo outro.
+        if leitores::vivo(&id).is_some() {
+            let v = self.canal.as_ref().and_then(|c| c.ler(false, leitores::Jogo::de(&id)));
+            // No menu e carregando não há lugar: volta o do save.
+            if v.is_none() { self.mexeu |= self.anda.take().is_some(); return (None, false); }
+            self.anda = Some(id.clone());
+            return (v.map(|v| Saida::Onde(id, json!(["", v.pos]), true)), false);
+        }
         let Some(v) = self.canal.as_ref().and_then(|c| c.ler(flags, leitores::Jogo::de(&id))) else { if flags { self.vivo = None; } return (None, false) };
         if !flags && self.vivo.as_ref().is_some_and(|a| a.itens != v.itens) { return self.ao_vivo(true); }
         let mut mudou = false;
@@ -342,15 +350,18 @@ impl App {
         (Some(js), mudou)
     }
     /// Nos jogos de sinais, o progresso que o overlay lê do jogo aberto. Devolve se algo mudou.
-    fn sinais(&mut self) -> bool {
+    fn sinais(&mut self, procura: bool) -> bool {
         let id = self.rodando.as_ref().filter(|s| s.estado == "aberto").map(|s| s.jogo.clone()).filter(|id| leitores::vivo(id).is_some());
-        if id.is_none() { self.quadro = None; } else if self.quadro.is_none() { self.quadro = Quadro::abrir(); }
+        if id.is_none() { self.quadro = None; } else if procura && self.quadro.is_none() { self.quadro = Quadro::abrir(); }
         let lido = self.quadro.as_ref().map(|q| q.ler());
         // O overlay estava escrevendo: fica o de antes até a próxima volta.
         if lido == Some(None) { return false; }
         let mut b = lido.flatten();
         let mut mudou = false;
-        for t in &mut self.jogos { let b = if Some(&t.id) == id.as_ref() { b.take() } else { None }; mudou |= t.sinais(b); }
+        for t in &mut self.jogos {
+            let b = if Some(&t.id) == id.as_ref() { b.take() } else { None };
+            mudou |= t.sinais(b);
+        }
         mudou
     }
     /// Procura e baixa a versão nova em segundo plano. A troca fica para a próxima abertura, ou para quando a pessoa pedir.
@@ -458,7 +469,7 @@ impl App {
                 if self.volta % (6 * 3600 * 4) == 0 { self.procurar_versao(); }
                 let (onde, mudou) = self.ao_vivo(cheia);
                 out.extend(onde);
-                let mudou = mudou | self.sinais();
+                let mudou = mudou | self.sinais(cheia);
                 dirty |= mudou;
                 if cheia || mudou {
                     dirty |= self.marcados_no_jogo();

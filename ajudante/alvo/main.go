@@ -5,7 +5,9 @@
 package main
 
 import (
+	"encoding/binary"
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,6 +16,7 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	"unicode/utf16"
 	"unsafe"
 )
 
@@ -76,6 +79,53 @@ func rede() string {
 	return fmt.Sprintf("tcp internet: %s\nudp internet: %s\nnome: %d\nsteam neste pc: %s\n", liga([4]byte{1, 1, 1, 1}, 443), manda(), int32(nome), liga([4]byte{127, 0, 0, 1}, 57343))
 }
 
+// Publica as duas memorias do overlay, com o formato dele, para provar quem le do lado do Linux. ALVO_PUBLICA e o nome do personagem;
+// as marcas, uma por linha em hexadecimal, saem de `marcas.txt` ao lado do executavel, relido a cada 50 ms; o do Cyberpunk, de `sinais.bin`.
+func publica(nome, pasta string) {
+	k := syscall.NewLazyDLL("kernel32.dll")
+	abre := func(n string, tam uintptr) []byte {
+		t, _ := syscall.UTF16PtrFromString("Local\\" + n)
+		h, _, _ := k.NewProc("CreateFileMappingW").Call(^uintptr(0), 0, 4, 0, tam, p(t))
+		m, _, _ := k.NewProc("MapViewOfFile").Call(h, 2, 0, 0, 0)
+		return unsafe.Slice((*byte)(unsafe.Pointer(m)), tam)
+	}
+	poe := binary.LittleEndian.PutUint32
+	c, q := abre("TrackerEldenRing", 64+20000*125+4+6000*8), abre("BittrakerSinais", 12+(4<<20))
+	poe(q, 0x4b544b42)
+	for i, l := range utf16.Encode([]rune(nome)) {
+		binary.LittleEndian.PutUint16(c[32+i*2:], l)
+	}
+	poe(c[12:], 10<<24)
+	for vez := uint32(1); ; vez++ {
+		b, _ := os.ReadFile(filepath.Join(pasta, "marcas.txt"))
+		n := 0
+		for _, l := range strings.Fields(string(b)) {
+			if v, e := strconv.ParseUint(l, 16, 32); e == nil {
+				poe(c[64+n*4:], uint32(v))
+				n++
+			}
+		}
+		poe(c[8:], uint32(n))
+		// Leste, norte, altura e direcao; sem o arquivo, fica onde esta. Vazio: fora de uma partida.
+		if b, e := os.ReadFile(filepath.Join(pasta, "pos.txt")); e == nil {
+			l := strings.Fields(string(b))
+			poe(c[12:], uint32(min(len(l), 1)))
+			for i, v := range l[:min(len(l), 4)] {
+				x, _ := strconv.ParseFloat(v, 32)
+				poe(c[16+i*4:], math.Float32bits(float32(x)))
+			}
+		}
+		poe(c[4:], vez)
+		poe(c, 0x32454b54)
+		// O outro canal: impar enquanto escreve.
+		poe(q[4:], vez*2-1)
+		d, _ := os.ReadFile(filepath.Join(pasta, "sinais.bin"))
+		poe(q[8:], uint32(copy(q[12:], d)))
+		poe(q[4:], vez*2)
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
 func main() {
 	runtime.LockOSThread()
 	eu, _ := os.Executable()
@@ -89,6 +139,12 @@ func main() {
 	dura := 20
 	if n, e := strconv.Atoi(strings.TrimSpace(os.Getenv("ALVO_SEGUNDOS"))); e == nil {
 		dura = n
+	}
+	// So a memoria, sem janela: nao precisa de tela.
+	if n := os.Getenv("ALVO_PUBLICA"); n != "" {
+		go publica(n, filepath.Dir(eu))
+		time.Sleep(time.Duration(dura) * time.Second)
+		return
 	}
 	nome, _ := syscall.UTF16PtrFromString("Alvo")
 	padrao := u.NewProc("DefWindowProcW")
