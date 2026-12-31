@@ -51,7 +51,8 @@ Português e inglês. No automático, segue o Windows: português se ele estiver
 ## Baldur's Gate 3
 - `larian\` lê os formatos do jogo (pak, lsf, save, banco do Osiris). `extrator-bg3\` gera `app\dados\baldursgate3\`: 124 regiões com andares, itens, missões, lojas e ícones. O leitor do save é `nucleo\src\leitores\baldursgate3.rs`; os saves só são lidos.
 - `extrator-bg3\rota.mjs` gera o `jogos\baldursgate3\jogo.json` (rota, coleções, dicas e o lugar de cada passo). Mudou a rota: rodar com `node`, não editar o JSON.
-- O progresso muda quando o jogo salva. A posição no mapa é a do último save.
+- **Progresso na hora, com o jogo aberto pelo Bittraker:** `overlay\src\osiris.rs` lê a história e `overlay\src\entidades.rs`, os itens, os baús e a câmera, tudo da memória e sem endereço fixo. O que não bate com o formato não é publicado, e vale o save. Os passos do diário e a posição no mapa do programa são do último save. Ler um livro no lugar não conta como pegar.
+- **Item marcado:** clicar num pino do mapa grande põe um ponto verde nele, também no minimapa e no mundo. O imgui só aceita uma lista de desenho de cada tipo por vez: pedir outra com a primeira aberta fecha o jogo. `protege`, em `lib.rs`, segura a falha e desliga só aquela parte.
 - **No jogo (DirectX 11):** o passo e os pontos aparecem no minimapa e no mapa grande do próprio jogo; o passo fora da vista vira uma seta na borda. No mapa grande, o menu à esquerda liga e desliga cada categoria (botão direito: só esta; Insert recolhe) e o mouse num pino mostra o que há ali. End escolhe o que marcar (tudo, só o passo, nada), Delete próximo passo, Shift+Delete passo anterior, Insert tamanho. As teclas F não servem: F8 é o carregamento rápido do BG3. Mudam em `abrir.teclas`.
 - Testar o overlay sem abrir o jogo: `FOTO_JOGO=baldursgate3` no teste por foto, ou `cargo run --release -p overlay --example janela_dx11 -- <overlay.dll> <dados\overlay-baldursgate3.json> <saida.png>`.
 
@@ -60,16 +61,19 @@ Português e inglês. No automático, segue o Windows: português se ele estiver
 - `extrator-abf\` gera `app\dados\abioticfactor\`: o mapa, desenhado de cima a partir das malhas das fases e cortado em andares, mais itens, receitas, diário, e-mails, trocas e pesca. O leitor do save é `nucleo\src\leitores\abioticfactor.rs`; os saves só são lidos. O jogo troca maiúsculas e minúsculas nos nomes que grava: comparar sempre sem diferenciar.
 - `extrator-abf\rota.cjs` gera o `jogo.json` e o `en.json` da rota. Mudou a rota: rodar com `node`, não editar o JSON. Ele precisa dos dados nos dois idiomas: `extrator-abf.exe <jogo> <pasta> dados pt-BR` e `dados en`.
 - **No jogo (DirectX 12):** `overlay\src\abiotic.rs`. Ele lê a câmera e a posição da memória, sem endereço fixo; o que achou fica em `dados\abioticfactor-overlay.log`. M abre o mapa (menos no chat e com o cursor do jogo na tela), Delete próximo passo, Shift+Delete anterior, Insert tamanho.
+- **Progresso na hora:** `overlay\src\abiotic_feito.rs` acha os campos pelo nome que a Unreal guarda. Botões, gatilhos e conquistas continuam vindo do save.
 - Testar o overlay sem abrir o jogo: `FOTO_JOGO=abioticfactor` no teste por foto, com `FOTO_EU=leste,sul,altura,giro` para escolher a posição.
 
 ## Barra de título
 - A janela não tem a barra do Windows (`with_decorations(false)`): os três botões ficam em `#janela`, no `ui.html`, e entram no diálogo aberto, que cobre o resto. Arrastar, clicar duas vezes e o menu do Windows vêm do `app-region: drag` do CSS; as bordas de cima são os três `<i>` de `#topo`.
 
 ## O que é marcado como feito
-- No Elden Ring o overlay lê as marcas na memória do jogo, e as feitas à mão em `overlay-eldenring.json`. Nos outros, a página do programa monta `passos.json` (`entrega`, em `mundo.js`) e o overlay o relê a cada segundo.
+- No Elden Ring o overlay lê as marcas na memória do jogo, e as feitas à mão em `overlay-eldenring.json`. Nos outros, a página do programa monta `passos.json` (`entrega`, em `mundo.js`) e o overlay o relê quatro vezes por segundo.
 - No Cyberpunk o overlay lê o progresso da memória uma vez por segundo (`overlay\src\feito.rs`) e o passa ao programa pela memória `Local\BittrakerSinais`; `vivo`, no leitor do save, junta os dois. Só o que vem do save é guardado: o que se fez e não se salvou some ao carregar um save antigo. Parte que não bate com o formato fica como no save.
 - Recipiente pego, no Cyberpunk, é o que tem os dois bytes depois do id em zero (um bit por lugar de item). A contagem de itens não serve: fica em zero só por chegar perto. Item solto pego tem 0x11.
 - Quem monta o que vai para o overlay é `janela\src\no_jogo.rs`, em pedaços, para a janela não travar. A entrega vale para o jogo aberto mesmo com outro na tela.
+- **Mapa aberto nos Dark Souls:** teclado, mouse e controle não chegam ao jogo (`controle.rs`, `darksouls3.rs` e `vendor\hudhook\src\typing.rs`). No III isso ainda não foi testado dentro do jogo.
+- Só para teste, desligados por padrão e fora do programa publicado: `nucleo/sem-save` ignora o que vem do save, e `overlay/controle-falso` lê o controle de um arquivo.
 - Teste: `BITTRAKER_BASE=<cópia de app> BITTRAKER_SAI=<pasta> cargo test --release -p janela o_que_o_overlay_le -- --ignored --nocapture` escreve o que o overlay de cada jogo receberia. Usa os dados e os saves de verdade, só lendo. A cópia precisa de `estado.json`, `jogos\` e `dados\<jogo>\`.
 
 ## Cyberpunk 2077
@@ -104,10 +108,10 @@ Português e inglês. No automático, segue o Windows: português se ele estiver
 - `cargo run --release -p extrator-ds1 -- <pasta do jogo> <saída> dados|mapa|tudo <porbr|engus> [nitidez]`; o do II é igual.
 - No I, os nomes das fogueiras e das pessoas estão em `src\lugares.rs`: o jogo não guarda esses nomes por lugar. Os baús com lotes 4000 a 4999 ficam fora: são a reserva que devolve um item único perdido.
 - As rotas ficam em `rota.mjs`, na pasta de cada extrator, e gravam com `souls\rota.mjs`.
-- O save do II sai de `nucleo\src\leitores\darksouls2.rs`: fogueiras acesas, itens pegos, mochila, nível, tempo e lugar. As marcas são uma lista de números, não um bloco de bits. Falta achar os chefes. Para conferir com um save: `DS2_SAVE=<caminho inteiro> cargo test -p bittraker -- darksouls2 --nocapture`.
+- O save do II sai de `nucleo\src\leitores\darksouls2.rs`: fogueiras acesas, itens pegos, mochila, nível, tempo e lugar. As marcas são uma lista de números, não um bloco de bits. Os chefes saem dos contadores de vitória (`darksouls2_chefes.rs`). Para conferir com um save: `DS2_SAVE=<caminho inteiro> cargo test -p bittraker -- darksouls2 --nocapture`.
 - O II abre offline e tem a janela sem bordas no menu do jogo (`overlay\src\darksouls2.rs` e `nucleo\src\bordas.rs`).
 - O save do Remastered sai de `nucleo\src\leitores\darksouls1.rs`: flags do jogo, mochila, nível, ciclo, tempo e lugar. No `mundo.json`, fogueiras e chefes levam o número do objeto na fase; o leitor tem a tabela que troca pelo da flag. Para conferir: `DS1_SAVE=<caminho inteiro>`.
-- **No jogo (DirectX 11):** os dois abrem offline como o III e usam o mapa de `abiotic.rs`. `overlay\src\souls.rs` tem o que é comum; `darksouls1.rs` e `darksouls2.rs`, os endereços de posição, mapa, nome e câmera, das versões 1.03.1 e 1.0.3. O overlay só conta onde você está: o progresso continua vindo do save. O que foi lido fica em `dados\<jogo>-overlay.log`.
+- **No jogo (DirectX 11):** os dois abrem offline como o III e usam o mapa de `abiotic.rs`. `overlay\src\souls.rs` tem o que é comum; `darksouls1.rs` e `darksouls2.rs`, os endereços de posição, mapa, nome e câmera, das versões 1.03.1 e 1.0.3. O overlay também lê as fogueiras, os chefes, os itens pegos e a mochila da memória; o save fica de reserva. O que foi lido fica em `dados\<jogo>-overlay.log`.
 - Testado no jogo com os dois: posição, área, câmera, mapa e, no II, a marca verde (o save usado no Remastered já tinha tudo). O Remastered demora no título enquanto a conexão desiste: parece parado, mas segue. Os menus dele aceitam `E`, não Enter.
 - O marcador de quem joga é desenhado duas vezes, por `voce` em `abiotic.rs` e em `janela\src\mapa.rs`: mudou um, mude o outro. A direção vai para a janela em radianos, com zero no sul (`souls::direcao`).
 

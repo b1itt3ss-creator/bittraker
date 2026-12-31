@@ -102,6 +102,8 @@ The map is Night City itself, photographed from above from the 3D model the game
 | Progress | live, when started from Bittraker | every time the game saves | live, when started from Bittraker | every time the game saves | live, when started from Bittraker | every time the game saves; you tick the bosses | every time the game saves |
 | How it starts | offline, without Easy Anti-Cheat | directly, without the Larian launcher | directly, without the CD Projekt launcher | directly | offline: Bittraker closes the game's network access | offline: Bittraker closes the game's network access | offline: Bittraker closes the game's network access |
 
+**In the next version**, already in the code: progress shows up live in all seven games when started from Bittraker, and Dark Souls II bosses get marked by themselves. The save still covers whatever isn't read live.
+
 ## The library
 
 <img src="docs/img/en/biblioteca.jpg" alt="The library: Elden Ring installed, in color, and Baldur's Gate 3 in gray, with the Install button" width="760">

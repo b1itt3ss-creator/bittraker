@@ -100,6 +100,8 @@ O mapa é a própria Night City, fotografada de cima a partir do modelo 3D que o
 | Progresso | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva; os chefes você marca | a cada vez que o jogo salva |
 | Como abre | offline, sem o Easy Anti-Cheat | direto, sem o launcher da Larian | direto, sem o launcher da CD Projekt | direto | offline: o Bittraker fecha a rede do jogo | offline: o Bittraker fecha a rede do jogo | offline: o Bittraker fecha a rede do jogo |
 
+**Na próxima versão**, já no código: o progresso aparece na hora nos sete jogos abertos pelo Bittraker, e os chefes do Dark Souls II se marcam sozinhos. O save continua valendo para o que não é lido na hora.
+
 ## A biblioteca
 
 <img src="docs/img/biblioteca.jpg" alt="A biblioteca: Elden Ring instalado, em cores, e Baldur's Gate 3 em cinza, com o botão Instalar" width="760">
