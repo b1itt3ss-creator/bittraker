@@ -2,7 +2,7 @@
 //! (ou na hora, se a pessoa pedir). Os jogos têm versão própria e se atualizam à parte, em `modulos.rs`.
 use idioma::{tf, tr};
 use crate::modulos::{REPO, VERSAO};
-use crate::sistema::{NADA, PROGRAMA, ferramenta};
+use crate::sistema::{MARCA, NADA, PROGRAMA, PROGRAMAS, SUFIXO, ferramenta};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{fs, io};
@@ -27,12 +27,12 @@ pub fn baixar(base: &Path, versao: &str) -> Result<(), String> {
     let faz = || -> Result<(), String> {
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&abrindo).map_err(|e| e.to_string())?;
-        let s = ferramenta("curl").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(&zip).arg(format!("{REPO}/releases/download/v{versao}/Bittraker.zip")).status().map_err(|e| e.to_string())?;
+        let s = ferramenta("curl").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(&zip).arg(format!("{REPO}/releases/download/v{versao}/Bittraker{SUFIXO}.zip")).status().map_err(|e| e.to_string())?;
         if !s.success() { return Err(tr("Não consegui baixar a versão nova.").into()); }
         let s = ferramenta("tar").arg("-xf").arg(&zip).arg("-C").arg(&abrindo).status().map_err(|e| e.to_string())?;
         let novo = abrindo.join("Bittraker");
-        let inteiro = |f: &str| fs::read(novo.join(f)).is_ok_and(|b| b.starts_with(b"MZ"));
-        if !s.success() || !inteiro(PROGRAMA) || !inteiro("overlay.dll") || versao_de(&novo).as_deref() != Some(versao) { return Err(tr("A versão nova veio com defeito.").into()); }
+        let inteiro = |f: &str| fs::read(novo.join(f)).is_ok_and(|b| b.starts_with(if f.ends_with(".dll") || f.ends_with(".exe") { b"MZ" } else { MARCA }));
+        if !s.success() || !PROGRAMAS.iter().all(|f| inteiro(f)) || versao_de(&novo).as_deref() != Some(versao) { return Err(tr("A versão nova veio com defeito.").into()); }
         fs::rename(novo, d.join("pronta")).map_err(|e| e.to_string())
     };
     let r = faz();

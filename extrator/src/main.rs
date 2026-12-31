@@ -1,4 +1,7 @@
 mod bruto;
+/// A `eldenring` inteira só compila para o Windows; daqui vêm os mesmos parâmetros.
+#[cfg(not(windows))]
+extern crate eldenring_param as eldenring;
 mod dados;
 mod jogo;
 mod mapa;

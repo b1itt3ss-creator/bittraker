@@ -193,7 +193,9 @@ impl ImguiRenderLoop for Hud {
         self.escala = (unsafe { GetSystemMetrics(SM_CYSCREEN) } as f32 / 1080.0).clamp(0.8, 2.5);
         let mut add = |file: &str, px: f32| fs::read(format!("C:\\Windows\\Fonts\\{file}")).ok().map(|d| ctx.fonts().add_font(&[FontSource::TtfData { data: &d, size_pixels: px,
             config: Some(FontConfig { glyph_ranges: FontGlyphRanges::from_slice(&[0x20, 0xFF, 0x2010, 0x2026, 0x2190, 0x2193, 0]), ..Default::default() }) }]));
-        let (comum, forte, e) = ("segoeui.ttf", "segoeuib.ttf", self.escala);
+        // O Proton não traz a Segoe.
+        let (comum, forte) = if std::path::Path::new(r"C:\Windows\Fonts\segoeui.ttf").exists() { ("segoeui.ttf", "segoeuib.ttf") } else { ("tahoma.ttf", "tahomabd.ttf") };
+        let e = self.escala;
         self.fontes = (|| Some(Fontes { normal: add(comum, 17. * e)?, titulo: add(forte, 20. * e)?, forte: add(forte, 16. * e)?, pequena: add(comum, 14.5 * e)? }))();
     }
 

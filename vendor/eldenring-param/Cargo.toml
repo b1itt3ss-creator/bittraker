@@ -1,0 +1,7 @@
+[package]
+name = "eldenring-param"
+version = "0.14.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Só os parâmetros da biblioteca `eldenring` 0.14, que inteira não compila fora do Windows"
+repository = "https://github.com/vswarte/eldenring-rs"

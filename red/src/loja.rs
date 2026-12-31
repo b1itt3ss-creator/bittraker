@@ -4,6 +4,7 @@ use memmap2::Mmap;
 use std::collections::HashMap;
 use std::path::Path;
 
+#[cfg(windows)]
 type Descomprime = unsafe extern "C" fn(*const u8, isize, *mut u8, isize, i32, i32, i32, *mut u8, isize, *mut u8, *mut u8, *mut u8, isize, i32) -> isize;
 #[cfg(windows)]
 #[link(name = "kernel32")]
@@ -22,9 +23,20 @@ fn descompressor(jogo: &Path) -> Result<Descomprime, String> {
         Ok(std::mem::transmute(f))
     }
 }
-/// Fora do Windows a DLL do jogo não carrega: falta um descompressor próprio.
+/// Abre os dados de um bloco em `v` e diz quantos bytes saíram.
+#[cfg(windows)]
+fn descomprime(f: Descomprime, b: &[u8], v: &mut [u8]) -> Option<usize> {
+    // SAFETY: os tamanhos são os dos próprios blocos, e a Oodle confere os limites.
+    let n = unsafe { f(b.as_ptr(), b.len() as isize, v.as_mut_ptr(), v.len() as isize, 1, 0, 0, std::ptr::null_mut(), 0, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut(), 0, 3) };
+    (n > 0).then_some(n as usize)
+}
+/// Fora do Windows a DLL do jogo não carrega: quem abre é o oozextract, em Rust.
 #[cfg(not(windows))]
-fn descompressor(_: &Path) -> Result<Descomprime, String> { Err("ainda não sei abrir os arquivos deste jogo neste sistema".into()) }
+type Descomprime = ();
+#[cfg(not(windows))]
+fn descompressor(_: &Path) -> Result<Descomprime, String> { Ok(()) }
+#[cfg(not(windows))]
+fn descomprime(_: Descomprime, b: &[u8], v: &mut [u8]) -> Option<usize> { oozextract::Extractor::new().read_from_slice(b, v).ok().filter(|n| *n > 0) }
 
 struct Pacote { m: Mmap, tab: usize, arquivos: usize, segmentos: usize }
 #[derive(Clone, Copy)]
@@ -78,10 +90,8 @@ impl Loja {
         if b.get(..4) != Some(b"KARK") { return Some(b.to_vec()); }
         let t = (u32le(b, 4) as usize).max(tamanho.min(1 << 30));
         let mut v = vec![0u8; t];
-        // SAFETY: os tamanhos são os dos próprios blocos, e a Oodle confere os limites.
-        let n = unsafe { (self.oodle)(b[8..].as_ptr(), b.len() as isize - 8, v.as_mut_ptr(), t as isize, 1, 0, 0, std::ptr::null_mut(), 0, std::ptr::null_mut(), std::ptr::null_mut(), std::ptr::null_mut(), 0, 3) };
-        if n <= 0 { return None; }
-        v.truncate(n as usize);
+        let n = descomprime(self.oodle, &b[8..], &mut v)?;
+        v.truncate(n);
         Some(v)
     }
     /// O arquivo pelo hash: o corpo e os blocos de dados que vêm depois dele.

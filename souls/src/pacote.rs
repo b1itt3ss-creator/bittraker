@@ -4,9 +4,25 @@ use aes::cipher::{BlockDecrypt, KeyInit, generic_array::GenericArray};
 use fromsoft_formats::bhd::{path_hash, unwrap_rsa_with};
 use fromsoft_formats::{Binder, Game, Keys, dcx::Decoder};
 use std::collections::HashMap;
-use std::os::windows::fs::{FileExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
-use std::{fs, thread};
+use std::{fs, io, thread};
+
+/// Ler numa posição, e abrir sem passar pela cópia que o sistema guarda na memória: cada sistema tem o seu jeito.
+trait Le { fn le_em(&self, b: &mut [u8], onde: u64) -> io::Result<usize>; }
+#[cfg(windows)]
+impl Le for fs::File { fn le_em(&self, b: &mut [u8], onde: u64) -> io::Result<usize> { std::os::windows::fs::FileExt::seek_read(self, b, onde) } }
+#[cfg(unix)]
+impl Le for fs::File { fn le_em(&self, b: &mut [u8], onde: u64) -> io::Result<usize> { std::os::unix::fs::FileExt::read_at(self, b, onde) } }
+/// FILE_FLAG_NO_BUFFERING: posição, tamanho e memória têm de ser múltiplos do setor.
+#[cfg(windows)]
+fn sem_copia(p: &Path) -> io::Result<fs::File> { use std::os::windows::fs::OpenOptionsExt; fs::OpenOptions::new().read(true).custom_flags(0x2000_0000).open(p) }
+/// O_DIRECT, com as mesmas exigências. Nem todo sistema de arquivos aceita: aí vale a leitura comum.
+#[cfg(unix)]
+fn sem_copia(p: &Path) -> io::Result<fs::File> {
+    use std::os::unix::fs::OpenOptionsExt;
+    const O_DIRECT: i32 = if cfg!(target_arch = "aarch64") { 0o200000 } else { 0o40000 };
+    fs::OpenOptions::new().read(true).custom_flags(O_DIRECT).open(p).or_else(|_| fs::File::open(p))
+}
 
 struct Entrada { tam: usize, /** Sem o enchimento; 0 quando o índice não diz. */ util: usize, onde: u64, /** Chave e trechos cifrados. */ aes: Option<([u8; 16], Vec<(usize, usize)>)> }
 #[derive(Default)]
@@ -59,7 +75,7 @@ impl Pacotes {
         let (i, e) = self.acha(p)?;
         let mut b = vec![0; e.tam];
         let mut n = 0;
-        while n < b.len() { match self.bdt[*i].1.seek_read(&mut b[n..], e.onde + n as u64)? { 0 => break, k => n += k } }
+        while n < b.len() { match self.bdt[*i].1.le_em(&mut b[n..], e.onde + n as u64)? { 0 => break, k => n += k } }
         Self::pronto(e, b)
     }
     /// Lê um arquivo e o abre com `f`. Se não abrir, lê de novo direto do disco: em PC com memória ruim, a cópia que o Windows guarda dele pode
@@ -70,15 +86,14 @@ impl Pacotes {
     pub fn do_disco(&self, p: &str) -> R<Vec<u8>> {
         const SETOR: usize = 4096;
         let (i, e) = self.acha(p)?;
-        // FILE_FLAG_NO_BUFFERING: posição, tamanho e memória têm de ser múltiplos do setor.
-        let a = fs::OpenOptions::new().read(true).custom_flags(0x2000_0000).open(&self.bdt[*i].0)?;
+        let a = sem_copia(&self.bdt[*i].0)?;
         let sobra = e.onde as usize % SETOR;
         let quer = sobra + e.tam;
         let l = quer.next_multiple_of(SETOR);
         let mut m = vec![0u8; l + SETOR];
         let d = m.as_ptr().align_offset(SETOR);
         let mut n = 0;
-        while n < quer { match a.seek_read(&mut m[d + n..d + l], e.onde - sobra as u64 + n as u64)? { 0 => break, k => n += k } }
+        while n < quer { match a.le_em(&mut m[d + n..d + l], e.onde - sobra as u64 + n as u64)? { 0 => break, k => n += k } }
         Self::pronto(e, m[d + sobra..d + quer].to_vec())
     }
     pub fn ler(&self, p: &str) -> R<Vec<u8>> { self.abre(p, |b| Ok(dec().decode_if_dcx(b)?)) }

@@ -5,7 +5,7 @@ use idioma::{tf, tr};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use crate::sistema::ferramenta;
+use crate::sistema::{EXTRATOR, SUFIXO, ferramenta};
 use std::{fs, io};
 
 pub const VERSAO: &str = env!("CARGO_PKG_VERSION");
@@ -37,14 +37,14 @@ impl Modulo {
 }
 /// A última versão de cada jogo no GitHub. Ficam todas num lançamento só, com a etiqueta `jogos`.
 pub fn indice() -> Option<BTreeMap<String, Modulo>> {
-    let s = ferramenta("curl").args(["-fsSL", "--connect-timeout", "15", "--max-time", "30"]).arg(format!("{REPO}/releases/download/jogos/jogos.json")).output().ok().filter(|s| s.status.success())?;
+    let s = ferramenta("curl").args(["-fsSL", "--connect-timeout", "15", "--max-time", "30"]).arg(format!("{REPO}/releases/download/jogos/jogos{SUFIXO}.json")).output().ok().filter(|s| s.status.success())?;
     Some(serde_json::from_slice::<Value>(&s.stdout).ok()?.as_object()?.iter().filter_map(|(k, v)| Some((k.clone(), Modulo::de(v)?))).collect())
 }
 fn some(r: io::Result<()>) -> Result<(), String> { match r { Err(e) if e.kind() != io::ErrorKind::NotFound => Err(tf!("Não consegui apagar: {}", e)), _ => Ok(()) } }
 
 fn baixar(id: &str, versao: &str, zip: &Path) -> Result<(), String> {
     fs::create_dir_all(zip.parent().unwrap()).map_err(|e| e.to_string())?;
-    let s = ferramenta("curl").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(zip).arg(format!("{REPO}/releases/download/jogos/{id}-{versao}.zip")).status().map_err(|e| tf!("Não consegui baixar: {}", e))?;
+    let s = ferramenta("curl").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(zip).arg(format!("{REPO}/releases/download/jogos/{id}-{versao}{SUFIXO}.zip")).status().map_err(|e| tf!("Não consegui baixar: {}", e))?;
     match s.code() { Some(0) => Ok(()), Some(22) => Err(tr("Este jogo não está no GitHub para esta versão do Bittraker.").into()), _ => Err(tr("Não consegui baixar. Veja se há internet e tente de novo.").into()) }
 }
 /// Abre o módulo numa pasta nova e só troca a antiga se ele estiver inteiro, servir neste programa e for da versão pedida ou mais nova.
@@ -53,7 +53,7 @@ fn abrir(zip: &Path, dir: &Path, appid: &Value, quer: [u32; 3]) -> Result<(), St
     some(fs::remove_dir_all(&nova))?;
     fs::create_dir_all(&nova).map_err(|e| e.to_string())?;
     let certo = ferramenta("tar").arg("-xf").arg(zip).arg("-C").arg(&nova).status().is_ok_and(|s| s.success())
-        && fs::read(nova.join("jogo.json")).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()).is_some_and(|j| j["appid"] == *appid);
+        && fs::read(nova.join("jogo.json")).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()).is_some_and(|j| j["appid"] == *appid) && nova.join(EXTRATOR).exists();
     let r = if !certo { Err(tr("O arquivo do jogo veio com defeito.").into()) } else if !Modulo::em(&nova).is_some_and(|m| m.serve() && m.versao >= quer) { Err(tr("O arquivo do jogo é de outra versão do Bittraker.").into()) } else { Ok(()) };
     if r.is_err() { let _ = fs::remove_dir_all(&nova); return r; }
     some(fs::remove_dir_all(&velha))?;
@@ -107,8 +107,9 @@ mod testes {
         let zip = |versao: &str, programa: &str| {
             fs::write(de.join("jogo.json"), r#"{"appid":7}"#).unwrap();
             fs::write(de.join("modulo.json"), json!({ "versao": versao, "programa": programa, "dados": 1 }).to_string()).unwrap();
+            fs::write(de.join(EXTRATOR), "").unwrap();
             let z = d.join("x.zip"); let _ = fs::remove_file(&z);
-            assert!(ferramenta("tar").arg("-a").arg("-cf").arg(&z).arg("-C").arg(&de).args(["jogo.json", "modulo.json"]).status().unwrap().success());
+            assert!(ferramenta("tar").arg("-a").arg("-cf").arg(&z).arg("-C").arg(&de).args(["jogo.json", "modulo.json", EXTRATOR]).status().unwrap().success());
             z
         };
         let tem = || Modulo::em(&dir).map(|m| m.numero());

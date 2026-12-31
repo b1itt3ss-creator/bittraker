@@ -12,6 +12,11 @@ const SEM_JANELA: u32 = 0x0800_0000;
 pub const PROGRAMA: &str = "Bittraker.exe";
 pub const EXTRATOR: &str = "extrator.exe";
 pub const NADA: &str = "NUL";
+/// O que vai no nome dos arquivos do lançamento.
+pub const SUFIXO: &str = "";
+/// Como começa um programa deste sistema, e os que vêm no pacote do Bittraker.
+pub const MARCA: &[u8] = b"MZ";
+pub const PROGRAMAS: &[&str] = &[PROGRAMA, "overlay.dll"];
 
 /// Um caminho escrito com `/`, no jeito do sistema.
 pub fn caminho(c: &str) -> String { c.replace('/', "\\") }
@@ -46,6 +51,8 @@ pub fn steam() -> Option<PathBuf> { RegKey::predef(HKEY_CURRENT_USER).open_subke
 /// Conta logada agora na Steam (0 = ninguém).
 pub fn conta_da_steam() -> u32 { RegKey::predef(HKEY_CURRENT_USER).open_subkey("Software\\Valve\\Steam\\ActiveProcess").and_then(|k| k.get_value("ActiveUser")).unwrap_or(0) }
 
+/// Aqui o que é solto já volta para o sistema.
+pub fn enxuga() {}
 /// Um programa que roda sem abrir janela.
 pub fn oculto(mut c: Command) -> Command { use std::os::windows::process::CommandExt; c.creation_flags(SEM_JANELA); c }
 /// `curl` e `tar` vêm com o Windows 10 e 11.

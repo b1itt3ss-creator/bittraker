@@ -71,7 +71,9 @@ pub fn sem_rede(aviso: PathBuf) {
         let _ = unsafe { MH_Initialize() };
         for (n, f, o) in [(c"connect", conecta as *const () as usize, Some(&CONECTA)), (c"WSAConnect", conecta_wsa as *const () as usize, Some(&CONECTA_WSA)), (c"sendto", envia as *const () as usize, Some(&ENVIA)), (c"WSASendTo", envia_wsa as *const () as usize, Some(&ENVIA_WSA)),
             (c"getaddrinfo", sem_nome as *const () as usize, None), (c"GetAddrInfoW", sem_nome as *const () as usize, None), (c"GetAddrInfoExW", sem_nome as *const () as usize, None), (c"GetAddrInfoExA", sem_nome as *const () as usize, None), (c"gethostbyname", sem_dono as *const () as usize, None)] {
-            desvia(rede(n)?, f, o)?;
+            // O Proton não tem esta: o jogo também não consegue chamar o que não existe. Qualquer outra que falte cancela tudo.
+            let Some(de) = rede(n) else { if n == c"GetAddrInfoExA" { continue } return None };
+            desvia(de, f, o)?;
         }
         unsafe { MH_ApplyQueued() }.ok().ok()
     })();
