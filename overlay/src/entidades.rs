@@ -118,6 +118,13 @@ impl Mundos {
         self.achadas()
     }
 }
+/// Duas leituras seguidas de [`Mundos::itens`]: onde discordam, fica o que se sabia.
+pub fn confirma(antes: &[u8], a: &[u8], b: &[u8]) -> Vec<u8> {
+    let m = |v: &[u8]| -> HashMap<[u8; 16], u8> { v.chunks_exact(17).map(|x| (x[..16].try_into().unwrap(), x[16])).collect() };
+    let (antes, a, b) = (m(antes), m(a), m(b));
+    let todos: std::collections::BTreeSet<&[u8; 16]> = antes.keys().chain(a.keys()).chain(b.keys()).collect();
+    todos.into_iter().filter_map(|g| { let e = if a.get(g) == b.get(g) { a.get(g) } else { antes.get(g) }?; Some(g.iter().copied().chain([*e]).collect::<Vec<_>>()) }).flatten().collect()
+}
 /// O que um objeto do jogo aponta. Ele pode passar de uma página de memória para a outra.
 fn dentro_de(p: usize) -> Vec<usize> { inteira((p, 0x400)).chunks_exact(8).map(|w| n8(w, 0)).collect() }
 /// O nome de cada entidade e o número dela.
@@ -199,6 +206,14 @@ mod testes {
         unsafe { ((p + 0x3d0) as *mut usize).write_volatile(0x15c26b13500); }
         assert_eq!(dentro_de(p)[0x3d0 / 8], 0x15c26b13500);
         drop(m);
+    }
+    #[test]
+    fn so_vale_o_que_se_repete() {
+        let v = |l: &[(u8, u8)]| l.iter().flat_map(|(g, e)| [[*g; 16].as_slice(), &[*e]].concat()).collect::<Vec<u8>>();
+        let antes = v(&[(1, 0), (2, 0), (3, 0), (4, 0)]);
+        // 1 foi pego; 2 sumiu só numa leitura; 3 sumiu de vez; 5 apareceu; 6 só passou.
+        assert_eq!(confirma(&antes, &v(&[(1, 1), (4, 0), (5, 0), (6, 1)]), &v(&[(1, 1), (2, 0), (4, 0), (5, 0)])), v(&[(1, 1), (2, 0), (4, 0), (5, 0)]));
+        assert_eq!(confirma(&antes, &antes, &antes), antes);
     }
     #[test]
     fn numero_pelo_nome() {

@@ -27,6 +27,8 @@ pub struct Sinais { niveis: HashMap<String, Nivel>, livres: HashSet<String>, meu
 impl Responde for Sinais {
     /// `nivel` é onde o objeto mora: sem ter passado por lá, ele não foi pego.
     fn tem(&self, chave: &str, nivel: &str) -> bool {
+        // Livro do mapa (`b:texto|i:objeto`): ler no lugar não é pegar, e só o objeto conta.
+        let chave = chave.split_once('|').filter(|(a, b)| a.starts_with("b:") && b.starts_with("i:")).map_or(chave, |x| x.1);
         chave.split('|').any(|c| {
             let Some((t, x)) = c.split_once(':') else { return false };
             let n = self.niveis.get(nivel);
@@ -317,6 +319,12 @@ mod testes {
         // Outra partida com o mesmo personagem pronto, ou de alguém sem save aqui: nada muda.
         let gale = |n: usize| format!("DB_Avatars\tS_Player_Gale_ad9af97d-75da-406a-ae13-7071c563f604{}", (0..n).map(|i| format!("\nDB_GlobalFlag\tM{i}")).collect::<String>());
         assert!(vivo(gale(3).as_bytes()).is_none() && vivo(gale(9).as_bytes()).is_some() && vivo(b"DB_Avatars\toutro").is_none() && vivo(b"").is_none());
+    }
+    #[test]
+    fn ler_nao_e_pegar() {
+        let n = Nivel { livres: ["mesa".to_string()].into(), ..Default::default() };
+        let s = Sinais { niveis: [("N".to_string(), n)].into(), livros: ["Texto".to_string()].into(), ..Default::default() };
+        assert!(!s.tem("b:Texto|i:mesa", "N") && s.tem("b:Texto|i:levado", "N") && s.tem("b:Texto", "N") && s.tem("g:x|b:Texto", "N"));
     }
     /// Pego, aberto e devolvido valem na hora; com o nível pela metade, fica o que o save disse.
     #[test]

@@ -162,7 +162,13 @@ pub fn iniciar(dados: std::path::PathBuf) {
                     *c = v;
                 }
                 // Num carregamento os itens somem e voltam aos poucos: enquanto a quantidade muda muito, vale o save.
-                match x.itens() {
+                // O jogo não para enquanto é lido: um item mudando de lugar some por um instante. O que mudou só vale se outra leitura, logo depois, disser o mesmo.
+                let mut i = x.itens();
+                if firme >= 4 && i.as_ref().is_some_and(|i| *i != itens) {
+                    std::thread::sleep(std::time::Duration::from_millis(120));
+                    i = i.zip(x.itens()).map(|(a, b)| crate::entidades::confirma(&itens, &a, &b));
+                }
+                match i {
                     Some(i) => { firme = if i.len().abs_diff(itens.len()) * 20 < i.len() { firme.saturating_add(1) } else { 0 }; (itens, falhas) = (i, 0); }
                     // Lido no meio de uma mudança: vale o de antes.
                     None => { falhas = falhas.saturating_add(1); if falhas > 4 { firme = 0; } }
