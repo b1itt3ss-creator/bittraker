@@ -15,7 +15,13 @@ fn versao_de(dir: &Path) -> Option<String> { fs::read_to_string(dir.join("versao
 pub fn pronta(base: &Path) -> Option<String> { versao_de(&pasta(base).join("pronta")).filter(|v| mais_nova(v)) }
 
 /// A última versão publicada, se for mais nova que esta. O endereço `releases/latest` redireciona para a etiqueta dela; se o repositório mudou de nome, há um redirecionamento a mais, por isso vale o endereço final.
+/// No Linux as versões saem à parte e a `latest` é sempre a do Windows: quem diz a última é o `versao-linux.txt` do lançamento `jogos`.
 pub fn procurar() -> Result<Option<String>, String> {
+    if !SUFIXO.is_empty() {
+        let s = ferramenta("curl").args(["-fsSL", "--connect-timeout", "15", "--max-time", "30"]).arg(format!("{REPO}/releases/download/jogos/versao{SUFIXO}.txt")).output().map_err(|e| e.to_string())?;
+        if !s.status.success() { return Err(tr("Não consegui falar com o GitHub.").into()); }
+        return Ok(Some(String::from_utf8_lossy(&s.stdout).trim().to_string()).filter(|v| mais_nova(v)));
+    }
     let s = ferramenta("curl").args(["-fsSL", "--connect-timeout", "15", "--max-time", "30", "-o", NADA, "-w", "%{url_effective}"]).arg(format!("{REPO}/releases/latest")).output().map_err(|e| e.to_string())?;
     if !s.status.success() { return Err(tr("Não consegui falar com o GitHub.").into()); }
     Ok(String::from_utf8_lossy(&s.stdout).rsplit_once("/releases/tag/v").map(|(_, v)| v.trim().to_string()).filter(|v| mais_nova(v)))
@@ -27,7 +33,7 @@ pub fn baixar(base: &Path, versao: &str) -> Result<(), String> {
     let faz = || -> Result<(), String> {
         let _ = fs::remove_dir_all(&d);
         fs::create_dir_all(&abrindo).map_err(|e| e.to_string())?;
-        let s = ferramenta("curl").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(&zip).arg(format!("{REPO}/releases/download/v{versao}/Bittraker{SUFIXO}.zip")).status().map_err(|e| e.to_string())?;
+        let s = ferramenta("curl").args(["-fsSL", "--retry", "2", "--connect-timeout", "15", "--speed-limit", "1000", "--speed-time", "30", "-o"]).arg(&zip).arg(format!("{REPO}/releases/download/v{versao}{SUFIXO}/Bittraker{SUFIXO}.zip")).status().map_err(|e| e.to_string())?;
         if !s.success() { return Err(tr("Não consegui baixar a versão nova.").into()); }
         let s = ferramenta("tar").arg("-xf").arg(&zip).arg("-C").arg(&abrindo).status().map_err(|e| e.to_string())?;
         let novo = abrindo.join("Bittraker");

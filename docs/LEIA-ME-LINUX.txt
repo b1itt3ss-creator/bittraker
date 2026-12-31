@@ -1,0 +1,23 @@
+BITTRAKER PARA LINUX (beta)
+
+Português
+1. Extraia a pasta Bittraker num lugar seu, onde você possa gravar, e abra o programa "bittraker".
+   Se ele não abrir com dois cliques: chmod +x bittraker && ./bittraker
+2. Na biblioteca, baixe os jogos que você quer. Cada um precisa estar instalado pela Steam.
+3. Abra o jogo uma vez pela Steam, com o Proton, antes de usar o Jogar.
+Precisa de: Linux de 64 bits com glibc 2.44 ou mais nova, placa de vídeo com Vulkan, Steam com Proton, curl, bsdtar (libarchive) e libxkbcommon-x11.
+No Arch: sudo pacman -S --needed curl libarchive libxkbcommon-x11
+Só foi testado no Arch Linux.
+Para remover, apague a pasta. Suas marcações ficam em estado.json, dentro dela.
+
+English
+1. Extract the Bittraker folder somewhere you can write to and open the "bittraker" program.
+   If double-clicking does nothing: chmod +x bittraker && ./bittraker
+2. In the library, download the games you want. Each one must be installed through Steam.
+3. Start the game once from Steam, with Proton, before using Play.
+Needs: 64-bit Linux with glibc 2.44 or newer, a graphics card with Vulkan, Steam with Proton, curl, bsdtar (libarchive) and libxkbcommon-x11.
+On Arch: sudo pacman -S --needed curl libarchive libxkbcommon-x11
+Tested on Arch Linux only.
+To remove it, delete the folder. Your marks are in estado.json, inside it.
+
+https://github.com/madebybit/bittraker

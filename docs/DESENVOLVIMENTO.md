@@ -153,6 +153,14 @@ Código em `nucleo\src\atualizador.rs`.
 2. Rodar `monta.ps1`.
 3. `gh release create v<versão> pacote\Bittraker.zip`. Quem procurar no meio do envio recebe erro e tenta de novo mais tarde.
 
+### Publicar a versão de Linux
+Sai à parte, com etiqueta `v<versão>-linux`, e nunca como a mais recente: a `releases/latest` é a do Windows, e o Bittraker de lá se atualiza por ela.
+1. `./monta-overlay.sh --so-compila` e `./monta.sh --pacote`, no commit que vai ser marcado. Sai tudo em `pacote-linux/`.
+2. No lançamento `jogos`: os zips `<id>-<versão>-linux.zip` e o `jogos-linux.json`. O Windows não olha esses nomes.
+3. `gh release create v<versão>-linux pacote-linux/Bittraker-linux.zip --latest=false`.
+4. Por último, o `versao-linux.txt` no lançamento `jogos`: é ele que avisa o Bittraker do Linux.
+- Teste de uma instalação do zero: `cargo run --release -p nucleo --example do_zero -- <pasta vazia> <jogo>`.
+
 ## Adicionar um jogo
 Só entra jogo com suporte. Falta de qualquer um destes passos deixa o jogo fora da biblioteca.
 1. **Na biblioteca:** uma entrada em `jogos\catalogo.json` (vai dentro do programa), com a `versao` dele, e o extrator em `$extrator`, no `monta.ps1`.
