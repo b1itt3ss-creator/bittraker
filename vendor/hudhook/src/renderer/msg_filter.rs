@@ -44,6 +44,8 @@ bitflags! {
         const InputRaw = 1u32 << 2;
         /// Blocks raw input event messages that come from a mouse, and lets the keyboard through.
         const InputRawMouse = 1u32 << 3;
+        /// Blocks the left mouse button, and moves made while it is held. The wheel and plain moves go through.
+        const InputLeftButton = 1u32 << 4;
 
         /// Blocks window gain/lose focus event messages.
         const WindowFocus = 1u32 << 8;

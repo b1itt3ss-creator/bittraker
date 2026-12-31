@@ -3,6 +3,7 @@
 //! As tabelas são achadas pelo formato, sem endereço fixo. O que não bate com o esperado não é publicado, e vale o save.
 use crate::abiotic::copia;
 use crate::eldenring::ler;
+use crate::entidades::Mundos;
 use std::collections::HashMap;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 
@@ -119,6 +120,8 @@ impl Leitura {
     }
 }
 
+/// As câmeras do jogo aberto, para quem desenha.
+pub static CAMERAS: std::sync::Mutex<Vec<usize>> = std::sync::Mutex::new(Vec::new());
 /// Duas vezes por segundo, fora do desenho.
 pub fn iniciar(dados: std::path::PathBuf) {
     if !crate::minimapa::aqui() { return; }
@@ -126,6 +129,8 @@ pub fn iniciar(dados: std::path::PathBuf) {
         let anota = |t: &str| { let _ = std::fs::write(dados.join("baldursgate3-progresso.log"), t); };
         let Some(mut q) = crate::feito::Quadro::novo() else { return };
         let (mut l, mut antes, mut igual): (Option<Leitura>, usize, u8) = (None, 0, 0);
+        let (mut m, mut tentou, mut firme): (Option<Mundos>, u32, u8) = (None, 0, 0);
+        let (mut itens, mut falhas) = (vec![], 0u8);
         anota("esperando uma campanha\n");
         loop {
             std::thread::sleep(std::time::Duration::from_millis(500));
@@ -133,15 +138,33 @@ pub fn iniciar(dados: std::path::PathBuf) {
             if l.is_none() { l = partes().and_then(|(d, g)| Leitura::achar(d, g)); if let Some(l) = &l { anota(&format!("achei {} bancos em {} ms\n", l.nomes.len(), t.elapsed().as_millis())); } }
             // Saindo da campanha as tabelas somem: esquece tudo, e volta a valer o save.
             let Some(x) = l.as_mut() else { continue };
-            if tabela(x.bancos).is_none_or(|b| b.0 < 500) { l = None; antes = 0; q.manda(&[]); continue; }
+            if tabela(x.bancos).is_none_or(|b| b.0 < 500) { (l, m, antes, tentou, firme) = (None, None, 0, 0, 0); itens.clear(); CAMERAS.lock().unwrap_or_else(|e| e.into_inner()).clear(); q.manda(&[]); continue; }
             // Mexendo agora: fica o último.
-            let Some(b) = x.agora() else { continue };
+            let Some(mut b) = x.agora() else { continue };
             // Ao carregar, os fatos chegam aos poucos: só publica quando param de crescer. Depois disso, cada novo vai na hora.
             let n = b.iter().filter(|c| **c == b'\n').count();
             igual = if n.abs_diff(antes) < 200 && antes != 0 { igual.saturating_add(1) } else { 0 };
             if igual == 6 { anota(&format!("{n} fatos em {} ms\n", t.elapsed().as_millis())); }
             antes = n;
-            if igual >= 6 { q.manda(&b); }
+            if igual < 6 { continue; }
+            // Itens e câmera: procurar custa mais, então só com a campanha aberta, e cada vez mais espaçado se não achar.
+            tentou += 1;
+            if m.is_none() && (tentou.is_power_of_two() || tentou % 64 == 0) {
+                let t = std::time::Instant::now();
+                m = secoes(unsafe { GetModuleHandleW(std::ptr::null()) } as usize).and_then(|(j, d)| Mundos::achar(j, d));
+                anota(&format!("{n} fatos\n{} em {} ms\n", match &m { Some(m) => format!("achei os itens e {} câmeras", m.cameras().len()), None => "não achei os itens".into() }, t.elapsed().as_millis()));
+            }
+            if let Some(x) = &m {
+                if tentou % 4 == 0 || CAMERAS.lock().is_ok_and(|c| c.is_empty()) { *CAMERAS.lock().unwrap_or_else(|e| e.into_inner()) = x.cameras(); }
+                // Num carregamento os itens somem e voltam aos poucos: enquanto a quantidade muda muito, vale o save.
+                match x.itens() {
+                    Some(i) => { firme = if i.len().abs_diff(itens.len()) * 20 < i.len() { firme.saturating_add(1) } else { 0 }; (itens, falhas) = (i, 0); }
+                    // Lido no meio de uma mudança: vale o de antes.
+                    None => { falhas = falhas.saturating_add(1); if falhas > 4 { firme = 0; } }
+                }
+                if firme >= 4 { b.push(0); b.extend(&itens); }
+            }
+            q.manda(&b);
         }
     });
 }

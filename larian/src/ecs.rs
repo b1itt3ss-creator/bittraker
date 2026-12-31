@@ -25,7 +25,7 @@ impl<'a> Dado<'a> {
         let (b, z) = (self.b, if z <= self.b.len() { z } else { 0 });
         (a..z.max(a)).step_by(tam).map(move |o| Dado { b, o, tam })
     }
-    pub fn texto(&self, o: usize) -> Option<String> { let (p, n) = (self.u64(o)? as usize, self.u64(o + 8)? as usize); Some(String::from_utf8_lossy(self.b.get(p..p.checked_add(n)?)?).into_owned()) }
+    pub fn texto(&self, o: usize) -> Option<String> { let (p, n) = (self.u64(o)? as usize, self.u32(o + 8)? as usize); Some(String::from_utf8_lossy(self.b.get(p..p.checked_add(n)?)?).into_owned()) }
 }
 
 impl<'a> Entidades<'a> {
@@ -38,7 +38,8 @@ impl<'a> Entidades<'a> {
         for i in 0..n {
             let o = t + z + i * 48;
             let p = t + u64_(b, o)? as usize;
-            let nome = String::from_utf8_lossy(b.get(p..p + u64_(b, o + 8)? as usize)?).into_owned();
+            // O tamanho tem 4 bytes: os 4 seguintes podem vir com sobra da memória do jogo.
+            let nome = String::from_utf8_lossy(b.get(p..p.checked_add(u32_(b, o + 8)? as usize)?)?).into_owned();
             let nome = nome.strip_prefix("game.").unwrap_or(&nome).trim_end_matches("Component").to_string();
             comps.insert(nome.clone(), Comp { tam: u32_(b, o + 24)? as usize, off: u64_(b, o + 40)? as usize, usos: vec![] });
             nomes.push(nome);

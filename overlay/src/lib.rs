@@ -13,6 +13,7 @@ mod darksouls1;
 mod darksouls2;
 mod darksouls3;
 mod eldenring;
+mod entidades;
 mod feito;
 mod mapa;
 mod minimapa;
@@ -215,7 +216,9 @@ impl ImguiRenderLoop for Hud {
     /// Com o mouse em cima do menu, o clique e a roda são dele, não do mapa do jogo.
     fn message_filter(&self, _: &Io) -> MessageFilter { if self.guia.as_ref().is_some_and(|g| g.aberto) || self.mini.as_ref().is_some_and(|m| m.menu.segura()) { MessageFilter::InputMouse | MessageFilter::InputRaw }
         // No mapa do próprio jogo o teclado continua dele, mesmo com o mouse no menu: Esc fecha o mapa.
-        else if self.guia.as_ref().is_some_and(|g| g.do_jogo.is_some() && g.menu.segura()) { MessageFilter::InputMouse | MessageFilter::InputRawMouse } else { MessageFilter::empty() } }
+        else if self.guia.as_ref().is_some_and(|g| g.do_jogo.is_some() && g.menu.segura()) { MessageFilter::InputMouse | MessageFilter::InputRawMouse }
+        // Em cima de um pino, só o clique é nosso: a roda e o resto continuam do jogo.
+        else if self.mini.as_ref().is_some_and(|m| m.segura_pino()) { MessageFilter::InputLeftButton } else { MessageFilter::empty() } }
 
     fn render(&mut self, ui: &mut Ui) {
         if !self.avisou { self.avisou = true; let _ = fs::write(self.arquivo.with_extension("ok"), "ok"); }

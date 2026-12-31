@@ -91,10 +91,10 @@ fn grava(f: &Path, n: &Nivel) {
 }
 
 /// Itens de um arquivo do save: os que seguem no lugar, os recipientes abertos e os do grupo.
-struct Itens { livres: HashSet<String>, abertos: HashSet<String>, grupo: Vec<[String; 3]> }
+struct Itens { livres: HashSet<String>, abertos: HashSet<String>, grupo: Vec<[String; 3]>, /** O nome que cada objeto do cenário tem no jogo aberto e o que usamos. */ nomes: Vec<(String, String)> }
 fn itens(b: &[u8]) -> Option<(Itens, Lsf)> {
     let l = Lsf::ler(b)?;
-    let mut s = Itens { livres: HashSet::new(), abertos: HashSet::new(), grupo: vec![] };
+    let mut s = Itens { livres: HashSet::new(), abertos: HashSet::new(), grupo: vec![], nomes: vec![] };
     {
         let na = l.raiz("NewAge")?.v("NewAge")?;
         let e = Entidades::ler(na.b)?;
@@ -115,6 +115,7 @@ fn itens(b: &[u8]) -> Option<(Itens, Lsf)> {
             let c = carregado.get(ent);
             // Objetos do cenário são 1 (global) e 2 (do nível). Dentro de um inventário, alguém já pegou.
             if matches!(tipo, 1 | 2) && c.is_none() { s.livres.insert(id.clone()); }
+            if matches!(tipo, 1 | 2) { s.nomes.push((ent.clone(), id.clone())); }
             if aberto.contains(ent) { s.abertos.insert(id.clone()); }
             if c == Some(&true) { let d = dados.get(i); s.grupo.push([id.clone(), d.and_then(|d| d.s("CurrentTemplate")).unwrap_or_default(), d.and_then(|d| d.s("Stats")).unwrap_or_default()]); }
         }
@@ -162,11 +163,30 @@ fn conta(h: &Historia, s: &mut Sinais) -> Contas {
 }
 
 /// A campanha como o último save a deixou, para somar o que o jogo aberto diz.
-struct Aberta { p: Personagem, s: Arc<Sinais>, avatares: HashSet<String> }
+struct Aberta { p: Personagem, s: Arc<Sinais>, avatares: HashSet<String>, /** Nível (vazio: os que valem em todos) e os nomes dos objetos dele. */ nomes: Vec<(String, Vec<(String, String)>)> }
 static ABERTAS: Mutex<Vec<Aberta>> = Mutex::new(Vec::new());
-/// O que o overlay leu da história do jogo aberto (ver `overlay/src/osiris.rs`): um fato por linha. Itens e passos do diário não estão lá, e ficam os do save.
+/// Os itens do jogo aberto, por cima dos do save: 16 bytes do nome e o estado, 1 dentro de um inventário e 2 já aberto.
+fn itens_vivos(b: &[u8], a: &Aberta, s: &mut Sinais) {
+    if b.is_empty() || b.len() % 17 != 0 { return; }
+    let agora: HashMap<String, u8> = b.chunks_exact(17).map(|x| (lsf::guid(&x[..16]), x[16])).collect();
+    for (nivel, nomes) in &a.nomes {
+        // Outro nível, ou este ainda carregando: quase todo objeto que o save tem precisa estar lá.
+        if nomes.is_empty() || nomes.iter().filter(|n| agora.contains_key(&n.0)).count() * 10 < nomes.len() * 9 { continue; }
+        let mut n = if nivel.is_empty() { Nivel::default() } else { let Some(n) = s.niveis.remove(nivel) else { continue }; n };
+        let livres = if nivel.is_empty() { &mut s.livres } else { &mut n.livres };
+        for (e, id) in nomes {
+            let x = agora.get(e);
+            // Sem ele no jogo: foi juntado a outro na mochila, ou destruído.
+            if x.is_none_or(|x| x & 1 != 0) { livres.remove(id); } else { livres.insert(id.clone()); s.meus.remove(id); }
+            match x { Some(x) if x & 2 != 0 => { n.abertos.insert(id.clone()); } Some(_) => { n.abertos.remove(id); } None => {} }
+        }
+        if !nivel.is_empty() { s.niveis.insert(nivel.clone(), n); }
+    }
+}
+/// O que o overlay leu do jogo aberto (ver `overlay/src/osiris.rs`): da história, um fato por linha; depois de um zero, os itens. Os passos do diário não estão lá, e ficam os do save.
 /// O que a história diz vale no lugar do save: quem volta a um save antigo vê o que ainda falta nele.
 pub fn vivo(b: &[u8]) -> Option<Personagem> {
+    let (b, itens) = b.iter().position(|c| *c == 0).map_or((b, &[][..]), |i| (&b[..i], &b[i + 1..]));
     let h = Historia::de(std::str::from_utf8(b).ok()?.lines().filter_map(|l| { let mut c = l.split('\t'); Some((c.next()?, c.map(String::from).collect())) }));
     let avatares: HashSet<String> = h.fatos("DB_Avatars").filter_map(|f| f.first().cloned()).collect();
     let marcas: HashSet<&str> = h.fatos("DB_GlobalFlag").filter_map(|f| Some(parte(f.first()?).0)).collect();
@@ -177,6 +197,7 @@ pub fn vivo(b: &[u8]) -> Option<Personagem> {
     let (mut p, mut s) = (a.p.clone(), (*a.s).clone());
     let (metas, perdidas) = conta(&h, &mut s);
     s.viagens.extend(viagens(&h));
+    itens_vivos(itens, a, &mut s);
     s.encerradas = h.fatos("DB_QuestIsClosed").filter_map(|f| f.first().cloned()).collect();
     p.campanha = Some(s.conquistas.iter().cloned().collect());
     (p.metas, p.perdidas) = (metas, perdidas);
@@ -201,16 +222,19 @@ fn campanha(novo: &Resumo, todos: &[Resumo]) -> Option<Personagem> {
     let pasta = guardados(&novo.campanha);
     let antigos: Vec<(String, Nivel)> = pasta.iter().flat_map(|d| fs::read_dir(d).into_iter().flatten().flatten()).filter_map(|f| Some((f.path().file_stem()?.to_str()?.to_string(), abre(&f.path())?))).collect();
     let mut niveis: HashMap<String, Nivel> = antigos.into_iter().collect();
-    let faltam: Vec<(&str, &Resumo)> = fonte.into_iter().filter(|(n, r)| niveis.get(*n).is_none_or(|a| a.quando < r.quando)).collect();
-    let lidos: Vec<(String, Nivel)> = std::thread::scope(|e| {
+    // O nível em que se está é lido sempre: os nomes dele não ficam guardados.
+    let faltam: Vec<(&str, &Resumo)> = fonte.into_iter().filter(|(n, r)| r.arq == novo.arq || niveis.get(*n).is_none_or(|a| a.quando < r.quando)).collect();
+    let lidos: Vec<(String, Nivel, Vec<(String, String)>)> = std::thread::scope(|e| {
         let v: Vec<_> = faltam.iter().map(|(n, r)| e.spawn(move || {
             let p = Pak::abrir(&r.arq)?;
             let (i, _) = itens(&p.ler(&format!("LevelCache/{n}.lsf"))?)?;
-            Some((n.to_string(), Nivel { quando: r.quando, livres: i.livres, abertos: i.abertos, viagens: historia(&p, false).map(|h| viagens(&h)).unwrap_or_default() }))
+            Some((n.to_string(), Nivel { quando: r.quando, livres: i.livres, abertos: i.abertos, viagens: historia(&p, false).map(|h| viagens(&h)).unwrap_or_default() }, i.nomes))
         })).collect();
         v.into_iter().filter_map(|t| t.join().ok().flatten()).collect()
     });
-    for (n, mut v) in lidos {
+    let mut nomes = vec![(String::new(), g.nomes)];
+    for (n, mut v, i) in lidos {
+        if novo.niveis.contains(&n) { nomes.push((n.clone(), i)); }
         // O jogo esquece os pontos de viagem do ato anterior.
         if let Some(a) = niveis.get(&n) { v.viagens.extend(a.viagens.iter().cloned()); }
         if let Some(d) = &pasta { grava(&d.join(format!("{n}.txt")), &v); }
@@ -244,7 +268,7 @@ fn campanha(novo: &Resumo, todos: &[Resumo]) -> Option<Personagem> {
     };
     let mut g = ABERTAS.lock().unwrap_or_else(|e| e.into_inner());
     g.retain(|a| a.p.chave != p.chave);
-    g.push(Aberta { p: p.clone(), s, avatares });
+    g.push(Aberta { p: p.clone(), s, avatares, nomes });
     Some(p)
 }
 
@@ -280,7 +304,7 @@ mod testes {
     const EU: &str = "Elves_Female_High_Player_50d57b62-5680-40ea-93be-f428af83daae";
     fn poe(chave: &str, avatar: &str) {
         let s = Arc::new(Sinais { meus: ["item".to_string()].into(), passos: ["DEN_X/A".to_string()].into(), mortos: ["velho".to_string()].into(), marcas: (0..10).map(|i| format!("M{i}")).collect(), viagens: ["WAYP_A".to_string()].into(), ..Default::default() });
-        ABERTAS.lock().unwrap().push(Aberta { p: Personagem { chave: chave.into(), ..Default::default() }, s, avatares: [avatar.to_string()].into() });
+        ABERTAS.lock().unwrap().push(Aberta { p: Personagem { chave: chave.into(), ..Default::default() }, s, avatares: [avatar.to_string()].into(), nomes: vec![] });
     }
     /// A história do jogo aberto vale no lugar da do save; o que ela não tem fica como o save deixou.
     #[test]
@@ -294,6 +318,21 @@ mod testes {
         let gale = |n: usize| format!("DB_Avatars\tS_Player_Gale_ad9af97d-75da-406a-ae13-7071c563f604{}", (0..n).map(|i| format!("\nDB_GlobalFlag\tM{i}")).collect::<String>());
         assert!(vivo(gale(3).as_bytes()).is_none() && vivo(gale(9).as_bytes()).is_some() && vivo(b"DB_Avatars\toutro").is_none() && vivo(b"").is_none());
     }
+    /// Pego, aberto e devolvido valem na hora; com o nível pela metade, fica o que o save disse.
+    #[test]
+    fn itens_do_jogo_aberto() {
+        let g = |i: u8| { let mut b = [i; 16]; b[0] = 200; b };
+        let nomes: Vec<(String, String)> = (0..20).map(|i| (lsf::guid(&g(i)), format!("o{i}"))).collect();
+        let n = Nivel { livres: (1..20).map(|i| format!("o{i}")).collect(), ..Default::default() };
+        let s = Arc::new(Sinais { niveis: [("N".to_string(), n)].into(), meus: ["o0".to_string()].into(), ..Default::default() });
+        let a = Aberta { p: Personagem::default(), s: s.clone(), avatares: HashSet::new(), nomes: vec![(String::new(), vec![]), ("N".into(), nomes)] };
+        let le = |v: &[(u8, u8)]| { let mut s = (*s).clone(); itens_vivos(&v.iter().flat_map(|(i, e)| g(*i).into_iter().chain([*e])).collect::<Vec<_>>(), &a, &mut s); s };
+        // O 0 tinha sido pego no save, e a pessoa voltou a um mais antigo; o 1 foi pego, o 2 aberto e o 3 sumiu.
+        let x = le(&(0..20).filter(|i| *i != 3).map(|i| (i, match i { 1 => 1, 2 => 2, _ => 0 })).collect::<Vec<_>>());
+        assert!(!x.tem("i:o0", "N") && x.tem("i:o1", "N") && x.tem("o:o2", "N") && !x.tem("i:o2", "N") && x.tem("i:o3", "N") && !x.tem("i:o4", "N"));
+        // Só metade carregada, ou nada.
+        for y in [le(&(0..10).map(|i| (i, 1)).collect::<Vec<_>>()), le(&[])] { assert!(y.tem("i:o0", "N") && !y.tem("i:o1", "N")); }
+    }
     /// Com o jogo instalado e a história do último save lida da memória: `BG3_VIVO=arquivo cargo test -p nucleo memoria_igual -- --ignored --nocapture`.
     #[test]
     #[ignore]
@@ -306,7 +345,7 @@ mod testes {
         println!("{} em {:?}, metas {}, conquistas {}", p.nome, t.elapsed(), p.metas.len(), p.campanha.as_ref().unwrap().len());
         let m: serde_json::Value = serde_json::from_slice(&fs::read("../app/dados/baldursgate3/mundo.json").unwrap()).unwrap();
         let (mut sim, mut nao) = (0, vec![]);
-        for c in m["chaves"].as_array().unwrap() { let (k, n) = (c[0].as_str().or(c.as_str()).unwrap(), c[1].as_str().unwrap_or("")); let (a, b) = (s.sinais.as_ref().unwrap().tem(k, n), p.sinais.as_ref().unwrap().tem(k, n)); if a != b { nao.push(k); } else if a { sim += 1; } }
+        for (i, c) in m["chaves"].as_array().unwrap().iter().enumerate() { let (k, n) = (c.as_str().unwrap(), m["niveis"][m["nivel_da_chave"][i].as_u64().unwrap() as usize].as_str().unwrap()); let (a, b) = (s.sinais.as_ref().unwrap().tem(k, n), p.sinais.as_ref().unwrap().tem(k, n)); if a != b { nao.push(k); } else if a { sim += 1; } }
         println!("pontos feitos nos dois {sim}, diferentes {nao:?}");
         let ordem = |p: &Personagem| { let mut c = p.campanha.clone().unwrap(); c.sort(); c };
         assert!(nao.is_empty() && p.metas == s.metas && p.perdidas == s.perdidas && ordem(&p) == ordem(s));

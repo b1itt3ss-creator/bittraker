@@ -229,6 +229,7 @@ unsafe extern "system" fn pipeline_wnd_proc(
 
     if typing
         || message_filter.is_blocking(msg)
+        || message_filter.contains(MessageFilter::InputLeftButton) && (matches!(msg, 0x201..=0x203) || msg == 0x200 && wparam.0 & 1 != 0)
         || raw_mouse && message_filter.contains(MessageFilter::InputRawMouse)
     {
         LRESULT(1)
