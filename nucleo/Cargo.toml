@@ -6,6 +6,9 @@ edition = "2024"
 license = "GPL-3.0-or-later"
 description = "O Bittraker sem a janela: saves, conquistas, mapa, módulos e abertura dos jogos"
 repository = "https://github.com/madebybit/bittraker"
+[features]
+# Só para testar a leitura da memória; nunca vai no programa.
+sem-save = []
 [dependencies]
 idioma = { path = "../idioma" }
 serde = { version = "1", features = ["derive"] }

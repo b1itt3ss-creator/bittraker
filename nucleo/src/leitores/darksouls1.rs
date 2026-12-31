@@ -52,6 +52,9 @@ fn personagem(s: &[u8]) -> R<Personagem> {
     // O cabeçalho diz onde começa cada pedaço, contando depois dos quatro primeiros bytes.
     let em = |c: usize| -> R<usize> { Ok(u32at(s, c)? as usize + 4) };
     let bits = bytes(s, em(0x38)?, u32at(s, 0x3c)? as usize)?.to_vec();
+    // Teste: as marcas do save não contam.
+    #[cfg(feature = "sem-save")]
+    let bits = vec![0u8; bits.len()];
     let (mapa, o) = (u32at(s, 8)?.to_be_bytes(), em(0x48)?);
     let f = |i: usize| -> R<f32> { Ok(f32::from_bits(u32at(s, o + i * 4)?)) };
     let pos = [f(0)?, f(1)?, f(2)?, 0.];

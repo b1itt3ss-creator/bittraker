@@ -109,6 +109,9 @@ impl Tracker {
     pub fn poll(&mut self) -> bool { self.fonte.clone().confere(self.visto()).is_some_and(|l| self.recebe(l)) }
     /// Uma leitura feita fora daqui. Se a fonte mudou no meio, ela não vale.
     pub fn recebe(&mut self, l: Lido) -> bool {
+        // Teste: com o jogo aberto o save não é relido, e o que mudar só pode ter vindo da memória.
+        #[cfg(feature = "sem-save")]
+        if self.vivo.is_some() { return false; }
         if l.antes.save != self.fonte.save || l.antes.selos != self.fonte.selos { return false; }
         let before = self.view.clone();
         self.usa(l, true);
