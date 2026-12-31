@@ -152,10 +152,15 @@ pub fn iniciar(dados: std::path::PathBuf) {
             if m.is_none() && (tentou.is_power_of_two() || tentou % 64 == 0) {
                 let t = std::time::Instant::now();
                 m = secoes(unsafe { GetModuleHandleW(std::ptr::null()) } as usize).and_then(|(j, d)| Mundos::achar(j, d));
-                anota(&format!("{n} fatos\n{} em {} ms\n", match &m { Some(m) => format!("achei os itens e {} câmeras", m.cameras().len()), None => "não achei os itens".into() }, t.elapsed().as_millis()));
+                anota(&format!("{n} fatos\n{} em {} ms\n", match &m { Some(_) => "achei os itens", None => "não achei os itens" }, t.elapsed().as_millis()));
             }
-            if let Some(x) = &m {
-                if tentou % 4 == 0 || CAMERAS.lock().is_ok_and(|c| c.is_empty()) { *CAMERAS.lock().unwrap_or_else(|e| e.into_inner()) = x.cameras(); }
+            if let Some(x) = &mut m {
+                if tentou % 4 == 0 {
+                    let v = x.cameras();
+                    let mut c = CAMERAS.lock().unwrap_or_else(|e| e.into_inner());
+                    if v.len() != c.len() { anota(&format!("{n} fatos\n{} itens\n{} câmeras\n", itens.len() / 17, v.len())); }
+                    *c = v;
+                }
                 // Num carregamento os itens somem e voltam aos poucos: enquanto a quantidade muda muito, vale o save.
                 match x.itens() {
                     Some(i) => { firme = if i.len().abs_diff(itens.len()) * 20 < i.len() { firme.saturating_add(1) } else { 0 }; (itens, falhas) = (i, 0); }

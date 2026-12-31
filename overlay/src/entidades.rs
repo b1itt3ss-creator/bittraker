@@ -64,7 +64,7 @@ fn classes(mundo: usize) -> Option<Vec<Vec<u8>>> {
 fn tem(c: &[u8], peca: usize) -> bool { c[peca / 8] >> (peca % 8) & 1 == 1 }
 
 /// De onde se chega ao mundo do servidor, ao do cliente e às peças.
-pub struct Mundos { pecas: Pecas, /** Valor global que aponta quem conhece o mundo e o nome de cada entidade. */ servidor: usize, /** Valor global e quanto somar. */ cliente: Option<(usize, usize)> }
+pub struct Mundos { jogo: (usize, usize), dados: (usize, usize), /** Procuras seguidas sem câmera. */ sem: u32, pecas: Pecas, /** Valor global que aponta quem conhece o mundo e o nome de cada entidade. */ servidor: usize, /** Valor global e quanto somar. */ cliente: Option<(usize, usize)> }
 impl Mundos {
     /// Só com uma campanha aberta.
     pub fn achar(jogo: (usize, usize), dados: (usize, usize)) -> Option<Mundos> {
@@ -75,17 +75,16 @@ impl Mundos {
             let c = if fora(n8(&b, *o)) { copia(n8(&b, *o), 0x20) } else { vec![] };
             !c.is_empty() && fora(n8(&c, 0)) && fora(n8(&c, 0x18)) && ids(n8(&c, 0x18)).is_some_and(|v| v.len() > 200) && classes(n8(&c, 0)).is_some_and(|c| c.len() > 50 && c.iter().any(|c| tem(c, pecas.item)))
         })? + dados.0;
-        let mut m = Mundos { pecas, servidor, cliente: None };
-        m.cliente = m.procura_cliente(&b, dados.0, fora);
-        Some(m)
+        Some(Mundos { jogo, dados, sem: 0, pecas, servidor, cliente: None })
     }
-    fn procura_cliente(&self, b: &[u8], base: usize, fora: impl Fn(usize) -> bool) -> Option<(usize, usize)> {
+    fn procura_cliente(&self) -> Option<(usize, usize)> {
+        let (b, base, j) = (inteira(self.dados), self.dados.0, self.jogo);
+        let fora = |p: usize| aponta(p) && !(p >= j.0 && p < j.0 + j.1);
         let mut nao = HashSet::new();
         for o in (0..b.len() - 7).step_by(8) {
-            let p = n8(b, o);
+            let p = n8(&b, o);
             if !fora(p) { continue; }
-            for (i, w) in copia(p, 0x400.min(4096 - p % 4096)).chunks_exact(8).enumerate() {
-                let w = n8(w, 0);
+            for (i, w) in dentro_de(p).into_iter().enumerate() {
                 if !fora(w) || !nao.insert(w) { continue; }
                 if !cameras(w, self.pecas.camera).is_empty() { return Some((base + o, i * 8)); }
             }
@@ -108,9 +107,19 @@ impl Mundos {
         v.sort_unstable();
         (v.len() > 100).then(|| v.concat())
     }
-    /// As câmeras do jogo aberto. O endereço de cada uma dura enquanto a partida dura.
-    pub fn cameras(&self) -> Vec<usize> { self.cliente.and_then(|(g, o)| ler::<usize>(ler::<usize>(g)?.checked_add(o)?)).map_or(vec![], |w| cameras(w, self.pecas.camera)) }
+    fn achadas(&self) -> Vec<usize> { self.cliente.and_then(|(g, o)| ler::<usize>(ler::<usize>(g)?.checked_add(o)?)).map_or(vec![], |w| cameras(w, self.pecas.camera)) }
+    /// As câmeras do jogo aberto. O endereço de cada uma dura enquanto a partida dura. Num carregamento ainda não há nenhuma: procura de novo, cada vez mais espaçado.
+    pub fn cameras(&mut self) -> Vec<usize> {
+        let v = self.achadas();
+        if !v.is_empty() { self.sem = 0; return v; }
+        self.sem += 1;
+        if !self.sem.is_power_of_two() && self.sem % 16 != 0 { return v; }
+        self.cliente = self.procura_cliente();
+        self.achadas()
+    }
 }
+/// O que um objeto do jogo aponta. Ele pode passar de uma página de memória para a outra.
+fn dentro_de(p: usize) -> Vec<usize> { inteira((p, 0x400)).chunks_exact(8).map(|w| n8(w, 0)).collect() }
 /// O nome de cada entidade e o número dela.
 fn ids(o: usize) -> Option<Vec<([u8; 16], u64)>> {
     let b = copia(o + 8, 0x40);
@@ -181,6 +190,15 @@ mod testes {
         // Fora do lugar, não é câmera.
         let mut b = real(); b[0x4c..0x50].copy_from_slice(&500f32.to_le_bytes());
         assert!(Camera::de(&b).is_none() && Camera::de(&[0; 0x1d0]).is_none() && Camera::de(&[]).is_none());
+    }
+    /// Visto no jogo em 2026-12-31: quem apontava o mundo estava a 368 bytes do fim da página, e o ponteiro 0x3D0 adiante, na outra.
+    #[test]
+    fn objeto_em_duas_paginas() {
+        let m = vec![0u8; 3 * 4096];
+        let p = (m.as_ptr() as usize).next_multiple_of(4096) + 4096 - 368;
+        unsafe { ((p + 0x3d0) as *mut usize).write_volatile(0x15c26b13500); }
+        assert_eq!(dentro_de(p)[0x3d0 / 8], 0x15c26b13500);
+        drop(m);
     }
     #[test]
     fn numero_pelo_nome() {

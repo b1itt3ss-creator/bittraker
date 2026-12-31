@@ -90,6 +90,13 @@ fn le_estado(base: &Path) -> Result<(Value, Option<String>), String> {
         None => (json!({}), Some(tf!("O arquivo das suas marcações estava com defeito e não havia uma cópia. Ele ficou guardado em {}.", ruim.display()))),
     })
 }
+/// O que fazer com os dados de um jogo. Com ele aberto não dá para refazer, mas os prontos valem: a pessoa pode ter apertado Jogar enquanto eram feitos, e sem eles o overlay não recebe mais nada.
+#[derive(PartialEq, Debug)]
+enum Depois { Abre, Espera, Prepara }
+fn depois(pronto: bool, aberto: bool) -> Depois { if pronto { Depois::Abre } else if aberto { Depois::Espera } else { Depois::Prepara } }
+#[cfg(test)]
+#[test]
+fn dados_com_o_jogo_aberto() { assert_eq!([(true, true), (true, false), (false, true), (false, false)].map(|(p, a)| depois(p, a)), [Depois::Abre, Depois::Abre, Depois::Espera, Depois::Prepara]); }
 #[cfg(test)]
 #[test]
 fn estado_com_defeito() {
@@ -196,9 +203,9 @@ impl App {
         self.preparar_mundos(Some(id));
     }
     /// Jogo aberto, sendo instalado ou com o mapa sendo lido: não dá para trocar nem apagar.
-    pub fn ocupado(&self, id: &str) -> bool {
-        self.modulos.get(id).is_some_and(|m| m.0 == "instalando") || self.preparo.get(id).is_some_and(|p| p.0 == "preparando") || self.mapas.get(id).is_some_and(|p| p.0 == "compilando") || self.playing() && self.rodando.as_ref().is_some_and(|s| s.jogo == id)
-    }
+    pub fn ocupado(&self, id: &str) -> bool { self.mexendo(id) || self.aberto(id) }
+    fn mexendo(&self, id: &str) -> bool { self.modulos.get(id).is_some_and(|m| m.0 == "instalando") || self.preparo.get(id).is_some_and(|p| p.0 == "preparando") || self.mapas.get(id).is_some_and(|p| p.0 == "compilando") }
+    fn aberto(&self, id: &str) -> bool { self.playing() && self.rodando.as_ref().is_some_and(|s| s.jogo == id) }
     /// A biblioteca: tudo que tem suporte e como cada um está aqui.
     pub fn biblioteca(&self) -> Value {
         let steam = steam::installed(&self.root);
@@ -281,17 +288,18 @@ impl App {
     /// Jogos com `"mundo": true`: abre os dados do mapa ou manda preparar, em segundo plano, se o jogo mudou ou é a primeira vez. `so` limita a um jogo.
     fn preparar_mundos(&mut self, so: Option<&str>) {
         let Some(ponte) = self.ponte.clone() else { return };
-        let alvos: Vec<_> = self.jogos.iter().filter(|t| t.data["mundo"] == true && so.is_none_or(|s| s == t.id) && !self.ocupado(&t.id)).map(|t| (t.id.clone(), t.appid, sistema::caminho(t.data["abrir"]["exe"].as_str().unwrap_or("")), t.data["compila"] == true)).collect();
+        let alvos: Vec<_> = self.jogos.iter().filter(|t| t.data["mundo"] == true && so.is_none_or(|s| s == t.id) && !self.mexendo(&t.id)).map(|t| (t.id.clone(), t.appid, sistema::caminho(t.data["abrir"]["exe"].as_str().unwrap_or("")), t.data["compila"] == true)).collect();
         for (id, appid, exe, compila) in alvos {
             let Some((jogo, extrator, dir, formato)) = self.fontes(&id, appid, &exe) else { self.preparo.insert(id, ("erro", tr("O jogo não está instalado.").into())); continue };
             let idioma = mundo::idioma(&id);
-            mundo::limpar(&dir);
+            let aberto = self.aberto(&id);
+            if !aberto { mundo::limpar(&dir); }
             if compila {
                 // O erro da última tentativa fica na tela, mesmo que o desenho antigo continue valendo.
                 let erro = self.mapas.remove(&id).filter(|m| m.0 == "erro").map(|m| m.2);
                 self.mapas.insert(id.clone(), (if mundo::mapa_pronto(&dir, &jogo, formato) { "pronto" } else if erro.is_some() { "erro" } else { "falta" }, 0., erro.unwrap_or_default()));
             }
-            if mundo::pronto(&dir, &jogo, idioma, formato) { self.abrir_mundo(&id); continue; }
+            match depois(mundo::pronto(&dir, &jogo, idioma, formato), aberto) { Depois::Abre => { self.abrir_mundo(&id); continue; } Depois::Espera => continue, Depois::Prepara => {} }
             self.preparo.insert(id.clone(), ("preparando", if compila { tr("Lendo os itens e as fogueiras do jogo instalado. Leva alguns segundos.") } else { tr("Lendo o mapa e os itens do jogo instalado. Leva um ou dois minutos e só acontece quando o jogo atualiza.") }.into()));
             let p = ponte.clone();
             thread::spawn(move || { let r = mundo::preparar(&extrator, &jogo, idioma, formato, &dir, !compila); let _ = p.manda(Msg::Mundo(id, r)); });

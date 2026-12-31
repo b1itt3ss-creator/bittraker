@@ -137,11 +137,11 @@ impl Minimapa {
         let a = self.alvos.atual.as_ref()?;
         self.d.marcas.iter().find_map(|(nv, l)| l.iter().find(|m| a.e([m.0, m.1, m.2], &m.5)).map(|m| (a.clone(), m.3.first().copied().unwrap_or(0), nv.clone())))
     }
-    /// A câmera que mostra o que está no meio do minimapa. Sem uma que bata, nada é desenhado no mundo.
+    /// A câmera mais perto de quem joga. Ela se solta do personagem quando a pessoa olha em volta; longe demais, é de outra cena, e nada é desenhado no mundo.
     fn camera(&self) -> Option<Camera> {
         let (eu, _) = self.eu.as_ref()?;
         let c = crate::osiris::CAMERAS.lock().ok()?;
-        c.iter().filter_map(|o| Camera::ler(*o)).map(|c| ((c.meio[0] - eu[0]).hypot(c.meio[2] - eu[1]), c)).filter(|c| c.0 < 3.).min_by(|a, b| a.0.total_cmp(&b.0)).map(|c| c.1)
+        c.iter().filter_map(|o| Camera::ler(*o)).map(|c| ((c.meio[0] - eu[0]).hypot(c.meio[2] - eu[1]), c)).filter(|c| c.0 < 80.).min_by(|a, b| a.0.total_cmp(&b.0)).map(|c| c.1)
     }
     /// Quanto há e quanto já foi feito de cada categoria no nível.
     fn conta(&mut self, nivel: &str) {
