@@ -136,6 +136,13 @@ pub fn ler(d: &Path) -> R<Vec<Personagem>> {
 }
 
 #[cfg(test)]
+pub fn mundo_de_teste(nome: &str) -> Personagem {
+    let s = Arc::new(Sinais { feitos: ["i:scrap".to_string()].into(), mortes: [("pest".to_string(), 5)].into() });
+    let p = Personagem { chave: nome.into(), nome: nome.into(), itens: vec!["scrap".into()], sinais: Some(s.clone()), ..Default::default() };
+    MUNDOS.lock().unwrap().push((p.clone(), s));
+    p
+}
+#[cfg(test)]
 mod testes {
     use super::*;
     #[test]
@@ -148,8 +155,7 @@ mod testes {
     /// O jogo aberto soma ao save do mundo dele, e o save continua como estava.
     #[test]
     fn jogo_aberto() {
-        let s = Arc::new(Sinais { feitos: ["i:scrap".to_string()].into(), mortes: [("pest".to_string(), 5)].into() });
-        *MUNDOS.lock().unwrap() = vec![(Personagem { chave: "Meu Mundo".into(), nome: "Meu Mundo".into(), itens: vec!["scrap".into()], sinais: Some(s.clone()), ..Default::default() }, s.clone())];
+        let s = mundo_de_teste("Meu Mundo").sinais.unwrap();
         let p = vivo(b"meu mundo\ni:Pipe\nw:Office_Done\nk:Pest/61\na:Facility_Pens.No_C_1").unwrap();
         let t = |c: &str| p.sinais.as_ref().unwrap().tem(c, "");
         assert!(p.itens == ["pipe", "scrap"] && t("w:Office_Done") && t("k:pest/60") && t("a:Facility_Pens.No_C_1") && !t("k:pest/62"));

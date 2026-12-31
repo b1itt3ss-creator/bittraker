@@ -269,7 +269,9 @@ impl Tracker {
         let chave = novo.as_ref().map(|n| n.1.chave.clone()).filter(|k| self.aberto.as_ref().is_none_or(|a| a.1.chave != *k) && self.view["personagem"]["chave"] != k.as_str());
         self.aberto = novo;
         if let Some(k) = chave { self.select(&k); return true; }
-        (!self.firme.is_null() && self.mostra(true)) || salvou
+        if !self.firme.is_null() { self.mostra(true); }
+        // Um objeto do cenário só aparece no mapa: ele muda mesmo quando a lista de passos e os itens ficam iguais.
+        true
     }
     /// Junta o que o save confirma com o que o jogo aberto diz.
     fn mostra(&mut self, log: bool) -> bool {
@@ -385,6 +387,24 @@ fn etapas(p: &Value) -> Vec<Value> {
         }
     }
     l
+}
+/// Pegar um objeto solto do cenário não muda passo nem item, e mesmo assim o mapa tem de ser refeito na hora.
+#[test]
+fn objeto_do_cenario() {
+    let d = std::env::temp_dir().join(format!("bittraker-sinais-{}", std::process::id()));
+    fs::create_dir_all(&d).unwrap();
+    let c = crate::leitores::abioticfactor::mundo_de_teste("Mundo do objeto");
+    let fonte = Fonte { leitor: None, save: None, selos: d.join("nada"), root: d.clone(), appid: 1, id: "abioticfactor".into(), conta_do_save: false };
+    let mut t = Tracker { overlay_file: d.join("overlay.json"), fonte, id: "abioticfactor".into(), data: json!({ "appid": 1, "leitor": "abioticfactor" }), state: State::default(), appid: 1, seen: vec![], faltou: 0, chars: vec![c], ach: vec![], error: None, view: Value::Null,
+        firme: Value::Null, vivo: None, aberto: None, pendentes: BTreeMap::new(), escrito: RefCell::default(), visual: (false, json!({})) };
+    t.absorb(); t.firme = t.build(None, false); t.mostra(false);
+    let tem = |t: &Tracker| t.atual().unwrap().0.sinais.as_ref().unwrap().tem("a:Sala.Chave_C_1", "");
+    assert!(t.sinais(Some(b"Mundo do objeto\ni:scrap".to_vec())) && !tem(&t));
+    let antes = t.view.clone();
+    // Só o objeto mudou: a tela fica igual, e o aviso vai do mesmo jeito.
+    assert!(t.sinais(Some(b"Mundo do objeto\ni:scrap\na:Sala.Chave_C_1".to_vec())) && tem(&t) && t.view == antes);
+    assert!(!t.sinais(Some(b"Mundo do objeto\ni:scrap\na:Sala.Chave_C_1".to_vec())));
+    let _ = fs::remove_dir_all(d);
 }
 #[test]
 fn etapas_e_situacao() {
