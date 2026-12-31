@@ -58,7 +58,7 @@ pub fn iniciar(dados: PathBuf) {
             if id == "darksouls1" { do_um = a.and_then(|_| darksouls1::marcas()); }
             volta += 1;
             let (marcas, bloco) = if id == "darksouls1" { (do_um.as_ref().map(|m| (m.as_ptr() as usize, m.len())), 64) } else { (a.and(lista.as_ref()).filter(|l| !l.is_empty()).map(|l| (l.as_ptr() as usize, l.len() * 4)), 4) };
-            canal.manda(Cab { magica: 0, vez: 0, blocos: 0, mapa, pos, nome }, marcas, bloco, &a.filter(|_| id == "darksouls1").and_then(|_| darksouls1::itens()).unwrap_or_default());
+            canal.manda(Cab { magica: 0, vez: 0, blocos: 0, mapa, pos, nome }, marcas, bloco, &a.and_then(|_| if id == "darksouls1" { darksouls1::itens() } else { darksouls2::itens() }).unwrap_or_default());
             if a.is_some() { vezes += 1; if vezes == 20 { anota(&conta()); } }
             thread::sleep(Duration::from_millis(250));
         }

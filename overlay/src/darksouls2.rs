@@ -97,7 +97,8 @@ fn lembrados(b: &[u8], carregados: &[u32]) -> Option<Vec<u32>> {
 }
 /// Fogueiras acesas: o número de cada uma e um byte com o primeiro bit ligado.
 fn acesas(b: &[u8]) -> Vec<u32> { b.chunks_exact(0x18).filter(|f| f[2] & 1 == 1).map(|f| u16::from_le_bytes([f[0], f[1]]) as u32).filter(|i| *i != 0).collect() }
-/// Fogueiras acesas e itens do chão já pegos, como estão agora: os mesmos números que o leitor do save tira. Se algo não estiver como se espera, nada, e vale o save.
+include!("../../nucleo/src/leitores/darksouls2_chefes.rs");
+/// Fogueiras acesas, chefes vencidos e itens do chão já pegos, como estão agora: os mesmos números que o leitor do save tira. Se algo não estiver como se espera, nada, e vale o save.
 pub fn marcas() -> Option<Vec<u32>> {
     let f = de(&[0x70, 0x58])?;
     let (l, n): (usize, u32) = (ler(f + 0x20)?, ler(f + 0x28)?);
@@ -105,6 +106,9 @@ pub fn marcas() -> Option<Vec<u32>> {
     let b = copia(l, n as usize * 0x18);
     if b.is_empty() { return None; }
     let mut v = acesas(&b);
+    let b = copia(de(&[0x70, 0x28, 0x10])? + 8, CONTADORES * 4);
+    if b.is_empty() { return None; }
+    v.extend(vencidos(&b));
     let (mundo, guarda) = (de(&[0x38, 8])?, de(&[0x38, 0x1f8])?);
     let quantos: i16 = ler(mundo + 0x1b6)?;
     let mut carregados = vec![];
@@ -121,6 +125,30 @@ pub fn marcas() -> Option<Vec<u32>> {
     v.sort_unstable();
     v.dedup();
     Some(v)
+}
+
+// ---- o que você tem
+/// A mochila: 3840 lugares de 0x28 bytes, com o número do item em +0x14, e a roda dos que estão livres.
+const LUGAR: usize = 0x28;
+const LUGARES: usize = 0xf00;
+const LIVRES: usize = 0x25828;
+/// O número de cada item da mochila. A quantidade não é lida: sai sempre 1.
+pub fn itens() -> Option<Vec<[u32; 2]>> {
+    let m = de(&[0xa8, 0x10, 0x10, 0x10])? + LUGAR;
+    let b = copia(m, LUGARES * LUGAR);
+    if b.is_empty() { return None; }
+    na_mochila(&b, m, ler(m - LUGAR + LIVRES)?)
+}
+/// `m`: onde `b` estava na memória. `livre`: um dos lugares livres; cada um aponta o seguinte.
+fn na_mochila(b: &[u8], m: usize, livre: usize) -> Option<Vec<[u32; 2]>> {
+    let mut vagos = vec![false; b.len() / LUGAR];
+    let mut p = livre;
+    while p != 0 {
+        let o = p.checked_sub(m).filter(|o| o % LUGAR == 0 && o / LUGAR < vagos.len())?;
+        if std::mem::replace(&mut vagos[o / LUGAR], true) { break; }
+        p = u64::from_le_bytes(b[o..o + 8].try_into().unwrap()) as usize;
+    }
+    Some(b.chunks_exact(LUGAR).zip(vagos).filter(|x| !x.1).map(|x| n4(x.0, 0x14)).filter(|i| *i != 0 && *i != u32::MAX).map(|i| [i, 1]).collect())
 }
 
 // ---- a janela sem bordas no menu de vídeo
@@ -184,6 +212,18 @@ fn volta_completa() {
 #[cfg(test)]
 mod testes_do_feito {
     use super::*;
+    /// Quatro lugares: dois em uso e dois livres em roda, um deles com o item que saiu dali.
+    #[test]
+    fn mochila() {
+        let (m, mut b) = (0x1000, vec![0u8; 4 * LUGAR]);
+        let mut poe = |k: usize, outro: usize, item: u32| { b[k * LUGAR..k * LUGAR + 8].copy_from_slice(&(outro as u64).to_le_bytes()); b[k * LUGAR + 0x14..k * LUGAR + 0x18].copy_from_slice(&item.to_le_bytes()); };
+        poe(0, 0, 60360000); poe(1, m + 3 * LUGAR, 999); poe(2, 0, 1210000); poe(3, m + LUGAR, 0);
+        assert_eq!(na_mochila(&b, m, m + LUGAR).unwrap(), [[60360000, 1], [1210000, 1]]);
+        assert_eq!(na_mochila(&b, m, 0).unwrap().len(), 3);
+        // Fora da mochila, a leitura está errada: vale o save.
+        assert!(na_mochila(&b, m, m + 4 * LUGAR).is_none() && na_mochila(&b, m, m + 4).is_none());
+        assert_eq!(vencidos(&[0u8; 128]), [0u32; 0]);
+    }
     /// Dois mapas lembrados, um deles carregado agora; no outro, um item pego e um não. Fogueira apagada com o bit do ascético não conta.
     #[test]
     fn feitos() {
