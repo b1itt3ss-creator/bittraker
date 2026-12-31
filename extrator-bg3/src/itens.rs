@@ -104,7 +104,13 @@ impl Itens {
         let raiz = if j.modelos.contains_key(&o.id) { &o.id } else { &o.pai };
         // Muitos livros e chaves dividem a mesma ficha: só ela não diz qual é.
         let chave = if !s.is_empty() && j.stats.get(s).is_some_and(|x| x.1.get("RootTemplate").is_some_and(|r| r == raiz)) { s } else { raiz };
-        let a = self.registra(j, o, s, chave.into())?;
+        // O exemplar pode ter nome e texto próprios, diferentes dos do modelo: aí é outro item.
+        let (nome, livro) = (j.nome(o)?, j.sobe(o, |o| o.livro.as_ref()));
+        // Arma e roupa seguem na ficha delas, que é a que a rota e as lojas citam, a não ser que o nome já seja outro.
+        let modelo = j.modelos.get(raiz).filter(|_| lugar(j, s).is_empty()).and_then(|m| Some((j.nome(m)?, j.sobe(m, |o| o.livro.as_ref()))));
+        let outro = if let Some(m) = modelo { m != (nome.clone(), livro) } else { self.m.get(chave).is_some_and(|x| x["n"] != nome.as_str()) };
+        let chave = if outro { format!("{raiz}:{nome}:{}", livro.map_or("", |l| l)) } else { chave.into() };
+        let a = self.registra(j, o, s, chave)?;
         if &o.id != raiz { self.objetos.insert(o.id.clone(), a.chave.clone()); }
         Some(a)
     }

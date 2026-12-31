@@ -211,7 +211,8 @@ pub fn montar(j: &Jogo) -> Result<(Vec<Camada>, Vec<String>, String), String> {
     for (k, l, como) in crate::extras::ONDE {
         if com_lugar.contains(*k) { continue; }
         let a = if j.stats.contains_key(*k) { itens.stat(j, k) } else { j.modelos.get(*k).and_then(|o| itens.objeto(j, o)) };
-        if let Some(a) = a { marcas.push(json!({ "g": [a.cat], "f": [], "n": itens.m[&a.chave]["n"], "p": null, "l": tr(l), "nota": tr(como), "i": [[a.chave, 1, null, 1]] })); }
+        // Já visto com a chave que a lista cita: é esse, mesmo que o modelo tenha outro nome.
+        if let Some(a) = a { let c = if itens.m.contains_key(*k) { k.to_string() } else { a.chave }; marcas.push(json!({ "g": [a.cat], "f": [], "n": itens.m[&c]["n"], "p": null, "l": tr(l), "nota": tr(como), "i": [[c, 1, null, 1]] })); }
     }
     let missoes = missoes(j, &mut itens, &onde, &mut chaves, &mut marcas);
     for (k, v) in vende { itens.m.get_mut(&k).unwrap()["v"] = v.into_iter().map(|(l, a)| json!([l, a])).collect(); }

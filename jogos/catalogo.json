@@ -1,7 +1,7 @@
 [
   { "id": "eldenring", "versao": "1.0.3", "programa": "0.1.2", "dados": 5, "nome": "Elden Ring", "appid": 1245620, "cor": "#e6b965", "espaco": 85, "resumo": "As 42 conquistas, com a rota do que falta e o save lido sozinho.",
     "traz": ["Mapa interativo dentro do jogo", "Itens e coleções", "Overlay com o próximo passo", "Abre offline, sem o anti-cheat"] },
-  { "id": "baldursgate3", "versao": "1.0.1", "programa": "0.1.2", "dados": 2, "nome": "Baldur's Gate 3", "appid": 1086940, "cor": "#5fb0f5", "espaco": 200, "resumo": "As 54 conquistas, com a rota do que falta e o save lido sozinho.",
+  { "id": "baldursgate3", "versao": "1.0.2", "programa": "0.1.2", "dados": 3, "nome": "Baldur's Gate 3", "appid": 1086940, "cor": "#5fb0f5", "espaco": 200, "resumo": "As 54 conquistas, com a rota do que falta e o save lido sozinho.",
     "traz": ["Mapa interativo dentro do jogo", "Itens e coleções", "Overlay com o próximo passo", "Abre direto, sem o launcher da Larian"] },
   { "id": "abioticfactor", "versao": "1.0.1", "programa": "0.1.2", "dados": 1, "nome": "Abiotic Factor", "appid": 427410, "cor": "#5feedb", "espaco": 330, "resumo": "As 53 conquistas, com a rota do que falta e o save lido sozinho.",
     "traz": ["Mapa interativo dentro do jogo", "Itens e coleções", "Overlay com o próximo passo", "Abre direto no jogo"] },
