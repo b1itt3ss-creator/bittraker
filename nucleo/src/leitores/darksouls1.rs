@@ -31,13 +31,29 @@ const OBJETOS: [(u32, u32); 71] = [
     (1210820, 11210001), (1210840, 11210002), (1210401, 11210004),
 ];
 
+/// Quantas das primeiras de `OBJETOS` são fogueiras.
+const FOGUEIRAS: usize = 44;
+
 /// O número da flag é grupo, área, milhar e o resto, como em 5 101 0 230. As flags ficam em palavras de 32 bits, com a primeira no bit mais alto.
+fn lugar(f: u32) -> Option<(usize, u8)> {
+    let grupo = match f / 10_000_000 { 0 => 0, 1 => 0x500, 5 => 0x5f00, 6 => 0xb900, 7 => 0x11300, _ => return None };
+    let area = AREAS.iter().position(|a| *a == f / 10_000 % 1000)?;
+    let n = (f % 1000) as usize;
+    Some((grupo + area * 0x500 + (f / 1000 % 10) as usize * 128 + n / 32 * 4 + 3 - n % 32 / 8, 0x80 >> (n % 8)))
+}
 pub fn tem(bits: &[u8], f: u32) -> bool {
     let f = OBJETOS.iter().find(|o| o.0 == f).map_or(f, |o| o.1);
-    let grupo = match f / 10_000_000 { 0 => 0, 1 => 0x500, 5 => 0x5f00, 6 => 0xb900, 7 => 0x11300, _ => return false };
-    let Some(area) = AREAS.iter().position(|a| *a == f / 10_000 % 1000) else { return false };
-    let n = (f % 1000) as usize;
-    bits.get(grupo + area * 0x500 + (f / 1000 % 10) as usize * 128 + n / 32 * 4 + 3 - n % 32 / 8).is_some_and(|b| b >> (7 - n % 8) & 1 == 1)
+    lugar(f).is_some_and(|(i, b)| bits.get(i).is_some_and(|x| x & b != 0))
+}
+/// A flag da fogueira fica desligada nas que já vêm acesas: a do Santuário e, no NG+, as dos ciclos anteriores. Quem diz se ela está
+/// acesa é o nível, que passa de um ciclo para o outro: 0 apagada, 10 acesa, 20 a 40 atiçada. A lista tem 11, o número da fogueira,
+/// o nível e quatro bytes de outra coisa. As acesas ligam aqui a flag delas.
+fn fogueiras(s: &[u8], bits: &mut [u8]) {
+    for (id, f) in &OBJETOS[..FOGUEIRAS] {
+        let marca = [11u32.to_le_bytes(), id.to_le_bytes()].concat();
+        let nivel = s.windows(12).find(|w| w[..8] == marca[..]).map_or(0, |w| u32::from_le_bytes([w[8], w[9], w[10], w[11]]));
+        if let (1..=100, Some((i, b))) = (nivel, lugar(*f)) && let Some(x) = bits.get_mut(i) { *x |= b; }
+    }
 }
 /// Arma e armadura levam no número a infusão e o reforço.
 fn nome(tipo: u32, id: u32) -> Option<String> { Some(match tipo >> 28 { 0 => format!("w{}", id / 1000 * 1000), 1 => format!("a{}", id / 1000 * 1000), 2 => format!("r{id}"), 4 => format!("g{id}"), _ => return None }) }
@@ -51,7 +67,8 @@ fn personagem(s: &[u8]) -> R<Personagem> {
     }
     // O cabeçalho diz onde começa cada pedaço, contando depois dos quatro primeiros bytes.
     let em = |c: usize| -> R<usize> { Ok(u32at(s, c)? as usize + 4) };
-    let bits = bytes(s, em(0x38)?, u32at(s, 0x3c)? as usize)?.to_vec();
+    let mut bits = bytes(s, em(0x38)?, u32at(s, 0x3c)? as usize)?.to_vec();
+    fogueiras(bytes(s, em(0x50)?, u32at(s, 0x54)? as usize)?, &mut bits);
     // Teste: as marcas do save não contam.
     #[cfg(feature = "sem-save")]
     let bits = vec![0u8; bits.len()];
@@ -101,6 +118,15 @@ mod testes {
         // O Demônio do Asilo é a flag 16.
         b[1] = 0x80;
         assert!(super::tem(&b, 1810800) && super::tem(&b, 16) && !super::tem(&b, 1800800));
+    }
+    #[test]
+    fn fogueira_acesa() {
+        let mut s = vec![0u8; 9];
+        for (id, nivel) in [(1021960u32, 40u32), (1011962, 20), (1301961, 0)] { for n in [11, id, nivel, 0x10100, 0] { s.extend(n.to_le_bytes()); } }
+        let mut b = vec![0u8; 0x16d01];
+        super::fogueiras(&s, &mut b);
+        assert!(super::tem(&b, 1021960) && super::tem(&b, 1011962) && !super::tem(&b, 1301961));
+        assert_eq!(b.iter().map(|x| x.count_ones()).sum::<u32>(), 2);
     }
     /// Confere com um save de verdade: `DS1_SAVE=…\DRAKS0005.sl2`.
     #[test]

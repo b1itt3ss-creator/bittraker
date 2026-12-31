@@ -48,15 +48,16 @@ pub fn iniciar(dados: PathBuf) {
     anota("esperando um personagem");
     thread::spawn(move || {
         let Some(mut canal) = Canal::novo() else { return };
-        let (mut vezes, mut volta, mut lista) = (0, 0u32, None::<Vec<u32>>);
+        let (mut vezes, mut volta, mut lista, mut do_um) = (0, 0u32, None::<Vec<u32>>, None::<Vec<u8>>);
         loop {
             // No menu inicial não há personagem com nome.
             let a = agora().filter(|a: &([f32; 3], u32, [u16; 16])| a.2[0] != 0 && a.0.iter().all(|x| x.is_finite() && x.abs() < 1e5));
             let (pos, mapa, nome) = a.map_or(([0.; 4], 0, [0; 16]), |(p, m, n)| ([p[0], p[1], p[2], direcao()], m, n));
             // As do II são montadas aqui, uma vez por segundo.
             if id == "darksouls2" && volta % 4 == 0 { lista = a.and_then(|_| darksouls2::marcas()); }
+            if id == "darksouls1" { do_um = a.and_then(|_| darksouls1::marcas()); }
             volta += 1;
-            let (marcas, bloco) = if id == "darksouls1" { (a.and_then(|_| darksouls1::marcas()), 64) } else { (a.and(lista.as_ref()).filter(|l| !l.is_empty()).map(|l| (l.as_ptr() as usize, l.len() * 4)), 4) };
+            let (marcas, bloco) = if id == "darksouls1" { (do_um.as_ref().map(|m| (m.as_ptr() as usize, m.len())), 64) } else { (a.and(lista.as_ref()).filter(|l| !l.is_empty()).map(|l| (l.as_ptr() as usize, l.len() * 4)), 4) };
             canal.manda(Cab { magica: 0, vez: 0, blocos: 0, mapa, pos, nome }, marcas, bloco, &[]);
             if a.is_some() { vezes += 1; if vezes == 20 { anota(&conta()); } }
             thread::sleep(Duration::from_millis(250));

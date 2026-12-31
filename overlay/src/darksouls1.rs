@@ -13,8 +13,33 @@ const CAMERAS: usize = 0x1c7_a488;
 const MARCAS: usize = 0x1c7_c5f0;
 /// Quantos bytes de marcas há, na mesma ordem do save.
 const TANTAS: usize = 0x1_6d00;
-/// Fogueiras, chefes e itens pegos, como estão agora: onde começam e quantos bytes têm.
-pub fn marcas() -> Option<(usize, usize)> { ler::<usize>(ler::<usize>(base() + MARCAS)?).filter(|p| *p != 0).map(|p| (p, TANTAS)) }
+const FOGUEIRAS: usize = 0x1c8_a9a0;
+/// As áreas, na ordem em que as marcas as guardam.
+const AREAS: [u32; 18] = [0, 100, 101, 102, 110, 120, 121, 130, 131, 132, 140, 141, 150, 151, 160, 170, 180, 181];
+/// A marca que os scripts do jogo dão a cada fogueira: o byte e o bit dela.
+fn da_fogueira(id: u32) -> Option<(usize, u8)> {
+    let (area, n) = (id / 1000 % 1000, id % 1000);
+    let n = match (area, n) { (211, 950) => 992, (211, 963) => 984, (211, 961) => 976, (211, 962) => 968, (_, 950) => 920, (_, 960..=964) => 992 - (n - 960) * 8, _ => return None } as usize;
+    // 1211963 é da área 12_1.
+    Some((0x500 + AREAS.iter().position(|a| *a == id / 10_000)? * 0x500 + n / 32 * 4 + 3 - n % 32 / 8, 0x80 >> (n % 8)))
+}
+/// Fogueiras, chefes e itens pegos, como estão agora. A marca não conta as fogueiras que já vêm acesas: quem diz é o nível
+/// (0 apagada), numa lista à parte, com o número em +8 e o nível em +C.
+pub fn marcas() -> Option<Vec<u8>> {
+    let p = ler::<usize>(ler::<usize>(base() + MARCAS)?).filter(|p| *p != 0)?;
+    let mut m = vec![0u8; TANTAS];
+    if !crate::eldenring::copia(p, m.as_mut_ptr(), TANTAS) { return None; }
+    if let Some(lista) = (|| ler::<usize>(ler::<usize>(ler::<usize>(base() + FOGUEIRAS)?.checked_add(0xb68)?)?.checked_add(0x28)?))() {
+        let mut e = ler::<usize>(lista);
+        for _ in 0..80 {
+            let Some(no) = e.filter(|e| *e != lista) else { break };
+            let Some([id, nivel]) = no.checked_add(0x10).and_then(ler::<usize>).and_then(|i| i.checked_add(8)).and_then(ler::<[u32; 2]>) else { break };
+            if (1..=100).contains(&nivel) && let Some((i, b)) = da_fogueira(id) { m[i] |= b; }
+            e = ler(no);
+        }
+    }
+    Some(m)
+}
 
 fn jogador() -> Option<usize> { ler::<usize>(ler::<usize>(base() + MUNDO)?.checked_add(0x68)?).filter(|p| *p != 0) }
 /// Leste, altura e norte.
@@ -38,3 +63,20 @@ pub fn olho() -> Option<Olho> { let p = posicao()?; let (m, a) = camera(p)?; Som
 pub fn agora() -> Option<([f32; 3], u32, [u16; 16])> { Some((posicao()?, mapa()?, nome()?)) }
 /// O que foi lido, para o registro.
 pub fn conta() -> String { let p = posicao(); format!("posição {p:?}, mapa {:x?}, câmera {:?}", mapa(), p.and_then(camera)) }
+
+#[cfg(test)]
+mod testes {
+    /// As marcas daqui e as que o Bittraker usa no save são as mesmas.
+    #[test]
+    fn marca_das_fogueiras() {
+        let t = include_str!("../../nucleo/src/leitores/darksouls1.rs");
+        let t = &t[t.find("// Fogueiras.").unwrap()..t.find("// Chefes.").unwrap()];
+        let pares: Vec<Vec<u32>> = t.split('(').skip(1).map(|p| p.split(')').next().unwrap().split(", ").map(|n| n.parse().unwrap()).collect()).collect();
+        assert_eq!(pares.len(), 44);
+        for p in pares {
+            let n = (p[1] % 1000) as usize;
+            let area = super::AREAS.iter().position(|a| *a == p[1] / 10_000 % 1000).unwrap();
+            assert_eq!(super::da_fogueira(p[0]), Some((0x500 + area * 0x500 + n / 32 * 4 + 3 - n % 32 / 8, 0x80 >> (n % 8))), "{p:?}");
+        }
+    }
+}

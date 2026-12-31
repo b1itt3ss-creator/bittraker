@@ -7,7 +7,7 @@ use crate::eldenring::ler;
 use crate::{bussola::VERDE, pinos, tema, Fontes, BRANCO, FUNDO};
 use hudhook::imgui::{FontId, TextureId, Ui};
 use hudhook::windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
-use hudhook::windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetCursorInfo, CURSORINFO};
+use hudhook::windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetCursorInfo, GetWindowRect, CURSORINFO};
 use hudhook::RenderContext;
 use idioma::{tf, tr};
 use serde::Deserialize;
@@ -233,7 +233,9 @@ impl Conversa {
         self.viva.is_some()
     }
 }
-fn cursor() -> bool { let mut c = CURSORINFO { cbSize: size_of::<CURSORINFO>() as u32, ..Default::default() }; unsafe { GetCursorInfo(&mut c) }.is_ok() && c.flags.0 != 0 }
+fn cursor() -> bool { let mut c = CURSORINFO { cbSize: size_of::<CURSORINFO>() as u32, ..Default::default() }; unsafe { GetCursorInfo(&mut c) }.is_ok() && c.flags.0 != 0 && (!crate::souls::aqui() || na_janela(c.ptScreenPos.x, c.ptScreenPos.y)) }
+/// Nos Dark Souls o cursor só é de um menu em cima do jogo: noutro monitor ele aparece sempre.
+fn na_janela(x: i32, y: i32) -> bool { let mut r = Default::default(); unsafe { GetWindowRect(GetForegroundWindow(), &mut r) }.is_err() || (r.left..r.right).contains(&x) && (r.top..r.bottom).contains(&y) }
 
 impl Guia {
     /// Se uma letra apertada agora é texto, e não um comando. Com o mapa aberto, sempre é comando.
