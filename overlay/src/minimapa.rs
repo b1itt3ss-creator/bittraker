@@ -286,6 +286,8 @@ impl Minimapa {
                 lista.add_circle(p, 2.5 * e, escuro).filled(true).build();
             } else { seta(p, tm.cor); }
         }
+        // Só pode haver uma lista de desenho destas por vez, e o ponto no mundo pede a dele.
+        drop(lista);
         // No mundo, por cima do jogo: só com o minimapa na tela, que é quando se anda.
         if self.tela == Tela::Minimapa && let Some((a, cat, nv)) = &alvo && let Some((eu, _)) = self.eu.as_ref().filter(|x| x.1 == *nv) && let Some(c) = self.camera() {
             let (m, alto) = ((a.p[0] - eu[0]).hypot(a.p[2] - eu[1]), a.p[1] - c.meio[1]);
@@ -321,6 +323,45 @@ pub fn ficha(ui: &Ui, fontes: Option<Fontes>, ms: &[(&str, &str)], p: [f32; 2], 
 
 #[cfg(test)]
 mod teste {
+    use super::*;
+    /// Uma câmera como o jogo guarda, a 13 m de `p`, olhando para ele de cima.
+    fn camera(p: [f32; 3]) -> Vec<u8> {
+        let olho = [p[0], p[1] + 10., p[2] - 8.];
+        let d = 164f32.sqrt();
+        let (r, u, f) = ([1f32, 0., 0.], [0f32, 8. / d, 10. / d], [0f32, -10. / d, 8. / d]);
+        let mut b = vec![0u8; 0x1d0];
+        let mut poe = |o: usize, x: f32| b[o..o + 4].copy_from_slice(&x.to_le_bytes());
+        for i in 0..3 { poe(0x4c + i * 4, p[i]); poe(0x100 + i * 4, olho[i]); for (k, e) in [(0, r[i]), (1, u[i] * 1.78), (3, f[i])] { poe(0x190 + i * 16 + k * 4, e); } }
+        for (k, e) in [(0, r), (1, u.map(|x| x * 1.78)), (3, f)] { poe(0x190 + 48 + k * 4, -(0..3).map(|i| e[i] * olho[i]).sum::<f32>()); }
+        b
+    }
+    /// O jogo caiu aqui em 2026-12-31: o primeiro quadro com um item marcado e a câmera achada pedia uma lista de desenho que já estava em uso.
+    #[test]
+    fn ponto_no_mundo() {
+        let dir = std::env::temp_dir().join(format!("bittraker-ponto-{}", std::process::id())).join("baldursgate3");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("passos.json"), r#"{"quem":"x","lados":{},"passos":{},"marcas":{"BGO_Main_A":[[3,40,22,[0],0,"Livro",""],[900,40,22,[0],0,"Longe",""]]}}"#).unwrap();
+        let b = camera([1.7, 40.6, 19.5]);
+        *crate::osiris::CAMERAS.lock().unwrap() = vec![b.as_ptr() as usize];
+        let mut m = Minimapa::novo(dir.clone());
+        let mut ctx = hudhook::imgui::Context::create();
+        ctx.set_ini_filename(None);
+        ctx.io_mut().display_size = [1920., 1080.];
+        ctx.fonts().build_rgba32_texture();
+        // Desenha dois quadros e conta o que há em volta do lugar do item no mundo.
+        let mut quadro = |m: &mut Minimapa, amostra: u8, q: [f32; 2]| { let mut n = 0; for _ in 0..2 { m.amostra = amostra; ctx.io_mut().delta_time = 1. / 60.; m.desenha(ctx.new_frame(), None, None, true); n = ctx.render().draw_lists().flat_map(|l| l.vtx_buffer().iter().map(|v| v.pos).collect::<Vec<_>>()).filter(|p| (p[0] - q[0]).hypot(p[1] - q[1]) < 25.).count(); } n };
+        let ([x, y], frente) = Camera::ler(b.as_ptr() as usize).unwrap().ve([3., 40., 22.]);
+        let q = [960. * (1. + x), 540. * (1. + y)];
+        assert!(frente > 1. && q[0] > 100. && q[0] < 1500. && q[1] > 100. && q[1] < 980., "{q:?}");
+        assert_eq!(quadro(&mut m, 1, q), 0, "sem item marcado");
+        m.alvos.clica(Alvo { c: 0, p: [3., 40., 22.], n: "Livro".into(), ja: false });
+        assert!(quadro(&mut m, 1, q) > 0, "marcado: o ponto está no mundo");
+        quadro(&mut m, 2, q);
+        m.alvos.clica(Alvo { c: 0, p: [900., 40., 22.], n: "Longe".into(), ja: false });
+        quadro(&mut m, 1, q); quadro(&mut m, 2, q);
+        crate::osiris::CAMERAS.lock().unwrap().clear();
+        let _ = std::fs::remove_dir_all(dir.parent().unwrap());
+    }
     /// O meio do minimapa volta à posição do grupo, e o passo cai do lado certo.
     #[test]
     fn conta_de_volta() {

@@ -56,6 +56,22 @@ struct Hud { arquivo: PathBuf, /** A última vez que o Esc era da pesquisa. */ p
 #[derive(Clone, Copy)]
 pub struct Fontes { normal: FontId, titulo: FontId, forte: FontId, pequena: FontId }
 
+/// Desenha uma parte do overlay. Se ela falhar, só ela é desligada: um erro que saísse daqui fecharia o jogo.
+fn protege(arquivo: &std::path::Path, f: impl FnOnce()) -> bool {
+    let Err(e) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) else { return true };
+    let t = e.downcast_ref::<String>().cloned().or_else(|| e.downcast_ref::<&str>().map(|t| t.to_string())).unwrap_or_default();
+    let _ = fs::write(arquivo.with_extension("falha"), t);
+    false
+}
+#[cfg(test)]
+#[test]
+fn falha_no_desenho_nao_sai() {
+    let a = std::env::temp_dir().join(format!("bittraker-falha-{}.json", std::process::id()));
+    assert!(protege(&a, || {}) && !protege(&a, || panic!("lista {}", 1)));
+    assert_eq!(fs::read_to_string(a.with_extension("falha")).unwrap(), "lista 1");
+    let _ = fs::remove_file(a.with_extension("falha"));
+}
+
 // FontId guarda um ponteiro, mas o Hud só é usado na thread de desenho do jogo.
 unsafe impl Send for Hud {}
 unsafe impl Sync for Hud {}
@@ -234,12 +250,12 @@ impl ImguiRenderLoop for Hud {
         let destaque = tm.cor;
         let (mapa, passos) = (self.liga("mapa"), self.liga("passos"));
         let id = self.dados.passos.get(self.passo).filter(|_| passos).map(|p| chave(&p.id));
-        if let Some(m) = &mut self.mini { m.desenha(ui, fontes, id.as_deref(), mapa); }
+        if let Some(m) = &mut self.mini && !protege(&self.arquivo, || m.desenha(ui, fontes, id.as_deref(), mapa)) { self.mini = None; }
         if let Some(g) = &mut self.guia {
             if g.tecla.is_empty() { g.tecla = self.dados.teclas.as_ref().map_or("F7".into(), |t| t[0].clone()); }
             // Desligado no tracker com o mapa aberto: fecha.
             if !mapa && g.aberto { g.abre(None); }
-            g.desenha(ui, fontes, id.as_deref(), passos && self.modo != Modo::Oculto, mapa, e);
+            if !protege(&self.arquivo, || g.desenha(ui, fontes, id.as_deref(), passos && self.modo != Modo::Oculto, mapa, e)) { self.guia = None; return; }
             // O mapa ocupa a tela toda. Num menu do jogo ou carregando, nada por cima.
             if g.aberto || g.do_jogo.is_some() || !g.jogando { return; }
         }
