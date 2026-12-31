@@ -1,7 +1,7 @@
 //! O item que a pessoa escolheu no mapa: fica marcado no mundo, com o mesmo ícone do mapa, até ser pego ou ela tirar.
 //! É à parte do passo da rota. Um por personagem, guardado num arquivo do tracker.
 use crate::pinos::metros;
-use crate::{Fontes, BRANCO};
+use crate::{bussola::VERDE, Fontes, BRANCO};
 use hudhook::imgui::{DrawListMut, TextureId, Ui};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -10,7 +10,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
-pub struct Alvo { pub p: [f32; 3], pub n: String, /** Já estava feito quando foi escolhido (uma viagem já liberada, por exemplo): fica até ela tirar. */ #[serde(default)] pub ja: bool }
+pub struct Alvo { /** A folha do mapa onde ele está. */ #[serde(default)] pub c: usize, pub p: [f32; 3], pub n: String, /** Já estava feito quando foi escolhido (uma viagem já liberada, por exemplo): fica até ela tirar. */ #[serde(default)] pub ja: bool }
 impl Alvo { pub fn e(&self, p: [f32; 3], n: &str) -> bool { (0..3).all(|i| (self.p[i] - p[i]).abs() < 0.05) && self.n == n } }
 
 /// O escolhido de agora e o arquivo onde cada personagem tem o seu.
@@ -79,16 +79,23 @@ pub fn lugar(([x, y], frente): ([f32; 2], f32), [larg, alt]: [f32; 2], folga: f3
 }
 
 /// O item no mundo: o pino dele com a distância embaixo; fora da vista, o pino na borda com a seta.
-pub fn no_mundo(ui: &Ui, fontes: Option<Fontes>, onde: Lugar, m: f32, i: Icone, e: f32) {
+/// `verde`: um ponto redondo no lugar exato e a seta da mesma cor. `alto`: quanto ele está acima ou abaixo.
+pub fn no_mundo(ui: &Ui, fontes: Option<Fontes>, onde: Lugar, m: f32, alto: Option<String>, i: Icone, verde: bool, e: f32) {
     let d = ui.get_background_draw_list();
     let preto = |a: f32| [0., 0., 0., a];
-    let texto = |c: [f32; 2]| { let t = metros(m); let _f = fontes.map(|f| ui.push_font(f.pequena)); let c = [c[0] - ui.calc_text_size(&t)[0] / 2., c[1]]; for (a, b) in [(-1., 0.), (1., 0.), (0., -1.), (0., 1.), (1., 1.)] { d.add_text([c[0] + a * e, c[1] + b * e], preto(0.7), &t); } d.add_text(c, BRANCO, &t); };
+    let texto = |c: [f32; 2]| { let t = alto.as_ref().map_or_else(|| metros(m), |a| format!("{}, {a}", metros(m))); let _f = fontes.map(|f| ui.push_font(f.pequena)); let c = [c[0] - ui.calc_text_size(&t)[0] / 2., c[1]]; for (a, b) in [(-1., 0.), (1., 0.), (0., -1.), (0., 1.), (1., 1.)] { d.add_text([c[0] + a * e, c[1] + b * e], preto(0.7), &t); } d.add_text(c, BRANCO, &t); };
     match onde {
         // Ao lado do item, a marca não tapa o que se vai pegar.
+        Lugar::Vista(q) if verde => {
+            let a = if m < 2. { 0.45 } else { 1. };
+            for (r, cor) in [(9., preto(0.8 * a)), (7., [VERDE[0], VERDE[1], VERDE[2], a])] { d.add_circle(q, r * e, cor).filled(true).num_segments(32).build(); }
+            i.desenha(&d, [q[0], q[1] - 13. * e], 1.5 * e, a);
+            texto([q[0], q[1] + 12. * e]);
+        }
         Lugar::Vista(q) => { i.desenha(&d, q, 1.5 * e, if m < 2. { 0.45 } else { 1. }); texto([q[0], q[1] + 7. * e]); }
         Lugar::Borda(c, [dx, dy]) => {
             let s = |a: f32, b: f32| [c[0] + (dx * a - dy * b) * e, c[1] + (dy * a + dx * b) * e];
-            for (g, cor) in [(3., preto(0.75)), (0., BRANCO)] { d.add_triangle(s(13. + g * 1.6, 0.), s(-4. - g, 9. + g), s(-4. - g, -9. - g), cor).filled(true).build(); }
+            for (g, cor) in [(3., preto(0.75)), (0., if verde { VERDE } else { BRANCO })] { d.add_triangle(s(13. + g * 1.6, 0.), s(-4. - g, 9. + g), s(-4. - g, -9. - g), cor).filled(true).build(); }
             let q = [c[0] - dx * 32. * e, c[1] - dy * 38. * e + 16. * e];
             i.desenha(&d, q, 1.2 * e, 1.);
             texto([q[0], q[1] + 5. * e]);
@@ -99,7 +106,7 @@ pub fn no_mundo(ui: &Ui, fontes: Option<Fontes>, onde: Lugar, m: f32, i: Icone, 
 #[cfg(test)]
 mod testes {
     use super::*;
-    fn cofre() -> Alvo { Alvo { p: [-784., -88.5, 9.6], n: "Cofre".into(), ja: false } }
+    fn cofre() -> Alvo { Alvo { c: 0, p: [-784., -88.5, 9.6], n: "Cofre".into(), ja: false } }
     #[test]
     fn um_por_personagem_ate_ser_pego() {
         let f = std::env::temp_dir().join(format!("bittraker-alvo-{}.json", std::process::id()));
@@ -109,7 +116,7 @@ mod testes {
         a.progresso("v1", falta);
         a.clica(cofre());
         // Clicar em outro troca; no mesmo, tira.
-        let arma = Alvo { p: [-785.5, -88.5, 9.4], n: "Arma solta".into(), ja: false };
+        let arma = Alvo { c: 0, p: [-785.5, -88.5, 9.4], n: "Arma solta".into(), ja: false };
         a.clica(arma.clone()); assert_eq!(a.atual, Some(arma.clone()));
         a.clica(arma); assert_eq!(a.atual, None);
         a.clica(cofre());

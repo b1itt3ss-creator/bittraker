@@ -41,7 +41,7 @@ impl Corte {
 }
 /// Para mexer no mapa do tracker com o controle.
 #[derive(Default)]
-pub struct Mapa { /** Analógico esquerdo, de -1 a 1; positivo é para a direita e para baixo. */ pub anda: [f32; 2], /** Gatilhos: positivo aproxima. */ pub zoom: f32, /** LB e RB. */ pub andar: i32, /** B. */ pub fecha: bool }
+pub struct Mapa { /** Analógico esquerdo, de -1 a 1; positivo é para a direita e para baixo. */ pub anda: [f32; 2], /** Gatilhos: positivo aproxima. */ pub zoom: f32, /** LB e RB. */ pub andar: i32, /** B. */ pub fecha: bool, /** A. */ pub marca: bool }
 static NOVAS: AtomicU16 = AtomicU16::new(0);
 pub fn mapa() -> Mapa {
     let n = NOVAS.swap(0, Relaxed);
@@ -55,7 +55,7 @@ pub fn mapa() -> Mapa {
     // Folga no meio e, daí para fora, cada vez mais rápido.
     let f = ((x.hypot(y) - 0.24) / 0.76).clamp(0., 1.);
     let g = |k: usize| maior(ps.map(|p| (p.1[k] as f32 - 30.).max(0.) / 225.));
-    Mapa { anda: [x, y].map(|v| if f > 0. { v / x.hypot(y) * f * f } else { 0. }), zoom: g(1) - g(0), andar: (n & RB != 0) as i32 - (n & LB != 0) as i32, fecha: n & B != 0 }
+    Mapa { anda: [x, y].map(|v| if f > 0. { v / x.hypot(y) * f * f } else { 0. }), zoom: g(1) - g(0), andar: (n & RB != 0) as i32 - (n & LB != 0) as i32, fecha: n & B != 0, marca: n & A != 0 }
 }
 
 #[derive(Clone, Copy)]
@@ -88,7 +88,7 @@ unsafe extern "system" fn estado(n: u32, s: *mut XINPUT_STATE) -> u32 {
     let no_mapa = crate::mapa::agora().is_some();
     let nosso = crate::darksouls3::MAPA.load(Relaxed);
     u.pad = le(g);
-    if nosso { NOVAS.fetch_or(novas & (LB | RB | B), Relaxed); } else { NOVAS.store(0, Relaxed); }
+    if nosso { NOVAS.fetch_or(novas & (LB | RB | B | A), Relaxed); } else { NOVAS.store(0, Relaxed); }
     if novas & R3 != 0 { u.arma = b & SETAS == 0; }
     if b & R3 != 0 && u.arma && novas & SETAS != 0 { if !u.preso && !no_mapa && !nosso { u.volta = ms() + 60; } u.preso = true; COMANDOS.fetch_or(novas & SETAS, Relaxed); }
     if no_mapa && u.antes & R3 != 0 && b & R3 == 0 && !u.preso { u.solta = ms() + 60; }

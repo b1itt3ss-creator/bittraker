@@ -59,7 +59,7 @@ fn cabeca(m: &Mundo, v: &Value, q: Qual) -> Value {
     }
     let mut j = json!({ "passos": faltam, "cats": cats(m), "grupos": grupos(m), "linhas": linhas(m), "marcas": {} });
     if bg3 { j["lados"] = m.lados.clone(); return j }
-    if cp { j["quem"] = v["personagem"]["chave"].as_str().unwrap_or("").into(); }
+    j["quem"] = v["personagem"]["chave"].as_str().unwrap_or("").into();
     // O overlay usa centímetros nas folhas.
     let cem = |x: f32| dec(x as f64 * if abf { 1. } else { 100. });
     j["camadas"] = cam.iter().enumerate().take(if cp { 1 } else { usize::MAX }).map(|(k, c)| {
