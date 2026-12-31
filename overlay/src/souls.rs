@@ -32,7 +32,7 @@ pub fn olho() -> Option<Olho> {
 /// Para onde a câmera olha, do jeito que o Elden Ring conta e a página espera: em radianos, zero no sul.
 pub fn direcao() -> f32 { olho().map_or(0., |o| (o.giro - 90.).to_radians()) }
 
-/// No Remastered e no II: o controle, o mouse com o mapa aberto e, quatro vezes por segundo, onde você está. O progresso vem do save, que esses jogos gravam a toda hora.
+/// No Remastered e no II: o controle, o mouse com o mapa aberto e, quatro vezes por segundo, onde você está. Vão também as marcas; o resto vem do save, que esses jogos gravam a toda hora.
 pub fn iniciar(dados: PathBuf) {
     let (id, conhecida, agora, conta): (_, _, fn() -> _, fn() -> String) = match qual() {
         Some(Qual::Um) => ("darksouls1", darksouls1::conhecida(), darksouls1::agora, darksouls1::conta),
@@ -41,18 +41,23 @@ pub fn iniciar(dados: PathBuf) {
     };
     let registro = dados.join(format!("{id}-overlay.log"));
     let mouse = darksouls3::mouse().is_some();
-    let anota = move |t: &str| { let _ = fs::write(&registro, format!("mouse do jogo: {mouse}\n{t}\n")); };
+    let teclado = crate::controle::ligar_teclado().join(", ");
+    let anota = move |t: &str| { let _ = fs::write(&registro, format!("mouse do jogo: {mouse}\nteclado do jogo: {teclado}\n{t}\n")); };
     thread::spawn(|| for _ in 0..60 { if crate::controle::ligar().is_ok() { break; } thread::sleep(Duration::from_secs(1)); });
     if !conhecida { anota("versão do jogo desconhecida"); return; }
     anota("esperando um personagem");
     thread::spawn(move || {
         let Some(mut canal) = Canal::novo() else { return };
-        let mut vezes = 0;
+        let (mut vezes, mut volta, mut lista) = (0, 0u32, None::<Vec<u32>>);
         loop {
             // No menu inicial não há personagem com nome.
             let a = agora().filter(|a: &([f32; 3], u32, [u16; 16])| a.2[0] != 0 && a.0.iter().all(|x| x.is_finite() && x.abs() < 1e5));
             let (pos, mapa, nome) = a.map_or(([0.; 4], 0, [0; 16]), |(p, m, n)| ([p[0], p[1], p[2], direcao()], m, n));
-            canal.manda(Cab { magica: 0, vez: 0, blocos: 0, mapa, pos, nome }, None, 1, &[]);
+            // As do II são montadas aqui, uma vez por segundo.
+            if id == "darksouls2" && volta % 4 == 0 { lista = a.and_then(|_| darksouls2::marcas()); }
+            volta += 1;
+            let (marcas, bloco) = if id == "darksouls1" { (a.and_then(|_| darksouls1::marcas()), 64) } else { (a.and(lista.as_ref()).filter(|l| !l.is_empty()).map(|l| (l.as_ptr() as usize, l.len() * 4)), 4) };
+            canal.manda(Cab { magica: 0, vez: 0, blocos: 0, mapa, pos, nome }, marcas, bloco, &[]);
             if a.is_some() { vezes += 1; if vezes == 20 { anota(&conta()); } }
             thread::sleep(Duration::from_millis(250));
         }

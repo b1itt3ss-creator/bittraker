@@ -246,7 +246,8 @@ impl Tracker {
     /// O jogo aberto, lido da memória. Devolve true quando a tela precisa atualizar.
     pub fn ao_vivo(&mut self, v: Option<&Vivo>) -> bool {
         // Inventário vazio é tela de carregamento: vale o último.
-        if v.is_some_and(|v| v.itens.is_empty()) { return false; }
+        // O Remastered e o II não contam o inventário, só as marcas: os itens ficam os do save.
+        if v.is_some_and(|v| v.itens.is_empty() && (!matches!(v.flags.jogo, crate::leitores::Jogo::DarkSouls1 | crate::leitores::Jogo::DarkSouls2) || v.flags.bits.is_empty())) { return false; }
         match (v, &self.vivo) { (None, None) => return false, (Some(a), Some(b)) if a.itens == b.0.itens && a.flags == b.0.flags && a.nome == b.0.nome => return false, _ => {} }
         // Ao fechar, o jogo salva: lê o save antes de esquecer o que estava pendente.
         let salvou = v.is_none() && self.poll();

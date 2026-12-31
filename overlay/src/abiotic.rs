@@ -7,7 +7,7 @@ use crate::eldenring::ler;
 use crate::{bussola::VERDE, pinos, tema, Fontes, BRANCO, FUNDO};
 use hudhook::imgui::{FontId, TextureId, Ui};
 use hudhook::windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
-use hudhook::windows::Win32::UI::WindowsAndMessaging::{GetCursorInfo, CURSORINFO};
+use hudhook::windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetCursorInfo, CURSORINFO};
 use hudhook::RenderContext;
 use idioma::{tf, tr};
 use serde::Deserialize;
@@ -213,7 +213,7 @@ pub struct Guia {
     /** O desenho ainda não foi compilado no tracker. */ sem_mapa: bool,
     /** O chão de cada mapa, nos jogos em que o andar não sai só da altura. */ chao: Vec<Chao>, chega_chao: Receiver<Vec<Chao>>,
     /** O mapa está na tela. */ pub aberto: bool, nitidez: u8, camada: usize, andar: i32, /** Ponto do desenho no meio da tela. */ meio: [f32; 2], /** Pontos da tela por ponto do desenho. */ zoom: f32,
-    conversa: Conversa, arrasta: Option<[f32; 2]>, moveu: f32, /** Onde o mouse estava quando o mapa abriu: até ele mexer, o cursor não cobre você. */ parado: Option<[f32; 2]>, cursor: bool,
+    /** O mapa está sendo mexido pelo controle: a mira fica no meio da tela. */ pad: bool, conversa: Conversa, arrasta: Option<[f32; 2]>, moveu: f32, /** Onde o mouse estava quando o mapa abriu: até ele mexer, o cursor não cobre você. */ parado: Option<[f32; 2]>, cursor: bool,
     olho: Option<Olho>, /** A câmera do mapa do próprio jogo, com ele aberto. */ pub do_jogo: Option<Olho>, /** Fora de menus e carregamentos, nos jogos em que dá para saber. */ pub jogando: bool, /** Setor e andar em que você está. */ eu: Option<(usize, i32)>, achou: Option<Instant>, rumo: Option<(String, Rumo)>, /** O passo da última busca, tendo achado um lugar ou não. */ pedido: Option<String>, inicio: Instant,
     /** O item marcado no mapa do jogo, à parte do passo. */ alvos: Alvos, toque: Option<Toque>,
 }
@@ -263,7 +263,7 @@ impl Guia {
         if cfg!(test) { le(); } else { std::thread::spawn(move || while le() { std::thread::sleep(Duration::from_secs(1)); }); }
         let menu = Menu::novo(dir.with_file_name(format!("{}-no-mapa.json", dir.file_name().unwrap_or_default().to_string_lossy())));
         let alvos = Alvos::novo(dir.with_file_name(format!("{}-alvo.json", dir.file_name().unwrap_or_default().to_string_lossy())));
-        Guia { alvos, toque: None, sem_mapa: false, nitidez: nitidez(&dir), chao: vec![], chega_chao: Chao::ler(dir.join("mundo.json")), azulejos: Azulejos::novo(dir.clone()), dir, chega, d: Mundo::default(), folha: None, olhou: None, menu, tecla: String::new(), contado: None, aberto: false, camada: 0, andar: 0, meio: [0.; 2], zoom: 0.6, conversa: Conversa::default(), arrasta: None, moveu: 0., parado: None, cursor: false, olho: None, do_jogo: None, jogando: true, eu: None, achou: None, rumo: None, pedido: None, inicio: Instant::now() }
+        Guia { alvos, toque: None, sem_mapa: false, nitidez: nitidez(&dir), chao: vec![], chega_chao: Chao::ler(dir.join("mundo.json")), azulejos: Azulejos::novo(dir.clone()), dir, chega, d: Mundo::default(), folha: None, olhou: None, menu, tecla: String::new(), contado: None, aberto: false, camada: 0, andar: 0, meio: [0.; 2], zoom: 0.6, pad: false, conversa: Conversa::default(), arrasta: None, moveu: 0., parado: None, cursor: false, olho: None, do_jogo: None, jogando: true, eu: None, achou: None, rumo: None, pedido: None, inicio: Instant::now() }
     }
     pub fn carrega(&mut self, r: &mut dyn RenderContext) {
         self.azulejos.carrega(r);
@@ -342,6 +342,11 @@ impl Guia {
     /// Abre onde você está, ou fecha.
     pub fn abre(&mut self, id: Option<&str>) {
         self.aberto = !self.aberto;
+        crate::darksouls3::MAPA.store(self.aberto, Relaxed);
+        hudhook::typing::cover(self.aberto);
+        // O que já estava apertado: o jogo vê soltar.
+        if self.aberto && !cfg!(test) { hudhook::typing::release(unsafe { GetForegroundWindow() }); }
+        self.pad = false;
         let falta = !self.dir.join("mapa").is_dir();
         // Compilado com o jogo aberto: os quadros que faltavam são pedidos de novo.
         if self.sem_mapa && !falta { self.azulejos.tem.retain(|_, e| !matches!(e, Estado::Falta)); }
@@ -505,7 +510,7 @@ impl Guia {
         // O menu lê o mouse; o que ele não usa é do mapa.
         let mouse = self.menu.mouse;
         let livre = !self.menu.segura();
-        let aperta = !cfg!(test) && unsafe { GetAsyncKeyState(1) } < 0;
+        let aperta = !cfg!(test) && crate::controle::na_frente() && unsafe { GetAsyncKeyState(1) } < 0;
         // O menu já leu o botão: só ele sabe de um clique mais curto que um quadro.
         let clique = std::mem::take(&mut self.menu.fora);
         let c = &self.d.camadas[self.camada];
@@ -526,6 +531,14 @@ impl Guia {
         if clique && !barra { self.arrasta = Some(mouse); self.moveu = 0.; }
         if !aperta { self.arrasta = None; }
         if let Some(a) = self.arrasta { for k in 0..2 { self.meio[k] -= (mouse[k] - a[k]) / self.zoom; } self.moveu += (mouse[0] - a[0]).hypot(mouse[1] - a[1]); self.arrasta = Some(mouse); }
+        // O controle: o jogo não o vê enquanto o mapa está aberto.
+        let c = crate::controle::mapa();
+        let c_fecha = c.fecha;
+        if c.anda != [0.; 2] || c.zoom != 0. || c.andar != 0 { self.pad = true; } else if self.cursor && (clique || roda != 0. || ui.io().mouse_delta != [0.; 2]) { self.pad = false; }
+        let dt = ui.io().delta_time.min(0.1);
+        for k in 0..2 { self.meio[k] += c.anda[k] * 1100. * e * dt / self.zoom; }
+        self.zoom = (self.zoom * 5f32.powf(c.zoom * dt)).clamp(min, max);
+        if c.andar != 0 { let l = &self.d.camadas[self.camada].andares; let i = l.iter().position(|a| a.0 == self.andar).unwrap_or(0) as i32 + c.andar; if let Some(a) = l.get(i.max(0) as usize) { self.andar = a.0; } }
         self.meio = [self.meio[0].clamp(0., larg), self.meio[1].clamp(0., alto)];
 
         let (s, meio) = (self.zoom, self.meio);
@@ -564,7 +577,7 @@ impl Guia {
         }
         let mut montes: Vec<_> = montes.into_values().collect();
         montes.sort_by(|a, b| a.1[1].total_cmp(&b.1[1]).then(a.1[0].total_cmp(&b.1[0])));
-        let mira = if !livre || barra || self.arrasta.is_some() && self.moveu > 4. { None } else { self.mirado(&montes, mouse, e) };
+        let mira = if self.pad { self.mirado(&montes, tela.map(|t| t / 2.), e) } else if !livre || barra || self.arrasta.is_some() && self.moveu > 4. { None } else { self.mirado(&montes, mouse, e) };
         self.pinos(ui, &lista, fontes, &montes, mira, e);
 
         // O passo e você, por cima dos pontos.
@@ -582,11 +595,13 @@ impl Guia {
         }
         if let Some(i) = mira { crate::minimapa::ficha(ui, fontes, &montes[i].2.iter().map(|m| (m.5.as_str(), m.6.as_str())).collect::<Vec<_>>(), montes[i].1, tela, e * 1.12, None); }
         drop(montes);
+        if self.pad { for (r, cor) in [(8., [0., 0., 0., 0.6]), (7., BRANCO)] { lista.add_circle(tela.map(|t| t / 2.), r * e, cor).thickness(1.6 * e).build(); } }
         drop(lista);
+        if c_fecha { self.abre(None); return; }
 
         self.cabeca(ui, fontes, id, clique && barra, e);
         {
-            let (d, t, _f) = (ui.get_foreground_draw_list(), tf!("Roda do mouse aproxima, arrastar move, {} fecha", self.tecla), fontes.map(|f| ui.push_font(f.pequena)));
+            let (d, t, _f) = (ui.get_foreground_draw_list(), if self.pad { tr("Analógico move, gatilhos aproximam, LB e RB trocam de andar, B fecha").to_string() } else { tf!("Roda do mouse aproxima, arrastar move, {} fecha", self.tecla) }, fontes.map(|f| ui.push_font(f.pequena)));
             let (m, tm) = (ui.calc_text_size(&t), tema::agora());
             let p = [(tela[0] + 348. * e - m[0]) / 2., tela[1] - 22. * e - m[1]];
             d.add_rect([p[0] - 14. * e, p[1] - 6. * e], [p[0] + m[0] + 14. * e, p[1] + m[1] + 6. * e], com(tm.fundo, 0.9)).filled(true).rounding(tm.raio.min(14.) * e).build();
@@ -597,7 +612,7 @@ impl Guia {
         // O jogo esconde o cursor: aqui ele volta. Em cima do menu, quem desenha é ele.
         let p = *self.parado.get_or_insert(mouse);
         self.cursor |= (mouse[0] - p[0]).hypot(mouse[1] - p[1]) > 3.;
-        if self.cursor && livre && !cursor() && mouse[0] >= 0. {
+        if self.cursor && !self.pad && livre && !cursor() && mouse[0] >= 0. {
             let (d, a) = (ui.get_foreground_draw_list(), |x: f32, y: f32| [mouse[0] + x * e, mouse[1] + y * e]);
             d.add_triangle(a(0., 0.), a(0., 19.), a(13.5, 13.5), FUNDO).filled(true).build();
             d.add_triangle(a(1.5, 3.5), a(1.5, 16.), a(10.5, 12.3), BRANCO).filled(true).build();

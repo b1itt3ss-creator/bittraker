@@ -53,12 +53,12 @@ unsafe extern "system" fn envia_wsa(s: usize, b: usize, n: u32, e: usize, f: u32
 unsafe extern "system" fn sem_nome(_: usize, _: usize, _: usize, _: usize) -> i32 { erro(SEM_NOME); SEM_NOME }
 unsafe extern "system" fn sem_dono(_: usize) -> usize { erro(SEM_NOME); 0 }
 
-fn funcao(dll: &str, nome: &CStr) -> Option<usize> {
+pub fn funcao(dll: &str, nome: &CStr) -> Option<usize> {
     let d: Vec<u16> = dll.encode_utf16().chain([0]).collect();
     unsafe { GetProcAddress(LoadLibraryW(d.as_ptr()), nome.as_ptr().cast::<c_char>().cast()) }.map(|f| f as usize)
 }
 fn rede(nome: &CStr) -> Option<usize> { funcao("ws2_32.dll", nome) }
-fn desvia(de: usize, para: usize, original: Option<&AtomicUsize>) -> Option<()> {
+pub fn desvia(de: usize, para: usize, original: Option<&AtomicUsize>) -> Option<()> {
     unsafe {
         let h = MhHook::new(de as _, para as _).ok()?;
         if let Some(o) = original { o.store(h.trampoline() as usize, Relaxed); }
@@ -123,7 +123,7 @@ pub fn iniciar(dados: PathBuf, bordas: bool) {
     let _ = ONDE.set(dados.join(ESCOLHA));
     let menu = if bordas { opcao() } else { None };
     let mouse = mouse();
-    let _ = fs::write(dados.join("darksouls3-overlay.log"), format!("opção no menu: {}\nmouse do jogo: {}\n", menu.is_some(), mouse.is_some()));
+    let _ = fs::write(dados.join("darksouls3-overlay.log"), format!("opção no menu: {}\nmouse do jogo: {}\nteclado do jogo: {}\n", menu.is_some(), mouse.is_some(), crate::controle::ligar_teclado().join(", ")));
     if bordas { thread::spawn(|| { let mut mexi = false; loop { moldura(&mut mexi); thread::sleep(Duration::from_millis(300)); } }); }
     thread::spawn(|| for _ in 0..60 { if crate::controle::ligar().is_ok() { break; } thread::sleep(Duration::from_secs(1)); });
     thread::spawn(move || {
@@ -168,30 +168,59 @@ pub fn olho() -> Option<Olho> {
 // ---- com o mapa aberto, o mouse é dele
 static LE_MOUSE: AtomicUsize = AtomicUsize::new(0);
 static DADOS_MOUSE: AtomicUsize = AtomicUsize::new(0);
+static LE_TECLADO: AtomicUsize = AtomicUsize::new(0);
+static DADOS_TECLADO: AtomicUsize = AtomicUsize::new(0);
 static POE_CURSOR: AtomicUsize = AtomicUsize::new(0);
 pub static MAPA: AtomicBool = AtomicBool::new(false);
+type Estado = unsafe extern "system" fn(usize, u32, *mut u8) -> i32;
+type Fila = unsafe extern "system" fn(usize, u32, *mut c_void, *mut u32, u32) -> i32;
+/// O teclado tem funções só dele no DirectInput. Com o mapa ou a pesquisa do menu, as teclas não chegam ao jogo.
+unsafe extern "system" fn le_teclado(d: usize, n: u32, b: *mut u8) -> i32 {
+    let r = unsafe { transmute::<usize, Estado>(LE_TECLADO.load(Relaxed))(d, n, b) };
+    #[cfg(feature = "controle-falso")]
+    let r = if n == 256 && !b.is_null() { crate::teste::direto(unsafe { std::slice::from_raw_parts_mut(b, 256) }); 0 } else { r };
+    if r >= 0 && n == 256 && !b.is_null() { hudhook::typing::mask(unsafe { std::slice::from_raw_parts_mut(b, 256) }); }
+    r
+}
+unsafe extern "system" fn dados_teclado(d: usize, n: u32, b: *mut c_void, q: *mut u32, f: u32) -> i32 {
+    let r = unsafe { transmute::<usize, Fila>(DADOS_TECLADO.load(Relaxed))(d, n, b, q, f) };
+    // Cada evento começa com a tecla e o valor. Os que são nossos saem da fila. O bit 0 é só uma olhada: não conta.
+    if r >= 0 && f & 1 == 0 && n >= 8 && !b.is_null() && !q.is_null() {
+        let (b, mut fica) = (b.cast::<u8>(), 0usize);
+        for k in 0..unsafe { *q } as usize {
+            let de = unsafe { b.add(k * n as usize) };
+            let [tecla, valor] = unsafe { ptr::read_unaligned(de.cast::<[u32; 2]>()) };
+            if hudhook::typing::queued(tecla as usize, valor & 0x80 != 0) { continue; }
+            unsafe { ptr::copy(de, b.add(fica * n as usize), n as usize); }
+            fica += 1;
+        }
+        unsafe { *q = fica as u32; }
+    }
+    r
+}
 unsafe extern "system" fn le_mouse(d: usize, n: u32, b: *mut u8) -> i32 {
-    let r = unsafe { transmute::<usize, unsafe extern "system" fn(usize, u32, *mut u8) -> i32>(LE_MOUSE.load(Relaxed))(d, n, b) };
-    // 16 ou 20 bytes é o mouse; 256, o teclado: as teclas da pesquisa do menu não chegam ao jogo.
+    let r = unsafe { transmute::<usize, Estado>(LE_MOUSE.load(Relaxed))(d, n, b) };
+    // Num Windows em que o teclado divida a função com o mouse: 256 bytes é o teclado; 16 ou 20, o mouse.
     if r >= 0 && n == 256 && !b.is_null() { hudhook::typing::mask(unsafe { std::slice::from_raw_parts_mut(b, 256) }); }
     if r >= 0 && n <= 20 && !b.is_null() && MAPA.load(Relaxed) { unsafe { ptr::write_bytes(b, 0, n as usize); } }
     r
 }
 unsafe extern "system" fn dados_mouse(d: usize, n: u32, b: *mut c_void, q: *mut u32, f: u32) -> i32 {
-    let r = unsafe { transmute::<usize, unsafe extern "system" fn(usize, u32, *mut c_void, *mut u32, u32) -> i32>(DADOS_MOUSE.load(Relaxed))(d, n, b, q, f) };
+    let r = unsafe { transmute::<usize, Fila>(DADOS_MOUSE.load(Relaxed))(d, n, b, q, f) };
     if r >= 0 && !q.is_null() && MAPA.load(Relaxed) { unsafe { *q = 0; } }
     r
 }
-/// O jogo prende o cursor no meio da tela enquanto se joga.
-unsafe extern "system" fn poe_cursor(x: i32, y: i32) -> i32 { if MAPA.load(Relaxed) { return 1; } unsafe { transmute::<usize, unsafe extern "system" fn(i32, i32) -> i32>(POE_CURSOR.load(Relaxed))(x, y) } }
+/// O jogo prende o cursor no meio da tela enquanto se joga. O cursor é o do Windows: com outra janela na frente ele não pode mexer.
+unsafe extern "system" fn poe_cursor(x: i32, y: i32) -> i32 { if cfg!(feature = "controle-falso") || MAPA.load(Relaxed) || !crate::controle::na_frente() { return 1; } unsafe { transmute::<usize, unsafe extern "system" fn(i32, i32) -> i32>(POE_CURSOR.load(Relaxed))(x, y) } }
 pub fn mouse() -> Option<()> {
     type G = (u32, u16, u16, [u8; 8]);
     const D8W: G = (0xbf79_8031, 0x483a, 0x4da2, [0xaa, 0x99, 0x5d, 0x64, 0xed, 0x36, 0x97, 0x00]);
+    const TECLADO: G = (0x6f1d_2b61, 0xd5a0, 0x11cf, [0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0, 0]);
     const RATO: G = (0x6f1d_2b60, 0xd5a0, 0x11cf, [0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0, 0]);
     #[repr(C)] struct Guid(u32, u16, u16, [u8; 8]);
     let g = |g: G| Guid(g.0, g.1, g.2, g.3);
     unsafe {
-        // Um mouse só para achar as funções: elas são as mesmas que o jogo usa.
+        // Um mouse e um teclado só para achar as funções: elas são as mesmas que o jogo usa.
         let cria: unsafe extern "system" fn(usize, u32, *const Guid, *mut *mut *mut usize, usize) -> i32 = transmute(funcao("dinput8.dll", c"DirectInput8Create")?);
         let (mut di, mut d) = (ptr::null_mut::<*mut usize>(), ptr::null_mut::<*mut usize>());
         if cria(base(), 0x800, &g(D8W), &mut di, 0) < 0 || di.is_null() { return None; }
@@ -199,7 +228,13 @@ pub fn mouse() -> Option<()> {
         let solta = |o: *mut *mut usize| { transmute::<usize, unsafe extern "system" fn(*mut *mut usize) -> u32>(*(*o).add(2))(o); };
         if novo(di, &g(RATO), &mut d, 0) < 0 || d.is_null() { solta(di); return None; }
         let (estado, dados) = (*(*d).add(9), *(*d).add(10));
+        let mut t = ptr::null_mut::<*mut usize>();
+        let teclas = (novo(di, &g(TECLADO), &mut t, 0) >= 0 && !t.is_null()).then(|| { let f = (*(*t).add(9), *(*t).add(10)); solta(t); f });
         solta(d); solta(di);
+        if let Some((e, q)) = teclas {
+            if e != estado { desvia(e, le_teclado as *const () as usize, Some(&LE_TECLADO))?; }
+            if q != dados { desvia(q, dados_teclado as *const () as usize, Some(&DADOS_TECLADO))?; }
+        }
         desvia(estado, le_mouse as *const () as usize, Some(&LE_MOUSE))?;
         desvia(dados, dados_mouse as *const () as usize, Some(&DADOS_MOUSE))?;
         desvia(funcao("user32.dll", c"SetCursorPos")?, poe_cursor as *const () as usize, Some(&POE_CURSOR))?;

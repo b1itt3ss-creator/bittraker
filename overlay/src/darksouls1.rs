@@ -10,6 +10,11 @@ pub fn conhecida() -> bool { versao() == Some(0x6344_ca56) }
 const MUNDO: usize = 0x1c7_7e50;
 const DADOS: usize = 0x1c8_a530;
 const CAMERAS: usize = 0x1c7_a488;
+const MARCAS: usize = 0x1c7_c5f0;
+/// Quantos bytes de marcas há, na mesma ordem do save.
+const TANTAS: usize = 0x1_6d00;
+/// Fogueiras, chefes e itens pegos, como estão agora: onde começam e quantos bytes têm.
+pub fn marcas() -> Option<(usize, usize)> { ler::<usize>(ler::<usize>(base() + MARCAS)?).filter(|p| *p != 0).map(|p| (p, TANTAS)) }
 
 fn jogador() -> Option<usize> { ler::<usize>(ler::<usize>(base() + MUNDO)?.checked_add(0x68)?).filter(|p| *p != 0) }
 /// Leste, altura e norte.

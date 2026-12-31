@@ -185,8 +185,9 @@ impl Canal {
             let pos = [0, 1, 2, 3].map(|i| f32::from_bits(u(16 + i * 4)));
             let nome: Vec<u16> = (0..16).map(|i| ptr::read_volatile(self.0.add(32 + i * 2).cast::<u16>())).take_while(|c| *c != 0).collect();
             let n = u(8) as usize;
-            let flags = flags && jogo.ao_vivo();
-            if flags && !(1000..=20000).contains(&n) { return None; }
+            // No Remastered e no II a posição vale mesmo quando as marcas não vêm.
+            let flags = flags && jogo.ao_vivo() && (n > 0 || !matches!(jogo, Jogo::DarkSouls1 | Jogo::DarkSouls2));
+            if flags && !((if jogo == Jogo::DarkSouls2 { 1 } else { 1000 })..=20000).contains(&n) { return None; }
             let l = self.0.add(64 + 20000 * 125);
             let itens = (0..(ptr::read_volatile(l.cast::<u32>()) as usize).min(6000)).map(|i| ptr::read_unaligned(l.add(4 + i * 8).cast::<[u32; 2]>())).collect();
             Some(Vivo { itens, mapa: m, pos, nome: String::from_utf16_lossy(&nome), flags: Flags { bits: if flags { std::slice::from_raw_parts(self.0.add(64), n * jogo.bloco()).to_vec() } else { vec![] }, jogo } })

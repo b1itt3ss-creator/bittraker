@@ -23,8 +23,8 @@ impl Jogo {
     pub fn de(id: &str) -> Self { match id { "darksouls3" => Self::DarkSouls3, "darksouls2" => Self::DarkSouls2, "darksouls1" => Self::DarkSouls1, _ => Self::EldenRing } }
     /// O overlay conta também o progresso, sem esperar o save?
     pub fn ao_vivo(self) -> bool { self.bloco() != 0 }
-    /// Quantos bytes tem cada bloco de marcas que o overlay manda. No Remastered e no II, nenhum: vale o save.
-    pub fn bloco(self) -> usize { match self { Self::EldenRing => 125, Self::DarkSouls3 => 128, Self::DarkSouls1 | Self::DarkSouls2 => 0 } }
+    /// Quantos bytes tem cada bloco de marcas que o overlay manda. No II cada marca é um número.
+    pub fn bloco(self) -> usize { match self { Self::EldenRing => 125, Self::DarkSouls3 => 128, Self::DarkSouls1 => 64, Self::DarkSouls2 => 4 } }
 }
 
 /// Diz se o save confirma um sinal como `q:<missão>`. `nivel` é onde o objeto mora, nos jogos que guardam cada nível à parte.

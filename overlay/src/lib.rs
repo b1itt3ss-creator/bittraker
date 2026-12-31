@@ -18,6 +18,8 @@ mod minimapa;
 mod painel;
 mod pinos;
 mod souls;
+#[cfg(feature = "controle-falso")]
+mod teste;
 mod tema;
 #[cfg(test)]
 mod foto;
@@ -27,7 +29,7 @@ use hudhook::imgui::{Condition, Context, FontConfig, FontGlyphRanges, FontId, Fo
 use hudhook::windows::Win32::Foundation::HINSTANCE;
 use hudhook::windows::Win32::System::Threading::GetCurrentProcessId;
 use hudhook::windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
-use hudhook::windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetSystemMetrics, GetWindowThreadProcessId, SM_CYSCREEN};
+use hudhook::windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CYSCREEN};
 use hudhook::imgui::Io;
 use hudhook::{Hudhook, ImguiRenderLoop, MessageFilter, RenderContext};
 use serde::Deserialize;
@@ -47,7 +49,7 @@ struct Dados { cor: Option<String>, /** Teclas de mapa, tamanho, passo anterior 
 
 #[derive(PartialEq, Clone, Copy)]
 enum Modo { Compacto, Completo, /** Só o ponto na bússola. */ Ponto, Oculto }
-struct Hud { arquivo: PathBuf, mini: Option<minimapa::Minimapa>, guia: Option<abiotic::Guia>, mtime: Option<SystemTime>, lido: Instant, dados: Dados, modo: Modo, passo: usize, teclas: [bool; 4], /** O passo está sendo mostrado no mapa; qual dos lugares dele. */ rota: Option<usize>, pedido: Option<Instant>, /** O jogo não atendeu da primeira vez. */ de_novo: bool, recado: Option<(String, Instant)>, destinos: Vec<pinos::Destino>, vistos: Option<(Instant, usize)>, /** Uma família por jeito de escrever: comum, a da Edição e a do Comando. */ fontes: Option<Fontes>, escala: f32, avisou: bool, pinos: Option<pinos::Pinos> }
+struct Hud { arquivo: PathBuf, /** A última vez que o Esc era da pesquisa. */ pesquisou: Option<Instant>, esc: bool, mini: Option<minimapa::Minimapa>, guia: Option<abiotic::Guia>, mtime: Option<SystemTime>, lido: Instant, dados: Dados, modo: Modo, passo: usize, teclas: [bool; 4], /** O passo está sendo mostrado no mapa; qual dos lugares dele. */ rota: Option<usize>, pedido: Option<Instant>, /** O jogo não atendeu da primeira vez. */ de_novo: bool, recado: Option<(String, Instant)>, destinos: Vec<pinos::Destino>, vistos: Option<(Instant, usize)>, /** Uma família por jeito de escrever: comum, a da Edição e a do Comando. */ fontes: Option<Fontes>, escala: f32, avisou: bool, pinos: Option<pinos::Pinos> }
 #[derive(Clone, Copy)]
 pub struct Fontes { normal: FontId, titulo: FontId, forte: FontId, pequena: FontId }
 
@@ -79,7 +81,7 @@ impl Hud {
         let pinos = (|| eldenring::aqui().then_some(pinos::Pinos::novo(arquivo.parent()?, arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?)))();
         let mini = (|| minimapa::aqui().then_some(minimapa::Minimapa::novo(arquivo.parent()?.join(arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?))))();
         let guia = (|| (abiotic::aqui() || souls::aqui() || cyberpunk::aqui()).then_some(abiotic::Guia::novo(arquivo.parent()?.join(arquivo.file_stem()?.to_str()?.strip_prefix("overlay-")?))))();
-        let mut h = Hud { pinos, mini, guia, arquivo, mtime: None, lido: Instant::now(), dados: Dados::default(), modo: Modo::Compacto, passo: 0, teclas: [false; 4], rota: None, pedido: None, de_novo: false, recado: None, destinos: vec![], vistos: None, fontes: None, escala: 1.0, avisou: false };
+        let mut h = Hud { pinos, mini, guia, arquivo, pesquisou: None, esc: false, mtime: None, lido: Instant::now(), dados: Dados::default(), modo: Modo::Compacto, passo: 0, teclas: [false; 4], rota: None, pedido: None, de_novo: false, recado: None, destinos: vec![], vistos: None, fontes: None, escala: 1.0, avisou: false };
         h.reler();
         h
     }
@@ -99,9 +101,7 @@ impl Hud {
         }
     }
     fn teclado(&mut self) {
-        let mut pid = 0;
-        unsafe { GetWindowThreadProcessId(GetForegroundWindow(), Some(&mut pid)); }
-        let foco = pid == unsafe { GetCurrentProcessId() };
+        let foco = controle::na_frente();
         // F7, F8, F9, F10 (ou as teclas do jogo): os mesmos comandos de R3 com o direcional.
         let shift = unsafe { GetAsyncKeyState(0x10) } < 0;
         let dados = controle::comandos();
@@ -111,7 +111,17 @@ impl Hud {
         // Na pesquisa do menu, todas as teclas são do campo.
         let campo = [self.mini.as_mut().map(|m| &mut m.menu), self.guia.as_mut().map(|g| &mut g.menu)].map(|m| m.map(|m| &mut m.busca)).into_iter().chain([self.pinos.as_mut().map(|p| &mut p.busca)]).flatten().map(|m| m.teclado()).fold(hudhook::typing::Wants::default(), |a, b| hudhook::typing::Wants { text: a.text || b.text, esc: a.esc || b.esc });
         hudhook::typing::set(campo);
+        // Com o mapa do tracker na tela o jogo não recebe nada. Esc limpa a pesquisa e, sem ela, fecha o mapa.
+        let aberto = self.guia.as_ref().is_some_and(|g| g.aberto);
+        hudhook::typing::cover(aberto);
+        if campo.esc { self.pesquisou = Some(Instant::now()); }
+        let esc = unsafe { GetAsyncKeyState(0x1b) } < 0;
+        if esc && !self.esc && foco && aberto && self.pesquisou.is_none_or(|q| q.elapsed() > Duration::from_millis(200)) && let Some(g) = &mut self.guia { g.abre(None); }
+        self.esc = esc;
         let escreve = self.guia.as_mut().is_some_and(|g| g.escreve(foco));
+        // A letra que abre o mapa é só nossa: no Dark Souls II ela também troca a pegada da arma. Num menu ou no chat, volta a ser do jogo.
+        let letra = teclas.as_ref().map_or(0, |t| t[0].0);
+        hudhook::typing::own(if foco && self.guia.is_some() && !escreve && self.liga("mapa") && (0x41..=0x5a).contains(&letra) { letra as u32 } else { 0 });
         for i in 0..4 {
             // Bit alto: apertada agora. Bit baixo: apertada desde a última leitura (toque mais curto que um quadro).
             // Lê mesmo sem foco, para um toque dado em outra janela não valer ao voltar.
@@ -306,13 +316,14 @@ impl Hud {
 }
 
 /// O jogo já tem uma janela na tela?
-fn janela() -> bool {
+fn janela() -> bool { janela_do_jogo() != 0 }
+fn janela_do_jogo() -> usize {
     use hudhook::windows::core::BOOL;
     use hudhook::windows::Win32::Foundation::{HWND, LPARAM};
     use hudhook::windows::Win32::UI::WindowsAndMessaging::{EnumWindows, IsWindowVisible};
-    unsafe extern "system" fn cada(h: HWND, l: LPARAM) -> BOOL { unsafe { let mut p = 0; GetWindowThreadProcessId(h, Some(&mut p)); if p == GetCurrentProcessId() && IsWindowVisible(h).as_bool() { *(l.0 as *mut bool) = true; } } true.into() }
-    let mut tem = false;
-    let _ = unsafe { EnumWindows(Some(cada), LPARAM(&mut tem as *mut bool as isize)) };
+    unsafe extern "system" fn cada(h: HWND, l: LPARAM) -> BOOL { unsafe { let mut p = 0; hudhook::windows::Win32::UI::WindowsAndMessaging::GetWindowThreadProcessId(h, Some(&mut p)); if p == GetCurrentProcessId() && IsWindowVisible(h).as_bool() { *(l.0 as *mut usize) = h.0 as usize; } } true.into() }
+    let mut tem = 0usize;
+    let _ = unsafe { EnumWindows(Some(cada), LPARAM(&mut tem as *mut usize as isize)) };
     tem
 }
 
@@ -323,6 +334,8 @@ pub unsafe extern "system" fn DllMain(module: HINSTANCE, reason: u32, _: *mut st
         thread::spawn(move || {
             let Some(arquivo) = std::env::var_os("TRACKER_OVERLAY") else { return };
             let souls = souls::qual();
+            #[cfg(feature = "controle-falso")]
+            teste::iniciar(souls.is_some());
             if souls.is_some() {
                 // O jogo ainda nem começou a rodar: primeiro a rede, depois esperar a janela.
                 darksouls3::sem_rede(PathBuf::from(&arquivo).with_extension("rede"));
