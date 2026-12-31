@@ -15,7 +15,7 @@ pub const PINCEL: &str = "M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.500.
 const VOLTAR: &str = "M4 5v5h5M4.500 10a8 8 0 1 1-.5 4";
 pub const MODOS: [(&str, &str); 3] = [("escuro", "Escuro"), ("claro", "Claro"), ("auto", "Automático")];
 pub const LAYOUTS: [(&str, &str, &str); 4] = [("palco", "Palco", "Arte em tela cheia e estantes"), ("moldura", "Moldura", "Arte num quadro, cor dela ao fundo"), ("mural", "Mural", "Tudo à vista, sem correr para o lado"), ("lateral", "Lateral", "Arte fixa de um lado, estantes do outro")];
-const IDIOMAS: [(&str, &str); 3] = [("auto", "Automático (do Windows)"), ("pt", "Português"), ("en", "English")];
+const IDIOMAS: [(&str, &str); 3] = [("auto", if cfg!(windows) { "Automático (do Windows)" } else { "Automático (do sistema)" }), ("pt", "Português"), ("en", "English")];
 /// Uma parte das cores: a chave, o nome e o que ela pinta.
 type Parte = (&'static str, &'static [(&'static str, &'static str, &'static str)]);
 const CAMPOS: [Parte; 3] = [

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::fs;
 
 pub use souls::R;
-pub struct Jogo { pasta: PathBuf }
+pub struct Jogo { pasta: PathBuf, /** O que há em cada pasta já vista: nome em minúsculas e o do disco. */ nomes: std::sync::Mutex<HashMap<PathBuf, HashMap<String, std::ffi::OsString>>> }
 pub fn u32a(b: &[u8], o: usize) -> R<usize> { Ok(u32::from_le_bytes(b.get(o..o + 4).ok_or("arquivo cortado")?.try_into()?) as usize) }
 pub fn texto(b: &[u8], o: usize) -> String { b.get(o..).unwrap_or_default().iter().take_while(|c| **c != 0).map(|c| *c as char).collect() }
 /// Os arquivos de um pacote antigo (`BND3`) ou do par `BHF3` e dados: nome, sem a pasta, onde está e o tamanho.
@@ -20,9 +20,18 @@ fn tira(d: &[u8], l: Vec<(String, usize, usize)>, quer: impl Fn(&str) -> bool) -
     l.into_iter().filter(|x| quer(&x.0)).map(|(n, o, t)| Ok((n, dec().decode_if_dcx(d.get(o..o + t).ok_or("pacote cortado")?)?))).collect()
 }
 impl Jogo {
-    pub fn abrir(pasta: &Path) -> Self { Jogo { pasta: pasta.into() } }
-    pub fn tem(&self, p: &str) -> bool { self.pasta.join(p).exists() }
-    pub fn cru(&self, p: &str) -> R<Vec<u8>> { fs::read(self.pasta.join(p)).map_err(|e| format!("{p}: {e}").into()) }
+    pub fn abrir(pasta: &Path) -> Self { Jogo { pasta: pasta.into(), nomes: Default::default() } }
+    /// O jogo mistura maiúsculas e minúsculas nos nomes. O Windows não liga; nos outros sistemas é preciso achar o nome do disco.
+    fn onde(&self, p: &str) -> PathBuf {
+        if cfg!(windows) { return self.pasta.join(p); }
+        let mut nomes = self.nomes.lock().unwrap();
+        p.split('/').fold(self.pasta.clone(), |d, n| {
+            let l = nomes.entry(d.clone()).or_insert_with(|| fs::read_dir(&d).into_iter().flatten().flatten().map(|f| (f.file_name().to_string_lossy().to_lowercase(), f.file_name())).collect());
+            d.join(l.get(&n.to_lowercase()).map_or(n.as_ref(), |n| n.as_os_str()))
+        })
+    }
+    pub fn tem(&self, p: &str) -> bool { self.onde(p).exists() }
+    pub fn cru(&self, p: &str) -> R<Vec<u8>> { fs::read(self.onde(p)).map_err(|e| format!("{p}: {e}").into()) }
     pub fn ler(&self, p: &str) -> R<Vec<u8>> { dec().decode_if_dcx(&self.cru(p)?).map_err(|e| format!("{p}: {e}").into()) }
     pub fn bnd(&self, p: &str) -> R<Vec<(String, Vec<u8>)>> { let b = self.ler(p)?; (|| tira(&b, lista(&b)?, |_| true))().map_err(|e| format!("{p}: {e}").into()) }
     /// Um par `…bhd`/`…bdt`: só os arquivos que interessam.

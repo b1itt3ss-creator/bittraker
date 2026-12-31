@@ -7,3 +7,5 @@ description = "Lê os arquivos de jogos da REDengine 4: pacotes .archive, recurs
 [dependencies]
 memmap2 = "0.9"
 bcdec_rs = "0.2"
+[target.'cfg(not(windows))'.dependencies]
+oozextract = "0.5"

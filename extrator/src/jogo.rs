@@ -61,8 +61,10 @@ impl Jogo {
         }
         let chaves = Keys::from_folder(temp, Game::EldenRing, None)?;
         fs::remove_dir_all(temp)?;
+        // Fora do Windows a DLL não carrega, e sem caminho vem o descompressor em Rust.
+        let dll = pasta.join("oo2core_6_win64.dll");
         // SAFETY: a biblioteca é a que acompanha o jogo.
-        let oodle = unsafe { Oodle::open(Some(&pasta.join("oo2core_6_win64.dll")), Version::V6) }?;
+        let oodle = unsafe { Oodle::open(cfg!(windows).then_some(dll.as_path()), Version::V6) }?;
         let arq = Install::new(pasta, Game::EldenRing, chaves.clone()).open()?;
         Ok(Jogo { pasta: pasta.into(), arq, oodle, chaves })
     }

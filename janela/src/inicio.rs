@@ -4,7 +4,7 @@ use crate::imagens::{Imagens, Trato};
 use crate::mapa::{Figura, Mapa};
 use crate::mundo::Alvo;
 use crate::pecas::*;
-use crate::tema::{Tema, h};
+use crate::tema::{self, Tema, h};
 use crate::Janela;
 use gpui::{prelude::*, *};
 use idioma::{tf, tr};
@@ -35,7 +35,7 @@ fn t_de<'a>(v: &'a Value, k: &str) -> &'a str { v[k].as_str().unwrap_or("") }
 /// O que ainda falta, depois o que ficou para trás e, no fim, o que está feito.
 fn em_ordem(l: &[Value]) -> Vec<&Value> { let mut l: Vec<&Value> = l.iter().collect(); l.sort_by_key(|p| if p["feito"] == true { 1 } else if !p["perdido"].is_null() && p["perdido"] != false { 2 } else { 0 }); l }
 pub fn perdido(p: &Value) -> bool { !p["perdido"].is_null() && p["perdido"] != false }
-fn titulo(d: Div) -> Div { d.font_family(if cfg!(windows) { "Segoe UI Variable Display" } else { ".SystemUIFont" }).font_weight(FontWeight::BOLD) }
+fn titulo(d: Div) -> Div { d.font_family(tema::fontes().1).font_weight(FontWeight::BOLD) }
 fn certo(t: &Tema) -> Div { div().flex().flex_none().items_center().justify_center().size(px(24.)).rounded_full().bg(t.cor).child(ic(VISTO, 14., t.escuro)) }
 
 impl Janela {

@@ -18,8 +18,9 @@ pub fn gravar(l: &Loja, lista: &BTreeMap<String, (u64, String)>, saida: &Path) -
         for s in o.g("slots").l() {
             let mut img = None;
             for q in s.g("parts").l() {
-                let Some((n, _)) = ps.iter().find(|p| p.1.as_str() == q.g("partName").s()) else { continue };
-                if feitos.lock().unwrap().contains(*n) { continue; }
+                // Itens diferentes podem ter a mesma figura.
+                let donos: Vec<_> = ps.iter().filter(|p| p.1.as_str() == q.g("partName").s() && !feitos.lock().unwrap().contains(p.0)).collect();
+                if donos.is_empty() { continue; }
                 if img.is_none() { match textura::abrir(l, s.g("texture").s()) { Ok(t) => img = Some(t), Err(_) => break } }
                 let (t, c) = (img.as_ref().unwrap(), q.g("clippingRectInUVCoords"));
                 let k = |n: &str, z: usize| (c.g(n).n() * z as f64).round() as usize;
@@ -38,7 +39,7 @@ pub fn gravar(l: &Loja, lista: &BTreeMap<String, (u64, String)>, saida: &Path) -
                     o.extend(c.map(|c| (c / a.max(1)) as u8)); o.push((a / n) as u8);
                 } }
                 if o.chunks(4).all(|p| p[3] < 8) { continue; }
-                if image::save_buffer(dir.join(format!("{n}.png")), &o, lw as u32, lh as u32, image::ExtendedColorType::Rgba8).is_ok() { feitos.lock().unwrap().push((*n).clone()); }
+                for (n, _) in donos { if image::save_buffer(dir.join(format!("{n}.png")), &o, lw as u32, lh as u32, image::ExtendedColorType::Rgba8).is_ok() { feitos.lock().unwrap().push((*n).clone()); } }
             }
             if ps.iter().all(|p| feitos.lock().unwrap().contains(p.0)) { break; }
         }

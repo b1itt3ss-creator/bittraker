@@ -321,7 +321,7 @@ impl Render for Janela {
         let estreita = w.viewport_size().width < px(760.);
         let nav = div().absolute().bottom(px(22.)).left_0().right_0().flex().justify_center().child(div().occlude().flex().items_center().gap_1().p(px(6.)).rounded(px(26.)).bg(t.flut).border_1().border_color(t.risco).shadow(sombra(&t)).children(abas.into_iter().enumerate().map(|(k, (a, n, d))| { let on = self.aba == a; aba(("aba", k), "", on, &t).flex().items_center().gap_2().rounded(px(20.)).px(px(if estreita { 14. } else { 20. })).py(px(9.)).child(ic(d, 18., if on { t.sobre } else { t.texto })).child(n).on_click(cx.listener(move |e, _, _, cx| e.vai(a, cx))) }))
             .when(self.aba != Aba::Inicio && !estreita, |d| d.child(div().ml_3().mr(px(6.)).text_color(t.suave).child(quem)).child(div().id("joga").px_5().py(px(9.)).rounded(px(20.)).font_weight(FontWeight::SEMIBOLD).map(|b| if pode { b.bg(t.cor).text_color(t.escuro).cursor_pointer().hover(|x| x.opacity(0.9)).on_click(cx.listener(move |e, _, _, cx| e.pede(&json!({ "c": "jogar", "jogo": jogo }), cx))) } else { b.bg(t.s3).text_color(t.suave) }).child(tr(rotulo)))));
-        div().relative().size_full().bg(t.fundo).text_color(t.texto).text_size(px(15.)).line_height(relative(1.45)).font_family(if cfg!(windows) { "Segoe UI Variable Text" } else { ".SystemUIFont" }).track_focus(&self.foco)
+        div().relative().size_full().bg(t.fundo).text_color(t.texto).text_size(px(15.)).line_height(relative(1.45)).font_family(tema::fontes().0).track_focus(&self.foco)
             .on_action(cx.listener(|e, _: &Biblioteca, _, cx| e.abre_biblioteca(cx))).on_action(cx.listener(|e, _: &Visual, _, cx| e.abre_visual(cx))).on_action(cx.listener(|e, _: &Busca, _, cx| e.abre_geral(cx))).on_action(cx.listener(|e, _: &Reporta, _, cx| e.abre_relato(None, cx)))
             .on_action(cx.listener(|e, _: &Antes, _, cx| e.anda_na_ordem(-1, cx))).on_action(cx.listener(|e, _: &Depois_, _, cx| e.anda_na_ordem(1, cx))).on_action(cx.listener(|_, _: &Proximo, w, cx| w.focus_next(cx))).on_action(cx.listener(|_, _: &Anterior, w, cx| w.focus_prev(cx))).on_action(cx.listener(|e, _: &Desfaz, _, cx| if e.visuais.cores { e.desfaz_cor(cx) }))
             .on_action(cx.listener(|e, _: &Volta, _, cx| if e.arrasto.take().is_some() { cx.notify() } else if e.busca_geral.aberta { e.fecha_geral(cx) } else if e.relato.aberto { e.fecha_relato(cx) } else if e.visuais.painel { e.visuais.painel = false; cx.notify() } else if e.visuais.cores { e.fecha_cores(cx) } else if e.biblioteca { e.volta_biblioteca(cx) } else if e.compila.aberto { e.compila = Default::default(); cx.notify() } else if e.fecha_dialogo(cx) {} else if e.inicio.ficha.take().is_some() || e.inicio.menu.take().is_some() { cx.notify() } else { cx.propagate() }))
@@ -331,6 +331,9 @@ impl Render for Janela {
 }
 
 fn main() {
+    #[cfg(not(windows))]
+    nucleo::abrir::cerca::se_chamada();
+    nucleo::sistema::enxuga();
     idioma_do_sistema();
     let base = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf)).unwrap_or_default();
     sozinho(&base);
@@ -339,6 +342,7 @@ fn main() {
     std::thread::spawn(move || std::fs::remove_dir_all(velho));
     let app = Nucleo::new(&base).unwrap_or_else(|e| fatal(&e));
     gpui_platform::application().run(move |cx: &mut App| {
+        tema::acha_fontes(&cx.text_system().all_font_names());
         cx.set_global(Imagens::default());
         cx.set_global(Tema::de(&Value::Null, false, "#8ab4ff"));
         entrada::teclas(cx);

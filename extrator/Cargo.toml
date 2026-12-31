@@ -7,8 +7,11 @@ description = "Lê o mapa, os itens e as posições do Elden Ring instalado e gr
 [dependencies]
 fromsoft-formats = "0.17"
 primase-foundations = { version = "0.3", features = ["compress"] }
-eldenring = "0.14"
 serde_json = { version = "1", features = ["preserve_order"] }
 aes = "0.8"
 bcdec_rs = "0.2"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+[target.'cfg(windows)'.dependencies]
+eldenring = "0.14"
+[target.'cfg(not(windows))'.dependencies]
+eldenring-param = { path = "../vendor/eldenring-param" }

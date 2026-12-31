@@ -85,3 +85,13 @@ mod testes {
     #[test]
     fn oklch_vai_e_volta() { for c in ["#ff8800", "#3b82c4", "#8ab4ff"] { let (l, k, m) = oklch(cor(c)); assert_eq!(hexa(de_oklch(l, k, m).into()), c); } }
 }
+
+/// A fonte dos textos e a dos títulos.
+static FONTES: std::sync::OnceLock<(&str, &str)> = std::sync::OnceLock::new();
+/// No Linux não há uma fonte certa: sem a que o GPUI procura, ele cai em qualquer uma, até sem negrito. Aqui vale a primeira que a pessoa tiver.
+pub fn acha_fontes(ha: &[String]) {
+    const LINUX: [(&str, &str); 9] = [("Inter", "Inter Display"), ("Inter", "Inter"), ("Noto Sans", "Noto Sans"), ("Open Sans", "Open Sans"), ("Roboto", "Roboto"), ("Ubuntu", "Ubuntu"), ("Cantarell", "Cantarell"), ("Liberation Sans", "Liberation Sans"), ("DejaVu Sans", "DejaVu Sans")];
+    let tem = |n: &str| ha.iter().any(|h| h == n);
+    let _ = FONTES.set(if cfg!(windows) { ("Segoe UI Variable Text", "Segoe UI Variable Display") } else { LINUX.into_iter().find(|(a, b)| tem(a) && tem(b)).unwrap_or((".SystemUIFont", ".SystemUIFont")) });
+}
+pub fn fontes() -> (&'static str, &'static str) { *FONTES.get().unwrap_or(&(".SystemUIFont", ".SystemUIFont")) }

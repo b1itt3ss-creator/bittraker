@@ -77,7 +77,10 @@ impl Monta<'_> {
         let tipo = self.t.de(self.w.c(self.w.c(id, "itemType").u(), "localizedType")).to_string();
         let ic = self.w.c(id, "icon").u();
         let (folha, parte) = (self.w.c(ic, "atlasResourcePath").u(), self.w.c(ic, "atlasPartName").s().to_string());
-        let achada = if !parte.is_empty() && parte != "undefined" { Some((folha, parte)) } else { self.w.c(id, "visualTags").l().iter().find_map(|v| self.partes.get(&v.s().to_lowercase()).cloned()) };
+        let achada = if !parte.is_empty() && parte != "undefined" { Some((folha, parte)) } else {
+            let modelo = self.w.c(id, "appearanceResourceName").s();
+            self.w.c(id, "visualTags").l().iter().find_map(|v| self.partes.get(&format!("weapon_{modelo}_None__{}", v.s()).to_lowercase()).or_else(|| self.partes.get(&v.s().to_lowercase())).cloned())
+        };
         if let Some(a) = achada { self.figuras.insert(k.clone(), a); }
         let d = [self.t.de(self.w.c(id, "gameplayDescription")), self.t.de(self.w.c(id, "localizedDescription"))].into_iter().filter(|s| !s.is_empty() && !s.contains('{')).collect::<Vec<_>>().join("\n\n");
         self.itens.insert(k.clone(), json!({ "n": n, "g": g, "tp": tipo, "q": q, "d": d, "ids": [k] }));
@@ -90,9 +93,19 @@ pub fn montar(l: &Loja, jogo: &Path, idioma: &str, saida: &Path) -> Result<(), S
     let (t, w, d, ordem) = std::thread::scope(|s| { let o = s.spawn(|| crate::ordem::ler(l)); let t = s.spawn(|| Textos::ler(l, idioma)); let w = s.spawn(|| Tweak::abrir(jogo)); let d = s.spawn(|| Diario::ler(l)); (t.join().unwrap(), w.join().unwrap(), d.join().unwrap(), o.join().unwrap()) });
     let (t, w, d) = (t?, w?, d?);
     if let Ok(e) = Textos::ler(l, "en") { let _ = iconicas::INGLES.set(e.tudo()); }
-    // As figuras das armas têm o nome da pintura delas.
-    let mut partes = HashMap::new();
-    for r in w.registros.keys() { let p = w.c(*r, "atlasPartName").s(); if let Some((_, v)) = p.rsplit_once("__") { partes.entry(v.to_lowercase()).or_insert((w.c(*r, "atlasResourcePath").u(), p.to_string())); } }
+    // As figuras das armas têm o nome do modelo e da pintura. A pintura sozinha só serve quando é de uma arma só: "neon" é de dezenas.
+    let mut partes = HashMap::<String, (u64, String)>::new();
+    let mut pinturas = HashMap::<String, HashSet<String>>::new();
+    for r in w.registros.keys() {
+        let p = w.c(*r, "atlasPartName").s();
+        let Some((_, v)) = p.rsplit_once("__") else { continue };
+        let (k, novo) = (p.to_lowercase(), (w.c(*r, "atlasResourcePath").u(), p.to_string()));
+        // A mesma figura em mais de uma folha: fica sempre a de menor número.
+        let f = partes.entry(k.clone()).or_insert_with(|| novo.clone());
+        if novo < *f { *f = novo; }
+        pinturas.entry(v.to_lowercase()).or_default().insert(k);
+    }
+    for (v, l) in pinturas { if let (1, Some(k)) = (l.len(), l.iter().next()) { let f = partes[k].clone(); partes.insert(v, f); } }
     let mut m = Monta { t: &t, w: &w, chaves: Chaves::default(), marcas: vec![], itens: BTreeMap::new(), figuras: BTreeMap::new(), ancoras: vec![], partes, fora: 0 };
 
     // ---- lugares do diário
