@@ -1,6 +1,6 @@
 [package]
 name = "janela"
-version = "0.1.8"
+version = "0.1.9"
 edition = "2024"
 license = "GPL-3.0-or-later"
 description = "A janela do Bittraker, desenhada pela placa de vídeo com o GPUI"

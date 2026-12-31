@@ -1,7 +1,7 @@
 [package]
 name = "nucleo"
 # A mesma da janela: é ela que o atualizador compara.
-version = "0.1.8"
+version = "0.1.9"
 edition = "2024"
 license = "GPL-3.0-or-later"
 description = "O Bittraker sem a janela: saves, conquistas, mapa, módulos e abertura dos jogos"

@@ -56,7 +56,7 @@ Nenhum dos três tem mapa. O Bittraker monta um a partir das próprias fases do 
 
 - **Dentro do jogo.** O `M` abre o mapa com o jogo rodando. O marcador azul é você, e o facho mostra para onde a câmera olha.
 - **Um passo para cada conquista.** De que fogueira sair, por onde passar e onde fica a entrada. Uma marca verde fica no lugar, com a distância.
-- **O save marca o que já foi.** Fogueiras acesas e itens pegos saem da lista sozinhos. No Remastered, os chefes também; no Dark Souls II, você marca à mão.
+- **O que já foi se marca sozinho.** Fogueiras acesas, itens pegos e chefes vencidos saem da lista na hora, sem esperar o save.
 - **Sempre offline.** O Bittraker fecha a rede do jogo antes de ele começar.
 - **Janela sem bordas** nas opções de vídeo do Dark Souls II e do III, que os jogos não têm.
 
@@ -97,10 +97,10 @@ O mapa é a própria Night City, fotografada de cima a partir do modelo 3D que o
 | Rota | 68 passos, do Castelo Morne aos três finais | 97 passos, do prólogo ao ato 3 | 124 passos, do assalto a todos os finais, com Phantom Liberty | 115 passos, da chegada ao fim da história e às coleções | 42 passos, do primeiro chefe aos três finais e às coleções | 37 passos, da primeira morte às coleções | 40 passos, da primeira fogueira aos dois finais e às coleções |
 | Também tem | itens, coleções, ficha de cada ponto | itens, missões, lojas, chefes, companheiros | armas icônicas, veículos, roupas, cacos, diário | itens, receitas, compêndio, e-mails, peixes, trocas | itens, fogueiras, ficha de cada ponto | itens, fogueiras, chefes | itens, fogueiras, chefes, lojas e personagens |
 | Overlay | DirectX 12 | DirectX 11 | DirectX 12 | DirectX 12 | DirectX 11 | DirectX 11 | DirectX 11 |
-| Progresso | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva | na hora, com o jogo aberto pelo Bittraker | a cada vez que o jogo salva; os chefes você marca | a cada vez que o jogo salva |
+| Progresso | na hora, com o jogo aberto pelo Bittraker | na hora, com o jogo aberto pelo Bittraker | na hora, com o jogo aberto pelo Bittraker | na hora, com o jogo aberto pelo Bittraker | na hora, com o jogo aberto pelo Bittraker | na hora, com o jogo aberto pelo Bittraker | na hora, com o jogo aberto pelo Bittraker |
 | Como abre | offline, sem o Easy Anti-Cheat | direto, sem o launcher da Larian | direto, sem o launcher da CD Projekt | direto | offline: o Bittraker fecha a rede do jogo | offline: o Bittraker fecha a rede do jogo | offline: o Bittraker fecha a rede do jogo |
 
-**Na próxima versão**, já no código: o progresso aparece na hora nos sete jogos abertos pelo Bittraker, e os chefes do Dark Souls II se marcam sozinhos. O save continua valendo para o que não é lido na hora.
+A linha "Progresso" vale para fogueiras, chefes, itens e baús. O save continua valendo para o que não é lido na hora, como os passos do diário no Baldur's Gate 3 e os botões, elevadores e conquistas no Abiotic Factor.
 
 ## A biblioteca
 

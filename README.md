@@ -56,7 +56,7 @@ None of the three has a map. Bittraker builds one from the game's own levels, on
 
 - **Inside the game.** `M` opens the map with the game running. The blue marker is you, and the beam shows where the camera is looking.
 - **A step for each achievement.** Which bonfire to leave from, what to go past and where the entrance is. A green mark sits at the place, with the distance.
-- **Your save marks what's done.** Lit bonfires and collected items get crossed off by themselves. So do bosses in the Remastered; in Dark Souls II you tick them by hand.
+- **What's done marks itself.** Lit bonfires, collected items and beaten bosses get crossed off right away, without waiting for the save.
 - **Always offline.** Bittraker closes the game's network access before it starts.
 - **Borderless window** in the video options of Dark Souls II and III, which the games don't have.
 
@@ -99,10 +99,10 @@ The map is Night City itself, photographed from above from the 3D model the game
 | Route | 68 steps, from Castle Morne to the three endings | 97 steps, from the prologue to act 3 | 124 steps, from the heist to every ending, with Phantom Liberty | 115 steps, from arrival to the end of the story and the collections | 42 steps, from the first boss to the three endings and the collections | 37 steps, from the first death to the collections | 40 steps, from the first bonfire to both endings and the collections |
 | Also has | items, collections, a card for every point | items, quests, shops, bosses, companions | iconic weapons, vehicles, clothes, shards, journal | items, recipes, compendium, emails, fish, trades | items, bonfires, a card for every point | items, bonfires, bosses | items, bonfires, bosses, shops and characters |
 | Overlay | DirectX 12 | DirectX 11 | DirectX 12 | DirectX 12 | DirectX 11 | DirectX 11 | DirectX 11 |
-| Progress | live, when started from Bittraker | every time the game saves | live, when started from Bittraker | every time the game saves | live, when started from Bittraker | every time the game saves; you tick the bosses | every time the game saves |
+| Progress | live, when started from Bittraker | live, when started from Bittraker | live, when started from Bittraker | live, when started from Bittraker | live, when started from Bittraker | live, when started from Bittraker | live, when started from Bittraker |
 | How it starts | offline, without Easy Anti-Cheat | directly, without the Larian launcher | directly, without the CD Projekt launcher | directly | offline: Bittraker closes the game's network access | offline: Bittraker closes the game's network access | offline: Bittraker closes the game's network access |
 
-**In the next version**, already in the code: progress shows up live in all seven games when started from Bittraker, and Dark Souls II bosses get marked by themselves. The save still covers whatever isn't read live.
+The "Progress" row covers bonfires, bosses, items and chests. The save still covers what isn't read live, such as journal steps in Baldur's Gate 3 and buttons, elevators and achievements in Abiotic Factor.
 
 ## The library
 
